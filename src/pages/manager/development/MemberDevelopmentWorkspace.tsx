@@ -48,6 +48,7 @@ import {
   useDevelopmentText,
 } from "@/hooks/manager/development"
 import { useCoachingAccessDenied } from "@/hooks/manager/development/useCoachingAccessDenied"
+import { useBetweenSessionTasksEnabled } from "@/hooks/switches/useBetweenSessionTasksEnabled"
 import { CoverageChips } from "@/components/manager/development/CoverageChips"
 import { sharePlanToast, SHARE_PLAN_ERROR } from "@/components/manager/development/sharePlanToast"
 import { ConfidenceDot } from "@/components/manager/development/ConfidenceDot"
@@ -279,6 +280,8 @@ export default function MemberDevelopmentWorkspace({
   const [searchParams, setSearchParams] = useSearchParams()
   // D-15: only a practitioner is probed; every other audience is unchanged.
   const coachingDenied = useCoachingAccessDenied(memberId, audience === "practitioner")
+  // G-1: only a practitioner reads the switch; every other audience makes no request.
+  const tasksEnabled = useBetweenSessionTasksEnabled(audience === "practitioner")
   const offered = coachingDenied ? OFFERED_COACHING_DENIED : OFFERED_DEFAULT
   const offeredSections = offered.sections
   const offeredGroups = offered.groups
@@ -646,6 +649,7 @@ export default function MemberDevelopmentWorkspace({
         goals={dossier.goals}
         trajectory={dossier.trajectory}
         notShared={dossier.developmentNotShared}
+        canAddTask={tasksEnabled}
       />,
     ),
     gaps: withNotice(

@@ -338,7 +338,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Zablokowane: {{blockedReason}}",
       "due": "Termin: {{dueDate}}",
-      "milestones": "Kamienie milowe"
+      "milestones": "Kamienie milowe",
+      "start": "Rozpocznij",
+      "markDone": "Oznacz jako wykonane"
     },
     "developmentMyPrismReadingSection": {
       "notScored": "brak oceny",

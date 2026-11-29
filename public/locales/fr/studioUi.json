@@ -20,7 +20,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Bloqué : {{blockedReason}}",
       "due": "Échéance : {{dueDate}}",
-      "milestones": "Jalons"
+      "milestones": "Jalons",
+      "start": "Commencer",
+      "markDone": "Marquer comme terminée"
     },
     "developmentMyPrismReadingSection": {
       "notScored": "non évalué",

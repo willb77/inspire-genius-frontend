@@ -51,6 +51,27 @@ export function useCreateMilestone(memberId: string | undefined) {
   })
 }
 
+/**
+ * Create a between-session task (G-1): a milestone the practitioner sets for a
+ * client, with an optional goal and due date.
+ *
+ * Unlike `useCreateMilestone` this has NO `meta.surfaceError`: the Add-task form
+ * awaits it and renders the failure itself with `role="alert"`, and the global
+ * toast net would say it twice.
+ */
+export function useCreateTask(memberId: string | undefined) {
+  const invalidate = useInvalidateMilestones(memberId)
+  return useMutation<Milestone, Error, CreateMilestoneInput>({
+    mutationFn: async (input) => {
+      const r = await createMilestone(memberId as string, input)
+      const data = r.data?.data
+      if (!data) throw new Error("That task was not added.")
+      return data
+    },
+    onSuccess: invalidate,
+  })
+}
+
 /** Update a milestone's status / details. */
 export function useUpdateMilestone(memberId: string | undefined) {
   const invalidate = useInvalidateMilestones(memberId)

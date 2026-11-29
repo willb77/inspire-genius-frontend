@@ -792,5 +792,15 @@
     "upcomingCheckIns": "Upcoming check-ins",
     "openRoster": "Open roster",
     "nothingIsScheduled": "Nothing is scheduled."
+  },
+  "addTaskForm": {
+    "taskAdded": "Task added for {{who}}.",
+    "theClient": "the client",
+    "addTask": "Add task",
+    "task": "Task",
+    "goal": "Goal",
+    "noParticularGoal": "No particular goal",
+    "dueDate": "Due date",
+    "adding": "Adding…"
   }
 }

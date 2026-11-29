@@ -792,5 +792,15 @@
     "noDevelopmentInterviewsWithYet": "Aucun entretien de développement avec {{memberName}} pour l'instant.",
     "developmentInterview": "Entretien de développement",
     "overall": "Global {{value}}"
+  },
+  "addTaskForm": {
+    "taskAdded": "Tâche ajoutée pour {{who}}.",
+    "theClient": "le client",
+    "addTask": "Ajouter une tâche",
+    "task": "Tâche",
+    "goal": "Objectif",
+    "noParticularGoal": "Aucun objectif en particulier",
+    "dueDate": "Date d'échéance",
+    "adding": "Ajout…"
   }
 }

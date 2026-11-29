@@ -11,7 +11,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Bloqueado: {{blockedReason}}",
       "due": "Vence em {{dueDate}}",
-      "milestones": "Marcos"
+      "milestones": "Marcos",
+      "start": "Começar",
+      "markDone": "Marcar como concluída"
     },
     "developmentMyPrismReadingSection": {
       "notScored": "sem pontuação",
