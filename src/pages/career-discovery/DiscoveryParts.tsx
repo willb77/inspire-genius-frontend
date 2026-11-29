@@ -52,12 +52,23 @@ export function PayRange({ range }: { range: WageRange | null }) {
   if (!range) {
     return <p className="text-sm text-muted-foreground">{t("payNoData", "No pay data on file for this area yet.")}</p>
   }
+  // F1: a roll-up names the occupation behind each end, so "up to $351,600" is not read as the family's typical top.
+  const lowTitle = range.lowOccupation?.title?.trim() || null
+  const highTitle = range.highOccupation?.title?.trim() || null
   return (
     <div className="text-sm">
       <p>
-        <span className="text-muted-foreground">{t("payEntry", "Entry")}</span> {money(range.low)} ·{" "}
+        <span className="text-muted-foreground">
+          {lowTitle ? t("payEntryFrom", "Entry from") : t("payEntry", "Entry")}
+        </span>{" "}
+        {money(range.low)}
+        {lowTitle ? <> ({lowTitle})</> : null} ·{" "}
         <span className="text-muted-foreground">{t("payMedian", "Median")}</span> {money(range.median)} ·{" "}
-        <span className="text-muted-foreground">{t("payExperienced", "Experienced")}</span> {money(range.high)}
+        <span className="text-muted-foreground">
+          {highTitle ? t("payExperiencedUpTo", "Experienced up to") : t("payExperienced", "Experienced")}
+        </span>{" "}
+        {money(range.high)}
+        {highTitle ? <> ({highTitle})</> : null}
       </p>
       <p className="text-xs text-muted-foreground">
         {range.source}, {range.asOf}
