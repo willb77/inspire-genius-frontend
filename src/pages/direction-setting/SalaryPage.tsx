@@ -95,6 +95,9 @@ export type SalaryRange = {
   currency?: string
   /** Where the range applies. A national figure and a city figure differ a lot. */
   region?: string
+  /** Which occupation sets each end of a family roll-up. Absent on a single occupation. */
+  lowOccupation?: { soc: string; title: string } | null
+  highOccupation?: { soc: string; title: string } | null
 }
 
 export type RoleSalary = {
@@ -187,6 +190,10 @@ export function SalaryRangeCard({ role, range }: RoleSalary) {
   const currency = range.currency ?? "USD"
   const unsourced = !range.source.trim() || !range.asOf.trim()
   const incoherent = !(range.low <= range.median && range.median <= range.high)
+  // A roll-up's ends are set by one occupation each; say which, so the top is
+  // not read as what the whole area typically pays.
+  const lowTitle = range.lowOccupation?.title?.trim() || null
+  const highTitle = range.highOccupation?.title?.trim() || null
 
   if (unsourced || incoherent) {
     return (
@@ -250,6 +257,16 @@ export function SalaryRangeCard({ role, range }: RoleSalary) {
             <span>{t("salary.upperEnd", "Upper end")}</span>
           </div>
         </div>
+
+        {lowTitle && highTitle && (
+          <p className="text-xs text-muted-foreground">
+            {t("salary.rangeSetBy", {
+              defaultValue: "Lower end set by {{low}}; upper end set by {{high}}.",
+              low: lowTitle,
+              high: highTitle,
+            })}
+          </p>
+        )}
 
         {/* Never optional, never in a tooltip. If it's on the page, it's sourced. */}
         <p className="text-xs text-muted-foreground">
@@ -323,7 +340,14 @@ export function OutlookLine({ outlook }: { outlook: MarketOutlook }) {
  * not a reason to print a plausible number, and it is not a reason to drop the
  * occupation off the list either.
  */
-export function OccupationRow({ occupation }: { occupation: MarketOccupation }) {
+export function OccupationRow({
+  occupation,
+  alsoIn = [],
+}: {
+  occupation: MarketOccupation
+  /** The other career areas this same occupation is listed under. */
+  alsoIn?: string[]
+}) {
   const { t } = useTranslation("directionPages")
   return (
     <li className="rounded-lg border border-border p-3">
@@ -331,6 +355,14 @@ export function OccupationRow({ occupation }: { occupation: MarketOccupation }) 
         <span className="font-medium">{occupation.title}</span>
         <span className="text-xs text-muted-foreground">{occupation.code}</span>
       </div>
+      {alsoIn.length > 0 && (
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {t("salary.alsoListedUnder", {
+            defaultValue: "Also listed under {{areas}}",
+            areas: alsoIn.join(", "),
+          })}
+        </p>
+      )}
 
       {occupation.salary ? (
         <p className="mt-1 text-sm">
@@ -374,7 +406,14 @@ export function OccupationRow({ occupation }: { occupation: MarketOccupation }) 
  * occupations under it disagree about either, the backend says `mixed: …` in
  * the `asOf` rather than quietly picking one. That string is printed as written.
  */
-export function CareerAreaCard({ area }: { area: MarketArea }) {
+export function CareerAreaCard({
+  area,
+  areasByOccupation,
+}: {
+  area: MarketArea
+  /** Occupation code -> every career area listing it. Drives the "also listed under" marker. */
+  areasByOccupation?: Map<string, string[]>
+}) {
   const { t } = useTranslation("directionPages")
   return (
     <section className="space-y-3" aria-label={area.family}>
@@ -414,7 +453,13 @@ export function CareerAreaCard({ area }: { area: MarketArea }) {
       {area.occupations.length > 0 && (
         <ul className="space-y-2">
           {area.occupations.map((occupation) => (
-            <OccupationRow key={occupation.code} occupation={occupation} />
+            <OccupationRow
+              key={occupation.code}
+              occupation={occupation}
+              alsoIn={(areasByOccupation?.get(occupation.code) ?? []).filter(
+                (family) => family !== area.family
+              )}
+            />
           ))}
         </ul>
       )}
@@ -431,6 +476,24 @@ export default function SalaryPage() {
 
   const areas = data?.areas ?? []
   const priced = areas.filter((area) => area.range).length
+
+  // The same occupation can legitimately sit under more than one career area
+  // (the backend's family table is deliberately overlapping: teaching is both
+  // "People & Care" and "Communication & Advocacy"). Keep every listing, but
+  // count each occupation once and tell the reader where else it appears.
+  const areasByOccupation = new Map<string, string[]>()
+  for (const area of areas) {
+    for (const occ of area.occupations) {
+      areasByOccupation.set(occ.code, [
+        ...(areasByOccupation.get(occ.code) ?? []),
+        area.family,
+      ])
+    }
+  }
+  const distinctOccupations = areasByOccupation.size
+  const sharedOccupations = [...areasByOccupation.values()].some(
+    (families) => families.length > 1
+  )
 
   // Stage 4 is "what does that pay?", so the outcome is a PRICED area. Areas
   // can come back with `range: null` when there is genuinely no wage data —
@@ -514,13 +577,33 @@ export default function SalaryPage() {
                 asOf: formatAsOf(data.asOf, t),
               })}{" "}
               {t("salary.pricedOfAreas", {
-                defaultValue: "{{priced}} of {{total}} areas have wage data on file.",
+                defaultValue:
+                  "{{priced}} of {{total}} career areas have wage data on file. Occupations listed: {{occupations}}.",
                 priced,
                 total: areas.length,
+                occupations: distinctOccupations,
               })}
+              {sharedOccupations && (
+                <>
+                  {" "}
+                  {t(
+                    "salary.sharedOccupationsNote",
+                    "Some occupations fit more than one career area, so they are listed under each and marked."
+                  )}
+                </>
+              )}
             </p>
+            {/* When there is no profile the backend's note is the Stage 3
+                "add your PRISM and your areas will appear" line, which reads as
+                a contradiction above a populated list. The unranked card below
+                already carries that message, so say the standing caveat instead. */}
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              {data.note}
+              {data.ranked
+                ? data.note
+                : t(
+                    "salary.unrankedDisclaimer",
+                    "Wage figures are reference ranges — entry, median and experienced — not offers, and not a prediction of what any individual will be paid. Every range carries the source and the year it describes."
+                  )}
             </p>
           </div>
 
@@ -545,7 +628,11 @@ export default function SalaryPage() {
           )}
 
           {areas.map((area) => (
-            <CareerAreaCard key={area.family} area={area} />
+            <CareerAreaCard
+              key={area.family}
+              area={area}
+              areasByOccupation={areasByOccupation}
+            />
           ))}
         </section>
       )}

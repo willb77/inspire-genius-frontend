@@ -335,6 +335,9 @@ export type MarketWageRange = {
   source: string
   /** `YYYY-MM`, or `mixed: …` when a family roll-up spans vintages. */
   asOf: string
+  /** Which occupation sets each end of a family roll-up. Absent on a single occupation. */
+  lowOccupation?: { soc: string; title: string } | null
+  highOccupation?: { soc: string; title: string } | null
 }
 
 /**

@@ -1370,3 +1370,103 @@ describe("SalaryRangeCard — the point-estimate guard", () => {
     expect(screen.getByText("£42,000")).toBeInTheDocument()
   })
 })
+
+/* ── WALK-6: header count, shared occupations, unranked note ────────────────── */
+describe("SalaryPage — contradictions on the page (WALK-6)", () => {
+  const occ = (code: string, title: string) => ({
+    code,
+    title,
+    source: OEWS,
+    asOf: "2024-05",
+    salary: null,
+    outlook: null,
+  })
+  const area = (family: string, occupations: MarketArea["occupations"]): MarketArea => ({
+    ...AREA_PRICED,
+    family,
+    occupations,
+  })
+  const shared = [
+    area("Research & Analysis", [occ("15-2041", "Statistician"), occ("1-1", "Only here")]),
+    area("Data & Quantitative", [occ("15-2041", "Statistician"), occ("2-2", "Also only here")]),
+  ]
+
+  const renderIt = (data: MarketSalaries) => {
+    mockGetMarketSalaries.mockResolvedValue(ok(data))
+    return render(
+      <Providers>
+        <SalaryPage />
+      </Providers>
+    )
+  }
+
+  test("the header counts career areas and, separately, distinct occupations", async () => {
+    renderIt(salaries({ areas: shared }))
+    expect(
+      await screen.findByText(
+        /2 of 2 career areas have wage data on file\. Occupations listed: 3\./
+      )
+    ).toBeInTheDocument()
+  })
+
+  test("a shared occupation keeps both listings and names the other area", async () => {
+    renderIt(salaries({ areas: shared }))
+    expect(await screen.findAllByText("Statistician")).toHaveLength(2)
+    expect(screen.getByText("Also listed under Data & Quantitative")).toBeInTheDocument()
+    expect(screen.getByText("Also listed under Research & Analysis")).toBeInTheDocument()
+    expect(screen.getAllByText(/Also listed under/)).toHaveLength(2)
+    expect(screen.getByText(/fit more than one career area/i)).toBeInTheDocument()
+  })
+
+  test("no 'also listed' marker or shared-note when nothing repeats", async () => {
+    renderIt(salaries({ areas: [shared[0]] }))
+    await screen.findByText("Only here")
+    expect(screen.queryByText(/Also listed under/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/fit more than one career area/i)).not.toBeInTheDocument()
+  })
+
+  test("an unranked list does not say 'your career areas will appear here'", async () => {
+    renderIt(
+      salaries({
+        areas: shared,
+        ranked: false,
+        note: "Add or complete your PRISM assessment and your career areas will appear here.",
+      })
+    )
+    await screen.findByText("Every career area")
+    expect(screen.queryByText(/career areas will appear here/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/aren't ranked for you yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/not offers/i)).toBeInTheDocument()
+  })
+
+  test("a ranked read still prints the backend's own note", async () => {
+    renderIt(salaries({ areas: shared, note: "Backend note stays." }))
+    expect(await screen.findByText("Backend note stays.")).toBeInTheDocument()
+  })
+
+  test("the roll-up names the occupations behind each end", async () => {
+    renderIt(
+      salaries({
+        areas: [
+          {
+            ...AREA_PRICED,
+            range: {
+              ...(AREA_PRICED.range as NonNullable<MarketArea["range"]>),
+              lowOccupation: { soc: "1", title: "Paralegals" },
+              highOccupation: { soc: "2", title: "Lawyers" },
+            },
+          },
+        ],
+      })
+    )
+    expect(
+      await screen.findByText("Lower end set by Paralegals; upper end set by Lawyers.")
+    ).toBeInTheDocument()
+  })
+
+  test("no ends line when the server names none", async () => {
+    renderIt(salaries())
+    await screen.findByText(/static-reference/)
+    expect(screen.queryByText(/Lower end set by/)).not.toBeInTheDocument()
+  })
+})
