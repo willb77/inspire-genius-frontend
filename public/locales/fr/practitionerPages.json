@@ -306,7 +306,14 @@
     "statusActive": "Actif",
     "statusNew": "Nouveau",
     "sessions": "Séances",
-    "sessionsBadge": "{{sessions}} séances"
+    "sessionsBadge": "{{sessions}} séances",
+    "bookedBadge": "{{count}} réservées",
+    "untitledSession": "Séance",
+    "noBookings": "Aucune séance réservée avec ce client pour le moment.",
+    "sessionsLoadFailed": "Les réservations n’ont pas pu être chargées pour le moment. Il s’agit d’une défaillance, pas d’une liste vide : réessayez dans un instant.",
+    "goalsLoadFailed": "Les objectifs n’ont pas pu être chargés pour le moment. Il s’agit d’une défaillance, pas d’une liste vide : réessayez dans un instant.",
+    "goalsNotOnPage": "Les objectifs ne sont pas affichés sur cette page.",
+    "goalsSeeOutcomes": "Le récapitulatif complet se trouve dans la carte Résultats de cette page."
   },
   "clientPrismImport": {
     "open": "Importer un rapport PRISM (CSV)",
@@ -326,6 +333,40 @@
     "loadFailed": "Impossible de charger PRISM pour le moment. Il s’agit d’une défaillance, et non d’un profil vide ; veuillez réessayer dans quelques instants."
   },
   "retry": "Réessayer",
+  "outcomes": {
+    "title": "Résultats",
+    "practiceTitle": "Résultats du cabinet",
+    "failed": "Les résultats n’ont pas pu être chargés pour le moment. Il s’agit d’une défaillance, pas d’un rapport vide : réessayez dans un instant.",
+    "noClients": "Vous n’avez pas encore de clients avec un lien actif.",
+    "truncated": "Affichage des {{shown}} premiers clients sur {{total}}.",
+    "recordNote": "InspiresGenius n’enregistre pas si un objectif a été atteint ni si une séance réservée a eu lieu.",
+    "notConnectedNote": "Ce client n’a pas encore connecté de compte ; seules vos réservations peuvent être affichées.",
+    "notShared": "Non partagé par ce client",
+    "notConnected": "Pas encore connecté",
+    "unavailable": "Impossible à charger",
+    "prismDone": "Terminé le {{date}}",
+    "goalsSet": "{{set}} définis ({{confirmed}} confirmés) · vous en avez revu {{reviewed}}",
+    "milestonesDone": "{{done}} sur {{total}} terminés",
+    "learningDone": "{{done}} sur {{total}} achevés",
+    "sessionsBooked": "{{past}} réservées dont la date est passée · {{upcoming}} à venir",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Objectifs",
+      "milestones": "Jalons",
+      "learning": "Éléments d’apprentissage",
+      "sessions": "Séances",
+      "notes": "Vos notes"
+    },
+    "none": {
+      "prism": "Pas encore de PRISM enregistré",
+      "goals": "Pas encore d’objectifs définis",
+      "milestones": "Pas encore de jalons",
+      "learning": "Pas encore de plan d’apprentissage",
+      "sessions": "Pas encore de réservations",
+      "notes": "Pas encore de notes"
+    }
+  },
   "inviteDialog": {
     "copied": "Lien d’invitation copié",
     "copyFailed": "Impossible de copier le lien : il est sélectionné, copiez-le manuellement.",
@@ -349,7 +390,8 @@
     "colCreditsUsed": "Crédits utilisés",
     "colLastActive": "Dernière activité",
     "title": "Rapports",
-    "subtitle": "Clients suivis et utilisation par client."
+    "subtitle": "Clients suivis et utilisation par client.",
+    "colBooked": "Réservées"
   },
   "studioRoster": {
     "notConnected": "Pas encore connecté",

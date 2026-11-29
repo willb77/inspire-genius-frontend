@@ -99,6 +99,40 @@
     "loadFailed": "No se pudieron cargar tus invitaciones."
   },
   "retry": "Reintentar",
+  "outcomes": {
+    "title": "Resultados",
+    "practiceTitle": "Resultados de la práctica",
+    "failed": "No se pudieron cargar los resultados ahora mismo. Es un fallo, no un informe vacío: inténtalo de nuevo en breve.",
+    "noClients": "Aún no tienes clientes con un vínculo activo.",
+    "truncated": "Mostrando los primeros {{shown}} de {{total}} clientes.",
+    "recordNote": "InspiresGenius no registra si se alcanzó un objetivo ni si una sesión reservada llegó a celebrarse.",
+    "notConnectedNote": "Este cliente aún no ha conectado una cuenta, por lo que solo se pueden mostrar tus reservas.",
+    "notShared": "No compartido por este cliente",
+    "notConnected": "Aún no conectado",
+    "unavailable": "No se pudo cargar",
+    "prismDone": "Completado el {{date}}",
+    "goalsSet": "{{set}} definidos ({{confirmed}} confirmados) · has revisado {{reviewed}}",
+    "milestonesDone": "{{done}} de {{total}} hechos",
+    "learningDone": "{{done}} de {{total}} completados",
+    "sessionsBooked": "{{past}} reservadas con fecha pasada · {{upcoming}} próximas",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Objetivos",
+      "milestones": "Hitos",
+      "learning": "Elementos de aprendizaje",
+      "sessions": "Sesiones",
+      "notes": "Tus notas"
+    },
+    "none": {
+      "prism": "Aún no hay PRISM registrado",
+      "goals": "Aún no hay objetivos definidos",
+      "milestones": "Aún no hay hitos",
+      "learning": "Aún no hay plan de aprendizaje",
+      "sessions": "Aún no hay reservas",
+      "notes": "Aún no hay notas"
+    }
+  },
   "inviteDialog": {
     "copied": "Enlace de invitación copiado",
     "copyFailed": "No se pudo copiar el enlace: está seleccionado; cópialo manualmente.",
@@ -122,7 +156,8 @@
     "colCreditsUsed": "Créditos usados",
     "colLastActive": "Última actividad",
     "title": "Informes",
-    "subtitle": "Clientes bajo gestión y uso por cliente."
+    "subtitle": "Clientes bajo gestión y uso por cliente.",
+    "colBooked": "Reservadas"
   },
   "clientProfile": {
     "backToClients": "Volver a Mis clientes",
@@ -151,7 +186,14 @@
     "uploadDescription": "Importa una exportación de puntuaciones PRISM para {{name}}. Las puntuaciones analizadas se asocian a este cliente.",
     "csvFile": "Archivo CSV de PRISM",
     "cancel": "Cancelar",
-    "upload": "Subir"
+    "upload": "Subir",
+    "bookedBadge": "{{count}} reservadas",
+    "untitledSession": "Sesión",
+    "noBookings": "Aún no hay sesiones reservadas con este cliente.",
+    "sessionsLoadFailed": "No se pudieron cargar las reservas ahora mismo. Es un fallo, no una lista vacía: inténtalo de nuevo en breve.",
+    "goalsLoadFailed": "No se pudieron cargar los objetivos ahora mismo. Es un fallo, no una lista vacía: inténtalo de nuevo en breve.",
+    "goalsNotOnPage": "Los objetivos no se muestran en esta página.",
+    "goalsSeeOutcomes": "El resumen completo está en la tarjeta de Resultados de esta página."
   },
   "clientPrismImport": {
     "open": "Importar informe PRISM (CSV)",

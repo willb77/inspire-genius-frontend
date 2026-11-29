@@ -178,7 +178,14 @@
     "uploadPrism": "Enviar .csv do PRISM",
     "resources": "Recursos",
     "followUpsTopics": "Acompanhamentos e tópicos",
-    "followUps": "Acompanhamentos"
+    "followUps": "Acompanhamentos",
+    "bookedBadge": "{{count}} agendadas",
+    "untitledSession": "Sessão",
+    "noBookings": "Ainda não há sessões agendadas com este cliente.",
+    "sessionsLoadFailed": "Não foi possível carregar os agendamentos agora. É uma falha, não uma lista vazia: tente novamente em breve.",
+    "goalsLoadFailed": "Não foi possível carregar as metas agora. É uma falha, não uma lista vazia: tente novamente em breve.",
+    "goalsNotOnPage": "As metas não são exibidas nesta página.",
+    "goalsSeeOutcomes": "O resumo completo está no cartão Resultados desta página."
   },
   "clientPrismImport": {
     "open": "Importar relatório PRISM (CSV)",
@@ -326,6 +333,40 @@
     "comingSoon": "Em breve"
   },
   "retry": "Tentar novamente",
+  "outcomes": {
+    "title": "Resultados",
+    "practiceTitle": "Resultados da prática",
+    "failed": "Não foi possível carregar os resultados agora. É uma falha, não um relatório vazio: tente novamente em breve.",
+    "noClients": "Você ainda não tem clientes com vínculo ativo.",
+    "truncated": "Mostrando os primeiros {{shown}} de {{total}} clientes.",
+    "recordNote": "O InspiresGenius não registra se uma meta foi atingida nem se uma sessão agendada chegou a ocorrer.",
+    "notConnectedNote": "Este cliente ainda não conectou uma conta, então só é possível mostrar os seus agendamentos.",
+    "notShared": "Não compartilhado por este cliente",
+    "notConnected": "Ainda não conectado",
+    "unavailable": "Não foi possível carregar",
+    "prismDone": "Concluído em {{date}}",
+    "goalsSet": "{{set}} definidas ({{confirmed}} confirmadas) · você revisou {{reviewed}}",
+    "milestonesDone": "{{done}} de {{total}} concluídos",
+    "learningDone": "{{done}} de {{total}} completos",
+    "sessionsBooked": "{{past}} agendadas com data passada · {{upcoming}} próximas",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Metas",
+      "milestones": "Marcos",
+      "learning": "Itens de aprendizagem",
+      "sessions": "Sessões",
+      "notes": "Suas notas"
+    },
+    "none": {
+      "prism": "Ainda não há PRISM registrado",
+      "goals": "Ainda não há metas definidas",
+      "milestones": "Ainda não há marcos",
+      "learning": "Ainda não há plano de aprendizagem",
+      "sessions": "Ainda não há agendamentos",
+      "notes": "Ainda não há notas"
+    }
+  },
   "inviteDialog": {
     "copied": "Link de convite copiado",
     "copyFailed": "Não foi possível copiar o link — ele está selecionado; copie manualmente.",
@@ -349,7 +390,8 @@
     "colCreditsUsed": "Créditos usados",
     "colLastActive": "Última atividade",
     "title": "Relatórios",
-    "subtitle": "Clientes sob gestão e uso por cliente."
+    "subtitle": "Clientes sob gestão e uso por cliente.",
+    "colBooked": "Agendadas"
   },
   "studioRoster": {
     "notConnected": "Ainda não ligado",
