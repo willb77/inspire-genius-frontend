@@ -48,12 +48,18 @@ export type DiscoveryCareers = {
   note?: string | null
 }
 
+/** The occupation that sets one end of a family roll-up. Absent on a single occupation. */
+export type WageEnd = { soc: string; title: string }
+
 export type WageRange = {
   low: number
   median: number
   high: number
   source: string
   asOf: string
+  /** F1: which occupation sets the entry / experienced end of a roll-up; optional. */
+  lowOccupation?: WageEnd | null
+  highOccupation?: WageEnd | null
 }
 
 export type PayArea = {
