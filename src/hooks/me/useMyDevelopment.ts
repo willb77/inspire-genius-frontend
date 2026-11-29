@@ -31,6 +31,8 @@ import {
   getMyLearningItems,
   getMyMilestones,
   updateMyLearningItem,
+  updateMyMilestoneStatus,
+  type MyMilestoneStatus,
   type CreateGapInput,
   type CreateLearningItemInput,
   type UpdateLearningItemInput,
@@ -80,8 +82,7 @@ export function useMyLearningItems() {
   })
 }
 
-/** GET /me/milestones — the person's own roadmap. Read-only: there is no
- *  self-scoped write for milestones, so this surface offers none. */
+/** GET /me/milestones — the person's own roadmap. */
 export function useMyMilestones() {
   return useQuery<Milestone[], AxiosError>({
     queryKey: myDevelopmentKeys.milestones(),
@@ -109,6 +110,26 @@ export function useMyFullPrism() {
       return r.data?.data ?? null
     },
     staleTime: 60_000,
+  })
+}
+
+/**
+ * PATCH /me/milestones/{id} (G-1) — "I started it" / "I did it". Status only.
+ *
+ * No `meta.surfaceError`: the section awaits this and renders the failure
+ * itself with `role="alert"`, and the global toast net would say it twice.
+ * The success path refetches the list, so the row shows what the SERVER holds.
+ */
+export function useUpdateMyMilestoneStatus() {
+  const qc = useQueryClient()
+  return useMutation<Milestone, AxiosError, { milestoneId: string; status: MyMilestoneStatus }>({
+    mutationFn: async ({ milestoneId, status }) => {
+      const r = await updateMyMilestoneStatus(milestoneId, status)
+      const data = r.data?.data
+      if (!data) throw new Error("That task was not updated.")
+      return data
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: myDevelopmentKeys.milestones() }),
   })
 }
 

@@ -366,7 +366,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Bloccato: {{blockedReason}}",
       "due": "Scadenza {{dueDate}}",
-      "milestones": "Traguardi"
+      "milestones": "Traguardi",
+      "start": "Inizia",
+      "markDone": "Segna come fatta"
     },
     "userCoachCard": {
       "help": "Aiuto",

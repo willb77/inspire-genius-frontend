@@ -11,7 +11,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Blokováno: {{blockedReason}}",
       "due": "Termín: {{dueDate}}",
-      "milestones": "Milníky"
+      "milestones": "Milníky",
+      "start": "Začít",
+      "markDone": "Označit jako hotové"
     },
     "developmentMyPrismReadingSection": {
       "notScored": "nehodnoceno",

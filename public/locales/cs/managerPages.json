@@ -792,5 +792,15 @@
     "groupGapsLearning": "Rozdíly a učení",
     "groupCareers": "Kariérní možnosti",
     "groupConversations": "Rozhovory"
+  },
+  "addTaskForm": {
+    "taskAdded": "Úkol přidán pro: {{who}}.",
+    "theClient": "klienta",
+    "addTask": "Přidat úkol",
+    "task": "Úkol",
+    "goal": "Cíl",
+    "noParticularGoal": "Bez konkrétního cíle",
+    "dueDate": "Termín",
+    "adding": "Přidávání…"
   }
 }

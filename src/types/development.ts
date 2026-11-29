@@ -306,7 +306,8 @@ export type MilestoneStatus = "planned" | "in_progress" | "done" | "blocked"
 
 export type Milestone = {
   milestoneId: string
-  goalId: string
+  /** Null for a between-session task set with no goal (G-1). */
+  goalId?: string | null
   title: string
   horizon: MilestoneHorizon
   dueDate?: string
