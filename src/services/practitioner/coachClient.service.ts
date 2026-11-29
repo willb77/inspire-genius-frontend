@@ -122,6 +122,7 @@ function toDetail(c: BeClient): ClientDetail {
 function toScheduleEntry(s: BeSession): ScheduleEntry {
   return {
     id: s.session_id,
+    clientId: s.client_id,
     clientName: s.client_id,
     startsAt: s.starts_at,
     durationMin: s.duration_min,
@@ -428,6 +429,7 @@ export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkSchedu
   const byId = new Map(ROSTER.map((c) => [c.id, c.name]))
   const entries: ScheduleEntry[] = input.clientIds.map((id, i) => ({
     id: `sch-new-${id}-${i}`,
+    clientId: id,
     clientName: byId.get(id) ?? id,
     startsAt: new Date(start + i * step).toISOString(),
     durationMin: input.durationMin,

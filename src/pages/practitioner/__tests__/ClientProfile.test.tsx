@@ -33,6 +33,22 @@ jest.mock("@/components/practitioner/ClientAssessmentImport", () => ({
   ),
 }))
 
+// G-2 / G2-F1: the three cards fetch for themselves and are covered in
+// components/practitioner/__tests__/outcomes.test.tsx. Here they are stubs, so
+// this file pins WHICH ones the page mounts, and for which client.
+jest.mock("@/components/practitioner/ClientOutcomesCard", () => ({
+  __esModule: true,
+  default: ({ clientId }: { clientId: string }) => <div data-testid="outcomes-card">{clientId}</div>,
+}))
+jest.mock("@/components/practitioner/ClientSessionsCard", () => ({
+  __esModule: true,
+  default: ({ clientId }: { clientId: string }) => <div data-testid="sessions-card">{clientId}</div>,
+}))
+jest.mock("@/components/practitioner/ClientGoalsCard", () => ({
+  __esModule: true,
+  default: ({ clientId }: { clientId: string }) => <div data-testid="goals-card">{clientId}</div>,
+}))
+
 const DETAIL = {
   id: "cl-1",
   name: "Marcus Chen",
@@ -77,6 +93,7 @@ function renderPage() {
 describe("PractitionerClientProfile", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockImportAvailable = false
     mockUseCoachClient.mockReturnValue({ data: DETAIL, isLoading: false })
     // Stub mode: the reader resolves null and the fixture scores render.
     mockUseClientPrism.mockReturnValue({ data: null, isLoading: false, isError: false })
@@ -156,6 +173,31 @@ describe("PractitionerClientProfile", () => {
     expect(importButton()).not.toBeInTheDocument()
     // and the old typed-target upload is gone
     expect(screen.queryByRole("button", { name: byText("Upload PRISM .csv") })).not.toBeInTheDocument()
+  })
+
+  it("G-2: mounts the Outcomes card for this client", () => {
+    renderPage()
+    expect(screen.getByTestId("outcomes-card")).toHaveTextContent("cl-1")
+  })
+
+  it("G2-F1: on a real backend the Sessions and Goals cards read real data, not the empty mapper fields", () => {
+    mockImportAvailable = true
+    mockUseCoachClient.mockReturnValue({
+      data: { ...DETAIL, sessionsList: [], goals: [] },
+      isLoading: false,
+    })
+    renderPage()
+    expect(screen.getByTestId("sessions-card")).toHaveTextContent("cl-1")
+    expect(screen.getByTestId("goals-card")).toHaveTextContent("cl-1")
+    expect(screen.queryByText("No sessions logged yet.")).not.toBeInTheDocument()
+    expect(screen.queryByText("No goals defined yet.")).not.toBeInTheDocument()
+  })
+
+  it("G2-F1: in stub mode the fixture Sessions and Goals still render", () => {
+    renderPage()
+    expect(screen.queryByTestId("sessions-card")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("goals-card")).not.toBeInTheDocument()
+    expect(screen.getByText("Quarterly review")).toBeInTheDocument()
   })
 
   it("renders a not-found state when no data resolves", () => {

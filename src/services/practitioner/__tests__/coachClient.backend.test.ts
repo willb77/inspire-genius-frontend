@@ -82,7 +82,7 @@ describe("coachClient.service (backend mode)", () => {
     )
     const entries = await svc.listSchedule()
     expect(entries).toEqual([
-      { id: "s1", clientName: "u1", startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30, topic: "Kickoff" },
+      { id: "s1", clientId: "u1", clientName: "u1", startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30, topic: "Kickoff" },
     ])
   })
 

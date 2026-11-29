@@ -100,6 +100,8 @@ export type ClientDetail = ClientSummary & {
 
 export type ScheduleEntry = {
   id: string
+  /** The client's id, when the entry knows it. Filter on this, never on the name. */
+  clientId?: string
   clientName: string
   startsAt: string
   durationMin: number

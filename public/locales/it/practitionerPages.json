@@ -26,7 +26,14 @@
     "noFollowUps": "Nessun follow-up programmato.",
     "topics": "Argomenti",
     "noTopics": "Nessun argomento registrato.",
-    "pastConversations": "Conversazioni passate"
+    "pastConversations": "Conversazioni passate",
+    "bookedBadge": "{{count}} prenotate",
+    "untitledSession": "Sessione",
+    "noBookings": "Ancora nessuna sessione prenotata con questo cliente.",
+    "sessionsLoadFailed": "Impossibile caricare le prenotazioni in questo momento. È un errore, non un elenco vuoto: riprova tra poco.",
+    "goalsLoadFailed": "Impossibile caricare gli obiettivi in questo momento. È un errore, non un elenco vuoto: riprova tra poco.",
+    "goalsNotOnPage": "Gli obiettivi non sono mostrati in questa pagina.",
+    "goalsSeeOutcomes": "Il riepilogo completo è nella scheda Risultati di questa pagina."
   },
   "clientPrismImport": {
     "open": "Importa report PRISM (CSV)",
@@ -132,6 +139,40 @@
     "revoked": "Link d'invito revocato: non funziona più."
   },
   "retry": "Riprova",
+  "outcomes": {
+    "title": "Risultati",
+    "practiceTitle": "Risultati della pratica",
+    "failed": "Impossibile caricare i risultati in questo momento. È un errore, non un report vuoto: riprova tra poco.",
+    "noClients": "Non hai ancora clienti con un collegamento attivo.",
+    "truncated": "Mostrati i primi {{shown}} clienti su {{total}}.",
+    "recordNote": "InspiresGenius non registra se un obiettivo è stato raggiunto né se una sessione prenotata si è svolta.",
+    "notConnectedNote": "Questo cliente non ha ancora collegato un account, quindi si possono mostrare solo le tue prenotazioni.",
+    "notShared": "Non condiviso da questo cliente",
+    "notConnected": "Non ancora collegato",
+    "unavailable": "Impossibile caricare",
+    "prismDone": "Completato il {{date}}",
+    "goalsSet": "{{set}} definiti ({{confirmed}} confermati) · ne hai rivisti {{reviewed}}",
+    "milestonesDone": "{{done}} di {{total}} completati",
+    "learningDone": "{{done}} di {{total}} terminati",
+    "sessionsBooked": "{{past}} prenotate con data passata · {{upcoming}} in programma",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Obiettivi",
+      "milestones": "Traguardi",
+      "learning": "Elementi di apprendimento",
+      "sessions": "Sessioni",
+      "notes": "Le tue note"
+    },
+    "none": {
+      "prism": "Ancora nessun PRISM registrato",
+      "goals": "Ancora nessun obiettivo definito",
+      "milestones": "Ancora nessun traguardo",
+      "learning": "Ancora nessun piano di apprendimento",
+      "sessions": "Ancora nessuna prenotazione",
+      "notes": "Ancora nessuna nota"
+    }
+  },
   "inviteDialog": {
     "copied": "Link di invito copiato",
     "copyFailed": "Impossibile copiare il link: è selezionato, copialo a mano.",
@@ -155,7 +196,8 @@
     "colCreditsUsed": "Crediti utilizzati",
     "colLastActive": "Ultima attività",
     "title": "Report",
-    "subtitle": "Clienti in gestione e utilizzo per cliente."
+    "subtitle": "Clienti in gestione e utilizzo per cliente.",
+    "colBooked": "Prenotate"
   },
   "home": {
     "fallbackName": "ciao",

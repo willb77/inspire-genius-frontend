@@ -26,6 +26,40 @@
     "revokeFailed": "Odkaz se nepodařilo zrušit. Zkuste to prosím znovu."
   },
   "retry": "Zkusit znovu",
+  "outcomes": {
+    "title": "Výsledky",
+    "practiceTitle": "Výsledky praxe",
+    "failed": "Výsledky se teď nepodařilo načíst. Jde o chybu, nikoli o prázdný přehled – zkuste to za chvíli znovu.",
+    "noClients": "Zatím nemáte žádné klienty s aktivním propojením.",
+    "truncated": "Zobrazeno prvních {{shown}} z {{total}} klientů.",
+    "recordNote": "InspiresGenius nezaznamenává, zda byl cíl splněn, ani zda se rezervovaná schůzka konala.",
+    "notConnectedNote": "Tento klient zatím nepropojil účet, proto lze zobrazit pouze vaše rezervace.",
+    "notShared": "Klient to nesdílí",
+    "notConnected": "Zatím nepropojeno",
+    "unavailable": "Nepodařilo se načíst",
+    "prismDone": "Dokončeno {{date}}",
+    "goalsSet": "Stanoveno {{set}} (potvrzeno {{confirmed}}) · vámi zkontrolováno {{reviewed}}",
+    "milestonesDone": "{{done}} z {{total}} hotovo",
+    "learningDone": "{{done}} z {{total}} dokončeno",
+    "sessionsBooked": "{{past}} rezervovaných s uplynulým datem · {{upcoming}} nadcházejících",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Cíle",
+      "milestones": "Milníky",
+      "learning": "Studijní položky",
+      "sessions": "Schůzky",
+      "notes": "Vaše poznámky"
+    },
+    "none": {
+      "prism": "Zatím žádné PRISM",
+      "goals": "Zatím žádné cíle",
+      "milestones": "Zatím žádné milníky",
+      "learning": "Zatím žádný studijní plán",
+      "sessions": "Zatím žádné rezervace",
+      "notes": "Zatím žádné poznámky"
+    }
+  },
   "inviteDialog": {
     "copied": "Odkaz pozvánky byl zkopírován",
     "copyFailed": "Odkaz se nepodařilo zkopírovat – je označen, zkopírujte jej ručně.",
@@ -49,7 +83,8 @@
     "colCreditsUsed": "Využité kredity",
     "colLastActive": "Naposledy aktivní",
     "title": "Zprávy",
-    "subtitle": "Klienti ve správě a využití podle klientů."
+    "subtitle": "Klienti ve správě a využití podle klientů.",
+    "colBooked": "Rezervováno"
   },
   "clientProfile": {
     "backToClients": "Zpět na Moje klienty",
@@ -78,7 +113,14 @@
     "uploadDescription": "Importujte export skóre PRISM pro klienta {{name}}. Zpracovaná skóre se přiřadí k tomuto klientovi.",
     "csvFile": "Soubor CSV PRISM",
     "cancel": "Zrušit",
-    "upload": "Nahrát"
+    "upload": "Nahrát",
+    "bookedBadge": "{{count}} rezervováno",
+    "untitledSession": "Schůzka",
+    "noBookings": "S tímto klientem zatím není rezervována žádná schůzka.",
+    "sessionsLoadFailed": "Rezervace se teď nepodařilo načíst. Jde o chybu, nikoli o prázdný seznam – zkuste to za chvíli znovu.",
+    "goalsLoadFailed": "Cíle se teď nepodařilo načíst. Jde o chybu, nikoli o prázdný seznam – zkuste to za chvíli znovu.",
+    "goalsNotOnPage": "Cíle se na této stránce nezobrazují.",
+    "goalsSeeOutcomes": "Úplný přehled je v kartě Výsledky na této stránce."
   },
   "clientPrismImport": {
     "open": "Importovat zprávu PRISM (CSV)",

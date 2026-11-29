@@ -21,6 +21,9 @@ import {
   useCoachClient,
 } from "@/hooks/practitioner/useCoachClient"
 import ClientAssessmentImport from "@/components/practitioner/ClientAssessmentImport"
+import ClientGoalsCard from "@/components/practitioner/ClientGoalsCard"
+import ClientOutcomesCard from "@/components/practitioner/ClientOutcomesCard"
+import ClientSessionsCard from "@/components/practitioner/ClientSessionsCard"
 import { withPrism } from "@/lib/withPrism"
 
 function formatDate(dateStr: string) {
@@ -100,49 +103,60 @@ export default function PractitionerClientProfile() {
           </div>
         </div>
 
-        {/* Sessions */}
-        <DataCard
-          title={t("clientProfile.sessions", { defaultValue: "Sessions" })}
-          badge={t("clientProfile.sessionsBadge", { sessions: data.sessions, defaultValue: "{{sessions}} sessions" })}
-        >
-          {data.sessionsList.length ? (
-            <ul className="divide-y divide-[#e5e7eb]">
-              {data.sessionsList.map((s) => (
-                <li key={s.id} className="flex items-center justify-between py-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <Calendar className="h-4 w-4 text-[#9ca3af]" />
-                    <div>
-                      <div className="text-sm font-medium text-[#111827]">{s.topic}</div>
-                      <div className="text-xs text-[#6b7280]">{formatDate(s.date)}</div>
+        {/* Sessions (G2-F1: on a real backend, the practitioner's bookings for THIS client) */}
+        {clientImportAvailable ? (
+          <ClientSessionsCard clientId={data.id} />
+        ) : (
+          <DataCard
+            title={t("clientProfile.sessions", { defaultValue: "Sessions" })}
+            badge={t("clientProfile.sessionsBadge", { sessions: data.sessions, defaultValue: "{{sessions}} sessions" })}
+          >
+            {data.sessionsList.length ? (
+              <ul className="divide-y divide-[#e5e7eb]">
+                {data.sessionsList.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <Calendar className="h-4 w-4 text-[#9ca3af]" />
+                      <div>
+                        <div className="text-sm font-medium text-[#111827]">{s.topic}</div>
+                        <div className="text-xs text-[#6b7280]">{formatDate(s.date)}</div>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-xs tabular-nums text-[#6b7280]">{t("clientProfile.minutes", { min: s.durationMin, defaultValue: "{{min}} min" })}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-[#6b7280]">{t("clientProfile.noSessions", { defaultValue: "No sessions logged yet." })}</p>
-          )}
-        </DataCard>
+                    <span className="text-xs tabular-nums text-[#6b7280]">{t("clientProfile.minutes", { min: s.durationMin, defaultValue: "{{min}} min" })}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[#6b7280]">{t("clientProfile.noSessions", { defaultValue: "No sessions logged yet." })}</p>
+            )}
+          </DataCard>
+        )}
 
-        {/* Goals */}
-        <DataCard title={t("clientProfile.goals", { defaultValue: "Top Goals & Objectives" })} badge={data.goals.length}>
-          {data.goals.length ? (
-            <ul className="space-y-3">
-              {data.goals.map((g) => (
-                <li key={g.id} className="flex gap-2.5">
-                  <Target className="mt-0.5 h-4 w-4 shrink-0 text-[#3B5BFF]" />
-                  <div>
-                    <div className="text-sm font-medium text-[#111827]">{g.title}</div>
-                    <div className="text-xs text-[#6b7280]">{g.objective}</div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-[#6b7280]">{t("clientProfile.noGoals", { defaultValue: "No goals defined yet." })}</p>
-          )}
-        </DataCard>
+        {/* Goals (G2-F1: on a real backend, what the Outcomes read says, never a false empty) */}
+        {clientImportAvailable ? (
+          <ClientGoalsCard clientId={data.id} />
+        ) : (
+          <DataCard title={t("clientProfile.goals", { defaultValue: "Top Goals & Objectives" })} badge={data.goals.length}>
+            {data.goals.length ? (
+              <ul className="space-y-3">
+                {data.goals.map((g) => (
+                  <li key={g.id} className="flex gap-2.5">
+                    <Target className="mt-0.5 h-4 w-4 shrink-0 text-[#3B5BFF]" />
+                    <div>
+                      <div className="text-sm font-medium text-[#111827]">{g.title}</div>
+                      <div className="text-xs text-[#6b7280]">{g.objective}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[#6b7280]">{t("clientProfile.noGoals", { defaultValue: "No goals defined yet." })}</p>
+            )}
+          </DataCard>
+        )}
+
+        {/* Outcomes (G-2): renders nothing unless the report is on for this practitioner */}
+        <ClientOutcomesCard clientId={data.id} />
 
         {/* PRISM */}
         <DataCard

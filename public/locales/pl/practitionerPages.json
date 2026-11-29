@@ -99,6 +99,40 @@
     "loadFailed": "Nie udało się teraz wczytać profilu PRISM. To błąd, a nie pusty profil — spróbuj ponownie za chwilę."
   },
   "retry": "Spróbuj ponownie",
+  "outcomes": {
+    "title": "Wyniki",
+    "practiceTitle": "Wyniki praktyki",
+    "failed": "Nie udało się teraz wczytać wyników. To błąd, a nie pusty raport — spróbuj ponownie za chwilę.",
+    "noClients": "Nie masz jeszcze klientów z aktywnym powiązaniem.",
+    "truncated": "Wyświetlono pierwszych {{shown}} z {{total}} klientów.",
+    "recordNote": "InspiresGenius nie rejestruje, czy cel został osiągnięty ani czy zarezerwowana sesja się odbyła.",
+    "notConnectedNote": "Ten klient nie połączył jeszcze konta, więc można pokazać tylko Twoje rezerwacje.",
+    "notShared": "Klient tego nie udostępnił",
+    "notConnected": "Jeszcze niepołączony",
+    "unavailable": "Nie udało się wczytać",
+    "prismDone": "Ukończono {{date}}",
+    "goalsSet": "Ustalono {{set}} (potwierdzono {{confirmed}}) · przejrzano przez Ciebie: {{reviewed}}",
+    "milestonesDone": "{{done}} z {{total}} zrobionych",
+    "learningDone": "{{done}} z {{total}} ukończonych",
+    "sessionsBooked": "{{past}} zarezerwowanych z datą w przeszłości · {{upcoming}} nadchodzących",
+    "notesCount": "{{count}}",
+    "label": {
+      "prism": "PRISM",
+      "goals": "Cele",
+      "milestones": "Kamienie milowe",
+      "learning": "Elementy nauki",
+      "sessions": "Sesje",
+      "notes": "Twoje notatki"
+    },
+    "none": {
+      "prism": "Brak jeszcze PRISM",
+      "goals": "Brak jeszcze celów",
+      "milestones": "Brak jeszcze kamieni milowych",
+      "learning": "Brak jeszcze planu nauki",
+      "sessions": "Brak jeszcze rezerwacji",
+      "notes": "Brak jeszcze notatek"
+    }
+  },
   "inviteDialog": {
     "copied": "Skopiowano link z zaproszeniem",
     "copyFailed": "Nie udało się skopiować linku — jest zaznaczony, skopiuj go ręcznie.",
@@ -122,7 +156,8 @@
     "colCreditsUsed": "Wykorzystane kredyty",
     "colLastActive": "Ostatnia aktywność",
     "title": "Raporty",
-    "subtitle": "Klienci pod opieką i wykorzystanie w podziale na klientów."
+    "subtitle": "Klienci pod opieką i wykorzystanie w podziale na klientów.",
+    "colBooked": "Zarezerwowane"
   },
   "clients": {
     "addDescription": "Dodaj pojedynczego klienta do swojej listy klientów coachingowych.",
@@ -341,7 +376,14 @@
     "uploadDescription": "Zaimportuj eksport wyników PRISM dla: {{name}}. Przetworzone wyniki zostaną przypisane do tego klienta.",
     "csvFile": "Plik CSV PRISM",
     "cancel": "Anuluj",
-    "upload": "Prześlij"
+    "upload": "Prześlij",
+    "bookedBadge": "{{count}} zarezerwowanych",
+    "untitledSession": "Sesja",
+    "noBookings": "Nie zarezerwowano jeszcze sesji z tym klientem.",
+    "sessionsLoadFailed": "Nie udało się teraz wczytać rezerwacji. To błąd, a nie pusta lista — spróbuj ponownie za chwilę.",
+    "goalsLoadFailed": "Nie udało się teraz wczytać celów. To błąd, a nie pusta lista — spróbuj ponownie za chwilę.",
+    "goalsNotOnPage": "Cele nie są wyświetlane na tej stronie.",
+    "goalsSeeOutcomes": "Pełne podsumowanie znajduje się w karcie Wyniki na tej stronie."
   },
   "clientPrismImport": {
     "open": "Importuj raport PRISM (CSV)",

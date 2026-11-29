@@ -2,6 +2,7 @@ import { Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import PractitionerLayout from "@/layouts/PractitionerLayout"
 import DataCard from "@/components/dashboard/DataCard"
+import PracticeOutcomesSection from "@/components/practitioner/PracticeOutcomesSection"
 import StatCard from "@/components/dashboard/StatCard"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -109,9 +110,9 @@ function ClientUseSection() {
           <TableHeader>
             <TableRow>
               <TableHead className="text-[#6b7280]">{t("analytics.colClient", { defaultValue: "Client" })}</TableHead>
-              <TableHead className="text-[#6b7280] text-right">{t("analytics.colSessions", { defaultValue: "Sessions" })}</TableHead>
-              <TableHead className="text-[#6b7280] text-right">{t("analytics.colCreditsUsed", { defaultValue: "Credits Used" })}</TableHead>
-              <TableHead className="text-[#6b7280]">{t("analytics.colLastActive", { defaultValue: "Last Active" })}</TableHead>
+              {/* G2-F2: this counts every booking, future ones included, so it is "Booked", not
+                  "Sessions". The Credits Used (always 0) and Last Active (always blank) columns are gone. */}
+              <TableHead className="text-[#6b7280] text-right">{t("analytics.colBooked", { defaultValue: "Booked" })}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -119,8 +120,6 @@ function ClientUseSection() {
               <TableRow key={row.clientName}>
                 <TableCell className="font-medium text-[#111827]">{row.clientName}</TableCell>
                 <TableCell className="text-right text-[#374151]">{nf(row.sessions)}</TableCell>
-                <TableCell className="text-right text-[#374151]">{nf(row.creditsUsed)}</TableCell>
-                <TableCell className="text-[#6b7280]">{row.lastActive}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -141,6 +140,8 @@ export default function PractitionerAnalytics() {
 
       <ClientsUnderManagementSection />
       <ClientUseSection />
+      {/* G-2: renders nothing unless the report is on for this practitioner */}
+      <PracticeOutcomesSection />
     </PractitionerLayout>
   )
 }
