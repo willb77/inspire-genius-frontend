@@ -20,6 +20,31 @@ export class DossierJobFailedError extends Error {
 }
 
 /**
+ * How long the UI waits on a compute before saying so. The compute is ~60s;
+ * growth-service itself only declares a job dead after 15 minutes, so without
+ * this bound the poll below spun for as long as the tab stayed open
+ * (WALK-4: 3+ minutes of "Generating…" with no way out). Retrying re-opens a
+ * fresh window against the same job, which is still honoured server-side.
+ */
+export const DOSSIER_MAX_WAIT_MS = 5 * 60 * 1000
+
+/** The compute was still running when the UI stopped waiting. Not a job failure. */
+export class DossierWaitTimeoutError extends DossierJobFailedError {
+  constructor() {
+    super("The dossier is taking longer than expected to generate. Try again in a moment.")
+    this.name = "DossierWaitTimeoutError"
+  }
+}
+
+/** When each member's current "computing" stretch began (module-scoped, per member). */
+const computingSince = new Map<string, number>()
+
+/** Forget the wait window, so the next compute starts a fresh one. */
+export function resetDossierWait(memberId: string): void {
+  computingSince.delete(memberId)
+}
+
+/**
  * Per-member synthesized dossier.
  *
  * The compute is async (~60s, past the API Gateway 30s cap): the backend
@@ -32,12 +57,23 @@ export function useMemberDossier(memberId: string | undefined) {
   return useQuery<MemberDossier | null>({
     queryKey: developmentKeys.dossier(memberId ?? ""),
     queryFn: async () => {
-      const r = await getMemberDossier(memberId as string)
+      const id = memberId as string
+      const r = await getMemberDossier(id)
       if (r.status === 202) {
         const body = r.data as unknown as { status?: string; message?: string } | undefined
-        if (body?.status === "error") throw new DossierJobFailedError(body.message || undefined)
+        if (body?.status === "error") {
+          resetDossierWait(id)
+          throw new DossierJobFailedError(body.message || undefined)
+        }
+        const since = computingSince.get(id) ?? Date.now()
+        computingSince.set(id, since)
+        if (Date.now() - since > DOSSIER_MAX_WAIT_MS) {
+          resetDossierWait(id)
+          throw new DossierWaitTimeoutError()
+        }
         return null // computing — keep polling
       }
+      resetDossierWait(id)
       const data = r.data?.data
       if (!data) throw new Error("Dossier not found")
       return data
@@ -73,6 +109,7 @@ export function useRefreshDossier(memberId: string | undefined) {
     onSuccess: () => {
       if (!memberId) return
       // null -> "computing" -> the query's refetchInterval polls to completion.
+      resetDossierWait(memberId)
       qc.setQueryData(developmentKeys.dossier(memberId), null)
       qc.invalidateQueries({ queryKey: developmentKeys.dossier(memberId) })
     },
