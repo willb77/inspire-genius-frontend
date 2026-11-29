@@ -18,6 +18,13 @@ jest.mock("@/hooks/practitioner/useCoachClient", () => ({
   useClientUsage: () => mockUsage(),
 }))
 
+// G-2: the roll-up fetches for itself and is covered in
+// components/practitioner/__tests__/outcomes.test.tsx; here it is a marker.
+jest.mock("@/components/practitioner/PracticeOutcomesSection", () => ({
+  __esModule: true,
+  default: () => <div data-testid="practice-outcomes" />,
+}))
+
 const q = (data: unknown, over: Record<string, unknown> = {}) => ({
   data,
   isLoading: false,
@@ -46,6 +53,23 @@ describe("PractitionerAnalytics", () => {
     expect(screen.getByText("3")).toBeInTheDocument()
     expect(screen.getByText("Client use")).toBeInTheDocument()
     expect(screen.getByText("Marcus Chen")).toBeInTheDocument()
+  })
+
+  it("G2-F2: the Client use table says Booked, and has no Credits Used or Last Active column", () => {
+    render(<PractitionerAnalytics />)
+    const headers = screen.getAllByRole("columnheader").map((h) => h.textContent)
+    expect(headers).toEqual(["Client", "Booked"])
+    expect(screen.queryByText("Sessions")).not.toBeInTheDocument()
+    expect(screen.queryByText("Credits Used")).not.toBeInTheDocument()
+    expect(screen.queryByText("Last Active")).not.toBeInTheDocument()
+    // the row still shows the client and the booking count
+    expect(screen.getByText("12")).toBeInTheDocument()
+    expect(screen.queryByText("24")).not.toBeInTheDocument()
+  })
+
+  it("G-2: mounts the practice outcomes roll-up", () => {
+    render(<PractitionerAnalytics />)
+    expect(screen.getByTestId("practice-outcomes")).toBeInTheDocument()
   })
 
   it("no longer claims a credit balance", () => {
