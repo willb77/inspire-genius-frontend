@@ -484,6 +484,7 @@
     "fr/practitionerPages/prismClients.colClient",
     "fr/practitionerPages/prismClients.colType",
     "fr/practitionerPages/schedule.durationMin",
+    "fr/practitionerPages/schedule.clientFallback",
     "fr/practitionerPages/schedule.message",
     "fr/practitionerPages/schedule.minutes",
     "fr/prismUi/behavioralMap.colDimension",

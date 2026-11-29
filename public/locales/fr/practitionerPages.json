@@ -16,6 +16,7 @@
   },
   "schedule": {
     "upcoming": "Prochaines séances",
+    "clientFallback": "Client",
     "noSessions": "Aucune séance n'est encore planifiée.",
     "durationMin": "{{min}} min",
     "created": "{{created}} séances créées, {{emailed}} invitations envoyées par e-mail",
