@@ -57,6 +57,17 @@ export default function PractitionerSchedule() {
   const clients = clientsQuery.data ?? []
   const entries = scheduleQuery.data ?? []
 
+  // The schedule API returns only client_id; the service maps it into clientName,
+  // so resolve the display name from the roster this page already loaded.
+  const clientNameById = new Map(clients.map((c) => [c.id, c.name]))
+  const entryClientLabel = (entry: (typeof entries)[number]): string => {
+    const fromRoster = entry.clientId ? clientNameById.get(entry.clientId) : undefined
+    if (fromRoster) return fromRoster
+    const own = entry.clientName?.trim()
+    if (own && own !== entry.clientId) return own
+    return t("schedule.clientFallback", { defaultValue: "Client" })
+  }
+
   const toggleClient = (id: string, checked: boolean) => {
     setSelectedIds((prev) => {
       const next = new Set(prev)
@@ -316,7 +327,7 @@ export default function PractitionerSchedule() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[#111827] truncate">
-                          {entry.clientName}
+                          {entryClientLabel(entry)}
                         </p>
                         <p className="text-xs text-[#6b7280] mt-0.5 truncate">
                           {entry.topic}

@@ -148,6 +148,7 @@
     "scheduling": "Agendando…",
     "scheduleSessions": "Agendar sessões",
     "upcoming": "Próximas sessões",
+    "clientFallback": "Cliente",
     "noSessions": "Nenhuma sessão agendada ainda.",
     "durationMin": "{{min}} min"
   },

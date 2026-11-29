@@ -294,6 +294,7 @@
     "scheduling": "Pianificazione…",
     "scheduleSessions": "Pianifica sessioni",
     "upcoming": "Prossime sessioni",
+    "clientFallback": "Cliente",
     "noSessions": "Nessuna sessione ancora pianificata.",
     "durationMin": "{{min}} min"
   },

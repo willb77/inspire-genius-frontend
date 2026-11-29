@@ -286,6 +286,7 @@
     "scheduling": "Planowanie…",
     "scheduleSessions": "Zaplanuj sesje",
     "upcoming": "Nadchodzące sesje",
+    "clientFallback": "Klient",
     "noSessions": "Nie zaplanowano jeszcze żadnych sesji.",
     "durationMin": "{{min}} min",
     "created": "Utworzono sesji: {{created}}, wysłano zaproszeń e-mail: {{emailed}}",

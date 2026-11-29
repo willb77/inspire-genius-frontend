@@ -79,3 +79,30 @@ describe("PractitionerSchedule", () => {
     expect(screen.getByText("No sessions scheduled yet.")).toBeInTheDocument()
   })
 })
+
+describe("PractitionerSchedule upcoming client label (WALK-3)", () => {
+  const ID = "d74fbef5-f6da-4355-a512-6fff5c88ff22"
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it("shows the roster name, not the raw client id the service puts in clientName", () => {
+    mockUseCoachClients.mockReturnValue(q([{ id: ID, name: "Pat Example", org: "Org" }]))
+    mockUseCoachSchedule.mockReturnValue(
+      q([{ id: "s1", clientId: ID, clientName: ID, startsAt: "2026-07-23T15:00:00", durationMin: 30, topic: "Kickoff" }]),
+    )
+    renderPage()
+    expect(screen.getAllByText("Pat Example").length).toBe(2) // roster row + upcoming entry
+    expect(screen.queryByText(ID)).not.toBeInTheDocument()
+  })
+
+  it("falls back to a neutral label, never the id, when the client is not on the roster", () => {
+    mockUseCoachClients.mockReturnValue(q([]))
+    mockUseCoachSchedule.mockReturnValue(
+      q([{ id: "s1", clientId: ID, clientName: ID, startsAt: "2026-07-23T15:00:00", durationMin: 30, topic: "Kickoff" }]),
+    )
+    renderPage()
+    expect(screen.getByText("Client")).toBeInTheDocument()
+    expect(screen.queryByText(ID)).not.toBeInTheDocument()
+  })
+})

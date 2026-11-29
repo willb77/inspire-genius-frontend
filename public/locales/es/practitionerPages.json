@@ -390,6 +390,7 @@
     "scheduling": "Programando…",
     "scheduleSessions": "Programar sesiones",
     "upcoming": "Próximas sesiones",
+    "clientFallback": "Cliente",
     "noSessions": "Aún no hay sesiones programadas.",
     "durationMin": "{{min}} min"
   },

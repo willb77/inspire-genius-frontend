@@ -178,6 +178,7 @@
     "scheduling": "Plánování…",
     "scheduleSessions": "Naplánovat sezení",
     "upcoming": "Nadcházející sezení",
+    "clientFallback": "Klient",
     "noSessions": "Zatím nejsou naplánována žádná sezení.",
     "durationMin": "{{min}} min"
   },
