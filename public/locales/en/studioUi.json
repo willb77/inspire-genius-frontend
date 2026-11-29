@@ -424,7 +424,9 @@
     "developmentMyMilestonesSection": {
       "blocked": "Blocked: {{blockedReason}}",
       "due": "Due {{dueDate}}",
-      "milestones": "Milestones"
+      "milestones": "Milestones",
+      "start": "Start",
+      "markDone": "Mark done"
     },
     "developmentMyPrismReadingSection": {
       "notScored": "not scored",

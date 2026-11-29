@@ -792,5 +792,15 @@
     "prismMatch": "Dopasowanie PRISM",
     "applied": "Data aplikacji",
     "status": "Status"
+  },
+  "addTaskForm": {
+    "taskAdded": "Dodano zadanie dla: {{who}}.",
+    "theClient": "klienta",
+    "addTask": "Dodaj zadanie",
+    "task": "Zadanie",
+    "goal": "Cel",
+    "noParticularGoal": "Bez konkretnego celu",
+    "dueDate": "Termin",
+    "adding": "Dodawanie…"
   }
 }

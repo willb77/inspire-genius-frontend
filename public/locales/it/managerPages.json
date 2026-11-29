@@ -792,5 +792,15 @@
   "studentCareerExercisePage": {
     "careerExplorationExercise": "Esercizio di esplorazione della carriera",
     "theStudentSOwnAnswers": "Le risposte dello studente, passo dopo passo. Le tue note restano accanto ad esse e non modificano mai ciò che lo studente ha scritto."
+  },
+  "addTaskForm": {
+    "taskAdded": "Attività aggiunta per {{who}}.",
+    "theClient": "il cliente",
+    "addTask": "Aggiungi attività",
+    "task": "Attività",
+    "goal": "Obiettivo",
+    "noParticularGoal": "Nessun obiettivo in particolare",
+    "dueDate": "Scadenza",
+    "adding": "Aggiunta…"
   }
 }

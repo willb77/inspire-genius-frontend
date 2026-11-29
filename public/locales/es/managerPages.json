@@ -792,5 +792,15 @@
     "trackCoachingEngagementGoalsTraining": "Sigue las métricas de participación en coaching, objetivos, formación y contratación.",
     "retry": "Reintentar",
     "score": "Puntuación"
+  },
+  "addTaskForm": {
+    "taskAdded": "Tarea añadida para {{who}}.",
+    "theClient": "el cliente",
+    "addTask": "Añadir tarea",
+    "task": "Tarea",
+    "goal": "Objetivo",
+    "noParticularGoal": "Ningún objetivo en particular",
+    "dueDate": "Fecha de vencimiento",
+    "adding": "Añadiendo…"
   }
 }

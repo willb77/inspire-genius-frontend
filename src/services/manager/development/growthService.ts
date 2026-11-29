@@ -518,7 +518,8 @@ export function getMilestones(memberId: string) {
 }
 
 export type CreateMilestoneInput = {
-  goalId: string
+  /** Optional since G-1: a between-session task need not hang off a goal. */
+  goalId?: string
   title: string
   horizon: Milestone["horizon"]
   dueDate?: string
@@ -734,13 +735,21 @@ export function createMyLearningItem(input: CreateLearningItemInput) {
   return getApi().post<BaseApiResponse<LearningItem>>(`${BASE}/me/learning-items`, input)
 }
 
-/** GET /me/milestones → the caller's own roadmap milestones.
- *
- *  Read-only for the member by design: there is no self-scoped POST or PATCH
- *  for milestones on the tip, so this surface shows the roadmap and does not
- *  offer to edit it. */
+/** GET /me/milestones → the caller's own roadmap milestones. */
 export function getMyMilestones() {
   return getApi().get<BaseApiResponse<Milestone[]>>(`${BASE}/me/milestones`)
+}
+
+/** What a member may change on a milestone since G-1: its status, to one of these two. */
+export type MyMilestoneStatus = "in_progress" | "done"
+
+/** PATCH /me/milestones/{id} → the updated Milestone. Status only; the server
+ *  answers 404 while `between_session_tasks` is off, and 422 for any other field. */
+export function updateMyMilestoneStatus(milestoneId: string, status: MyMilestoneStatus) {
+  return getApi().patch<BaseApiResponse<Milestone>>(
+    `${BASE}/me/milestones/${encodeURIComponent(milestoneId)}`,
+    { status },
+  )
 }
 
 /**

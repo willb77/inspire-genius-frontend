@@ -792,5 +792,15 @@
     "upcomingCheckIns": "Próximos check-ins",
     "openRoster": "Abrir lista",
     "nothingIsScheduled": "Nada agendado."
+  },
+  "addTaskForm": {
+    "taskAdded": "Tarefa adicionada para {{who}}.",
+    "theClient": "o cliente",
+    "addTask": "Adicionar tarefa",
+    "task": "Tarefa",
+    "goal": "Meta",
+    "noParticularGoal": "Nenhuma meta em particular",
+    "dueDate": "Data de vencimento",
+    "adding": "Adicionando…"
   }
 }

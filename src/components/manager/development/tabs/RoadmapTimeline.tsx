@@ -26,6 +26,7 @@ import {
 import type { Milestone, MilestoneStatus, SummitGoal } from "@/types/development"
 import { useSharePlan, useUpdateMilestone } from "@/hooks/manager/development"
 import { useDevSkin } from "../skin"
+import { AddTaskForm } from "./AddTaskForm"
 import { sharePlanToast, SHARE_PLAN_ERROR } from "../sharePlanToast"
 import { useTranslation } from "react-i18next"
 
@@ -96,6 +97,9 @@ export type RoadmapTimelineProps = {
   trajectory?: "on_track" | "at_risk"
   /** FS-1.14: the member hasn't shared ``development`` with this viewer. */
   notShared?: boolean
+  /** G-1: draw the "Add task" form. The parent passes it only for a practitioner
+   *  while the server's `between_session_tasks` switch reads on. */
+  canAddTask?: boolean
 }
 
 export function RoadmapTimeline({
@@ -105,12 +109,16 @@ export function RoadmapTimeline({
   goals,
   trajectory,
   notShared,
+  canAddTask,
 }: RoadmapTimelineProps) {
   const { t } = useTranslation("managerPages")
   const sk = useDevSkin()
   const share = useSharePlan(memberId)
   const update = useUpdateMilestone(memberId)
   const goalTitle = new Map(goals.map((g) => [g.goalId, g.title]))
+  const addTask = canAddTask ? (
+    <AddTaskForm memberId={memberId} memberName={memberName} goals={goals} />
+  ) : null
 
   const nextBestAction = (() => {
     const blocked = milestones.find((m) => m.status === "blocked")
@@ -134,14 +142,18 @@ export function RoadmapTimeline({
 
   if (milestones.length === 0) {
     return (
-      <Card className="border-dashed">
-        <CardContent className={cn("p-6 text-center text-sm", sk.text500)}>{t("roadmapTimeline.noMilestonesPlannedYet", { defaultValue: "No milestones planned yet." })}</CardContent>
-      </Card>
+      <div className="space-y-4">
+        {addTask}
+        <Card className="border-dashed">
+          <CardContent className={cn("p-6 text-center text-sm", sk.text500)}>{t("roadmapTimeline.noMilestonesPlannedYet", { defaultValue: "No milestones planned yet." })}</CardContent>
+        </Card>
+      </div>
     )
   }
 
   return (
     <div className="space-y-4">
+      {addTask}
       <div className={cn("flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between", sk.border200)}>
         <div className="flex items-center gap-2">
           {atRisk ? (
@@ -189,7 +201,7 @@ export function RoadmapTimeline({
                       <MilestoneItem
                         key={m.milestoneId}
                         milestone={m}
-                        goalTitle={goalTitle.get(m.goalId)}
+                        goalTitle={m.goalId ? goalTitle.get(m.goalId) : undefined}
                         onStatusChange={(status) =>
                           // TDS-P1 (a): a failed change used to say nothing and
                           // snap back on the next read.

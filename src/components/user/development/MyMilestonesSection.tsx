@@ -1,13 +1,15 @@
 /**
  * Milestones — the person's own roadmap, grouped by horizon.
  *
- * **Read-only, and that is a fact about the backend rather than a product
- * choice.** `GET /v1/growth/me/milestones` exists; there is no self-scoped
- * POST or PATCH on the tip, so a milestone is written by a coach in the Team
- * Development Studio. Offering an edit control here would be a button that
- * cannot save, which is the failure mode this lane has hit before (a
- * `toast.success` with no mutation behind it). The empty state says who can
- * put one here instead.
+ * **Read-only unless the server says otherwise.** A milestone is written by a
+ * coach in the Team Development Studio; the person can only move one on, and
+ * only while the server's `between_session_tasks` switch reads on (G-1): a
+ * "Start" / "Mark done" control per row, status only, backed by
+ * `PATCH /v1/growth/me/milestones/{id}`. With the switch off, a 404 or a failed
+ * switch read, no control is drawn at all: a button that cannot save is the
+ * failure mode this lane has hit before (a `toast.success` with no mutation
+ * behind it). A failed write is rendered with `role="alert"`; the row keeps the
+ * status the server holds. The empty state says who can put a milestone here.
  *
  * Grouping uses `MILESTONE_HORIZON_ORDER` rather than the array order the
  * server happens to return, and a horizon with nothing in it is not rendered —
@@ -21,12 +23,23 @@ import {
   MILESTONE_STATUS_LABEL,
 } from "@/constants/development"
 import apiErrorMessage from "@/lib/apiErrorMessage"
-import { useMyMilestones } from "@/hooks/me/useMyDevelopment"
+import { useMyMilestones, useUpdateMyMilestoneStatus } from "@/hooks/me/useMyDevelopment"
+import { useBetweenSessionTasksEnabled } from "@/hooks/switches/useBetweenSessionTasksEnabled"
+import { Button } from "@/components/ui/button"
 import type { Milestone } from "@/types/development"
 import SelfSection from "./SelfSection"
 import { useTranslation } from "react-i18next"
 
-function MilestoneRow({ milestone }: { milestone: Milestone }) {
+function MilestoneRow({
+  milestone,
+  onMove,
+  pending,
+}: {
+  milestone: Milestone
+  /** Present only while the switch is on: the row then offers its controls. */
+  onMove?: (status: "in_progress" | "done") => void
+  pending?: boolean
+}) {
   const { t } = useTranslation("studioUi")
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
@@ -43,9 +56,21 @@ function MilestoneRow({ milestone }: { milestone: Milestone }) {
           <p className="mt-0.5 text-xs text-muted-foreground">{t("user.developmentMyMilestonesSection.due", { defaultValue: "Due {{dueDate}}", dueDate: milestone.dueDate })}</p>
         )}
       </div>
-      <Badge variant={milestone.status === "done" ? "secondary" : "outline"}>
-        {MILESTONE_STATUS_LABEL[milestone.status]}
-      </Badge>
+      <div className="flex items-center gap-2">
+        <Badge variant={milestone.status === "done" ? "secondary" : "outline"}>
+          {MILESTONE_STATUS_LABEL[milestone.status]}
+        </Badge>
+        {onMove && milestone.status === "planned" ? (
+          <Button size="sm" variant="outline" disabled={pending} onClick={() => onMove("in_progress")}>
+            {t("user.developmentMyMilestonesSection.start", { defaultValue: "Start" })}
+          </Button>
+        ) : null}
+        {onMove && milestone.status !== "done" ? (
+          <Button size="sm" disabled={pending} onClick={() => onMove("done")}>
+            {t("user.developmentMyMilestonesSection.markDone", { defaultValue: "Mark done" })}
+          </Button>
+        ) : null}
+      </div>
     </li>
   )
 }
@@ -54,6 +79,8 @@ export default function MyMilestonesSection() {
   const { t } = useTranslation("studioUi")
   const milestones = useMyMilestones()
   const rows = milestones.data ?? []
+  const tasksOn = useBetweenSessionTasksEnabled()
+  const move = useUpdateMyMilestoneStatus()
 
   return (
     <SelfSection
@@ -74,6 +101,17 @@ export default function MyMilestonesSection() {
       emptyBody="Milestones are set with your coach, against one of your goals, in the Team Development Studio — there is no way to add one from this page. Ask for one in your next growth conversation and it will appear here."
     >
       <div className="space-y-4">
+        {move.isError ? (
+          <p
+            role="alert"
+            className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900"
+          >
+            {apiErrorMessage(
+              move.error,
+              "That didn't save. Nothing changed — try again in a moment.",
+            )}
+          </p>
+        ) : null}
         {MILESTONE_HORIZON_ORDER.map((horizon) => {
           const inLane = rows
             .filter((m) => m.horizon === horizon)
@@ -86,7 +124,16 @@ export default function MyMilestonesSection() {
               </p>
               <ul className="space-y-2">
                 {inLane.map((m) => (
-                  <MilestoneRow key={m.milestoneId} milestone={m} />
+                  <MilestoneRow
+                    key={m.milestoneId}
+                    milestone={m}
+                    pending={move.isPending}
+                    onMove={
+                      tasksOn
+                        ? (status) => move.mutate({ milestoneId: m.milestoneId, status })
+                        : undefined
+                    }
+                  />
                 ))}
               </ul>
             </div>

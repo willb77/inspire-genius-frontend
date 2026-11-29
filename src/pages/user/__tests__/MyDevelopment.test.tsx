@@ -47,7 +47,11 @@ jest.mock("@/hooks/me/useMyDevelopment", () => ({
   useCreateMyLearningItem: () => idleMutation,
   useUpdateMyLearningItem: () => idleMutation,
   useMyMilestones: () => ({ ...emptyQuery, data: [] }),
+  useUpdateMyMilestoneStatus: () => ({ ...idleMutation, isError: false }),
   useMyFullPrism: () => ({ ...emptyQuery, data: null }),
+}))
+jest.mock("@/hooks/switches/useBetweenSessionTasksEnabled", () => ({
+  useBetweenSessionTasksEnabled: () => false,
 }))
 jest.mock("@/hooks/summit/useMyGoals", () => ({
   useMyGoalReviews: () => ({ ...emptyQuery, data: { memberId: "m1", reviews: [] } }),

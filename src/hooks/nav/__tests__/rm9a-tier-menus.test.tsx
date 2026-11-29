@@ -52,6 +52,7 @@ jest.mock("@/hooks/company-admin/useCohortReadout", () => ({
 jest.mock("@/hooks/switches/useWorkspaceDirectionSettingEnabled", () => ({
   useWorkspaceDirectionSettingEnabled: () => false,
 }))
+jest.mock("@/hooks/switches/useBetweenSessionTasksEnabled", () => ({ useBetweenSessionTasksEnabled: () => false }))
 jest.mock("@/hooks/super-admin/useBroadcast", () => ({ useBroadcastAccess: () => ({ data: { authorized: false } }) }))
 jest.mock("@/hooks/audit/usePageViewAudit", () => ({ usePageViewAudit: jest.fn() }))
 const mockSidebarScaffold = jest.fn()
@@ -78,6 +79,7 @@ jest.mock("@/hooks/me/useMyDevelopment", () => ({
   useCreateMyLearningItem: () => idleMutation,
   useUpdateMyLearningItem: () => idleMutation,
   useMyMilestones: () => emptyQuery,
+  useUpdateMyMilestoneStatus: () => ({ mutate: jest.fn(), isPending: false, isError: false, error: null }),
   useMyFullPrism: () => ({ ...emptyQuery, data: null }),
 }))
 jest.mock("@/hooks/summit/useMyGoals", () => ({
