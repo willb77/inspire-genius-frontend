@@ -312,6 +312,7 @@
     "scheduling": "Scheduling…",
     "scheduleSessions": "Schedule sessions",
     "upcoming": "Upcoming sessions",
+    "clientFallback": "Client",
     "noSessions": "No sessions scheduled yet.",
     "durationMin": "{{min}} min"
   },
