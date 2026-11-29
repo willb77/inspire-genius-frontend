@@ -153,7 +153,9 @@
     "options": "Opzioni PRISM",
     "optionsHelp": "Impostazioni di creazione account e pagamento",
     "organisation": "Organizzazione *",
-    "organisationPlaceholder": "Acme Corp"
+    "organisationPlaceholder": "Acme Corp",
+    "clientFormDescription": "Conferma i tuoi dati e scegli il questionario per ottenere il link al tuo questionario PRISM Brain Mapping.",
+    "clientFormTitle": "Richiedi la tua valutazione PRISM"
   },
   "library": {
     "analysed": "analizzato",

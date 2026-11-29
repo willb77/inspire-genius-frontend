@@ -95,7 +95,8 @@ beforeEach(() => {
 });
 
 describe("PrismInitiateForm", () => {
-  it("renders the form title and description", () => {
+  it("renders the operator form title and description", () => {
+    mockRole.current = "practitioner";
     render(<PrismInitiateForm />);
     expect(screen.getByText(byText("Request PRISM Assessment"))).toBeInTheDocument();
     expect(screen.getByText(/register a user and request/i)).toBeInTheDocument();
@@ -145,11 +146,63 @@ describe("PrismInitiateForm", () => {
     expect(screen.queryByText(/gender/i)).not.toBeInTheDocument();
   });
 
-  it("renders section headings", () => {
+  it("renders section headings (operator)", () => {
+    mockRole.current = "practitioner";
     render(<PrismInitiateForm />);
     expect(screen.getByText("Candidate Details")).toBeInTheDocument();
     expect(screen.getByText("Questionnaire Configuration")).toBeInTheDocument();
     expect(screen.getByText(byText("PRISM Options"))).toBeInTheDocument();
+  });
+
+  /* ── WALK-1: role-aware presentation ──────────────────────────────
+     A client requesting their own survey never sees the operator-only
+     controls or the CreateCandidate copy; the operator roles see the form
+     unchanged. The share toggle is untouched either way. */
+  describe("role-aware form (WALK-1)", () => {
+    const OPERATOR_ONLY = [
+      /register a user and request/i,
+      /check existing customer/i,
+      /internal reference/i,
+      /create prism user account/i,
+    ];
+
+    it.each(["user", "manager"])("a %s sees client wording and no operator controls", (role) => {
+      mockRole.current = role;
+      render(<PrismInitiateForm />);
+      expect(screen.getByText(byText("Request your PRISM assessment"))).toBeInTheDocument();
+      expect(screen.getByText(/confirm your details and choose your questionnaire/i)).toBeInTheDocument();
+      for (const re of OPERATOR_ONLY) expect(screen.queryByText(byText(re))).toBeNull();
+      expect(screen.queryByText(byText("PRISM Options"))).toBeNull();
+      // The request itself is still there.
+      expect(screen.getByRole("button", { name: /request assessment/i })).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("jane.smith@company.com")).toBeInTheDocument();
+    });
+
+    it.each(["practitioner", "distributor", "company-admin", "super-admin"])(
+      "a %s sees the operator form unchanged",
+      (role) => {
+        mockRole.current = role;
+        render(<PrismInitiateForm />);
+        expect(screen.getByText(byText("Request PRISM Assessment"))).toBeInTheDocument();
+        for (const re of OPERATOR_ONLY) expect(screen.getAllByText(byText(re)).length).toBeGreaterThan(0);
+        expect(screen.queryByText(byText("Request your PRISM assessment"))).toBeNull();
+      },
+    );
+
+    it("the harness always shows the operator form", () => {
+      mockRole.current = "user";
+      render(<PrismInitiateForm showPayloadPreview />);
+      expect(screen.getByText(byText(/check existing customer/i))).toBeInTheDocument();
+    });
+
+    it("a client still gets the share toggle when they have a practitioner", () => {
+      mockRole.current = "user";
+      mockMine.mockReturnValue({
+        data: { enabled: true, practitioners: [{ practitionerSub: "p-1", displayName: "Dr Dana" }] },
+      });
+      render(<PrismInitiateForm />);
+      expect(screen.getByRole("switch", { name: /share my results with dr dana/i })).toBeInTheDocument();
+    });
   });
 
   /* ── Submit wiring ──────────────────────────────────────────────

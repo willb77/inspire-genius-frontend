@@ -93,7 +93,9 @@
     "noRecord": "Sin registro existente",
     "openInPrism": "Abrir en PRISM",
     "openQuestionnaire": "Abrir cuestionario",
-    "options": "Opciones de PRISM"
+    "options": "Opciones de PRISM",
+    "clientFormDescription": "Confirma tus datos y elige tu cuestionario para obtener el enlace a tu cuestionario PRISM Brain Mapping.",
+    "clientFormTitle": "Solicita tu evaluación PRISM"
   },
   "library": {
     "analysed": "analizado",
