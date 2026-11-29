@@ -177,7 +177,9 @@
     "submitAnother": "Submit Another Request",
     "submittedDescription": "The PRISM questionnaire has been created for {{name}}",
     "submittedTitle": "Assessment Request Submitted",
-    "tierHelp": "Foundation → Personal → Professional (upgradeable)"
+    "tierHelp": "Foundation → Personal → Professional (upgradeable)",
+    "clientFormDescription": "Confirm your details and choose your questionnaire to get the link to your PRISM Brain Mapping questionnaire.",
+    "clientFormTitle": "Request your PRISM assessment"
   },
   "library": {
     "analysed": "analysed",

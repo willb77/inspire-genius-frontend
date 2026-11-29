@@ -67,7 +67,9 @@
     "noLinkYet": "O PRISM aceitou a solicitação, mas ainda não retornou um link de questionário. O candidato receberá o questionário por e-mail, e o link aparecerá aqui quando o PRISM o emitir.",
     "noRecord": "Nenhum registro existente",
     "openInPrism": "Abrir no PRISM",
-    "openQuestionnaire": "Abrir questionário"
+    "openQuestionnaire": "Abrir questionário",
+    "clientFormDescription": "Confirme seus dados e escolha seu questionário para receber o link do seu questionário PRISM Brain Mapping.",
+    "clientFormTitle": "Solicite sua avaliação PRISM"
   },
   "library": {
     "analysed": "analisado",

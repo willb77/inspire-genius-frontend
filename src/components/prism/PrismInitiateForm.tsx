@@ -60,6 +60,9 @@ import { QUEST_TYPE_OPTIONS, PRISM_LANGUAGES } from '@/constants/prism'
 import { withPrism } from "@/lib/withPrism"
 
 // ── Zod Schema ─────────────────────────────────────────────────────
+/** Roles that raise PRISM surveys for other people (super-admin is checked separately). */
+const OPERATOR_ROLES = ['practitioner', 'distributor', 'company-admin'] as const
+
 // Covers all fields needed by PRISM CreateCandidate + IG user registration
 
 function makeInitiateSchema(t: TFunction) {
@@ -163,6 +166,14 @@ export default function PrismInitiateForm({
   const { user, hasRole } = useAuth()
   // Pre-paid (isGift) is super-admin only; the server refuses it for anyone else.
   const isSuperAdmin = hasRole('super-admin')
+  // WALK-1: the operator roles that raise surveys for other people see the full
+  // CreateCandidate form — the same set the server lets look anyone up on
+  // check-customer. Everyone else is requesting their OWN survey, so the
+  // operator-only controls (existing-customer lookup, internal reference,
+  // "create PRISM user account") and the CreateCandidate copy are hidden.
+  // Presentation only: the server remains the gate on every field.
+  const isOperator =
+    showPayloadPreview || isSuperAdmin || OPERATOR_ROLES.some((r) => hasRole(r))
   // Prior approval (2026-10-26). Read up front so a blocked caller sees why
   // before filling in the form. The server is the gate; while this read is
   // loading or failed the form stays usable and a refusal shows the notice.
@@ -468,13 +479,27 @@ export default function PrismInitiateForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{withPrism(t('initiateForm.formTitle', { defaultValue: 'Request PRISM Assessment' }))}</CardTitle>
-        <CardDescription>
-          {withPrism(t('initiateForm.formDescription', {
-            defaultValue:
-              'Register a user and request a PRISM Brain Mapping questionnaire. All fields map to the PRISM CreateCandidate API.',
-          }))}
-        </CardDescription>
+        {isOperator ? (
+          <>
+            <CardTitle>{withPrism(t('initiateForm.formTitle', { defaultValue: 'Request PRISM Assessment' }))}</CardTitle>
+            <CardDescription>
+              {withPrism(t('initiateForm.formDescription', {
+                defaultValue:
+                  'Register a user and request a PRISM Brain Mapping questionnaire. All fields map to the PRISM CreateCandidate API.',
+              }))}
+            </CardDescription>
+          </>
+        ) : (
+          <>
+            <CardTitle>{withPrism(t('initiateForm.clientFormTitle', { defaultValue: 'Request your PRISM assessment' }))}</CardTitle>
+            <CardDescription>
+              {withPrism(t('initiateForm.clientFormDescription', {
+                defaultValue:
+                  'Confirm your details and choose your questionnaire to get the link to your PRISM Brain Mapping questionnaire.',
+              }))}
+            </CardDescription>
+          </>
+        )}
       </CardHeader>
       <CardContent className="space-y-6">
         {blocked && (
@@ -486,7 +511,9 @@ export default function PrismInitiateForm({
         )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* ── Check existing customer ── */}
+            {/* ── Check existing customer (operators only — WALK-1) ── */}
+            {isOperator && (
+            <>
             <div className="rounded-lg border bg-muted/40 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
@@ -558,6 +585,8 @@ export default function PrismInitiateForm({
             </div>
 
             <Separator />
+            </>
+            )}
 
             {/* ── Section: User Details ── */}
             <div className="space-y-1">
@@ -770,6 +799,7 @@ export default function PrismInitiateForm({
               />
             </div>
 
+            {isOperator && (
             <FormField
               control={form.control}
               name="reference"
@@ -790,7 +820,12 @@ export default function PrismInitiateForm({
                 </FormItem>
               )}
             />
+            )}
 
+            {/* ── PRISM Options: operators only. Neither switch applies to a
+                client: createUser is never sent, isGift is super-admin. ── */}
+            {isOperator && (
+            <>
             <Separator />
 
             {/* ── Section: PRISM Options ── */}
@@ -858,6 +893,8 @@ export default function PrismInitiateForm({
               />
               )}
             </div>
+            </>
+            )}
 
             {shareable.length > 0 && (
               <FormField

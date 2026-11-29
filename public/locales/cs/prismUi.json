@@ -136,7 +136,9 @@
     "options": "Možnosti PRISM",
     "optionsHelp": "Vytvoření účtu a nastavení platby",
     "organisation": "Organizace *",
-    "organisationPlaceholder": "Acme Corp"
+    "organisationPlaceholder": "Acme Corp",
+    "clientFormDescription": "Potvrďte své údaje a vyberte dotazník, abyste získali odkaz na svůj dotazník PRISM Brain Mapping.",
+    "clientFormTitle": "Požádejte o své hodnocení PRISM"
   },
   "library": {
     "analysed": "analyzováno",

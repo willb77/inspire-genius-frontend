@@ -195,7 +195,9 @@
     "submitAnother": "Wyślij kolejne zamówienie",
     "submittedDescription": "Kwestionariusz PRISM został utworzony dla: {{name}}",
     "submittedTitle": "Zamówienie oceny zostało wysłane",
-    "tierHelp": "Foundation → Personal → Professional (z możliwością podniesienia poziomu)"
+    "tierHelp": "Foundation → Personal → Professional (z możliwością podniesienia poziomu)",
+    "clientFormDescription": "Potwierdź swoje dane i wybierz kwestionariusz, aby otrzymać link do swojego kwestionariusza PRISM Brain Mapping.",
+    "clientFormTitle": "Zamów swoją ocenę PRISM"
   },
   "library": {
     "analysed": "przeanalizowano",

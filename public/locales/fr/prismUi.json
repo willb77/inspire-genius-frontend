@@ -287,7 +287,9 @@
     "submitAnother": "Envoyer une autre demande",
     "submittedDescription": "Le questionnaire PRISM a été créé pour {{name}}",
     "submittedTitle": "Demande d'évaluation envoyée",
-    "tierHelp": "Foundation → Personal → Professional (évolutif)"
+    "tierHelp": "Foundation → Personal → Professional (évolutif)",
+    "clientFormDescription": "Confirmez vos informations et choisissez votre questionnaire pour obtenir le lien vers votre questionnaire PRISM Brain Mapping.",
+    "clientFormTitle": "Demander votre évaluation PRISM"
   },
   "library": {
     "analysed": "analysé",
