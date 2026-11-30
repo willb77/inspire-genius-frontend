@@ -186,6 +186,9 @@
     "locationInvalid": "Zadejte odkaz https:// na zoom.us nebo zoomgov.com.",
     "locationHint": "Vyplněno z uložené místnosti Zoom na stránce Schůzka.",
     "emailInviteOff": "E-mailové pozvánky se zatím neodesílají",
+    "emailInviteOn": "Poslat každému klientovi e-mailem pozvánku do kalendáře (dostanete kopii)",
+    "createdEmailed": "Vytvořeno sezení: {{created}}, odeslané pozvánky: {{emailed}}",
+    "notEmailed": "Nepodařilo se odeslat pozvánky: {{n}}",
     "join": "Připojit se k Zoomu"
   },
   "workbench": {

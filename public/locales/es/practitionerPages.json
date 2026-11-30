@@ -417,6 +417,9 @@
     "locationInvalid": "Introduce un enlace https:// de zoom.us o zoomgov.com.",
     "locationHint": "Se completa con tu sala de Zoom guardada en la página Reunión.",
     "emailInviteOff": "Todavía no se envían invitaciones por correo",
+    "emailInviteOn": "Enviar por correo una invitación de calendario a cada cliente (recibirás una copia)",
+    "createdEmailed": "{{created}} sesiones creadas, {{emailed}} invitaciones enviadas",
+    "notEmailed": "No se pudieron enviar {{n}} invitaciones",
     "join": "Unirse a Zoom"
   },
   "studioRoster": {

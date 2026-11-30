@@ -321,6 +321,9 @@
     "locationInvalid": "Inserisci un link https:// su zoom.us o zoomgov.com.",
     "locationHint": "Precompilato con la tua stanza Zoom salvata nella pagina Riunione.",
     "emailInviteOff": "Gli inviti via e-mail non vengono ancora inviati",
+    "emailInviteOn": "Invia un invito di calendario via e-mail a ogni cliente (riceverai una copia)",
+    "createdEmailed": "{{created}} sessioni create, {{emailed}} inviti inviati",
+    "notEmailed": "Non è stato possibile inviare {{n}} inviti",
     "join": "Partecipa su Zoom"
   },
   "workbench": {

@@ -339,6 +339,9 @@
     "locationInvalid": "Enter an https:// link on zoom.us or zoomgov.com.",
     "locationHint": "Filled in from your saved Zoom room on the Meeting page.",
     "emailInviteOff": "Email invites are not sent yet",
+    "emailInviteOn": "Email a calendar invite to each client (you are copied)",
+    "createdEmailed": "{{created}} sessions created, {{emailed}} invites emailed",
+    "notEmailed": "{{n}} invites could not be sent",
     "join": "Join Zoom"
   },
   "workbench": {

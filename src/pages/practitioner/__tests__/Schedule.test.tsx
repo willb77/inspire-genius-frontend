@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, act } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import PractitionerSchedule from "../Schedule"
 
@@ -11,7 +11,8 @@ jest.mock("@/layouts/PractitionerLayout", () => ({
     <div data-testid="practitioner-layout">{children}</div>
   ),
 }))
-jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
+jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), warning: jest.fn() } }))
+import { toast } from "sonner"
 
 const mockUseCoachClients = jest.fn()
 const mockUseCoachSchedule = jest.fn()
@@ -22,6 +23,12 @@ jest.mock("@/hooks/practitioner/useCoachClient", () => ({
   useCoachSchedule: () => mockUseCoachSchedule(),
   useCreateSessionsBulk: () => ({ mutate: mockMutate, isPending: false }),
   useMeetingRoom: () => mockUseMeetingRoom(),
+}))
+
+// PW-MEET-3: invites are off unless a test turns them on.
+let mockInvitesEnabled: boolean | undefined = false
+jest.mock("@/hooks/practitioner/useSessionInvitesStatus", () => ({
+  useSessionInvitesStatus: () => ({ data: mockInvitesEnabled === undefined ? undefined : { enabled: mockInvitesEnabled } }),
 }))
 
 // PW-MEET-5: the assistant switch is off here, so every test below sees today's page.
@@ -154,6 +161,75 @@ describe("PractitionerSchedule Zoom link (PW-MEET-2)", () => {
     expect(joins[0]).toHaveAttribute("target", "_blank")
     expect(joins[0]).toHaveAttribute("rel", expect.stringContaining("noopener"))
     expect(joins[0]).toHaveAttribute("rel", expect.stringContaining("noreferrer"))
+  })
+})
+
+describe("PractitionerSchedule email invites (PW-MEET-3)", () => {
+  const fillForm = () => {
+    fireEvent.click(screen.getByLabelText(/Marcus Chen/))
+    fireEvent.change(screen.getByLabelText("Start time"), { target: { value: "2026-12-03T10:00" } })
+    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Kickoff" } })
+  }
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseCoachClients.mockReturnValue(q(CLIENTS))
+    mockUseCoachSchedule.mockReturnValue(q([]))
+    mockUseMeetingRoom.mockReturnValue(q({ link: null }))
+  })
+  afterEach(() => {
+    mockInvitesEnabled = false
+  })
+
+  it("while the status is unknown, keeps today's disabled checkbox", () => {
+    mockInvitesEnabled = undefined
+    renderPage()
+    expect(screen.getByRole("checkbox", { name: /Email invites are not sent yet/ })).toBeDisabled()
+    expect(screen.queryByText(/Email a calendar invite/)).not.toBeInTheDocument()
+  })
+
+  it("when on, offers the invite UNCHECKED and sends false unless ticked", () => {
+    mockInvitesEnabled = true
+    renderPage()
+    const box = screen.getByRole("checkbox", { name: "Email a calendar invite to each client (you are copied)" })
+    expect(box).toBeEnabled()
+    expect(box).not.toBeChecked()
+    expect(screen.queryByText(/not sent yet/)).not.toBeInTheDocument()
+    fillForm()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    expect(mockMutate.mock.calls[0][0].sendInvites).toBe(false)
+  })
+
+  it("when on and ticked, asks for invites and reports the SERVER's emailed count", () => {
+    mockInvitesEnabled = true
+    renderPage()
+    fireEvent.click(screen.getByRole("checkbox", { name: /Email a calendar invite/ }))
+    fillForm()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    const [input, opts] = mockMutate.mock.calls[0]
+    expect(input.sendInvites).toBe(true)
+    act(() => opts.onSuccess({ created: 3, emailed: 2, notEmailed: 1, entries: [] }))
+    expect(toast.success).toHaveBeenCalledWith("3 sessions created, 2 invites emailed")
+    expect(toast.warning).toHaveBeenCalledWith("1 invites could not be sent")
+  })
+
+  it("does not warn when every invite went", () => {
+    mockInvitesEnabled = true
+    renderPage()
+    fireEvent.click(screen.getByRole("checkbox", { name: /Email a calendar invite/ }))
+    fillForm()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    act(() => mockMutate.mock.calls[0][1].onSuccess({ created: 1, emailed: 1, notEmailed: 0, entries: [] }))
+    expect(toast.success).toHaveBeenCalledWith("1 sessions created, 1 invites emailed")
+    expect(toast.warning).not.toHaveBeenCalled()
+  })
+
+  it("unticked: the toast names no invites at all", () => {
+    mockInvitesEnabled = true
+    renderPage()
+    fillForm()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    act(() => mockMutate.mock.calls[0][1].onSuccess({ created: 1, emailed: 0, notEmailed: 0, entries: [] }))
+    expect(toast.success).toHaveBeenCalledWith("1 sessions created")
   })
 })
 

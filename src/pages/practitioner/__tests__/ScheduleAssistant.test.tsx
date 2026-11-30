@@ -27,6 +27,10 @@ jest.mock("@/hooks/practitioner/useCoachClient", () => ({
 }))
 
 let mockEnabled = true
+// PW-MEET-3: invites off here; the invite checkbox has its own suite.
+jest.mock("@/hooks/practitioner/useSessionInvitesStatus", () => ({
+  useSessionInvitesStatus: () => ({ data: { enabled: false } }),
+}))
 jest.mock("@/hooks/practitioner/useScheduleAssistant", () => ({
   useScheduleAssistantStatus: () => ({ data: { enabled: mockEnabled } }),
 }))

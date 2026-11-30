@@ -323,6 +323,9 @@
     "locationInvalid": "Wpisz link https:// w domenie zoom.us lub zoomgov.com.",
     "locationHint": "Uzupełniane zapisanym pokojem Zoom ze strony Spotkanie.",
     "emailInviteOff": "Zaproszenia e-mail nie są jeszcze wysyłane",
+    "emailInviteOn": "Wyślij każdemu klientowi zaproszenie do kalendarza e-mailem (otrzymasz kopię)",
+    "createdEmailed": "Utworzone sesje: {{created}}, wysłane zaproszenia: {{emailed}}",
+    "notEmailed": "Nie udało się wysłać zaproszeń: {{n}}",
     "join": "Dołącz do Zoom"
   },
   "workbench": {

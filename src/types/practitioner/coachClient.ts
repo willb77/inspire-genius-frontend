@@ -125,7 +125,12 @@ export type BulkScheduleInput = {
 /** GET/PUT /v1/agents/coach/schedule/preferences — the practitioner's own Zoom room link. */
 export type MeetingRoom = { link: string | null }
 
-export type BulkScheduleResult = { created: number; emailed: number; entries: ScheduleEntry[] }
+/**
+ * `emailed` is the server's own count of invites sent (PW-MEET-3); 0 whenever
+ * the server did not send any. `notEmailed` counts booked sessions whose invite
+ * was asked for but not sent (no email on file, a send failure, the cap).
+ */
+export type BulkScheduleResult = { created: number; emailed: number; notEmailed: number; entries: ScheduleEntry[] }
 
 /**
  * GET /v1/agents/coach/credits — clients under management (Practitioner Programme X-2).
