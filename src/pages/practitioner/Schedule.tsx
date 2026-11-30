@@ -24,7 +24,9 @@ import {
   useCoachClients,
   useCoachSchedule,
   useCreateSessionsBulk,
+  useMeetingRoom,
 } from "@/hooks/practitioner/useCoachClient"
+import { isZoomLink, safeZoomHref } from "@/lib/practitioner/zoomLink"
 import type { BulkScheduleInput } from "@/types/practitioner/coachClient"
 
 const DURATION_OPTIONS = [30, 45, 60, 90] as const
@@ -44,6 +46,7 @@ export default function PractitionerSchedule() {
   const clientsQuery = useCoachClients()
   const scheduleQuery = useCoachSchedule()
   const createSessions = useCreateSessionsBulk()
+  const meetingRoom = useMeetingRoom()
 
   const [prompt, setPrompt] = useState("")
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -52,7 +55,13 @@ export default function PractitionerSchedule() {
   const [spacingMin, setSpacingMin] = useState<number>(10)
   const [topic, setTopic] = useState("")
   const [message, setMessage] = useState("")
-  const [sendInvites, setSendInvites] = useState(true)
+  // PW-MEET-2: null = untouched, so the field shows the saved Zoom link and the
+  // request omits `location` (the server stamps the saved link). A string,
+  // including "", is the practitioner's explicit choice.
+  const [locationEdit, setLocationEdit] = useState<string | null>(null)
+  const savedLink = meetingRoom.data?.link ?? ""
+  const location = locationEdit ?? savedLink
+  const locationInvalid = location.trim() !== "" && !isZoomLink(location)
 
   const clients = clientsQuery.data ?? []
   const entries = scheduleQuery.data ?? []
@@ -85,13 +94,14 @@ export default function PractitionerSchedule() {
     setSpacingMin(10)
     setTopic("")
     setMessage("")
-    setSendInvites(true)
+    setLocationEdit(null)
   }
 
   const canSubmit =
     selectedIds.size > 0 &&
     startsAt.trim().length > 0 &&
     topic.trim().length > 0 &&
+    !locationInvalid &&
     !createSessions.isPending
 
   const handleSubmit = () => {
@@ -103,12 +113,14 @@ export default function PractitionerSchedule() {
       spacingMin,
       topic: topic.trim(),
       message: message.trim(),
-      sendInvites,
+      // Nothing emails an invite yet: the server ignores this flag, so never claim it.
+      sendInvites: false,
+      ...(locationEdit !== null ? { location: locationEdit.trim() } : {}),
     }
     createSessions.mutate(input, {
       onSuccess: (result) => {
         toast.success(
-          t("schedule.created", { created: result.created, emailed: result.emailed, defaultValue: "{{created}} sessions created, {{emailed}} invites emailed" }),
+          t("schedule.createdNoEmail", { created: result.created, defaultValue: "{{created}} sessions created" }),
         )
         resetForm()
       },
@@ -284,17 +296,38 @@ export default function PractitionerSchedule() {
                 />
               </div>
 
+              <div className="space-y-1.5">
+                <Label htmlFor="schedule-location" className="text-[#111827]">
+                  {t("schedule.location", { defaultValue: "Zoom link (optional)" })}
+                </Label>
+                <Input
+                  id="schedule-location"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  value={location}
+                  onChange={(e) => setLocationEdit(e.target.value)}
+                  placeholder="https://us02web.zoom.us/j/1234567890"
+                  aria-invalid={locationInvalid ? true : undefined}
+                />
+                {locationInvalid ? (
+                  <p role="alert" className="text-xs text-red-600">
+                    {t("schedule.locationInvalid", { defaultValue: "Enter an https:// link on zoom.us or zoomgov.com." })}
+                  </p>
+                ) : (
+                  <p className="text-xs text-[#6b7280]">
+                    {t("schedule.locationHint", { defaultValue: "Filled in from your saved Zoom room on the Meeting page." })}
+                  </p>
+                )}
+              </div>
+
               <label
                 htmlFor="schedule-invite"
-                className="flex items-center gap-2.5 cursor-pointer"
+                className="flex items-center gap-2.5 cursor-not-allowed opacity-70"
               >
-                <Checkbox
-                  id="schedule-invite"
-                  checked={sendInvites}
-                  onCheckedChange={(v) => setSendInvites(v === true)}
-                />
-                <span className="text-sm text-[#111827]">
-                  {t("schedule.emailInvite", { defaultValue: "Email .ics invite to clients (coach cc'd)" })}
+                <Checkbox id="schedule-invite" checked={false} disabled />
+                <span className="text-sm text-[#6b7280]">
+                  {t("schedule.emailInviteOff", { defaultValue: "Email invites are not sent yet" })}
                 </span>
               </label>
 
@@ -332,6 +365,16 @@ export default function PractitionerSchedule() {
                         <p className="text-xs text-[#6b7280] mt-0.5 truncate">
                           {entry.topic}
                         </p>
+                        {safeZoomHref(entry.location) ? (
+                          <a
+                            href={safeZoomHref(entry.location) as string}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-medium text-[#3B5BFF] hover:underline mt-0.5 inline-block"
+                          >
+                            {t("schedule.join", { defaultValue: "Join Zoom" })}
+                          </a>
+                        ) : null}
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs font-medium text-[#111827]">

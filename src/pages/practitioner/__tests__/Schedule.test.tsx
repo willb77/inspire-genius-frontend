@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from "@testing-library/react"
+import { render, screen, fireEvent } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import PractitionerSchedule from "../Schedule"
 
@@ -15,10 +15,13 @@ jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 
 const mockUseCoachClients = jest.fn()
 const mockUseCoachSchedule = jest.fn()
+const mockMutate = jest.fn()
+const mockUseMeetingRoom = jest.fn()
 jest.mock("@/hooks/practitioner/useCoachClient", () => ({
   useCoachClients: () => mockUseCoachClients(),
   useCoachSchedule: () => mockUseCoachSchedule(),
-  useCreateSessionsBulk: () => ({ mutate: jest.fn(), isPending: false }),
+  useCreateSessionsBulk: () => ({ mutate: mockMutate, isPending: false }),
+  useMeetingRoom: () => mockUseMeetingRoom(),
 }))
 
 const CLIENTS = [
@@ -50,6 +53,7 @@ describe("PractitionerSchedule", () => {
     jest.clearAllMocks()
     mockUseCoachClients.mockReturnValue(q(CLIENTS))
     mockUseCoachSchedule.mockReturnValue(q(SCHEDULE))
+    mockUseMeetingRoom.mockReturnValue(q({ link: null }))
   })
 
   it("renders inside the layout with the Schedule heading", () => {
@@ -80,10 +84,79 @@ describe("PractitionerSchedule", () => {
   })
 })
 
+describe("PractitionerSchedule Zoom link (PW-MEET-2)", () => {
+  const LINK = "https://us02web.zoom.us/j/123"
+  const fill = () => {
+    fireEvent.click(screen.getByLabelText(/Marcus Chen/))
+    fireEvent.change(screen.getByLabelText("Start time"), { target: { value: "2026-12-01T10:00" } })
+    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Kickoff" } })
+  }
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseCoachClients.mockReturnValue(q(CLIENTS))
+    mockUseCoachSchedule.mockReturnValue(q(SCHEDULE))
+    mockUseMeetingRoom.mockReturnValue(q({ link: LINK }))
+  })
+
+  it("pre-fills Location from the saved link and omits location from the request when untouched", () => {
+    renderPage()
+    expect(screen.getByLabelText("Zoom link (optional)")).toHaveValue(LINK)
+    fill()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    const input = mockMutate.mock.calls[0][0]
+    expect("location" in input).toBe(false)
+  })
+
+  it("sends the edited location, and an explicit blank, as typed", () => {
+    renderPage()
+    fill()
+    fireEvent.change(screen.getByLabelText("Zoom link (optional)"), { target: { value: "" } })
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    expect(mockMutate.mock.calls[0][0].location).toBe("")
+  })
+
+  it("blocks submit and shows an error for a non-Zoom location", () => {
+    renderPage()
+    fill()
+    fireEvent.change(screen.getByLabelText("Zoom link (optional)"), { target: { value: "https://evilzoom.us/j/1" } })
+    expect(screen.getByRole("alert")).toHaveTextContent(/zoom\.us or zoomgov\.com/)
+    expect(screen.getByRole("button", { name: "Schedule sessions" })).toBeDisabled()
+  })
+
+  it("shows the email-invite checkbox disabled, unchecked, and never sends invites", () => {
+    renderPage()
+    const box = screen.getByRole("checkbox", { name: /Email invites are not sent yet/ })
+    expect(box).toBeDisabled()
+    expect(box).not.toBeChecked()
+    fill()
+    fireEvent.click(screen.getByRole("button", { name: "Schedule sessions" }))
+    expect(mockMutate.mock.calls[0][0].sendInvites).toBe(false)
+  })
+
+  it("shows a safe Join link only for a validated Zoom location", () => {
+    mockUseCoachSchedule.mockReturnValue(
+      q([
+        { id: "a", clientName: "A", startsAt: "2026-12-01T15:00:00Z", durationMin: 30, topic: "T1", location: LINK },
+        { id: "b", clientName: "B", startsAt: "2026-12-02T15:00:00Z", durationMin: 30, topic: "T2", location: "javascript:alert(1)" },
+        { id: "c", clientName: "C", startsAt: "2026-12-03T15:00:00Z", durationMin: 30, topic: "T3", location: "12 Main St" },
+        { id: "d", clientName: "D", startsAt: "2026-12-04T15:00:00Z", durationMin: 30, topic: "T4" },
+      ]),
+    )
+    renderPage()
+    const joins = screen.getAllByRole("link", { name: "Join Zoom" })
+    expect(joins).toHaveLength(1)
+    expect(joins[0]).toHaveAttribute("href", LINK)
+    expect(joins[0]).toHaveAttribute("target", "_blank")
+    expect(joins[0]).toHaveAttribute("rel", expect.stringContaining("noopener"))
+    expect(joins[0]).toHaveAttribute("rel", expect.stringContaining("noreferrer"))
+  })
+})
+
 describe("PractitionerSchedule upcoming client label (WALK-3)", () => {
   const ID = "d74fbef5-f6da-4355-a512-6fff5c88ff22"
   beforeEach(() => {
     jest.clearAllMocks()
+    mockUseMeetingRoom.mockReturnValue(q({ link: null }))
   })
 
   it("shows the roster name, not the raw client id the service puts in clientName", () => {

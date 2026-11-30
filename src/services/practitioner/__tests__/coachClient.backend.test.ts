@@ -9,7 +9,8 @@
  */
 const mockGet = jest.fn()
 const mockPost = jest.fn()
-jest.mock("@/lib/agentApi", () => ({ agentApi: { get: mockGet, post: mockPost } }))
+const mockPut = jest.fn()
+jest.mock("@/lib/agentApi", () => ({ agentApi: { get: mockGet, post: mockPost, put: mockPut } }))
 
 type Svc = typeof import("../coachClient.service")
 
@@ -31,6 +32,7 @@ describe("coachClient.service (backend mode)", () => {
   beforeEach(() => {
     mockGet.mockReset()
     mockPost.mockReset()
+    mockPut.mockReset()
   })
 
   test("listClients calls the real endpoint and maps rows", async () => {
@@ -82,8 +84,34 @@ describe("coachClient.service (backend mode)", () => {
     )
     const entries = await svc.listSchedule()
     expect(entries).toEqual([
-      { id: "s1", clientId: "u1", clientName: "u1", startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30, topic: "Kickoff" },
+      { id: "s1", clientId: "u1", clientName: "u1", startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30, topic: "Kickoff", location: null },
     ])
+  })
+
+  test("listSchedule carries a session's location through", async () => {
+    mockGet.mockResolvedValueOnce(
+      env([{ session_id: "s1", client_id: "u1", starts_at: "2026-08-01T15:00:00+00:00", duration_min: 30, topic: "K", location: "https://zoom.us/j/1" }]),
+    )
+    const entries = await svc.listSchedule()
+    expect(entries[0].location).toBe("https://zoom.us/j/1")
+  })
+
+  test("getMeetingRoom / saveMeetingRoom use the schedule preferences route", async () => {
+    mockGet.mockResolvedValueOnce(env({ defaultLocation: "https://zoom.us/my/a" }))
+    expect(await svc.getMeetingRoom()).toEqual({ link: "https://zoom.us/my/a" })
+    expect(mockGet).toHaveBeenCalledWith("/v1/agents/coach/schedule/preferences")
+    mockPut.mockResolvedValueOnce(env({ defaultLocation: null }))
+    expect(await svc.saveMeetingRoom("  ")).toEqual({ link: null })
+    expect(mockPut).toHaveBeenCalledWith("/v1/agents/coach/schedule/preferences", { defaultLocation: "" })
+  })
+
+  test("createSessionsBulk omits location unless given, and passes it when given", async () => {
+    mockPost.mockResolvedValue(env({ created: 0, sessions: [] }))
+    const base = { clientIds: ["u1"], startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30, spacingMin: 0, topic: "K", message: "", sendInvites: false }
+    await svc.createSessionsBulk(base)
+    expect("location" in mockPost.mock.calls[0][1]).toBe(false)
+    await svc.createSessionsBulk({ ...base, location: "https://zoom.us/j/1" })
+    expect(mockPost.mock.calls[1][1].location).toBe("https://zoom.us/j/1")
   })
 
   test("createSessionsBulk posts and reports created count, no client-side email", async () => {

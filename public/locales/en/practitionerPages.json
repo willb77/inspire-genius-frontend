@@ -260,7 +260,26 @@
     "liveBody": "Meet one-on-one with a client, share your screen, and keep the session on the record — all inside InspiresGenius.",
     "start": "Start meeting",
     "activates": "Meetings activate once the IG Live Meetings service is provisioned.",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "zoomSubtitle": "Meet your clients in your own Zoom room.",
+    "zoom": {
+      "title": "Your Zoom room",
+      "headline": "Use the Zoom room you already have.",
+      "body": "Save your personal Zoom link once. It is filled in when you schedule sessions, and each upcoming session shows a Join link. InspiresGenius does not host the video call and does not email the link to clients.",
+      "label": "Zoom link",
+      "open": "Open my Zoom room",
+      "edit": "Edit link",
+      "save": "Save Zoom link",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "clearHint": "Leave it blank and save to remove your link.",
+      "saved": "Zoom room saved.",
+      "cleared": "Zoom room removed.",
+      "saveFailed": "Could not save the Zoom link. Please try again.",
+      "loadFailed": "Could not load your Zoom room.",
+      "invalid": "Enter an https:// link on zoom.us or zoomgov.com, for example https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "A personal room is shared by every client. Keep the waiting room turned on in Zoom so a client who arrives early cannot join another client's session."
+    }
   },
   "myPractice": {
     "deactivatedBanner": "Your PRISM registration is deactivated. Surveys you invite will be raised on InspiresGenius's PRISM site until it is reactivated.",
@@ -314,7 +333,13 @@
     "upcoming": "Upcoming sessions",
     "clientFallback": "Client",
     "noSessions": "No sessions scheduled yet.",
-    "durationMin": "{{min}} min"
+    "durationMin": "{{min}} min",
+    "createdNoEmail": "{{created}} sessions created",
+    "location": "Zoom link (optional)",
+    "locationInvalid": "Enter an https:// link on zoom.us or zoomgov.com.",
+    "locationHint": "Filled in from your saved Zoom room on the Meeting page.",
+    "emailInviteOff": "Email invites are not sent yet",
+    "join": "Join Zoom"
   },
   "workbench": {
     "fallbackName": "there",

@@ -40,7 +40,13 @@
     "messagePlaceholder": "Un court mot joint à l'invitation.",
     "emailInvite": "Envoyer l'invitation .ics aux clients par e-mail (coach en copie)",
     "scheduling": "Planification…",
-    "scheduleSessions": "Planifier les séances"
+    "scheduleSessions": "Planifier les séances",
+    "createdNoEmail": "{{created}} séances créées",
+    "location": "Lien Zoom (facultatif)",
+    "locationInvalid": "Saisissez un lien https:// sur zoom.us ou zoomgov.com.",
+    "locationHint": "Prérempli avec votre salle Zoom enregistrée sur la page Réunion.",
+    "emailInviteOff": "Les invitations par e-mail ne sont pas encore envoyées",
+    "join": "Rejoindre Zoom"
   },
   "workbench": {
     "fallbackName": "à vous",
@@ -227,7 +233,26 @@
     "liveBody": "Rencontrez un client en tête-à-tête, partagez votre écran et gardez une trace de la séance, le tout dans InspiresGenius.",
     "start": "Démarrer la réunion",
     "activates": "Les réunions seront activées une fois le service IG Live Meetings déployé.",
-    "comingSoon": "Bientôt disponible"
+    "comingSoon": "Bientôt disponible",
+    "zoomSubtitle": "Retrouvez vos clients dans votre propre salle Zoom.",
+    "zoom": {
+      "title": "Votre salle Zoom",
+      "headline": "Utilisez la salle Zoom que vous avez déjà.",
+      "body": "Enregistrez votre lien Zoom personnel une seule fois. Il est prérempli lorsque vous planifiez des séances et chaque séance à venir affiche un lien pour rejoindre. InspiresGenius n'héberge pas la visioconférence et n'envoie pas le lien aux clients par e-mail.",
+      "label": "Lien Zoom",
+      "open": "Ouvrir ma salle Zoom",
+      "edit": "Modifier le lien",
+      "save": "Enregistrer le lien Zoom",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "clearHint": "Laissez vide et enregistrez pour supprimer votre lien.",
+      "saved": "Salle Zoom enregistrée.",
+      "cleared": "Salle Zoom supprimée.",
+      "saveFailed": "Impossible d'enregistrer le lien Zoom. Veuillez réessayer.",
+      "loadFailed": "Impossible de charger votre salle Zoom.",
+      "invalid": "Saisissez un lien https:// sur zoom.us ou zoomgov.com, par exemple https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Une salle personnelle est partagée par tous les clients. Gardez la salle d'attente activée dans Zoom pour qu'un client arrivé en avance ne puisse pas rejoindre la séance d'un autre."
+    }
   },
   "myPractice": {
     "deactivatedBanner": "Votre inscription PRISM est désactivée. Les enquêtes que vous envoyez seront lancées sur le site PRISM d'InspiresGenius jusqu'à sa réactivation.",

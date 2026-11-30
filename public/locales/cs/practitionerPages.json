@@ -180,7 +180,13 @@
     "upcoming": "Nadcházející sezení",
     "clientFallback": "Klient",
     "noSessions": "Zatím nejsou naplánována žádná sezení.",
-    "durationMin": "{{min}} min"
+    "durationMin": "{{min}} min",
+    "createdNoEmail": "Vytvořeno sezení: {{created}}",
+    "location": "Odkaz na Zoom (volitelné)",
+    "locationInvalid": "Zadejte odkaz https:// na zoom.us nebo zoomgov.com.",
+    "locationHint": "Vyplněno z uložené místnosti Zoom na stránce Schůzka.",
+    "emailInviteOff": "E-mailové pozvánky se zatím neodesílají",
+    "join": "Připojit se k Zoomu"
   },
   "workbench": {
     "fallbackName": "tam",
@@ -367,7 +373,26 @@
     "liveBody": "Setkejte se s klientem jeden na jednoho, sdílejte obrazovku a mějte sezení zaznamenané – to vše v rámci InspiresGenius.",
     "start": "Zahájit schůzku",
     "activates": "Schůzky se aktivují, jakmile bude zprovozněna služba IG Live Meetings.",
-    "comingSoon": "Již brzy"
+    "comingSoon": "Již brzy",
+    "zoomSubtitle": "Scházejte se s klienty ve vlastní místnosti Zoom.",
+    "zoom": {
+      "title": "Vaše místnost Zoom",
+      "headline": "Použijte místnost Zoom, kterou už máte.",
+      "body": "Svůj osobní odkaz na Zoom uložte jen jednou. Doplní se při plánování sezení a každé nadcházející sezení zobrazí odkaz pro připojení. InspiresGenius videohovor nehostuje a odkaz klientům e-mailem neposílá.",
+      "label": "Odkaz na Zoom",
+      "open": "Otevřít mou místnost Zoom",
+      "edit": "Upravit odkaz",
+      "save": "Uložit odkaz na Zoom",
+      "saving": "Ukládání…",
+      "cancel": "Zrušit",
+      "clearHint": "Nechte prázdné a uložte, pokud chcete odkaz odstranit.",
+      "saved": "Místnost Zoom uložena.",
+      "cleared": "Místnost Zoom odstraněna.",
+      "saveFailed": "Odkaz na Zoom se nepodařilo uložit. Zkuste to znovu.",
+      "loadFailed": "Vaši místnost Zoom se nepodařilo načíst.",
+      "invalid": "Zadejte odkaz https:// na zoom.us nebo zoomgov.com, například https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Osobní místnost sdílejí všichni klienti. Ponechte v Zoomu zapnutou čekárnu, aby klient, který přijde dříve, nevstoupil na sezení někoho jiného."
+    }
   },
   "myPractice": {
     "deactivatedBanner": "Vaše registrace PRISM je deaktivována. Průzkumy, které rozešlete, budou vytvořeny na webu PRISM společnosti InspiresGenius, dokud registraci znovu neaktivujete.",

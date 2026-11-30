@@ -338,7 +338,26 @@
     "liveBody": "Reúnete individualmente con un cliente, comparte tu pantalla y deja constancia de la sesión, todo dentro de InspiresGenius.",
     "start": "Iniciar reunión",
     "activates": "Las reuniones se activarán cuando el servicio IG Live Meetings esté aprovisionado.",
-    "comingSoon": "Próximamente"
+    "comingSoon": "Próximamente",
+    "zoomSubtitle": "Reúnete con tus clientes en tu propia sala de Zoom.",
+    "zoom": {
+      "title": "Tu sala de Zoom",
+      "headline": "Usa la sala de Zoom que ya tienes.",
+      "body": "Guarda tu enlace personal de Zoom una sola vez. Se completa al programar sesiones y cada sesión próxima muestra un enlace para unirse. InspiresGenius no aloja la videollamada ni envía el enlace por correo a los clientes.",
+      "label": "Enlace de Zoom",
+      "open": "Abrir mi sala de Zoom",
+      "edit": "Editar enlace",
+      "save": "Guardar enlace de Zoom",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "clearHint": "Déjalo en blanco y guarda para eliminar tu enlace.",
+      "saved": "Sala de Zoom guardada.",
+      "cleared": "Sala de Zoom eliminada.",
+      "saveFailed": "No se pudo guardar el enlace de Zoom. Inténtalo de nuevo.",
+      "loadFailed": "No se pudo cargar tu sala de Zoom.",
+      "invalid": "Introduce un enlace https:// de zoom.us o zoomgov.com, por ejemplo https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Una sala personal la comparten todos los clientes. Mantén activada la sala de espera en Zoom para que un cliente que llegue antes no pueda entrar en la sesión de otro."
+    }
   },
   "myPractice": {
     "deactivatedBanner": "Tu registro de PRISM está desactivado. Las encuestas que invites se enviarán desde el sitio PRISM de InspiresGenius hasta que se reactive.",
@@ -392,7 +411,13 @@
     "upcoming": "Próximas sesiones",
     "clientFallback": "Cliente",
     "noSessions": "Aún no hay sesiones programadas.",
-    "durationMin": "{{min}} min"
+    "durationMin": "{{min}} min",
+    "createdNoEmail": "{{created}} sesiones creadas",
+    "location": "Enlace de Zoom (opcional)",
+    "locationInvalid": "Introduce un enlace https:// de zoom.us o zoomgov.com.",
+    "locationHint": "Se completa con tu sala de Zoom guardada en la página Reunión.",
+    "emailInviteOff": "Todavía no se envían invitaciones por correo",
+    "join": "Unirse a Zoom"
   },
   "studioRoster": {
     "notConnected": "Aún sin conectar",

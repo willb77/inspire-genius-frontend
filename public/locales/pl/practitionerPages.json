@@ -270,7 +270,26 @@
     "liveBody": "Spotykaj się z klientem indywidualnie, udostępniaj ekran i miej sesję w dokumentacji – wszystko w InspiresGenius.",
     "start": "Rozpocznij spotkanie",
     "activates": "Spotkania zostaną aktywowane po uruchomieniu usługi IG Live Meetings.",
-    "comingSoon": "Wkrótce"
+    "comingSoon": "Wkrótce",
+    "zoomSubtitle": "Spotykaj się z klientami w swoim własnym pokoju Zoom.",
+    "zoom": {
+      "title": "Twój pokój Zoom",
+      "headline": "Używaj pokoju Zoom, który już masz.",
+      "body": "Zapisz swój osobisty link do Zoom tylko raz. Jest wstawiany podczas planowania sesji, a każda nadchodząca sesja pokazuje link do dołączenia. InspiresGenius nie hostuje rozmowy wideo i nie wysyła linku klientom e-mailem.",
+      "label": "Link do Zoom",
+      "open": "Otwórz mój pokój Zoom",
+      "edit": "Edytuj link",
+      "save": "Zapisz link do Zoom",
+      "saving": "Zapisywanie…",
+      "cancel": "Anuluj",
+      "clearHint": "Zostaw puste i zapisz, aby usunąć link.",
+      "saved": "Pokój Zoom zapisany.",
+      "cleared": "Pokój Zoom usunięty.",
+      "saveFailed": "Nie udało się zapisać linku do Zoom. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać Twojego pokoju Zoom.",
+      "invalid": "Wpisz link https:// w domenie zoom.us lub zoomgov.com, na przykład https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Pokój osobisty jest wspólny dla wszystkich klientów. Pozostaw włączoną poczekalnię w Zoom, aby klient, który przyjdzie wcześniej, nie wszedł na sesję innego klienta."
+    }
   },
   "schedule": {
     "selected": "Wybrano: {{n}}",
@@ -298,7 +317,13 @@
     "describe": "Opisz, co chcesz zaplanować",
     "describePlaceholder": "np. Cotygodniowe omówienia PRISM dla mojej nowej grupy",
     "selectClients": "Wybierz klientów (grupa)",
-    "noClients": "W Twojej grupie nie ma jeszcze klientów."
+    "noClients": "W Twojej grupie nie ma jeszcze klientów.",
+    "createdNoEmail": "Utworzone sesje: {{created}}",
+    "location": "Link do Zoom (opcjonalnie)",
+    "locationInvalid": "Wpisz link https:// w domenie zoom.us lub zoomgov.com.",
+    "locationHint": "Uzupełniane zapisanym pokojem Zoom ze strony Spotkanie.",
+    "emailInviteOff": "Zaproszenia e-mail nie są jeszcze wysyłane",
+    "join": "Dołącz do Zoom"
   },
   "workbench": {
     "fallbackName": "tam",
