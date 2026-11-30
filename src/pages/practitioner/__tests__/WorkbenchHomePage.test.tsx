@@ -21,9 +21,14 @@ jest.mock("@/components/workbench/WorkbenchHome", () => ({
 jest.mock("@/context/useAuth", () => ({ useAuth: () => ({ user: { fullName: "Dana Coach" } }) }))
 
 const mockCredits = jest.fn()
+// REAL shapes: ClientSummary (id, name) and ScheduleEntry (camelCase; the
+// service copies the raw client_id into clientName). The earlier fixtures were
+// snake_case, which is how the mismatch shipped.
+let mockClients: unknown[] = []
+let mockSchedule: unknown[] = []
 jest.mock("@/hooks/practitioner/useCoachClient", () => ({
-  useCoachClients: () => ({ data: [], isLoading: false, error: null, refetch: jest.fn() }),
-  useCoachSchedule: () => ({ data: [], isLoading: false, error: null, refetch: jest.fn() }),
+  useCoachClients: () => ({ data: mockClients, isLoading: false, error: null, refetch: jest.fn() }),
+  useCoachSchedule: () => ({ data: mockSchedule, isLoading: false, error: null, refetch: jest.fn() }),
   useCoachCredits: () => mockCredits(),
 }))
 
@@ -62,5 +67,41 @@ describe("PractitionerWorkbenchHome — clients under management", () => {
     mockCredits.mockReturnValue({ data: { clientsUnderManagement: 0 } })
     render(<PractitionerWorkbenchHome />)
     expect(captured?.stats.some((s) => s.key === "credits")).toBe(false)
+  })
+})
+
+describe("PractitionerWorkbenchHome — upcoming sessions and needs attention", () => {
+  beforeEach(() => {
+    captured = null
+    mockCredits.mockReturnValue({ data: undefined })
+    mockClients = [
+      { id: "c1", name: "Ada Lovelace" },
+      { id: "c2", name: "Grace Hopper" },
+    ]
+    mockSchedule = [
+      { id: "s1", clientId: "c1", clientName: "c1", startsAt: "2026-12-03T14:30:00", durationMin: 60, topic: "x" },
+      { id: "s2", clientId: "zzz", clientName: "zzz", startsAt: "", durationMin: 60, topic: "y" },
+    ]
+  })
+
+  it("resolves the name from the roster by clientId and reads startsAt", () => {
+    render(<PractitionerWorkbenchHome />)
+    const row = captured!.upcoming.rows[0]
+    expect(row.name).toBe("Ada Lovelace")
+    expect(row.meta).toBe("3 Dec 2026, 14:30")
+    expect(row.badge).toBeUndefined()
+  })
+
+  it("falls back to null name and 'No date recorded' when unknown", () => {
+    render(<PractitionerWorkbenchHome />)
+    const row = captured!.upcoming.rows[1]
+    expect(row.name).toBeNull()
+    expect(row.meta).toBe("No date recorded")
+  })
+
+  it("builds the booked set from clientId", () => {
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c2"])
+    expect(captured!.attention.rows[0].name).toBe("Grace Hopper")
   })
 })
