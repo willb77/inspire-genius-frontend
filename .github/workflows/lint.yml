@@ -10,6 +10,10 @@ on:
   pull_request:
     branches: [development]
 
+# Read-only token: the job only checks out and reads code. Nothing it runs (npm ci, ESLint) needs write.
+permissions:
+  contents: read
+
 jobs:
   lint-ratchet:
     name: lint-ratchet
