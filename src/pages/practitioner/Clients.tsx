@@ -32,7 +32,8 @@ import {
 } from "@/hooks/practitioner/useCoachClient"
 import type { ClientSummary } from "@/types/practitioner/coachClient"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useClientInvites, useCreateClientInvite } from "@/hooks/practitioner/useClientInvites"
+import { useClientInvites, useCreateClientInvite, useInviteEmails } from "@/hooks/practitioner/useClientInvites"
+import { InviteEmailButton } from "@/components/practitioner/invites/InviteEmailButton"
 import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvites.service"
 import { InviteLinkDialog } from "@/components/practitioner/invites/InviteLinkDialog"
 import {
@@ -93,6 +94,17 @@ export default function PractitionerClients() {
   const createInvite = useCreateClientInvite()
   const invitesLive = invitesQ.data?.state === "live"
   const showInvites = invitesLive || invitesQ.isError
+  // STUDIO-ACT P4: "Email invite" becomes the primary action while the email
+  // read is live; "Copy link" stays as the secondary. Off, the cell is unchanged.
+  const emailsQ = useInviteEmails()
+  const emailsLive = invitesLive && emailsQ.data?.state === "live"
+  const emailedToday = useMemo(() => {
+    const ids = new Set<string>()
+    if (emailsQ.data?.state === "live") {
+      for (const e of emailsQ.data.emails) if (e.status === "sent" || e.status === "pending") ids.add(e.clientId)
+    }
+    return ids
+  }, [emailsQ.data])
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = searchParams.get("tab") === "invites" ? "invites" : "clients"
   const [issued, setIssued] = useState<{ path: string; label: string } | null>(null)
@@ -283,14 +295,27 @@ export default function PractitionerClients() {
                     </TableCell>
                     {invitesLive && (
                       <TableCell className="text-right">
+                        <div className="flex flex-wrap items-start justify-end gap-2">
+                        {emailsLive ? (
+                          <InviteEmailButton
+                            clientId={c.id}
+                            name={c.name}
+                            hasEmail={Boolean(c.email)}
+                            emailedToday={emailedToday.has(c.id)}
+                          />
+                        ) : null}
                         <Button
                           type="button"
-                          variant="outline"
+                          variant={emailsLive ? "ghost" : "outline"}
                           size="sm"
                           className="min-h-11"
                           disabled={!c.email || invitingId !== null}
                           title={c.email ? undefined : t("clients.inviteNeedsEmail", { defaultValue: "Add an email address to invite this client" })}
-                          aria-label={t("clients.inviteAria", { name: c.name, defaultValue: "Invite {{name}}" })}
+                          aria-label={
+                            emailsLive
+                              ? t("inviteEmail.copyLinkAria", { name: c.name, defaultValue: "Copy link for {{name}}" })
+                              : t("clients.inviteAria", { name: c.name, defaultValue: "Invite {{name}}" })
+                          }
                           onClick={(e) => {
                             e.stopPropagation()
                             handleInvite(c)
@@ -301,8 +326,11 @@ export default function PractitionerClients() {
                           ) : (
                             <Link2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
                           )}
-                          {t("clients.invite", { defaultValue: "Invite" })}
+                          {emailsLive
+                            ? t("inviteEmail.copyLink", { defaultValue: "Copy link" })
+                            : t("clients.invite", { defaultValue: "Invite" })}
                         </Button>
+                        </div>
                       </TableCell>
                     )}
                   </TableRow>

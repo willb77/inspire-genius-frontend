@@ -449,5 +449,22 @@
     "chooseFile": "Choose a file to upload.",
     "prismDone": "PRISM report imported for {{name}}.",
     "docDone": "File added to {{name}}’s record."
+  },
+  "inviteEmail": {
+    "button": "Email invite",
+    "already": "Already emailed today",
+    "aria": "Email an invitation to {{name}}",
+    "alreadyAria": "{{name}} was already emailed today",
+    "copyLink": "Copy link",
+    "sent": "Invitation emailed",
+    "sentToast": "Invitation emailed to {{name}}.",
+    "alreadyToast": "{{name}} was already emailed an invitation today.",
+    "failed": "The invitation email to {{name}} could not be sent. Please try again.",
+    "failedShort": "Email not sent. Try again.",
+    "confirmTitle": "Email an invitation to {{name}}?",
+    "confirmBody": "{{name}} will get one email from you via InspiresGenius, with replies coming to you. It has no private link: they sign up, or sign in and accept, with the address you have on file. You can email each client once a day.",
+    "cancel": "Cancel",
+    "confirm": "Send email",
+    "copyLinkAria": "Copy link for {{name}}"
   }
 }

@@ -398,5 +398,14 @@
     "screenshotAttachedOne": "{{n}} captura de tela anexada",
     "screenshotsAttachedOther": "{{n}} capturas de tela anexadas",
     "weWillReplyTo": "Responderemos para {{email}}"
+  },
+  "practitionerInvitationsCard": {
+    "title": "Convites de profissionais",
+    "body": "Um profissional convidou você por e-mail. Aceite para conectar sua conta à dele. Ele vê apenas o que você escolher compartilhar.",
+    "invitedYou": "{{name}} convidou você para trabalharem juntos",
+    "accept": "Aceitar",
+    "acceptAria": "Aceitar o convite de {{name}}",
+    "accepted": "Agora você está conectado a {{name}}.",
+    "failed": "Não foi possível aceitar esse convite. Ele pode ter expirado ou já ter sido usado."
   }
 }

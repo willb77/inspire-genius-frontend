@@ -398,5 +398,14 @@
     "connect": "Połącz",
     "thatCodeCouldNotBeUsed": "Nie można użyć tego kodu. Spróbuj ponownie.",
     "youAreNowConnectedTo": "Połączono z: {{name}}."
+  },
+  "practitionerInvitationsCard": {
+    "title": "Zaproszenia od praktyków",
+    "body": "Praktyk zaprosił Cię e-mailem. Zaakceptuj, aby połączyć swoje konto z jego kontem. Zobaczy tylko to, czym zdecydujesz się podzielić.",
+    "invitedYou": "{{name}} zaprasza Cię do współpracy",
+    "accept": "Akceptuj",
+    "acceptAria": "Zaakceptuj zaproszenie od {{name}}",
+    "accepted": "Jesteś teraz połączony(-a) z {{name}}.",
+    "failed": "Nie udało się zaakceptować zaproszenia. Mogło wygasnąć lub zostać już użyte."
   }
 }

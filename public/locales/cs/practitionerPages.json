@@ -454,5 +454,22 @@
     "chooseFile": "Vyberte soubor k nahrání.",
     "prismDone": "Zpráva PRISM importována pro {{name}}.",
     "docDone": "Soubor přidán do karty klienta {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Pozvat e-mailem",
+    "already": "Dnes již odesláno",
+    "aria": "Poslat pozvánku e-mailem {{name}}",
+    "alreadyAria": "{{name}} dnes již e-mail dostal(a)",
+    "copyLink": "Kopírovat odkaz",
+    "sent": "Pozvánka odeslána e-mailem",
+    "sentToast": "Pozvánka odeslána e-mailem: {{name}}.",
+    "alreadyToast": "{{name}} dnes již pozvánku dostal(a).",
+    "failed": "E-mail s pozvánkou pro {{name}} se nepodařilo odeslat. Zkuste to prosím znovu.",
+    "failedShort": "E-mail nebyl odeslán. Zkuste to znovu.",
+    "confirmTitle": "Poslat pozvánku e-mailem: {{name}}?",
+    "confirmBody": "{{name}} dostane od vás jeden e-mail přes InspiresGenius a odpovědi přijdou vám. Neobsahuje žádný soukromý odkaz: zaregistruje se, nebo se přihlásí a přijme, s adresou, kterou máte v evidenci. Každému klientovi můžete napsat jednou denně.",
+    "cancel": "Zrušit",
+    "confirm": "Odeslat e-mail",
+    "copyLinkAria": "Kopírovat odkaz pro {{name}}"
   }
 }

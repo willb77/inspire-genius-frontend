@@ -398,5 +398,14 @@
     "connect": "Conectar",
     "thatCodeCouldNotBeUsed": "No se pudo usar ese código. Inténtalo de nuevo.",
     "youAreNowConnectedTo": "Ahora estás conectado con {{name}}."
+  },
+  "practitionerInvitationsCard": {
+    "title": "Invitaciones de profesionales",
+    "body": "Un profesional te invitó por correo. Acepta para conectar tu cuenta con la suya. Solo verá lo que tú decidas compartir.",
+    "invitedYou": "{{name}} te invitó a trabajar juntos",
+    "accept": "Aceptar",
+    "acceptAria": "Aceptar la invitación de {{name}}",
+    "accepted": "Ahora estás conectado con {{name}}.",
+    "failed": "No se pudo aceptar esa invitación. Puede que haya caducado o ya se haya usado."
   }
 }

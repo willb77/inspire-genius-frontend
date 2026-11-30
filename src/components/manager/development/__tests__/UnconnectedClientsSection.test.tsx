@@ -18,9 +18,14 @@ jest.mock("@/hooks/manager/development/useTeamDevelopmentRoster", () => ({
 // STUDIO-ACT P1: the invites read and create are the ones My Clients uses.
 let invitesData: unknown = { state: "off" }
 const mockCreate = jest.fn()
+// STUDIO-ACT P4: the 24-hour invite-email read and the send.
+let emailsData: unknown = { state: "off" }
+const mockSend = jest.fn()
 jest.mock("@/hooks/practitioner/useClientInvites", () => ({
   useClientInvites: () => ({ data: invitesData }),
   useCreateClientInvite: () => ({ mutate: mockCreate }),
+  useInviteEmails: () => ({ data: emailsData }),
+  useSendInviteEmail: () => ({ mutate: mockSend, isPending: false }),
 }))
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 jest.mock("@/hooks/practitioner/useCoachClient", () => ({
@@ -32,7 +37,9 @@ import { UnconnectedClientsSection } from "../UnconnectedClientsSection"
 
 beforeEach(() => {
   invitesData = { state: "off" }
+  emailsData = { state: "off" }
   mockCreate.mockReset()
+  mockSend.mockReset()
 })
 
 function renderSection(search?: string) {
@@ -130,6 +137,57 @@ describe("STUDIO-ACT P1: Invite in place", () => {
     const cards = screen.getAllByTestId("unconnected-client-card")
     expect(within(cards[0]).getByTestId("unconnected-client-replaces")).toBeInTheDocument()
     expect(within(cards[1]).queryByTestId("unconnected-client-replaces")).toBeNull()
+  })
+})
+
+describe("STUDIO-ACT P4: Email invite first, Copy link second", () => {
+  const live = { state: "live", invites: [] }
+
+  it("is absent while the email read is off: the card is exactly P1's", () => {
+    clients = [{ clientId: "cl-1", name: "Ada Client" }]
+    invitesData = live
+    renderSection()
+    expect(screen.queryByTestId("invite-email-button")).toBeNull()
+    expect(screen.getByTestId("unconnected-client-invite")).toHaveTextContent("Invite")
+  })
+
+  it("is absent when only the email read is live but the invites read is not", () => {
+    clients = [{ clientId: "cl-1", name: "Ada Client" }]
+    emailsData = { state: "live", emails: [] }
+    renderSection()
+    expect(screen.queryByTestId("invite-email-button")).toBeNull()
+  })
+
+  it("asks first, naming the client, then sends for that client only", () => {
+    clients = [
+      { clientId: "cl-1", name: "Ada Client" },
+      { clientId: "cl-2", name: "Bo Client" },
+    ]
+    invitesData = live
+    emailsData = { state: "live", emails: [] }
+    renderSection()
+    const cards = screen.getAllByTestId("unconnected-client-card")
+    expect(within(cards[1]).getByTestId("unconnected-client-invite")).toHaveTextContent("Copy link")
+    fireEvent.click(within(cards[1]).getByTestId("invite-email-button"))
+    expect(mockSend).not.toHaveBeenCalled()
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Email an invitation to Bo Client?")
+    fireEvent.click(screen.getByTestId("invite-email-confirm"))
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    expect(mockSend.mock.calls[0][0]).toBe("cl-2")
+  })
+
+  it("shows the 24-hour bound as 'Already emailed today'", () => {
+    clients = [
+      { clientId: "cl-1", name: "Ada Client" },
+      { clientId: "cl-2", name: "Bo Client" },
+    ]
+    invitesData = live
+    emailsData = { state: "live", emails: [{ id: "e1", clientId: "cl-1", status: "sent", inApp: null, createdAt: null, sentAt: null }] }
+    renderSection()
+    const cards = screen.getAllByTestId("unconnected-client-card")
+    expect(within(cards[0]).getByTestId("invite-email-button")).toBeDisabled()
+    expect(within(cards[0]).getByTestId("invite-email-button")).toHaveTextContent("Already emailed today")
+    expect(within(cards[1]).getByTestId("invite-email-button")).toBeEnabled()
   })
 })
 

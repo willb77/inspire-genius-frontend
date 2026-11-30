@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
+  acceptInviteForMe,
   claimClientInvite,
+  listInviteEmails,
+  listInvitesForMe,
+  sendInviteEmail,
   createClientInvite,
   listClientInvites,
   revokeClientInvite,
@@ -60,5 +64,48 @@ export function useClaimClientInvite() {
         clearStoredInvite()
       }
     },
+  })
+}
+
+// ── STUDIO-ACT P4 (PI-5): token-free invite email ────────────────────
+
+export const inviteEmailsKey = ["practitioner", "client-invite-emails"] as const
+export const invitesForMeKey = ["user", "practitioner-invites-for-me"] as const
+
+/** The practitioner's invite emails in the last 24 hours, or `off`. */
+export function useInviteEmails() {
+  return useQuery({
+    queryKey: inviteEmailsKey,
+    queryFn: listInviteEmails,
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+/** Email one client. Refreshes the 24-hour read so the row shows "Already emailed today". */
+export function useSendInviteEmail() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (clientId: string) => sendInviteEmail(clientId),
+    onSettled: () => qc.invalidateQueries({ queryKey: inviteEmailsKey }),
+  })
+}
+
+/** The signed-in account's emailed invites (Settings). */
+export function useInvitesForMe(enabled = true) {
+  return useQuery({
+    queryKey: invitesForMeKey,
+    queryFn: listInvitesForMe,
+    enabled,
+    staleTime: 60_000,
+    retry: false,
+  })
+}
+
+export function useAcceptInviteForMe() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => acceptInviteForMe(id),
+    onSettled: () => qc.invalidateQueries({ queryKey: invitesForMeKey }),
   })
 }

@@ -47,3 +47,39 @@ export type ClaimOutcome =
   | { outcome: "too_many" }
   | { outcome: "own_invite" }
   | { outcome: "error" }
+
+// STUDIO-ACT P4 (PI-5) — token-free invite email (`/invites/email`, `/invites/for-me*`).
+// The server never returns the client's address in any of these.
+
+export type InviteEmailStatus = "pending" | "sent" | "failed"
+export type InviteEmailInApp = "written" | "no_account" | "failed" | null
+
+export type InviteEmailRecord = {
+  id: string
+  clientId: string
+  status: InviteEmailStatus
+  inApp: InviteEmailInApp
+  createdAt: string | null
+  sentAt: string | null
+}
+
+/** The last-24-hours read. "off" while the email switch does not apply. */
+export type InviteEmailsState =
+  | { state: "live"; emails: InviteEmailRecord[] }
+  | { state: "off" }
+
+/** One send. `already_sent` means an email went to this client in the last 24 hours. */
+export type InviteEmailResult = {
+  outcome: "sent" | "failed" | "already_sent"
+  inApp?: InviteEmailInApp
+  email: InviteEmailRecord | null
+}
+
+/** An emailed invite addressed to the signed-in account's own email. */
+export type InviteForMe = {
+  id: string
+  practitionerName: string
+  sentAt: string | null
+}
+
+export type InvitesForMeState = { enabled: boolean; invites: InviteForMe[] }

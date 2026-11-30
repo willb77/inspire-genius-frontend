@@ -19,8 +19,13 @@ jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: (m: string) => 
 // the page must be exactly the roster it was.
 const mockUseClientInvites = jest.fn()
 const mockCreateInvite = jest.fn()
+// STUDIO-ACT P4. Default: the invite-email read is off.
+let mockEmailsData: unknown = { state: "off" }
+const mockSendEmail = jest.fn()
 jest.mock("@/hooks/practitioner/useClientInvites", () => ({
   useClientInvites: () => mockUseClientInvites(),
+  useInviteEmails: () => ({ data: mockEmailsData }),
+  useSendInviteEmail: () => ({ mutate: mockSendEmail, isPending: false }),
   useCreateClientInvite: () => ({ mutate: mockCreateInvite, isPending: false }),
   useRevokeClientInvite: () => ({ mutate: jest.fn(), isPending: false }),
   useRotateClientInvite: () => ({ mutate: jest.fn(), isPending: false }),
@@ -189,5 +194,66 @@ describe("PractitionerClients — invites live (S4/S5)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/could not be loaded/)
     // The per-client Invite action needs the live list.
     expect(screen.queryByRole("button", { name: /^invite /i })).toBeNull()
+  })
+})
+
+describe("PractitionerClients — invite email live (STUDIO-ACT P4)", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseCoachClients.mockReturnValue(q(ROSTER))
+    mockUseClientInvites.mockReturnValue({ data: { state: "live", invites: [] }, isError: false, refetch: jest.fn() })
+    mockEmailsData = { state: "live", emails: [] }
+  })
+  afterEach(() => {
+    mockEmailsData = { state: "off" }
+  })
+
+  it("offers Email invite first and keeps Copy link as the secondary action", () => {
+    renderPage()
+    expect(screen.getByRole("button", { name: "Email an invitation to Marcus Chen" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Copy link for Marcus Chen" })).toHaveTextContent("Copy link")
+  })
+
+  it("confirms, sends, and reports a sent email without navigating to the client", async () => {
+    mockSendEmail.mockImplementation((_id, opts) => opts.onSuccess({ outcome: "sent", inApp: "written", email: null }))
+    renderPage()
+    await userEvent.click(screen.getByRole("button", { name: "Email an invitation to Sophie Laurent" }))
+    await userEvent.click(screen.getByTestId("invite-email-confirm"))
+    expect(mockSendEmail).toHaveBeenCalledWith("cl-2", expect.any(Object))
+    expect(screen.getByTestId("invite-email-sent")).toHaveTextContent("Invitation emailed")
+    expect(screen.getByRole("button", { name: "Sophie Laurent was already emailed today" })).toBeDisabled()
+  })
+
+  it("shows a failed send and leaves the action available to retry", async () => {
+    mockSendEmail.mockImplementation((_id, opts) => opts.onSuccess({ outcome: "failed", inApp: "no_account", email: null }))
+    renderPage()
+    await userEvent.click(screen.getByRole("button", { name: "Email an invitation to Marcus Chen" }))
+    await userEvent.click(screen.getByTestId("invite-email-confirm"))
+    expect(screen.getByTestId("invite-email-failed")).toHaveTextContent("Email not sent")
+    expect(mockToastError).toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Email an invitation to Marcus Chen" })).toBeEnabled()
+  })
+
+  it("reports a refused send (the bound) with the server's words", async () => {
+    const { AxiosError, AxiosHeaders } = jest.requireActual("axios")
+    const err = new AxiosError("x", "ERR", undefined, undefined, {
+      status: 429,
+      statusText: "",
+      data: { detail: "Too many invitation emails today. Please try again tomorrow." },
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    })
+    mockSendEmail.mockImplementation((_id, opts) => opts.onError(err))
+    renderPage()
+    await userEvent.click(screen.getByRole("button", { name: "Email an invitation to Marcus Chen" }))
+    await userEvent.click(screen.getByTestId("invite-email-confirm"))
+    expect(mockToastError).toHaveBeenCalledWith("Too many invitation emails today. Please try again tomorrow.")
+  })
+
+  it("disables the action for a client already emailed in the last 24 hours", () => {
+    mockEmailsData = { state: "live", emails: [{ id: "e1", clientId: "cl-1", status: "pending", inApp: null, createdAt: null, sentAt: null }] }
+    renderPage()
+    expect(screen.getByRole("button", { name: "Marcus Chen was already emailed today" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Email an invitation to Sophie Laurent" })).toBeEnabled()
   })
 })

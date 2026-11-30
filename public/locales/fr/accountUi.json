@@ -398,5 +398,14 @@
     "connect": "Se connecter",
     "thatCodeCouldNotBeUsed": "Ce code n'a pas pu être utilisé. Veuillez réessayer.",
     "youAreNowConnectedTo": "Vous êtes maintenant connecté à {{name}}."
+  },
+  "practitionerInvitationsCard": {
+    "title": "Invitations de praticiens",
+    "body": "Un praticien vous a invité par e-mail. Acceptez pour relier votre compte au sien. Il ne voit que ce que vous choisissez de partager.",
+    "invitedYou": "{{name}} vous a invité à travailler ensemble",
+    "accept": "Accepter",
+    "acceptAria": "Accepter l'invitation de {{name}}",
+    "accepted": "Vous êtes maintenant connecté à {{name}}.",
+    "failed": "Cette invitation n'a pas pu être acceptée. Elle a peut-être expiré ou déjà été utilisée."
   }
 }

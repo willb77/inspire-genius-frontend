@@ -453,5 +453,22 @@
     "chooseFile": "Choisissez un fichier à téléverser.",
     "prismDone": "Rapport PRISM importé pour {{name}}.",
     "docDone": "Fichier ajouté à la fiche de {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Inviter par e-mail",
+    "already": "Déjà envoyé aujourd'hui",
+    "aria": "Envoyer une invitation par e-mail à {{name}}",
+    "alreadyAria": "{{name}} a déjà reçu un e-mail aujourd'hui",
+    "copyLink": "Copier le lien",
+    "sent": "Invitation envoyée par e-mail",
+    "sentToast": "Invitation envoyée par e-mail à {{name}}.",
+    "alreadyToast": "{{name}} a déjà reçu une invitation aujourd'hui.",
+    "failed": "L'e-mail d'invitation à {{name}} n'a pas pu être envoyé. Veuillez réessayer.",
+    "failedShort": "E-mail non envoyé. Réessayez.",
+    "confirmTitle": "Envoyer une invitation par e-mail à {{name}} ?",
+    "confirmBody": "{{name}} recevra un e-mail de votre part via InspiresGenius, et les réponses vous parviendront. Il ne contient aucun lien privé : la personne s'inscrit, ou se connecte et accepte, avec l'adresse enregistrée. Vous pouvez écrire à chaque client une fois par jour.",
+    "cancel": "Annuler",
+    "confirm": "Envoyer l'e-mail",
+    "copyLinkAria": "Copier le lien pour {{name}}"
   }
 }
