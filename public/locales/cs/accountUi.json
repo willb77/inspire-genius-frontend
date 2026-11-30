@@ -398,5 +398,14 @@
     "askAboutInspireGenius": "Zeptejte se na InspiresGenius…",
     "message": "Zpráva",
     "sendMessage": "Odeslat zprávu"
+  },
+  "practitionerInvitationsCard": {
+    "title": "Pozvánky od praktiků",
+    "body": "Praktik vás pozval e-mailem. Přijměte pozvánku a propojte svůj účet s jeho. Uvidí jen to, co se rozhodnete sdílet.",
+    "invitedYou": "{{name}} vás zve ke spolupráci",
+    "accept": "Přijmout",
+    "acceptAria": "Přijmout pozvánku od {{name}}",
+    "accepted": "Nyní jste propojeni s {{name}}.",
+    "failed": "Pozvánku se nepodařilo přijmout. Možná vypršela nebo již byla použita."
   }
 }

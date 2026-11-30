@@ -171,6 +171,11 @@ jest.mock("@/components/settings/PractitionerCodeCard", () => ({
   default: () => <div data-testid="practitioner-code-card" />,
 }));
 
+jest.mock("@/components/settings/PractitionerInvitationsCard", () => ({
+  __esModule: true,
+  default: () => <div data-testid="practitioner-invitations-card" />,
+}));
+
 jest.mock("@/components/settings/MeetingLocationSettings", () => ({
   __esModule: true,
   default: () => <div data-testid="meeting-location-card" />,
@@ -665,6 +670,27 @@ describe("Settings Component", () => {
       const r = render(<Settings />, { wrapper: createWrapper() });
       expect(screen.queryByTestId("practitioner-code-card")).not.toBeInTheDocument();
       r.unmount();
+    }
+  });
+
+  // STUDIO-ACT P4: the emailed-invitation accept step has the code card's audience and switch.
+  it("mounts the practitioner-invitations card for the user role only, and only with the programme on", () => {
+    const { unmount } = render(<Settings />, { wrapper: createWrapper() });
+    expect(screen.getByTestId("practitioner-invitations-card")).toBeInTheDocument();
+    unmount();
+    for (const role of [ROLES.PRACTITIONER, ROLES.MANAGER, ROLES.SUPER_ADMIN]) {
+      mockUseAuth.mockReturnValue({ user: { role }, markFullName: mockMarkFullName } as unknown as ReturnType<typeof useAuth>);
+      const r = render(<Settings />, { wrapper: createWrapper() });
+      expect(screen.queryByTestId("practitioner-invitations-card")).not.toBeInTheDocument();
+      r.unmount();
+    }
+    mockUseAuth.mockReturnValue({ user: { role: ROLES.USER }, markFullName: mockMarkFullName } as unknown as ReturnType<typeof useAuth>);
+    mockProgrammeOn.mockReturnValue(false);
+    try {
+      render(<Settings />, { wrapper: createWrapper() });
+      expect(screen.queryByTestId("practitioner-invitations-card")).not.toBeInTheDocument();
+    } finally {
+      mockProgrammeOn.mockReturnValue(true);
     }
   });
 

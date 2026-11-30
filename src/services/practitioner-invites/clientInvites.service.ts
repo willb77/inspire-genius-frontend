@@ -4,6 +4,10 @@ import type {
   ClaimOutcome,
   ClientInvite,
   ClientInvitesState,
+  InviteEmailResult,
+  InviteEmailRecord,
+  InviteEmailsState,
+  InvitesForMeState,
   IssuedClientInvite,
 } from "@/types/practitioner-invites"
 
@@ -16,6 +20,8 @@ import type {
  */
 export const INVITES_PATH = "/v1/agents/practitioner-registry/invites"
 export const CLAIM_PATH = `${INVITES_PATH}/claim`
+export const INVITE_EMAIL_PATH = `${INVITES_PATH}/email`
+export const FOR_ME_PATH = `${INVITES_PATH}/for-me`
 
 type Envelope<T> = { status?: boolean; data: T }
 
@@ -92,4 +98,41 @@ export function inviteErrorMessage(err: unknown): string | undefined {
   if (!axios.isAxiosError(err)) return undefined
   const detail = (err.response?.data as { detail?: unknown } | undefined)?.detail
   return typeof detail === "string" ? detail : undefined
+}
+
+// ── STUDIO-ACT P4 (PI-5): token-free invite email ────────────────────
+
+/**
+ * The caller's own invite emails in the last 24 hours. 404 (the email switch
+ * does not apply) and 403 (programme off) come back as `off`, so the Email
+ * invite action is simply not offered.
+ */
+export async function listInviteEmails(): Promise<InviteEmailsState> {
+  try {
+    const { data } = await agentApi.get<Envelope<{ emails: InviteEmailRecord[] }>>(INVITE_EMAIL_PATH)
+    return { state: "live", emails: data.data?.emails ?? [] }
+  } catch (err) {
+    const status = statusOf(err)
+    if (status === 404 || status === 403) return { state: "off" }
+    throw err
+  }
+}
+
+/** Email ONE of the caller's own unlinked clients. The email carries no link secret. */
+export async function sendInviteEmail(clientId: string): Promise<InviteEmailResult> {
+  const { data } = await agentApi.post<Envelope<InviteEmailResult>>(INVITE_EMAIL_PATH, { clientId })
+  return data.data
+}
+
+/** Emailed invites addressed to the signed-in account's own (verified) email. */
+export async function listInvitesForMe(): Promise<InvitesForMeState> {
+  const { data } = await agentApi.get<Envelope<InvitesForMeState>>(FOR_ME_PATH)
+  return { enabled: Boolean(data.data?.enabled), invites: data.data?.invites ?? [] }
+}
+
+export async function acceptInviteForMe(id: string): Promise<{ practitionerName: string }> {
+  const { data } = await agentApi.post<Envelope<{ practitionerName?: string }>>(
+    `${FOR_ME_PATH}/${encodeURIComponent(id)}/accept`,
+  )
+  return { practitionerName: data.data?.practitionerName || "your practitioner" }
 }

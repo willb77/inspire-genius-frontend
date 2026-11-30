@@ -398,5 +398,14 @@
     "screenshotAttachedOne": "{{n}} screenshot attached",
     "screenshotsAttachedOther": "{{n}} screenshots attached",
     "weWillReplyTo": "We will reply to {{email}}"
+  },
+  "practitionerInvitationsCard": {
+    "title": "Practitioner invitations",
+    "body": "A practitioner invited you by email. Accept to connect your account to theirs. They see only what you choose to share.",
+    "invitedYou": "{{name}} invited you to work with them",
+    "accept": "Accept",
+    "acceptAria": "Accept the invitation from {{name}}",
+    "accepted": "You are now connected to {{name}}.",
+    "failed": "That invitation could not be accepted. It may have expired or already been used."
   }
 }

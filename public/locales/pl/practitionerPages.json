@@ -455,5 +455,22 @@
     "chooseFile": "Wybierz plik do przesłania.",
     "prismDone": "Raport PRISM zaimportowany dla {{name}}.",
     "docDone": "Plik dodany do karty klienta {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Zaproś e-mailem",
+    "already": "Już wysłano dzisiaj",
+    "aria": "Wyślij zaproszenie e-mailem do {{name}}",
+    "alreadyAria": "Do {{name}} wysłano już dziś e-mail",
+    "copyLink": "Kopiuj link",
+    "sent": "Zaproszenie wysłane e-mailem",
+    "sentToast": "Zaproszenie wysłane e-mailem do {{name}}.",
+    "alreadyToast": "Do {{name}} wysłano już dziś zaproszenie.",
+    "failed": "Nie udało się wysłać e-maila z zaproszeniem do {{name}}. Spróbuj ponownie.",
+    "failedShort": "E-mail nie został wysłany. Spróbuj ponownie.",
+    "confirmTitle": "Wysłać zaproszenie e-mailem do {{name}}?",
+    "confirmBody": "{{name}} otrzyma jeden e-mail od Ciebie przez InspiresGenius, a odpowiedzi trafią do Ciebie. Nie zawiera prywatnego linku: osoba rejestruje się albo loguje i akceptuje, używając adresu, który masz w kartotece. Do każdego klienta możesz pisać raz dziennie.",
+    "cancel": "Anuluj",
+    "confirm": "Wyślij e-mail",
+    "copyLinkAria": "Kopiuj link dla {{name}}"
   }
 }

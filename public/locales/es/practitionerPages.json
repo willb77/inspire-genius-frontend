@@ -453,5 +453,22 @@
     "chooseFile": "Elija un archivo para subir.",
     "prismDone": "Informe PRISM importado para {{name}}.",
     "docDone": "Archivo añadido a la ficha de {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Invitar por correo",
+    "already": "Ya enviado hoy",
+    "aria": "Enviar una invitación por correo a {{name}}",
+    "alreadyAria": "A {{name}} ya se le envió un correo hoy",
+    "copyLink": "Copiar enlace",
+    "sent": "Invitación enviada por correo",
+    "sentToast": "Invitación enviada por correo a {{name}}.",
+    "alreadyToast": "A {{name}} ya se le envió una invitación hoy.",
+    "failed": "No se pudo enviar el correo de invitación a {{name}}. Inténtalo de nuevo.",
+    "failedShort": "Correo no enviado. Inténtalo de nuevo.",
+    "confirmTitle": "¿Enviar una invitación por correo a {{name}}?",
+    "confirmBody": "{{name}} recibirá un correo tuyo a través de InspiresGenius, y las respuestas te llegarán a ti. No incluye ningún enlace privado: se registra, o inicia sesión y acepta, con la dirección que tienes registrada. Puedes enviar un correo a cada cliente una vez al día.",
+    "cancel": "Cancelar",
+    "confirm": "Enviar correo",
+    "copyLinkAria": "Copiar enlace para {{name}}"
   }
 }

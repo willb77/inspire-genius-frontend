@@ -28,6 +28,7 @@ import { V2Panel, SectionLabel } from "@/components/v2";
 import { isNewUserSurfacesEnabled } from "@/lib/surfaceFlags";
 import SurveysSettingsCard from "@/components/settings/SurveysSettingsCard";
 import PractitionerCodeCard from "@/components/settings/PractitionerCodeCard";
+import PractitionerInvitationsCard from "@/components/settings/PractitionerInvitationsCard";
 import { usePractitionerProgrammeEnabled } from "@/hooks/switches/usePractitionerProgrammeEnabled";
 
 export type SettingsVariant = "classic" | "v2";
@@ -299,6 +300,11 @@ export default function Settings({
             <PractitionerCodeCard />
           </div>
         )}
+
+        {/* STUDIO-ACT P4: the accept step for an EXISTING account a practitioner
+            emailed (the email carries no link secret). Same audience and switch
+            as the code card; renders nothing unless there is an invitation. */}
+        {role === ROLES.USER && practitionerProgrammeOn && <PractitionerInvitationsCard />}
 
         {/* My Workspace — Surveys shared with the user's organization. The
             user-role entry point (the left nav is frozen for that role); also

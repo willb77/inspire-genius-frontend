@@ -453,5 +453,22 @@
     "chooseFile": "Escolha um arquivo para enviar.",
     "prismDone": "Relatório PRISM importado para {{name}}.",
     "docDone": "Arquivo adicionado à ficha de {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Convidar por e-mail",
+    "already": "Já enviado hoje",
+    "aria": "Enviar um convite por e-mail para {{name}}",
+    "alreadyAria": "{{name}} já recebeu um e-mail hoje",
+    "copyLink": "Copiar link",
+    "sent": "Convite enviado por e-mail",
+    "sentToast": "Convite enviado por e-mail para {{name}}.",
+    "alreadyToast": "{{name}} já recebeu um convite hoje.",
+    "failed": "Não foi possível enviar o e-mail de convite para {{name}}. Tente novamente.",
+    "failedShort": "E-mail não enviado. Tente novamente.",
+    "confirmTitle": "Enviar um convite por e-mail para {{name}}?",
+    "confirmBody": "{{name}} receberá um e-mail seu pela InspiresGenius, e as respostas chegarão a você. Não há link privado: a pessoa se cadastra, ou entra e aceita, com o endereço que você tem registrado. Você pode enviar um e-mail a cada cliente uma vez por dia.",
+    "cancel": "Cancelar",
+    "confirm": "Enviar e-mail",
+    "copyLinkAria": "Copiar link para {{name}}"
   }
 }

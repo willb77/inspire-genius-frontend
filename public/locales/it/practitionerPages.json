@@ -453,5 +453,22 @@
     "chooseFile": "Scegli un file da caricare.",
     "prismDone": "Report PRISM importato per {{name}}.",
     "docDone": "File aggiunto alla scheda di {{name}}."
+  },
+  "inviteEmail": {
+    "button": "Invita via email",
+    "already": "Già inviata oggi",
+    "aria": "Invia un invito via email a {{name}}",
+    "alreadyAria": "{{name}} ha già ricevuto un'email oggi",
+    "copyLink": "Copia link",
+    "sent": "Invito inviato via email",
+    "sentToast": "Invito inviato via email a {{name}}.",
+    "alreadyToast": "{{name}} ha già ricevuto un invito oggi.",
+    "failed": "Non è stato possibile inviare l'email di invito a {{name}}. Riprova.",
+    "failedShort": "Email non inviata. Riprova.",
+    "confirmTitle": "Inviare un invito via email a {{name}}?",
+    "confirmBody": "{{name}} riceverà un'email da te tramite InspiresGenius, e le risposte arriveranno a te. Non contiene link privati: la persona si registra, oppure accede e accetta, con l'indirizzo che hai in archivio. Puoi scrivere a ogni cliente una volta al giorno.",
+    "cancel": "Annulla",
+    "confirm": "Invia email",
+    "copyLinkAria": "Copia link per {{name}}"
   }
 }

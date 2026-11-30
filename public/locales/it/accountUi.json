@@ -398,5 +398,14 @@
     "invalidDate": "{{n}} avevano una data non utilizzabile.",
     "notPermitted": "{{n}} appartengono a un'altra organizzazione.",
     "notEnabled": "{{n}} si trovano in un'organizzazione in cui il supporto per gli under 18 non è attivo."
+  },
+  "practitionerInvitationsCard": {
+    "title": "Inviti dei professionisti",
+    "body": "Un professionista ti ha invitato via email. Accetta per collegare il tuo account al suo. Vedrà solo ciò che scegli di condividere.",
+    "invitedYou": "{{name}} ti ha invitato a lavorare insieme",
+    "accept": "Accetta",
+    "acceptAria": "Accetta l'invito di {{name}}",
+    "accepted": "Ora sei collegato a {{name}}.",
+    "failed": "Non è stato possibile accettare l'invito. Potrebbe essere scaduto o già usato."
   }
 }

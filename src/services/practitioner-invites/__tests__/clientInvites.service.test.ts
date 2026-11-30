@@ -1,7 +1,13 @@
 import { AxiosError, AxiosHeaders } from "axios"
 import {
   CLAIM_PATH,
+  FOR_ME_PATH,
+  INVITE_EMAIL_PATH,
   INVITES_PATH,
+  acceptInviteForMe,
+  listInviteEmails,
+  listInvitesForMe,
+  sendInviteEmail,
   claimClientInvite,
   createClientInvite,
   inviteErrorMessage,
@@ -134,5 +140,43 @@ describe("inviteErrorMessage", () => {
     )
     expect(inviteErrorMessage(httpError(422, [{ message: "x" }]))).toBeUndefined()
     expect(inviteErrorMessage(new Error("plain"))).toBeUndefined()
+  })
+})
+
+describe("STUDIO-ACT P4: invite email", () => {
+  beforeEach(() => {
+    mockGet.mockReset()
+    mockPost.mockReset()
+  })
+
+  it("reads the last-24h emails, and 404/403 as off", async () => {
+    mockGet.mockResolvedValueOnce({ data: { status: true, data: { emails: [{ id: "e1" }] } } })
+    expect(await listInviteEmails()).toEqual({ state: "live", emails: [{ id: "e1" }] })
+    expect(mockGet).toHaveBeenCalledWith(INVITE_EMAIL_PATH)
+    mockGet.mockRejectedValueOnce(httpError(404))
+    expect(await listInviteEmails()).toEqual({ state: "off" })
+    mockGet.mockRejectedValueOnce(httpError(403))
+    expect(await listInviteEmails()).toEqual({ state: "off" })
+    mockGet.mockRejectedValueOnce(httpError(500))
+    await expect(listInviteEmails()).rejects.toBeTruthy()
+  })
+
+  it("sends with only the client id in the body", async () => {
+    mockPost.mockResolvedValueOnce({ data: { status: true, data: { outcome: "sent", email: null } } })
+    expect(await sendInviteEmail("c-1")).toEqual({ outcome: "sent", email: null })
+    expect(mockPost).toHaveBeenCalledWith(INVITE_EMAIL_PATH, { clientId: "c-1" })
+  })
+
+  it("lists for-me invites and accepts one by an encoded id", async () => {
+    mockGet.mockResolvedValueOnce({ data: { status: true, data: { enabled: true, invites: [{ id: "x" }] } } })
+    expect(await listInvitesForMe()).toEqual({ enabled: true, invites: [{ id: "x" }] })
+    expect(mockGet).toHaveBeenCalledWith(FOR_ME_PATH)
+    mockGet.mockResolvedValueOnce({ data: { status: true, data: {} } })
+    expect(await listInvitesForMe()).toEqual({ enabled: false, invites: [] })
+    mockPost.mockResolvedValueOnce({ data: { status: true, data: { practitionerName: "Alice" } } })
+    expect(await acceptInviteForMe("a/b")).toEqual({ practitionerName: "Alice" })
+    expect(mockPost).toHaveBeenCalledWith(`${FOR_ME_PATH}/a%2Fb/accept`)
+    mockPost.mockResolvedValueOnce({ data: { status: true, data: {} } })
+    expect(await acceptInviteForMe("z")).toEqual({ practitionerName: "your practitioner" })
   })
 })

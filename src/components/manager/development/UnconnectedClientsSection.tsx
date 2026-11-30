@@ -7,6 +7,8 @@
  * the client record (sessions, documents, follow-ups and PRISM import, keyed on
  * the client id); STUDIO-ACT P1/P3 add an in-place Invite (copy link, shown
  * once, no email; hidden unless the invites read is live) and Upload files.
+ * STUDIO-ACT P4 puts "Email invite" first (token-free email, only while the
+ * invite-email read is live) and keeps the copy link as the secondary action.
  * Without a live invites read, the My Clients link stays as it was. While the switch is off the server sends no such card and this
  * renders nothing.
  */
@@ -17,7 +19,8 @@ import { toast } from "sonner"
 import { Link2, Loader2, Upload, UserX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { useClientInvites, useCreateClientInvite } from "@/hooks/practitioner/useClientInvites"
+import { useClientInvites, useCreateClientInvite, useInviteEmails } from "@/hooks/practitioner/useClientInvites"
+import { InviteEmailButton } from "@/components/practitioner/invites/InviteEmailButton"
 import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvites.service"
 import { InviteLinkDialog } from "@/components/practitioner/invites/InviteLinkDialog"
 import { ClientUploadDialog, type ClientUploadTarget } from "./ClientUploadDialog"
@@ -42,6 +45,17 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
     }
     return ids
   }, [invitesQ.data])
+  // STUDIO-ACT P4: "Email invite" first while the email read is live; the copy
+  // link stays as the secondary action. Off, the card is exactly P1's.
+  const emailsQ = useInviteEmails()
+  const emailsLive = invitesLive && emailsQ.data?.state === "live"
+  const emailedToday = useMemo(() => {
+    const ids = new Set<string>()
+    if (emailsQ.data?.state === "live") {
+      for (const e of emailsQ.data.emails) if (e.status === "sent" || e.status === "pending") ids.add(e.clientId)
+    }
+    return ids
+  }, [emailsQ.data])
   const [issued, setIssued] = useState<{ path: string; label: string } | null>(null)
   const [invitingId, setInvitingId] = useState<string | null>(null)
   const [uploadFor, setUploadFor] = useState<ClientUploadTarget | null>(null)
@@ -105,14 +119,28 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
               )}
             </div>
             <div className="flex flex-wrap gap-2">
+              {emailsLive ? (
+                <InviteEmailButton
+                  clientId={c.clientId}
+                  name={c.name}
+                  // The roster card carries no address; a client with none gets the
+                  // server's 422 ("no email address to invite") as a toast.
+                  hasEmail
+                  emailedToday={emailedToday.has(c.clientId)}
+                />
+              ) : null}
               {invitesLive ? (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant={emailsLive ? "ghost" : "outline"}
                   size="sm"
                   data-testid="unconnected-client-invite"
                   disabled={invitingId !== null}
-                  aria-label={tp("clients.inviteAria", { name: c.name, defaultValue: "Invite {{name}}" })}
+                  aria-label={
+                    emailsLive
+                      ? tp("inviteEmail.copyLinkAria", { name: c.name, defaultValue: "Copy link for {{name}}" })
+                      : tp("clients.inviteAria", { name: c.name, defaultValue: "Invite {{name}}" })
+                  }
                   onClick={() => handleInvite(c.clientId, c.name)}
                 >
                   {invitingId === c.clientId ? (
@@ -120,7 +148,9 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
                   ) : (
                     <Link2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
                   )}
-                  {tp("clients.invite", { defaultValue: "Invite" })}
+                  {emailsLive
+                    ? tp("inviteEmail.copyLink", { defaultValue: "Copy link" })
+                    : tp("clients.invite", { defaultValue: "Invite" })}
                 </Button>
               ) : null}
               <Button
