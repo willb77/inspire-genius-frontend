@@ -404,7 +404,8 @@
     "clientRecord": "Záznam klienta",
     "clientRecordAria": "Otevřít záznam klienta {{name}}: sezení, dokumenty, následné kroky a import PRISM",
     "lensClients": "Moji klienti",
-    "scopeClients": "Toto jsou vaši klienti. Klient, který propojil účet InspiresGenius, má kartu; lidé, které jste přidali a kteří se ještě nepropojili, jsou uvedeni níže."
+    "scopeClients": "Toto jsou vaši klienti. Klient, který propojil účet InspiresGenius, má kartu; lidé, které jste přidali a kteří se ještě nepropojili, jsou uvedeni níže.",
+    "replacesOpenLink": "Pro tohoto klienta už je otevřený odkaz. Nové pozvání ho nahradí a dřívější odkaz přestane fungovat."
   },
   "clientImport": {
     "cardTitle": "DISC a CliftonStrengths",
@@ -436,6 +437,22 @@
   },
   "studioHeader": {
     "clients": "Klienti",
-    "practiceOverview": "Přehled praxe"
+    "practiceOverview": "Přehled praxe",
+    "myClients": "Moji klienti"
+  },
+  "studioUpload": {
+    "open": "Nahrát soubory",
+    "openAria": "Nahrát soubory pro {{name}}",
+    "title": "Nahrát soubory pro {{name}}",
+    "help": "Zpráva PRISM se importuje pouze z CSV; PDF zprávy PRISM neobsahuje skóre. Životopis, bio nebo jiný dokument se uloží do karty klienta.",
+    "kind": "Co nahráváte?",
+    "kindPrism": "Zpráva PRISM (CSV)",
+    "kindResume": "Životopis",
+    "kindBio": "Bio",
+    "kindOther": "Jiný dokument",
+    "file": "Soubor",
+    "chooseFile": "Vyberte soubor k nahrání.",
+    "prismDone": "Zpráva PRISM importována pro {{name}}.",
+    "docDone": "Soubor přidán do karty klienta {{name}}."
   }
 }

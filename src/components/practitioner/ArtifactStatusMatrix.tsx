@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { useUploadClientResource } from "@/hooks/practitioner/useCoachClient"
+import { useImportClientPrism, useUploadClientResource } from "@/hooks/practitioner/useCoachClient"
+import { apiErrorMessage } from "@/lib/apiErrorMessage"
+import { isCsvFile } from "./clientPrismImportHelpers"
 import { CLIENT_RESOURCES, type ResourceKey } from "@/types/practitioner/coachClient"
 
 export type ArtifactStatusMatrixProps = {
@@ -32,6 +34,7 @@ export function ArtifactStatusMatrix({ resources, unchecked = [], clientId }: Ar
   const { t } = useTranslation("practitionerPages")
   const notChecked = new Set(unchecked)
   const upload = useUploadClientResource()
+  const importPrism = useImportClientPrism()
   const [openKey, setOpenKey] = useState<ResourceKey | null>(null)
   const [text, setText] = useState("")
   const fileRef = useRef<HTMLInputElement>(null)
@@ -50,6 +53,27 @@ export function ArtifactStatusMatrix({ resources, unchecked = [], clientId }: Ar
     }
     if (kind === "text" && !text.trim()) {
       toast.error(t("matrix.enterText", { defaultValue: "Enter some text to save." }))
+      return
+    }
+    // F16 (CSA #2279): the PRISM CSV row is an assessment, and the document
+    // upload refuses assessments by design, so "Add" here always failed. A PRISM
+    // report CSV goes through the import the client record's own card uses.
+    if (key === "prism_csv") {
+      if (!file || !isCsvFile(file)) {
+        toast.error(t("clientPrismImport.csvOnly", { defaultValue: "A PRISM report imports as a CSV file only. Choose a .csv file." }))
+        return
+      }
+      importPrism.mutate(
+        { clientId, file },
+        {
+          onSuccess: () => {
+            toast.success(t("matrix.added", { label: "PRISM CSV", defaultValue: "{{label}} added to client file." }))
+            reset()
+          },
+          onError: (err: unknown) =>
+            toast.error(apiErrorMessage(err, t("matrix.uploadFailed", { defaultValue: "Upload failed." }))),
+        },
+      )
       return
     }
     upload.mutate(
@@ -76,7 +100,7 @@ export function ArtifactStatusMatrix({ resources, unchecked = [], clientId }: Ar
         const present = resources[res.key]
         const isUnknown = notChecked.has(res.key)
         const isOpen = openKey === res.key
-        const isPending = upload.isPending && openKey === res.key
+        const isPending = (upload.isPending || importPrism.isPending) && openKey === res.key
         return (
           <div key={res.key} className="py-2.5">
             <div className="flex items-center justify-between gap-3">
@@ -148,6 +172,7 @@ export function ArtifactStatusMatrix({ resources, unchecked = [], clientId }: Ar
                   <input
                     ref={fileRef}
                     type="file"
+                    accept={res.key === "prism_csv" ? ".csv,text/csv" : undefined}
                     aria-label={t("matrix.fileAria", { label: res.label, defaultValue: "{{label}} file" })}
                     className="block w-full text-sm text-[#6b7280] file:mr-3 file:rounded file:border-0 file:bg-[#3B5BFF] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-[#2A47CC]"
                   />

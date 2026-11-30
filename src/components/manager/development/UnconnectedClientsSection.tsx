@@ -4,15 +4,23 @@
  * growth-service sends these (U11a, switch `tds_practitioner_client_roster`)
  * as roster cards with no `memberId`. With no account there is no development
  * page, so each card says so plainly and opens nothing on its own. It offers
- * two real places instead: the client record (sessions, documents, follow-ups
- * and PRISM import, keyed on the client id) and My Clients, where the invite
- * is sent. While the switch is off the server sends no such card and this
+ * the client record (sessions, documents, follow-ups and PRISM import, keyed on
+ * the client id); STUDIO-ACT P1/P3 add an in-place Invite (copy link, shown
+ * once, no email; hidden unless the invites read is live) and Upload files.
+ * Without a live invites read, the My Clients link stays as it was. While the switch is off the server sends no such card and this
  * renders nothing.
  */
+import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { UserX } from "lucide-react"
+import { toast } from "sonner"
+import { Link2, Loader2, Upload, UserX } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { useClientInvites, useCreateClientInvite } from "@/hooks/practitioner/useClientInvites"
+import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvites.service"
+import { InviteLinkDialog } from "@/components/practitioner/invites/InviteLinkDialog"
+import { ClientUploadDialog, type ClientUploadTarget } from "./ClientUploadDialog"
 import { useUnconnectedClients } from "@/hooks/manager/development/useTeamDevelopmentRoster"
 import { ROUTES } from "@/constants/routes"
 import { cn } from "@/lib/utils"
@@ -22,9 +30,37 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
   const { t: tp } = useTranslation("practitionerPages")
   const sk = useDevSkin()
   const { data } = useUnconnectedClients()
+  // STUDIO-ACT P1: the same invite read and create My Clients uses. Off (or not
+  // answered) hides the action; the card then offers the two links it always did.
+  const invitesQ = useClientInvites()
+  const createInvite = useCreateClientInvite()
+  const invitesLive = invitesQ.data?.state === "live"
+  const openInviteFor = useMemo(() => {
+    const ids = new Set<string>()
+    if (invitesQ.data?.state === "live") {
+      for (const i of invitesQ.data.invites) if (i.status === "pending") ids.add(i.clientId)
+    }
+    return ids
+  }, [invitesQ.data])
+  const [issued, setIssued] = useState<{ path: string; label: string } | null>(null)
+  const [invitingId, setInvitingId] = useState<string | null>(null)
+  const [uploadFor, setUploadFor] = useState<ClientUploadTarget | null>(null)
   const q = search.trim().toLowerCase()
   const clients = (data ?? []).filter((c) => !q || c.name.toLowerCase().includes(q))
   if (clients.length === 0) return null
+
+  function handleInvite(clientId: string, name: string) {
+    setInvitingId(clientId)
+    createInvite.mutate(clientId, {
+      onSuccess: (res) => setIssued({ path: res.invitePath, label: name }),
+      onError: (err) =>
+        toast.error(
+          inviteErrorMessage(err) ??
+            tp("clients.inviteFailed", { defaultValue: "Could not create the invite link. Please try again." }),
+        ),
+      onSettled: () => setInvitingId(null),
+    })
+  }
 
   return (
     <section className="space-y-3" data-testid="unconnected-clients" aria-labelledby="unconnected-clients-heading">
@@ -62,13 +98,55 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
               >
                 {tp("studioRoster.openClientRecord", { defaultValue: "Open client record" })}
               </Link>
-              <Link to={ROUTES.PRACTITIONER.CLIENTS} className="text-[#3B5BFF] hover:underline">
-                {tp("studioRoster.inviteFromMyClients", { defaultValue: "Invite from My Clients" })}
-              </Link>
+              {invitesLive ? null : (
+                <Link to={ROUTES.PRACTITIONER.CLIENTS} className="text-[#3B5BFF] hover:underline">
+                  {tp("studioRoster.inviteFromMyClients", { defaultValue: "Invite from My Clients" })}
+                </Link>
+              )}
             </div>
+            <div className="flex flex-wrap gap-2">
+              {invitesLive ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="unconnected-client-invite"
+                  disabled={invitingId !== null}
+                  aria-label={tp("clients.inviteAria", { name: c.name, defaultValue: "Invite {{name}}" })}
+                  onClick={() => handleInvite(c.clientId, c.name)}
+                >
+                  {invitingId === c.clientId ? (
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Link2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  )}
+                  {tp("clients.invite", { defaultValue: "Invite" })}
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="unconnected-client-upload"
+                aria-label={tp("studioUpload.openAria", { name: c.name, defaultValue: "Upload files for {{name}}" })}
+                onClick={() => setUploadFor({ clientId: c.clientId, name: c.name })}
+              >
+                <Upload className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                {tp("studioUpload.open", { defaultValue: "Upload files" })}
+              </Button>
+            </div>
+            {invitesLive && openInviteFor.has(c.clientId) ? (
+              <p className={cn("text-[11px]", sk.text500)} data-testid="unconnected-client-replaces">
+                {tp("studioRoster.replacesOpenLink", {
+                  defaultValue: "A link is already open for this client. Inviting again replaces it, and the earlier link stops working.",
+                })}
+              </p>
+            ) : null}
           </Card>
         ))}
       </div>
+      <InviteLinkDialog invitePath={issued?.path ?? null} clientLabel={issued?.label ?? ""} onClose={() => setIssued(null)} />
+      {uploadFor ? <ClientUploadDialog target={uploadFor} onClose={() => setUploadFor(null)} /> : null}
     </section>
   )
 }

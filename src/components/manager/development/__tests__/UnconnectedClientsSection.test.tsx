@@ -15,7 +15,25 @@ jest.mock("@/hooks/manager/development/useTeamDevelopmentRoster", () => ({
   useUnconnectedClients: () => ({ data: clients }),
 }))
 
+// STUDIO-ACT P1: the invites read and create are the ones My Clients uses.
+let invitesData: unknown = { state: "off" }
+const mockCreate = jest.fn()
+jest.mock("@/hooks/practitioner/useClientInvites", () => ({
+  useClientInvites: () => ({ data: invitesData }),
+  useCreateClientInvite: () => ({ mutate: mockCreate }),
+}))
+jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
+jest.mock("@/hooks/practitioner/useCoachClient", () => ({
+  useImportClientPrism: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
+  useUploadClientResource: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
+}))
+
 import { UnconnectedClientsSection } from "../UnconnectedClientsSection"
+
+beforeEach(() => {
+  invitesData = { state: "off" }
+  mockCreate.mockReset()
+})
 
 function renderSection(search?: string) {
   return render(
@@ -61,7 +79,67 @@ it("shows each client as not connected, with links to the client record and My C
   for (const link of screen.getAllByRole("link")) {
     expect(link.getAttribute("href")).not.toMatch(/development/)
   }
-  expect(screen.queryByRole("button")).toBeNull()
+  // With the invites read not live there is no Invite action, only Upload files.
+  expect(screen.queryByTestId("unconnected-client-invite")).toBeNull()
+  expect(screen.getAllByTestId("unconnected-client-upload")).toHaveLength(2)
+})
+
+describe("STUDIO-ACT P1: Invite in place", () => {
+  const live = (invites: unknown[] = []) => ({ state: "live", invites })
+
+  it("creates the link for that client and shows it once in the dialog, with no email step", () => {
+    clients = [
+      { clientId: "cl-1", name: "Ada Client" },
+      { clientId: "cl-2", name: "Bo Client" },
+    ]
+    invitesData = live()
+    mockCreate.mockImplementation((id: string, opts: { onSuccess: (r: unknown) => void }) =>
+      opts.onSuccess({ invitePath: `/signup#invite=tok-${id}` }),
+    )
+    renderSection()
+    const cards = screen.getAllByTestId("unconnected-client-card")
+    fireEvent.click(within(cards[1]).getByTestId("unconnected-client-invite"))
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockCreate.mock.calls[0][0]).toBe("cl-2")
+    expect(screen.getByRole("dialog")).toHaveTextContent("Bo Client")
+    expect((screen.getByLabelText("Invite link") as HTMLInputElement).value).toContain("/signup#invite=tok-cl-2")
+    // The bounce to My Clients is replaced, the record link stays (the open
+    // modal hides the page from the accessibility tree, hence `hidden`).
+    expect(within(cards[0]).queryByRole("link", { name: "Invite from My Clients", hidden: true })).toBeNull()
+    expect(within(cards[0]).getByRole("link", { name: "Open client record", hidden: true })).toBeInTheDocument()
+  })
+
+  it("hides the action when the invites read is not live", () => {
+    clients = [{ clientId: "cl-1", name: "Ada Client" }]
+    invitesData = { state: "off" }
+    renderSection()
+    expect(screen.queryByTestId("unconnected-client-invite")).toBeNull()
+    expect(screen.getByRole("link", { name: "Invite from My Clients" })).toBeInTheDocument()
+    invitesData = undefined
+    renderSection()
+    expect(screen.queryByTestId("unconnected-client-invite")).toBeNull()
+  })
+
+  it("warns that inviting again replaces an open link", () => {
+    clients = [
+      { clientId: "cl-1", name: "Ada Client" },
+      { clientId: "cl-2", name: "Bo Client" },
+    ]
+    invitesData = live([{ id: "i1", clientId: "cl-1", status: "pending" }])
+    renderSection()
+    const cards = screen.getAllByTestId("unconnected-client-card")
+    expect(within(cards[0]).getByTestId("unconnected-client-replaces")).toBeInTheDocument()
+    expect(within(cards[1]).queryByTestId("unconnected-client-replaces")).toBeNull()
+  })
+})
+
+describe("STUDIO-ACT P3: Upload files", () => {
+  it("opens the upload dialog for that client", () => {
+    clients = [{ clientId: "cl-1", name: "Ada Client" }]
+    renderSection()
+    fireEvent.click(screen.getByTestId("unconnected-client-upload"))
+    expect(screen.getByTestId("client-upload-dialog")).toHaveTextContent("Upload files for Ada Client")
+  })
 })
 
 it("follows the Studio's search box by name", () => {

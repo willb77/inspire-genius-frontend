@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
-import { Briefcase, Share2, TrendingUp } from "lucide-react"
+import { Briefcase, Share2, TrendingUp, Upload } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
@@ -204,6 +204,12 @@ export type MemberCardProps = {
    * is added.
    */
   clientRoute?: string
+  /**
+   * STUDIO-ACT P3 — opens the upload dialog for this card's client. Passed by
+   * the practitioner mount only, and only drawn on a card that has a client id
+   * and a `clientRoute`; absent, the card is exactly what it was.
+   */
+  onUploadFiles?: (target: { clientId: string; name: string }) => void
 }
 
 /**
@@ -216,6 +222,7 @@ export function MemberCard({
   memberRoute = ROUTES.MANAGER.DEVELOPMENT_MEMBER,
   sharingReadWorked = false,
   clientRoute,
+  onUploadFiles,
 }: MemberCardProps) {
   const { t } = useTranslation("managerPages")
   const { t: tp } = useTranslation("practitionerPages")
@@ -342,6 +349,22 @@ export function MemberCard({
         >
           {tp("studioRoster.clientRecord", { defaultValue: "Client record" })}
         </Link>
+      ) : null}
+      {clientRoute && clientId && onUploadFiles ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onUploadFiles({ clientId, name: member.name })
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-1 self-start text-xs font-medium text-[#3B5BFF] hover:underline"
+          data-testid="member-card-upload-files"
+          aria-label={tp("studioUpload.openAria", { name: member.name, defaultValue: "Upload files for {{name}}" })}
+        >
+          <Upload className="h-3 w-3" aria-hidden="true" />
+          {tp("studioUpload.open", { defaultValue: "Upload files" })}
+        </button>
       ) : null}
     </Card>
   )

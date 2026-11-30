@@ -399,7 +399,8 @@
     "clientRecord": "Client record",
     "clientRecordAria": "Open the client record for {{name}}: sessions, documents, follow-ups and PRISM import",
     "lensClients": "My clients",
-    "scopeClients": "These are your clients. A client who has connected an InspiresGenius account has a card; anyone you have added who has not connected yet is listed below."
+    "scopeClients": "These are your clients. A client who has connected an InspiresGenius account has a card; anyone you have added who has not connected yet is listed below.",
+    "replacesOpenLink": "A link is already open for this client. Inviting again replaces it, and the earlier link stops working."
   },
   "clientImport": {
     "cardTitle": "DISC and CliftonStrengths",
@@ -431,6 +432,22 @@
   },
   "studioHeader": {
     "clients": "Clients",
-    "practiceOverview": "Practice overview"
+    "practiceOverview": "Practice overview",
+    "myClients": "My Clients"
+  },
+  "studioUpload": {
+    "open": "Upload files",
+    "openAria": "Upload files for {{name}}",
+    "title": "Upload files for {{name}}",
+    "help": "A PRISM report imports from its CSV only; a PDF of a PRISM report does not carry scores. A résumé, bio or other document is stored on the client record.",
+    "kind": "What are you uploading?",
+    "kindPrism": "PRISM report (CSV)",
+    "kindResume": "Résumé",
+    "kindBio": "Bio",
+    "kindOther": "Other document",
+    "file": "File",
+    "chooseFile": "Choose a file to upload.",
+    "prismDone": "PRISM report imported for {{name}}.",
+    "docDone": "File added to {{name}}’s record."
   }
 }

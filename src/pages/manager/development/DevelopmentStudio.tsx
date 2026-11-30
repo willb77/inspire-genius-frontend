@@ -37,6 +37,7 @@ import { OrgChartPanel } from "@/components/manager/development/OrgChartPanel"
 import { MyReportsPanel } from "@/components/manager/development/MyReportsPanel"
 import { LinkRequestsNotice } from "@/components/manager/development/LinkRequestsNotice"
 import { UnconnectedClientsSection } from "@/components/manager/development/UnconnectedClientsSection"
+import { ClientUploadDialog, type ClientUploadTarget } from "@/components/manager/development/ClientUploadDialog"
 import {
   DevSkinProvider,
   DevPageFrame,
@@ -181,6 +182,9 @@ export default function DevelopmentStudio({
   // status route reaches the tier): the practitioner Studio is exactly as before.
   const studioIsFrontPage = usePractitionerClientRosterEnabled(audience === "practitioner")
   const frontPage = audience === "practitioner" && studioIsFrontPage
+  // STUDIO-ACT P3: the upload dialog for a connected client's card. Practitioner
+  // mount only; nothing ever sets it on the manager mount.
+  const [uploadFor, setUploadFor] = useState<ClientUploadTarget | null>(null)
   const lensIsClients = frontPage && roster !== undefined && rosterShowsClients(roster)
 
   /**
@@ -291,6 +295,18 @@ export default function DevelopmentStudio({
               Home rows left the menu; both pages keep their routes and are
               opened from here, one click from the Studio. Practitioner mount
               only: the manager header is unchanged. */}
+          {/* STUDIO-ACT P1 (CSA #2279, O1): the way to the client list does not
+              depend on the roster switch. With the switch off the front-page
+              links below are absent, so this one stands alone. Practitioner
+              mount only. */}
+          {audience === "practitioner" && !frontPage ? (
+            <Button asChild variant="outline">
+              <Link to={ROUTES.PRACTITIONER.CLIENTS} data-testid="studio-my-clients-link">
+                <UserCheck className="mr-2 h-4 w-4" aria-hidden="true" />
+                {tp("studioHeader.myClients", { defaultValue: "My Clients" })}
+              </Link>
+            </Button>
+          ) : null}
           {frontPage ? (
             <>
               <Button asChild variant="outline">
@@ -540,6 +556,7 @@ export default function DevelopmentStudio({
               memberRoute={memberRoute}
               sharingReadWorked={readWorked}
               clientRoute={audience === "practitioner" ? ROUTES.PRACTITIONER.CLIENT_DETAIL : undefined}
+              onUploadFiles={audience === "practitioner" ? setUploadFor : undefined}
             />
           ))}
         </div>
@@ -551,6 +568,9 @@ export default function DevelopmentStudio({
           roster carries them. */}
       {audience === "practitioner" && view === "grid" && !isLoading && !isError ? (
         <UnconnectedClientsSection search={search} />
+      ) : null}
+      {audience === "practitioner" && uploadFor ? (
+        <ClientUploadDialog target={uploadFor} onClose={() => setUploadFor(null)} />
       ) : null}
         </DevPageFrame>
       </DevSkinProvider>
