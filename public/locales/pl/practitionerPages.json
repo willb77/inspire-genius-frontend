@@ -497,5 +497,25 @@
     "cancel": "Anuluj",
     "confirm": "Wyślij e-mail",
     "copyLinkAria": "Kopiuj link dla {{name}}"
+  },
+  "scheduleAssistant": {
+    "title": "Opisz, co chcesz zaplanować",
+    "hint": "Zaproponuję plan i wypełnię formularz poniżej. Nic nie zostanie zarezerwowane, dopóki nie naciśniesz Zaplanuj sesje.",
+    "send": "Wyślij",
+    "thinking": "Myślę…",
+    "notSet": "Nie ustawiono",
+    "proposal": "Proponowane sesje",
+    "proposalIncomplete": "Proponowane sesje (brakuje niektórych danych)",
+    "clients": "Klienci",
+    "notMatched": "Nie znaleziono wśród Twoich klientów",
+    "ambiguous": "Więcej niż jedno dopasowanie",
+    "when": "Początek",
+    "fill": "Wypełnij formularz",
+    "notice": {
+      "recurrence_not_supported": "Sesje cykliczne nie są jeszcze obsługiwane. Ten plan obejmuje jeden zestaw sesji.",
+      "timezone_missing": "Nie podano strefy czasowej; sprawdź godzinę rozpoczęcia.",
+      "start_in_past": "Ta godzina rozpoczęcia już minęła.",
+      "extraction_unavailable": "Nie udało mi się teraz odczytać szczegółów. Wypełnij formularz ręcznie lub spróbuj ponownie."
+    }
   }
 }

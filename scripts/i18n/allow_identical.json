@@ -487,6 +487,7 @@
     "fr/practitionerPages/schedule.clientFallback",
     "fr/practitionerPages/schedule.message",
     "fr/practitionerPages/schedule.minutes",
+    "fr/practitionerPages/scheduleAssistant.clients",
     "fr/prismUi/behavioralMap.colDimension",
     "fr/prismUi/behavioralMap.colQuadrant",
     "fr/prismUi/behavioralMap.colScore",

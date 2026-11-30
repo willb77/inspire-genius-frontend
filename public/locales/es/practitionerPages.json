@@ -495,5 +495,25 @@
     "cancel": "Cancelar",
     "confirm": "Enviar correo",
     "copyLinkAria": "Copiar enlace para {{name}}"
+  },
+  "scheduleAssistant": {
+    "title": "Describe lo que quieres programar",
+    "hint": "Te sugeriré un plan y rellenaré el formulario de abajo. No se reserva nada hasta que pulses Programar sesiones.",
+    "send": "Enviar",
+    "thinking": "Pensando…",
+    "notSet": "Sin definir",
+    "proposal": "Sesiones propuestas",
+    "proposalIncomplete": "Sesiones propuestas (faltan algunos datos)",
+    "clients": "Clientes",
+    "notMatched": "No encontrados entre tus clientes",
+    "ambiguous": "Más de una coincidencia",
+    "when": "Inicio",
+    "fill": "Rellenar el formulario",
+    "notice": {
+      "recurrence_not_supported": "Las sesiones recurrentes aún no son compatibles. Este plan cubre un solo conjunto de sesiones.",
+      "timezone_missing": "No se indicó zona horaria; revisa la hora de inicio.",
+      "start_in_past": "Esa hora de inicio ya pasó.",
+      "extraction_unavailable": "No pude leer los detalles ahora. Rellena el formulario a mano o inténtalo de nuevo."
+    }
   }
 }

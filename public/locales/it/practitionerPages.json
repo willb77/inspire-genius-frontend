@@ -495,5 +495,25 @@
     "cancel": "Annulla",
     "confirm": "Invia email",
     "copyLinkAria": "Copia link per {{name}}"
+  },
+  "scheduleAssistant": {
+    "title": "Descrivi cosa vuoi pianificare",
+    "hint": "Ti suggerirò un piano e compilerò il modulo qui sotto. Nulla viene prenotato finché non premi Pianifica sessioni.",
+    "send": "Invia",
+    "thinking": "Sto pensando…",
+    "notSet": "Non impostato",
+    "proposal": "Sessioni proposte",
+    "proposalIncomplete": "Sessioni proposte (mancano alcuni dettagli)",
+    "clients": "Clienti",
+    "notMatched": "Non trovati tra i tuoi clienti",
+    "ambiguous": "Più di una corrispondenza",
+    "when": "Inizio",
+    "fill": "Compila il modulo",
+    "notice": {
+      "recurrence_not_supported": "Le sessioni ricorrenti non sono ancora supportate. Questo piano copre un solo gruppo di sessioni.",
+      "timezone_missing": "Non è stato indicato alcun fuso orario; controlla l'ora di inizio.",
+      "start_in_past": "Quell'ora di inizio è già passata.",
+      "extraction_unavailable": "Non sono riuscito a leggere i dettagli ora. Compila il modulo a mano o riprova."
+    }
   }
 }

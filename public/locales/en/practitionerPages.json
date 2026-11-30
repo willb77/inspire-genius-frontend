@@ -491,5 +491,25 @@
     "cancel": "Cancel",
     "confirm": "Send email",
     "copyLinkAria": "Copy link for {{name}}"
+  },
+  "scheduleAssistant": {
+    "title": "Describe what you want to schedule",
+    "hint": "I will suggest a plan and fill in the form below. Nothing is booked until you press Schedule sessions.",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "notSet": "Not set",
+    "proposal": "Proposed sessions",
+    "proposalIncomplete": "Proposed sessions (some details are missing)",
+    "clients": "Clients",
+    "notMatched": "Not found in your clients",
+    "ambiguous": "More than one match",
+    "when": "Start",
+    "fill": "Fill the form",
+    "notice": {
+      "recurrence_not_supported": "Repeating sessions are not supported yet. This plan covers one set of sessions.",
+      "timezone_missing": "No time zone was given, so check the start time.",
+      "start_in_past": "That start time is in the past.",
+      "extraction_unavailable": "I could not read the details just now. Fill in the form by hand or try again."
+    }
   }
 }

@@ -24,6 +24,11 @@ jest.mock("@/hooks/practitioner/useCoachClient", () => ({
   useMeetingRoom: () => mockUseMeetingRoom(),
 }))
 
+// PW-MEET-5: the assistant switch is off here, so every test below sees today's page.
+jest.mock("@/hooks/practitioner/useScheduleAssistant", () => ({
+  useScheduleAssistantStatus: () => ({ data: { enabled: false } }),
+}))
+
 const CLIENTS = [
   { id: "cl-1", name: "Marcus Chen", org: "TechCorp Inc" },
   { id: "cl-2", name: "Sophie Laurent", org: "CreativeEdge" },
