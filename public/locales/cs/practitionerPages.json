@@ -393,7 +393,7 @@
     "loading": "Načítání vaší registrace…",
     "loadError": "Vaši registraci PRISM se teď nepodařilo načíst. Zkuste to prosím později.",
     "dark": "Program pro praktiky zatím není zapnut.",
-    "notRegistered": "Průzkumy, které rozešlete, budou vytvořeny na webu PRISM společnosti InspiresGenius, dokud nebude váš účet registrován."
+    "notRegistered": "Váš účet PRISM zatím není registrován. Požádejte PRISM o Site ID, Client ID a Reference a pošlete je podpoře InspiresGenius. Po registraci získáte svůj kód klienta a průzkumy, které rozešlete, budou vytvářeny na vašem vlastním webu PRISM. Do té doby jsou vytvářeny na webu PRISM společnosti InspiresGenius."
   },
   "studioRoster": {
     "notConnected": "Zatím nepropojeno",

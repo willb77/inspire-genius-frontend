@@ -348,7 +348,7 @@
     "loading": "Ładowanie Twojej rejestracji…",
     "loadError": "Nie udało się teraz wczytać Twojej rejestracji PRISM. Spróbuj ponownie później.",
     "dark": "Program dla praktyków nie jest jeszcze włączony.",
-    "notRegistered": "Ankiety, które rozsyłasz, będą zakładane w serwisie PRISM InspiresGenius, dopóki Twoje konto nie zostanie zarejestrowane."
+    "notRegistered": "Twoje konto PRISM nie jest jeszcze zarejestrowane. Poproś PRISM o Site ID, Client ID i Reference i wyślij je do wsparcia InspiresGenius. Po rejestracji otrzymasz swój kod klienta, a ankiety, które wysyłasz, będą zakładane na Twoim własnym serwisie PRISM. Do tego czasu są zakładane w serwisie PRISM InspiresGenius."
   },
   "clientProfile": {
     "backToClients": "Wróć do Moich klientów",

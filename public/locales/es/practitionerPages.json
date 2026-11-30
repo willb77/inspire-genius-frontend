@@ -364,7 +364,7 @@
     "loading": "Cargando tu registro…",
     "loadError": "No se pudo cargar tu registro de PRISM en este momento. Inténtalo de nuevo más tarde.",
     "dark": "El Programa de profesionales aún no está activado.",
-    "notRegistered": "Las encuestas que invites se publicarán en el sitio PRISM de InspiresGenius hasta que tu cuenta esté registrada."
+    "notRegistered": "Tu cuenta de PRISM aún no está registrada. Pide a PRISM tu Site ID, Client ID y Reference y envíalos al soporte de InspiresGenius. Una vez registrado recibirás tu código de cliente, y las encuestas que envíes se crearán en tu propio sitio PRISM. Hasta entonces se crean en el sitio PRISM de InspiresGenius."
   },
   "schedule": {
     "created": "{{created}} sesiones creadas, {{emailed}} invitaciones enviadas por correo",

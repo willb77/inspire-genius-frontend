@@ -1,6 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
 import { ROUTES } from "@/constants/routes"
+import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
 import { INTAKE_PRESETS, intakePresetHref } from "@/constants/intake"
 import {
   Home,
@@ -848,7 +849,18 @@ export const PRACTITIONER_NAV_ITEMS: NavItemDef[] = [
   // cohort, and the practitioner entry has never been behind it.
   // My Clients stays below until U11 folds it into this Studio.
   TEAM_DEVELOPMENT_ITEM_PRACTITIONER,
-  { to: ROUTES.PRACTITIONER.HOME, icon: Home, label: "Practitioner Home" },
+  // PW-NAV (D2, owner 2026-11-30): "Overview" opens the Workbench. A bare
+  // /practitioner/home forwards to the Studio where the client roster is on
+  // (RM-6 B); `?view=overview` is the documented way to open Home itself. The
+  // query string never equals a pathname, so `activePaths` carries the active
+  // state. Its `to` is no longer the folded HOME route, so the RM-6 B fold does
+  // not hide it.
+  {
+    to: PRACTICE_OVERVIEW_PATH,
+    icon: Home,
+    label: "Overview",
+    activePaths: [ROUTES.PRACTITIONER.HOME],
+  },
   // Chat with Meridian moved to the My Workspace section in RM-4. It is the
   // same row (/meridian/chat, autoLoadPrism): the menu takes it from
   // getUserNavItems, not a practitioner-specific copy.
@@ -910,6 +922,19 @@ export const DISTRIBUTOR_NAV_ITEMS: NavItemDef[] = DISTRIBUTOR_NAV_ITEMS_HOUSE
 
 /** The My Workspace section's label. */
 export const MY_WORKSPACE_SECTION_LABEL = "My Workspace"
+
+/**
+ * PW-NAV (D3, owner 2026-11-30): for a practitioner the same section is headed
+ * "My own tools", to keep the practitioner's personal tools apart from the
+ * client tools above. Practitioner only: the section's rows and every other
+ * role's label are unchanged.
+ */
+export const PRACTITIONER_OWN_TOOLS_SECTION_LABEL = "My own tools"
+
+/** The label of the workspace section for `role`. */
+export function workspaceSectionLabel(role: UserRole): string {
+  return role === "practitioner" ? PRACTITIONER_OWN_TOOLS_SECTION_LABEL : MY_WORKSPACE_SECTION_LABEL
+}
 
 /**
  * Roles that get the My Workspace section. Not the distributor (RM-D3, owner decision,
