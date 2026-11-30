@@ -78,7 +78,7 @@ jest.mock("@/components/layout/useVerticalLauncher", () => {
 
 import UserLayout from "../UserLayout";
 import UnifiedLayout from "../UnifiedLayout";
-import { NAV_ITEMS_BY_ROLE } from "@/constants/navigation";
+import { NAV_ITEMS_BY_ROLE, workspaceSectionLabel } from "@/constants/navigation";
 import type { UserRole } from "@/types/roles";
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] };
@@ -172,7 +172,7 @@ describe("UserLayout — Tools on workspace pages, by role", () => {
   test.each(["company-admin", "distributor"] as const)("%s sees no Tools section", (role) => {
     const labels = (renderAs(role).navSections ?? []).map((s) => s.label);
     expect(labels).not.toContain("Tools");
-    expect(labels).toEqual(role === "distributor" ? ["", ""] : ["", "My Workspace", ""]);
+    expect(labels).toEqual(role === "distributor" ? ["", ""] : ["", workspaceSectionLabel(role), ""]);
   });
 
   test("user: the flat menu is the user menu, Goals Studio included", () => {
@@ -194,7 +194,7 @@ describe("UserLayout — Tools on workspace pages, by role", () => {
       const props = renderAs(role);
       const sections = props.navSections ?? [];
       const own = sections[0];
-      const workspace = sections.find((s) => s.label === "My Workspace")!;
+      const workspace = sections.find((s) => s.label === workspaceSectionLabel(role))!;
       const tools = sections.find((s) => s.label === "Tools")!;
       const toolRows = renderedRows({ navItems: [], navSections: [tools] });
       // RM-4 (RM-D1): Goals Studio left Tools; Role Play and Career Fit left the

@@ -13,7 +13,7 @@ import type { MyPracticeRegistration } from "@/types/practitioner-practice"
 import { withPrism } from "@/lib/withPrism"
 
 export const NOT_REGISTERED_BANNER =
-  "Surveys you invite will be raised on InspiresGenius's PRISM site until your account is registered."
+  "Your PRISM account is not registered yet. Ask PRISM for your Site ID, Client ID and Reference and send them to InspiresGenius support. Once you are registered you get your client code, and the surveys you send are raised on your own PRISM site. Until then they are raised on InspiresGenius's PRISM site."
 export const DEACTIVATED_BANNER =
   "Your PRISM registration is deactivated. Surveys you invite will be raised on InspiresGenius's PRISM site until it is reactivated."
 export const DARK_MESSAGE = "The Practitioner Programme is not switched on yet."

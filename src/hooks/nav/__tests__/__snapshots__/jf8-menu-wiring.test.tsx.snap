@@ -1100,7 +1100,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
 {
   "mainMenu": [
     "Client Development Studio -> /practitioner/development",
-    "Practitioner Home -> /practitioner/home",
+    "Practice overview -> /practitioner/home?view=overview",
     "My Clients -> /practitioner/clients",
     "My PRISM Practice -> /practitioner/practice",
     "Schedule -> /practitioner/schedule",
@@ -1128,7 +1128,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1148,7 +1148,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1189,7 +1189,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1209,7 +1209,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1250,7 +1250,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1270,7 +1270,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1311,7 +1311,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1331,7 +1331,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1357,7 +1357,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1377,7 +1377,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1414,7 +1414,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1434,7 +1434,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1471,7 +1471,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1491,7 +1491,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [
@@ -1527,7 +1527,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Practitioner Home -> /practitioner/home",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1547,7 +1547,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
           "Résumé Writer -> /my/resume",
           "Document Library -> /documents",
         ],
-        "label": "My Workspace",
+        "label": "My own tools",
       },
       {
         "items": [

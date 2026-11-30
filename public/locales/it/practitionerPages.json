@@ -268,7 +268,7 @@
     "loading": "Caricamento della tua registrazione…",
     "loadError": "Non è stato possibile caricare la tua registrazione PRISM. Riprova più tardi.",
     "dark": "Il Programma Professionisti non è ancora attivo.",
-    "notRegistered": "I sondaggi che inviti verranno creati sul sito PRISM di InspiresGenius finché il tuo account non sarà registrato."
+    "notRegistered": "Il tuo account PRISM non è ancora registrato. Chiedi a PRISM il tuo Site ID, Client ID e Reference e inviali al supporto di InspiresGenius. Una volta registrato ricevi il tuo codice cliente e i sondaggi che invii vengono creati sul tuo sito PRISM. Fino ad allora vengono creati sul sito PRISM di InspiresGenius."
   },
   "schedule": {
     "created": "{{created}} sessioni create, {{emailed}} inviti inviati via email",

@@ -213,7 +213,7 @@ describe("JF-8 menus — job_fit_v2 on", () => {
       const expected = notTools(off.sidebars[v]).map((section) => {
         // RM-4: the distributor's workspace verticals sit in its own (unlabelled)
         // list, the other roles' in My Workspace; the swap touches only the one line.
-        if (section.label === "My Workspace" || section.label === "") {
+        if (section.label === "My Workspace" || section.label === "My own tools" || section.label === "") {
           return { ...section, items: section.items.map(swapMainEntry) }
         }
         // The Job Fit section: Careers and Jobs first, My fit and Growth areas

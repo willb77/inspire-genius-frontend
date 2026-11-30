@@ -5,8 +5,10 @@
  * RM-6 B (CSA #2236; Bill's "RM-6 B go", 2026-11-26): the practitioner's menu
  * follows the `practitioner-client-roster` status.
  *
- *  - ON: Practitioner Home and My Clients leave the menu (both open from the
- *    Studio header); every other row stays, in order.
+ *  - ON: My Clients leaves the menu (it opens from the Studio header); every
+ *    other row stays, in order. PW-NAV (2026-11-30): the former "Practitioner
+ *    Home" row is now "Practice overview" (/practitioner/home?view=overview, the
+ *    Workbench) and is NOT folded: its route is no longer the bare HOME route.
  *  - OFF: the menu is exactly PRACTITIONER_NAV_ITEMS, today's.
  *  - Other roles never ask, and never change.
  *
@@ -17,6 +19,7 @@ import { renderHook } from "@testing-library/react"
 import { useGatedNavItems } from "../useGatedNavItems"
 import { PRACTITIONER_NAV_ITEMS, practitionerFrontPageMenu, roleNavItems } from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
+import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
 
 jest.mock("@/components/layout/useVerticalLauncher", () => ({
   useWorkspaceNavItems: (items: unknown) => items,
@@ -51,18 +54,19 @@ describe("RM-6 B: the practitioner menu follows the client-roster status", () =>
   it("OFF: exactly today's practitioner rows", () => {
     const { result } = renderHook(() => useGatedNavItems("practitioner"))
     expect(result.current).toEqual(PRACTITIONER_NAV_ITEMS)
-    expect(routesOf(result.current)).toContain(ROUTES.PRACTITIONER.HOME)
+    expect(routesOf(result.current)).toContain(PRACTICE_OVERVIEW_PATH)
     expect(routesOf(result.current)).toContain(ROUTES.PRACTITIONER.CLIENTS)
   })
 
-  it("ON: Practitioner Home and My Clients leave; every other row stays, in order", () => {
+  it("ON: My Clients leaves; Overview and every other row stays, in order", () => {
     mockOn = true
     const { result } = renderHook(() => useGatedNavItems("practitioner"))
     const expected = PRACTITIONER_NAV_ITEMS.filter(
-      (i) => i.to !== ROUTES.PRACTITIONER.HOME && i.to !== ROUTES.PRACTITIONER.CLIENTS,
+      (i) => i.to !== ROUTES.PRACTITIONER.CLIENTS,
     )
     expect(result.current).toEqual(expected)
-    expect(result.current).toHaveLength(PRACTITIONER_NAV_ITEMS.length - 2)
+    expect(result.current).toHaveLength(PRACTITIONER_NAV_ITEMS.length - 1)
+    expect(routesOf(result.current)).toContain(PRACTICE_OVERVIEW_PATH)
     expect(result.current[0].to).toBe(ROUTES.PRACTITIONER.DEVELOPMENT)
   })
 

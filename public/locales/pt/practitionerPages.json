@@ -100,7 +100,7 @@
   },
   "myPractice": {
     "dark": "O Programa de Profissionais ainda não está ativado.",
-    "notRegistered": "As pesquisas que você convidar serão criadas no site PRISM da InspiresGenius até que sua conta seja registrada.",
+    "notRegistered": "Sua conta PRISM ainda não está registrada. Peça à PRISM seu Site ID, Client ID e Reference e envie-os ao suporte da InspiresGenius. Depois de registrado, você recebe seu código de cliente e as pesquisas que enviar são criadas no seu próprio site PRISM. Até lá, elas são criadas no site PRISM da InspiresGenius.",
     "deactivatedBanner": "Seu registro PRISM está desativado. As pesquisas que você convidar serão criadas no site PRISM da InspiresGenius até que ele seja reativado.",
     "clientCode": "Seu código de cliente",
     "clientCodeHelp": "Um cliente que se cadastrou por conta própria informa isto uma vez, em Configurações, para se tornar seu cliente.",

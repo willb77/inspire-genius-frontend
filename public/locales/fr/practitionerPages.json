@@ -253,7 +253,7 @@
     "loading": "Chargement de votre inscription…",
     "loadError": "Votre inscription PRISM n'a pas pu être chargée pour le moment. Veuillez réessayer plus tard.",
     "dark": "Le programme Praticien n'est pas encore activé.",
-    "notRegistered": "Les enquêtes que vous envoyez seront émises sur le site PRISM d'InspiresGenius tant que votre compte n'est pas enregistré."
+    "notRegistered": "Votre compte PRISM n'est pas encore enregistré. Demandez à PRISM votre Site ID, votre Client ID et votre Reference, puis envoyez-les au support InspiresGenius. Une fois enregistré, vous recevez votre code client et les enquêtes que vous envoyez sont émises sur votre propre site PRISM. D'ici là, elles sont émises sur le site PRISM d'InspiresGenius."
   },
   "invites": {
     "status": {

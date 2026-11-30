@@ -80,6 +80,7 @@ jest.mock("@/components/grant/GrantPreviewToggle", () => ({
 import UserLayout from "../UserLayout";
 import SuperAdminLayout from "../SuperAdminLayout";
 import UnifiedLayout from "../UnifiedLayout";
+import { workspaceSectionLabel } from "@/constants/navigation"
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] };
 
@@ -125,8 +126,8 @@ const allRows = (props: Props) => renderedLists(props).flat();
 /** The list Role Play and Career Fit live in: the "My Workspace" section for
  *  super-admin and, since RM-4 (RM-D1), for manager, company admin and
  *  practitioner; otherwise the first list (user, distributor). */
-function mainMenu(_role: UserRole, props: Props): NavItemDef[] {
-  const ws = props.navSections?.find((s) => s.label === "My Workspace");
+function mainMenu(role: UserRole, props: Props): NavItemDef[] {
+  const ws = props.navSections?.find((s) => s.label === workspaceSectionLabel(role));
   if (ws) return ws.items;
   return props.navSections ? props.navSections[0].items : props.navItems;
 }

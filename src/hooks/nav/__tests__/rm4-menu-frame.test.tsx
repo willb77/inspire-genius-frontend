@@ -74,6 +74,7 @@ import UnifiedLayout from "@/layouts/UnifiedLayout"
 import { useRoleMenuFrame } from "../useGatedNavItems"
 import { useToolsParts, useToolsSection, TALENT_STUDIO_LABEL } from "../useToolsSection"
 import { ROUTES } from "@/constants/routes"
+import { workspaceSectionLabel } from "@/constants/navigation"
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] }
 
@@ -133,10 +134,11 @@ describe("RM-4 — each framed role's sidebar, section by section", () => {
       workspace: WORKSPACE_ORDER,
     },
     practitioner: {
-      sections: ["", "My Workspace", "Tools", ""],
+      // PW-NAV (D3): the practitioner's personal section is headed "My own tools".
+      sections: ["", "My own tools", "Tools", ""],
       own: [
         "Client Development Studio",
-        "Practitioner Home",
+        "Practice overview",
         "My Clients",
         "My PRISM Practice",
         "Schedule",
@@ -157,16 +159,15 @@ describe("RM-4 — each framed role's sidebar, section by section", () => {
     const want = EXPECTED[role]
     expect(props.navSections!.map((s) => s.label)).toEqual(want.sections)
     expect(labelsOf(props.navSections![0].items)).toEqual(want.own)
-    expect(section(props, "My Workspace") ? labelsOf(section(props, "My Workspace")!.items) : null).toEqual(
-      want.workspace,
-    )
+    const wsLabel = workspaceSectionLabel(role)
+    expect(section(props, wsLabel) ? labelsOf(section(props, wsLabel)!.items) : null).toEqual(want.workspace)
     expect(labelsOf(props.navSections!.at(-1)!.items)).toEqual(["Settings", "Help & Support"])
   })
 })
 
 describe("condition 1 — My Workspace is a visible plain group", () => {
   it.each(WITH_WORKSPACE)("%s: no collapse flag and no toggle", (role) => {
-    const ws = section(sidebar(role), "My Workspace")!
+    const ws = section(sidebar(role), workspaceSectionLabel(role))!
     expect(ws.defaultCollapsed).toBeUndefined()
     expect(ws.collapsible).toBeUndefined()
   })
@@ -174,12 +175,12 @@ describe("condition 1 — My Workspace is a visible plain group", () => {
 
 describe("condition 2 — the 2026-10-29 order", () => {
   it.each(WITH_WORKSPACE)("%s: entitled verticals land in front of Role Play, My development after it", (role) => {
-    expect(labelsOf(section(sidebar(role), "My Workspace")!.items)).toEqual(WORKSPACE_ORDER)
+    expect(labelsOf(section(sidebar(role), workspaceSectionLabel(role))!.items)).toEqual(WORKSPACE_ORDER)
   })
 
   it.each(WITH_WORKSPACE)("%s: unentitled, the career verticals are absent, the rest in order", (role) => {
     mockEntitled = []
-    expect(labelsOf(section(sidebar(role), "My Workspace")!.items)).toEqual(
+    expect(labelsOf(section(sidebar(role), workspaceSectionLabel(role))!.items)).toEqual(
       WORKSPACE_ORDER.filter((l) => l !== "Career Fit" && l !== "Career & Education Discovery"),
     )
   })
@@ -212,7 +213,7 @@ describe("condition 3 — Settings, Help and the chat row", () => {
     for (const toggle of [null, "true", "false"]) {
       localStorage.removeItem("agent_engine_enabled")
       if (toggle !== null) localStorage.setItem("agent_engine_enabled", toggle)
-      const chat = section(sidebar("practitioner"), "My Workspace")!.items.find((i) => i.label === "Chat with Meridian")
+      const chat = section(sidebar("practitioner"), "My own tools")!.items.find((i) => i.label === "Chat with Meridian")
       expect({ toggle, to: chat?.to, state: chat?.state }).toEqual({
         toggle,
         to: ROUTES.MERIDIAN_CHAT,
@@ -281,7 +282,9 @@ describe("condition 5 — Talent Studio", () => {
 
 describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
   const routesSource = readFileSync(join(process.cwd(), "src/routes.tsx"), "utf8")
-  const routed = (to: string): boolean => {
+  const routed = (rawTo: string): boolean => {
+    // PW-NAV: a row may link to a page with a query string; the route is the path.
+    const to = rawTo.split("?")[0]
     const vertical = /^(\/vertical\/[^/]+)(?:\/(.+))?$/.exec(to)
     if (!vertical) return routesSource.includes(`path: "${to}"`)
     const [, root, rest] = vertical

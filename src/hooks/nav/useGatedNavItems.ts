@@ -5,6 +5,7 @@ import type { UserRole } from "@/types/roles"
 import {
   FOOTER_NAV_ITEMS_BY_ROLE,
   MY_WORKSPACE_SECTION_LABEL,
+  workspaceSectionLabel,
   WORKSPACE_SECTION_ROLES,
   roleNavItems,
   getWorkspaceSectionItems,
@@ -90,6 +91,8 @@ function useOwnWorkItems(role: UserRole, talentStudio: NavItemDef | null): NavIt
 export type RoleMenuFrame = {
   own: NavItemDef[]
   workspace: NavItemDef[] | null
+  /** Heading of the workspace section; absent means "My Workspace". */
+  workspaceLabel?: string
   tools: NavSectionDef | null
   footer: NavItemDef[] | null
 }
@@ -122,6 +125,7 @@ export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
     () => ({
       own,
       workspace: WORKSPACE_SECTION_ROLES.has(role) ? workspace : null,
+      workspaceLabel: workspaceSectionLabel(role),
       tools,
       footer: FOOTER_NAV_ITEMS_BY_ROLE[role] ?? null,
     }),
@@ -138,7 +142,7 @@ export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
 export function frameSections(frame: RoleMenuFrame, middle: NavSectionDef[] = []): NavSectionDef[] | null {
   if (!frame.footer) return null
   const sections: NavSectionDef[] = [{ label: "", items: frame.own }]
-  if (frame.workspace) sections.push({ label: MY_WORKSPACE_SECTION_LABEL, items: frame.workspace })
+  if (frame.workspace) sections.push({ label: frame.workspaceLabel ?? MY_WORKSPACE_SECTION_LABEL, items: frame.workspace })
   sections.push(...middle)
   if (frame.tools) sections.push(frame.tools)
   // RM-8 (O-RM4W-a): pinned, so Settings and Help & Support stay in view

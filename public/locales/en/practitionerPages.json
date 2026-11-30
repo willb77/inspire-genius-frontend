@@ -286,7 +286,7 @@
     "loading": "Loading your registration…",
     "loadError": "Your PRISM registration could not be loaded just now. Please try again later.",
     "dark": "The Practitioner Programme is not switched on yet.",
-    "notRegistered": "Surveys you invite will be raised on InspiresGenius's PRISM site until your account is registered."
+    "notRegistered": "Your PRISM account is not registered yet. Ask PRISM for your Site ID, Client ID and Reference and send them to InspiresGenius support. Once you are registered you get your client code, and the surveys you send are raised on your own PRISM site. Until then they are raised on InspiresGenius's PRISM site."
   },
   "schedule": {
     "created": "{{created}} sessions created, {{emailed}} invites emailed",
