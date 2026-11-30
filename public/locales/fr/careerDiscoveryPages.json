@@ -273,5 +273,11 @@
   "progOnlyPublished": "Seuls les établissements ayant publié leur catalogue ici sont répertoriés.",
   "progOverallFit": "Adéquation globale",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Ouvrir Goals Studio"
+  "planGoalsStudioLink": "Ouvrir Goals Studio",
+  "payChooseState": "Choisissez un État",
+  "payLocalFailed": "Le salaire dans cet État n'a pas pu être chargé. Les chiffres des États-Unis restent valables.",
+  "payLocalLoading": "Chargement des salaires en {{state}}",
+  "payStateLabel": "Salaire dans votre État (ou un autre)",
+  "payStateNote": "Utilisé uniquement pour consulter le salaire. Il n'est pas enregistré.",
+  "payUnitedStates": "États-Unis"
 }

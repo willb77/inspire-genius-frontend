@@ -273,5 +273,11 @@
   "aboutResumeTitle": "CV (opcjonalnie)",
   "aboutSave": "Zapisz",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Otwórz Goals Studio"
+  "planGoalsStudioLink": "Otwórz Goals Studio",
+  "payChooseState": "Wybierz stan",
+  "payLocalFailed": "Nie udało się wczytać wynagrodzeń w tym stanie. Dane dla Stanów Zjednoczonych pozostają aktualne.",
+  "payLocalLoading": "Wczytywanie wynagrodzeń: {{state}}",
+  "payStateLabel": "Wynagrodzenie w Twoim stanie (lub dowolnym innym)",
+  "payStateNote": "Używane tylko do sprawdzenia wynagrodzenia. Nie jest zapisywane.",
+  "payUnitedStates": "Stany Zjednoczone"
 }

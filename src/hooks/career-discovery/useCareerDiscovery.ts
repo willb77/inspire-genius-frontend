@@ -11,6 +11,7 @@ import {
   getDiscoveryEducation,
   getDiscoveryGoals,
   getDiscoveryJourney,
+  getDiscoveryLocalPays,
   getDiscoveryPays,
   getDiscoveryPlan,
   getDiscoveryPortrait,
@@ -62,6 +63,7 @@ export const discoveryKeys = {
   portrait: ["career-discovery", "portrait"] as const,
   careers: ["career-discovery", "careers"] as const,
   pays: ["career-discovery", "pays"] as const,
+  localPays: (state: string) => ["career-discovery", "pays", "state", state] as const,
   goals: ["career-discovery", "goals"] as const,
   alignment: ["career-discovery", "alignment"] as const,
   job: (id: string) => ["career-discovery", "alignment", "job", id] as const,
@@ -122,6 +124,16 @@ export const useDiscoveryCareers = (enabled: boolean) =>
   useStageQuery<DiscoveryCareers>(discoveryKeys.careers, getDiscoveryCareers, enabled)
 export const useDiscoveryPays = (enabled: boolean) =>
   useStageQuery<DiscoveryPays>(discoveryKeys.pays, getDiscoveryPays, enabled)
+
+/** F3: pay in one chosen state, beside the national figures. Idle with no state. */
+export function useDiscoveryLocalPays(state: string, enabled: boolean) {
+  return useQuery<DiscoveryPays | undefined, AxiosError>({
+    queryKey: discoveryKeys.localPays(state),
+    queryFn: async () => (await getDiscoveryLocalPays(state)).data,
+    enabled: enabled && !!state,
+    retry: false,
+  })
+}
 export const useDiscoveryGoals = (enabled: boolean) =>
   useStageQuery<DiscoveryGoals>(discoveryKeys.goals, getDiscoveryGoals, enabled)
 export const useDiscoveryPlan = (enabled: boolean) =>

@@ -273,5 +273,11 @@
   "dpBuilding": "Sestavujeme Váš studijní plán",
   "dpCatalogYear": "Katalog {{year}}",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Otevřít Goals Studio"
+  "planGoalsStudioLink": "Otevřít Goals Studio",
+  "payChooseState": "Vyberte stát",
+  "payLocalFailed": "Mzdy v tomto státě se nepodařilo načíst. Údaje za Spojené státy stále platí.",
+  "payLocalLoading": "Načítání mezd: {{state}}",
+  "payStateLabel": "Mzda ve vašem státě (nebo v jakémkoli jiném)",
+  "payStateNote": "Slouží jen k vyhledání mzdy. Neukládá se.",
+  "payUnitedStates": "Spojené státy"
 }
