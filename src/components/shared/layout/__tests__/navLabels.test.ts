@@ -14,6 +14,7 @@ import * as verticalSubnav from "@/constants/vertical-subnav"
 import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
 import { MY_WORKSPACE_SECTION_LABEL, PRACTITIONER_OWN_TOOLS_SECTION_LABEL } from "@/constants/navigation"
 import { CAREER_STUDIO_LABEL, TALENT_STUDIO_LABEL, TOOLS_SECTION_LABEL } from "@/hooks/nav/useToolsSection"
+import { PROFILE_LABEL } from "@/lib/career-discovery/profileSection"
 import { listVerticals } from "@/verticals/core"
 import "@/verticals"
 
@@ -85,7 +86,7 @@ function hookItemLabels(): Set<string> {
 function declared(): { items: Set<string>; sections: Set<string> } {
   const { items, sections } = harvest()
   for (const l of hookItemLabels()) items.add(l)
-  for (const l of [TALENT_STUDIO_LABEL, CAREER_STUDIO_LABEL, CAREERS_AND_JOBS_LABEL]) items.add(l)
+  for (const l of [TALENT_STUDIO_LABEL, CAREER_STUDIO_LABEL, CAREERS_AND_JOBS_LABEL, PROFILE_LABEL]) items.add(l)
   for (const l of [TOOLS_SECTION_LABEL, MY_WORKSPACE_SECTION_LABEL, PRACTITIONER_OWN_TOOLS_SECTION_LABEL, CAREERS_AND_JOBS_LABEL]) sections.add(l)
   for (const v of listVerticals()) {
     items.add(v.title)
