@@ -242,7 +242,26 @@
     "liveBody": "Incontra un cliente one-to-one, condividi il tuo schermo e mantieni la sessione a registro, il tutto all'interno di InspiresGenius.",
     "start": "Avvia riunione",
     "activates": "Le riunioni si attivano una volta predisposto il servizio IG Live Meetings.",
-    "comingSoon": "Prossimamente"
+    "comingSoon": "Prossimamente",
+    "zoomSubtitle": "Incontra i tuoi clienti nella tua stanza Zoom.",
+    "zoom": {
+      "title": "La tua stanza Zoom",
+      "headline": "Usa la stanza Zoom che hai già.",
+      "body": "Salva il tuo link Zoom personale una sola volta. Viene precompilato quando pianifichi le sessioni e ogni sessione in programma mostra un link per partecipare. InspiresGenius non ospita la videochiamata e non invia il link ai clienti per e-mail.",
+      "label": "Link Zoom",
+      "open": "Apri la mia stanza Zoom",
+      "edit": "Modifica link",
+      "save": "Salva link Zoom",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla",
+      "clearHint": "Lascia vuoto e salva per rimuovere il tuo link.",
+      "saved": "Stanza Zoom salvata.",
+      "cleared": "Stanza Zoom rimossa.",
+      "saveFailed": "Impossibile salvare il link Zoom. Riprova.",
+      "loadFailed": "Impossibile caricare la tua stanza Zoom.",
+      "invalid": "Inserisci un link https:// su zoom.us o zoomgov.com, ad esempio https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Una stanza personale è condivisa da tutti i clienti. Tieni attiva la sala d'attesa in Zoom, così un cliente che arriva in anticipo non può entrare nella sessione di un altro."
+    }
   },
   "myPractice": {
     "deactivatedBanner": "La tua registrazione PRISM è disattivata. I sondaggi che inviti verranno creati sul sito PRISM di InspiresGenius finché non sarà riattivata.",
@@ -296,7 +315,13 @@
     "upcoming": "Prossime sessioni",
     "clientFallback": "Cliente",
     "noSessions": "Nessuna sessione ancora pianificata.",
-    "durationMin": "{{min}} min"
+    "durationMin": "{{min}} min",
+    "createdNoEmail": "{{created}} sessioni create",
+    "location": "Link Zoom (facoltativo)",
+    "locationInvalid": "Inserisci un link https:// su zoom.us o zoomgov.com.",
+    "locationHint": "Precompilato con la tua stanza Zoom salvata nella pagina Riunione.",
+    "emailInviteOff": "Gli inviti via e-mail non vengono ancora inviati",
+    "join": "Partecipa su Zoom"
   },
   "workbench": {
     "fallbackName": "a te",

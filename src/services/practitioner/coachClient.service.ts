@@ -21,6 +21,7 @@ import {
   type ClientDetail,
   type PrismStatus,
   type ResourceKey,
+  type MeetingRoom,
   type ScheduleEntry,
   type BulkScheduleInput,
   type BulkScheduleResult,
@@ -65,6 +66,7 @@ type BeSession = {
   starts_at: string
   duration_min: number
   topic?: string | null
+  location?: string | null
 }
 type BeUsage = { clientId: string; name?: string; sessions?: number; creditsUsed?: number }
 type BeCredits = { clients_under_management?: number }
@@ -127,6 +129,7 @@ function toScheduleEntry(s: BeSession): ScheduleEntry {
     startsAt: s.starts_at,
     durationMin: s.duration_min,
     topic: s.topic ?? "",
+    location: s.location ?? null,
   }
 }
 
@@ -399,6 +402,32 @@ export function listSchedule(): Promise<ScheduleEntry[]> {
   return Promise.resolve(SCHEDULE)
 }
 
+let fixtureMeetingLink: string | null = null
+
+/** PW-MEET-2: the practitioner's saved Zoom room link (null when none). */
+export function getMeetingRoom(): Promise<MeetingRoom> {
+  if (USE_COACH_BACKEND) {
+    return agentApi
+      .get<Envelope<{ defaultLocation?: string | null }>>("/v1/agents/coach/schedule/preferences")
+      .then((r) => ({ link: r.data?.data?.defaultLocation ?? null }))
+  }
+  return Promise.resolve({ link: fixtureMeetingLink })
+}
+
+/** Save (or, with a blank link, clear) the Zoom room link. 422 carries the server's reason. */
+export function saveMeetingRoom(link: string): Promise<MeetingRoom> {
+  const value = link.trim()
+  if (USE_COACH_BACKEND) {
+    return agentApi
+      .put<Envelope<{ defaultLocation?: string | null }>>("/v1/agents/coach/schedule/preferences", {
+        defaultLocation: value,
+      })
+      .then((r) => ({ link: r.data?.data?.defaultLocation ?? null }))
+  }
+  fixtureMeetingLink = value || null
+  return Promise.resolve({ link: fixtureMeetingLink })
+}
+
 export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkScheduleResult> {
   if (USE_COACH_BACKEND) {
     // MSCH-F1: the page's `datetime-local` value has no offset, and the server
@@ -417,6 +446,8 @@ export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkSchedu
           topic: input.topic,
           message: input.message,
           sendInvites: input.sendInvites,
+          // Omitted (not "") when untouched, so the server stamps the saved link.
+          ...(input.location !== undefined ? { location: input.location } : {}),
         }),
       )
       .then((r) => {

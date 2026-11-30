@@ -150,7 +150,13 @@
     "upcoming": "Próximas sessões",
     "clientFallback": "Cliente",
     "noSessions": "Nenhuma sessão agendada ainda.",
-    "durationMin": "{{min}} min"
+    "durationMin": "{{min}} min",
+    "createdNoEmail": "{{created}} sessões criadas",
+    "location": "Link do Zoom (opcional)",
+    "locationInvalid": "Introduza um link https:// em zoom.us ou zoomgov.com.",
+    "locationHint": "Preenchido com a sua sala do Zoom guardada na página Reunião.",
+    "emailInviteOff": "Os convites por e-mail ainda não são enviados",
+    "join": "Entrar no Zoom"
   },
   "clientProfile": {
     "noFollowUps": "Nenhum acompanhamento agendado.",
@@ -331,7 +337,26 @@
     "liveBody": "Reúna-se individualmente com um cliente, compartilhe sua tela e mantenha a sessão registrada, tudo dentro do InspiresGenius.",
     "start": "Iniciar reunião",
     "activates": "As reuniões serão ativadas quando o serviço IG Live Meetings for provisionado.",
-    "comingSoon": "Em breve"
+    "comingSoon": "Em breve",
+    "zoomSubtitle": "Reúna-se com os seus clientes na sua própria sala do Zoom.",
+    "zoom": {
+      "title": "A sua sala do Zoom",
+      "headline": "Use a sala do Zoom que já tem.",
+      "body": "Guarde o seu link pessoal do Zoom uma só vez. Ele é preenchido ao agendar sessões e cada sessão futura mostra um link para entrar. O InspiresGenius não hospeda a videochamada nem envia o link por e-mail aos clientes.",
+      "label": "Link do Zoom",
+      "open": "Abrir a minha sala do Zoom",
+      "edit": "Editar link",
+      "save": "Guardar link do Zoom",
+      "saving": "A guardar…",
+      "cancel": "Cancelar",
+      "clearHint": "Deixe em branco e guarde para remover o seu link.",
+      "saved": "Sala do Zoom guardada.",
+      "cleared": "Sala do Zoom removida.",
+      "saveFailed": "Não foi possível guardar o link do Zoom. Tente novamente.",
+      "loadFailed": "Não foi possível carregar a sua sala do Zoom.",
+      "invalid": "Introduza um link https:// em zoom.us ou zoomgov.com, por exemplo https://us02web.zoom.us/j/1234567890.",
+      "waitingRoom": "Uma sala pessoal é partilhada por todos os clientes. Mantenha a sala de espera ativada no Zoom para que um cliente que chegue mais cedo não entre na sessão de outro."
+    }
   },
   "retry": "Tentar novamente",
   "outcomes": {

@@ -106,6 +106,8 @@ export type ScheduleEntry = {
   startsAt: string
   durationMin: number
   topic: string
+  /** The session's meeting link (a Zoom link for a practitioner booking). Render only via safeZoomHref. */
+  location?: string | null
 }
 
 export type BulkScheduleInput = {
@@ -116,7 +118,12 @@ export type BulkScheduleInput = {
   topic: string
   message: string
   sendInvites: boolean
+  /** Omit to let the server stamp the saved Zoom link; "" means no link on these sessions. */
+  location?: string
 }
+
+/** GET/PUT /v1/agents/coach/schedule/preferences — the practitioner's own Zoom room link. */
+export type MeetingRoom = { link: string | null }
 
 export type BulkScheduleResult = { created: number; emailed: number; entries: ScheduleEntry[] }
 

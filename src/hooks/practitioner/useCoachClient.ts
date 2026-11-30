@@ -17,6 +17,7 @@ const KEYS = {
   client: (id: string) => ["practitioner", "client", id] as const,
   clientPrism: (id: string) => ["practitioner", "client", id, "prism"] as const,
   schedule: ["practitioner", "schedule"] as const,
+  meetingRoom: ["practitioner", "meeting-room"] as const,
   credits: ["practitioner", "credits"] as const,
   usage: ["practitioner", "client-usage"] as const,
 }
@@ -92,6 +93,19 @@ export function useCreateSessionsBulk() {
   return useMutation({
     mutationFn: (input: BulkScheduleInput) => coachClient.createSessionsBulk(input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: KEYS.schedule }),
+  })
+}
+
+/** PW-MEET-2: the practitioner's saved Zoom room link. */
+export function useMeetingRoom() {
+  return useQuery({ queryKey: KEYS.meetingRoom, queryFn: coachClient.getMeetingRoom })
+}
+
+export function useSaveMeetingRoom() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (link: string) => coachClient.saveMeetingRoom(link),
+    onSuccess: (room) => qc.setQueryData(KEYS.meetingRoom, room),
   })
 }
 
