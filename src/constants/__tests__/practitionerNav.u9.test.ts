@@ -26,7 +26,7 @@ describe("practitioner menu (U9)", () => {
       {
         "main": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",

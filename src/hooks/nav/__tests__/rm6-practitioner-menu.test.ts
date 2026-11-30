@@ -7,7 +7,7 @@
  *
  *  - ON: My Clients leaves the menu (it opens from the Studio header); every
  *    other row stays, in order. PW-NAV (2026-11-30): the former "Practitioner
- *    Home" row is now "Overview" (/practitioner/home?view=overview, the
+ *    Home" row is now "Practice overview" (/practitioner/home?view=overview, the
  *    Workbench) and is NOT folded: its route is no longer the bare HOME route.
  *  - OFF: the menu is exactly PRACTITIONER_NAV_ITEMS, today's.
  *  - Other roles never ask, and never change.

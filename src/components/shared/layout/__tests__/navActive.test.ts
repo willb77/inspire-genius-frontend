@@ -36,7 +36,7 @@ describe("RM-7 — isItemActive", () => {
   it("a row without activePaths is lit exactly as before, on every page any menu links to", () => {
     const rows = harvest()
     expect(rows.length).toBeGreaterThan(100)
-    // PW-NAV (2026-11-30): the practitioner "Overview" row links to a query
+    // PW-NAV (2026-11-30): the practitioner "Practice overview" row links to a query
     // string, which never equals a pathname, so it alone carries activePaths.
     // Anything else that grows one must be added here on purpose.
     expect(rows.filter((r) => r.activePaths).map((r) => r.to)).toEqual(["/practitioner/home?view=overview"])
@@ -53,8 +53,8 @@ describe("RM-7 — isItemActive", () => {
     expect(pairs).toBeGreaterThan(10_000)
   })
 
-  it("PW-NAV: the practitioner Overview row (a query-string `to`) is lit on /practitioner/home, and only there", () => {
-    const row = nav.PRACTITIONER_NAV_ITEMS.find((i) => i.label === "Overview")!
+  it("PW-NAV: the practitioner Practice overview row (a query-string `to`) is lit on /practitioner/home, and only there", () => {
+    const row = nav.PRACTITIONER_NAV_ITEMS.find((i) => i.label === "Practice overview")!
     expect(row.to).toBe("/practitioner/home?view=overview")
     expect(isItemActive("/practitioner/home", row)).toBe(true)
     for (const page of ["/practitioner/development", "/practitioner/homes", "/practitioner/clients", "/practitioner/practice"]) {

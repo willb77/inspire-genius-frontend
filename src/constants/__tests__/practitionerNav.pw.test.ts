@@ -1,7 +1,7 @@
 /**
  * PW-NAV (owner decisions D2 and D3, 2026-11-30).
  *
- *  - D2: the practitioner's front-page row is "Overview" and opens the Workbench
+ *  - D2: the practitioner's front-page row is "Practice overview" and opens the Workbench
  *    through `/practitioner/home?view=overview`. A bare `/practitioner/home`
  *    forwards to the Studio (RM-6 B), so the query is what makes the link land.
  *  - D3: the practitioner's personal-tools section is headed "My own tools";
@@ -21,12 +21,12 @@ import type { UserRole } from "@/types/roles"
 
 const ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "distributor", "super-admin"]
 
-describe("PW-NAV D2: the Overview row", () => {
-  const row = PRACTITIONER_NAV_ITEMS.find((i) => i.label === "Overview")
+describe("PW-NAV D2: the Practice overview row", () => {
+  const row = PRACTITIONER_NAV_ITEMS.find((i) => i.label === "Practice overview")
 
   it("is in the practitioner menu, second after the Studio, and the old label is gone", () => {
     expect(row).toBeDefined()
-    expect(PRACTITIONER_NAV_ITEMS.map((i) => i.label)[1]).toBe("Overview")
+    expect(PRACTITIONER_NAV_ITEMS.map((i) => i.label)[1]).toBe("Practice overview")
     expect(PRACTITIONER_NAV_ITEMS.some((i) => i.label === "Practitioner Home")).toBe(false)
   })
 

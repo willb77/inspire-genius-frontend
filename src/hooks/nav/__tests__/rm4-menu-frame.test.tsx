@@ -138,7 +138,7 @@ describe("RM-4 — each framed role's sidebar, section by section", () => {
       sections: ["", "My own tools", "Tools", ""],
       own: [
         "Client Development Studio",
-        "Overview",
+        "Practice overview",
         "My Clients",
         "My PRISM Practice",
         "Schedule",
@@ -299,10 +299,7 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
         mockExamGranted = true
         const rows = allRows(sidebar(role))
         const dupes = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i)
-        // PW-NAV (owner's label, 2026-11-30): the practitioner's front-page "Overview"
-        // shares its name with the Talent Studio group's "Overview" stage when job_fit_v2
-        // is on. Different pages, different `to`; rows are keyed by `to`. Only that name is exempt.
-        expect(dupes(rows.map((r) => r.label).filter((l) => l !== "Overview"))).toEqual([])
+        expect(dupes(rows.map((r) => r.label))).toEqual([])
         expect(dupes(rows.map((r) => r.to).filter(Boolean))).toEqual([])
       })
 

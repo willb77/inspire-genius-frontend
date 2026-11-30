@@ -849,7 +849,7 @@ export const PRACTITIONER_NAV_ITEMS: NavItemDef[] = [
   // cohort, and the practitioner entry has never been behind it.
   // My Clients stays below until U11 folds it into this Studio.
   TEAM_DEVELOPMENT_ITEM_PRACTITIONER,
-  // PW-NAV (D2, owner 2026-11-30): "Overview" opens the Workbench. A bare
+  // PW-NAV (D2, owner 2026-11-30): "Practice overview" opens the Workbench. A bare
   // /practitioner/home forwards to the Studio where the client roster is on
   // (RM-6 B); `?view=overview` is the documented way to open Home itself. The
   // query string never equals a pathname, so `activePaths` carries the active
@@ -858,7 +858,7 @@ export const PRACTITIONER_NAV_ITEMS: NavItemDef[] = [
   {
     to: PRACTICE_OVERVIEW_PATH,
     icon: Home,
-    label: "Overview",
+    label: "Practice overview",
     activePaths: [ROUTES.PRACTITIONER.HOME],
   },
   // Chat with Meridian moved to the My Workspace section in RM-4. It is the

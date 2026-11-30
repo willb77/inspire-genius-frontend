@@ -1100,7 +1100,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
 {
   "mainMenu": [
     "Client Development Studio -> /practitioner/development",
-    "Overview -> /practitioner/home?view=overview",
+    "Practice overview -> /practitioner/home?view=overview",
     "My Clients -> /practitioner/clients",
     "My PRISM Practice -> /practitioner/practice",
     "Schedule -> /practitioner/schedule",
@@ -1128,7 +1128,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1189,7 +1189,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1250,7 +1250,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1311,7 +1311,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1357,7 +1357,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1414,7 +1414,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1471,7 +1471,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
@@ -1527,7 +1527,7 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
       {
         "items": [
           "Client Development Studio -> /practitioner/development",
-          "Overview -> /practitioner/home?view=overview",
+          "Practice overview -> /practitioner/home?view=overview",
           "My Clients -> /practitioner/clients",
           "My PRISM Practice -> /practitioner/practice",
           "Schedule -> /practitioner/schedule",
