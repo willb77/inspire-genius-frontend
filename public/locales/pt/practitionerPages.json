@@ -156,6 +156,9 @@
     "locationInvalid": "Introduza um link https:// em zoom.us ou zoomgov.com.",
     "locationHint": "Preenchido com a sua sala do Zoom guardada na página Reunião.",
     "emailInviteOff": "Os convites por e-mail ainda não são enviados",
+    "emailInviteOn": "Enviar um convite de calendário por e-mail a cada cliente (você recebe uma cópia)",
+    "createdEmailed": "{{created}} sessões criadas, {{emailed}} convites enviados",
+    "notEmailed": "Não foi possível enviar {{n}} convites",
     "join": "Entrar no Zoom"
   },
   "clientProfile": {

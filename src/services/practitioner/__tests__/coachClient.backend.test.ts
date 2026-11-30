@@ -129,8 +129,37 @@ describe("coachClient.service (backend mode)", () => {
     })
     expect(mockPost).toHaveBeenCalledWith("/v1/agents/coach/schedule/sessions", expect.objectContaining({ clientIds: ["u1", "not-owned"] }))
     expect(result.created).toBe(1)
-    expect(result.emailed).toBe(0)
+    expect(result.emailed).toBe(0) // the server sent no count: never assume one
+    expect(result.notEmailed).toBe(0)
     expect(result.entries).toHaveLength(1)
+  })
+
+  test("createSessionsBulk reports the server's emailed and notEmailed (PW-MEET-3)", async () => {
+    mockPost.mockResolvedValueOnce(
+      env({
+        created: 2,
+        sessions: [],
+        emailed: 1,
+        notEmailed: [{ sessionId: "s2", clientId: "u2", reason: "no email on file" }],
+      }),
+    )
+    const result = await svc.createSessionsBulk({
+      clientIds: ["u1", "u2"], startsAt: "2026-08-01T15:00:00+00:00", durationMin: 30,
+      spacingMin: 0, topic: "K", message: "", sendInvites: true,
+    })
+    expect(mockPost.mock.calls[0][1].sendInvites).toBe(true)
+    expect(result.emailed).toBe(1)
+    expect(result.notEmailed).toBe(1)
+  })
+
+  test("getSessionInvitesStatus: on only when the server says true; 404 or error is off", async () => {
+    mockGet.mockResolvedValueOnce(env({ enabled: true }))
+    expect(await svc.getSessionInvitesStatus()).toEqual({ enabled: true })
+    expect(mockGet).toHaveBeenCalledWith("/v1/agents/coach/schedule/invites-status")
+    mockGet.mockResolvedValueOnce(env({ enabled: "yes" }))
+    expect(await svc.getSessionInvitesStatus()).toEqual({ enabled: false })
+    mockGet.mockRejectedValueOnce(Object.assign(new Error("404"), { response: { status: 404 } }))
+    expect(await svc.getSessionInvitesStatus()).toEqual({ enabled: false })
   })
 
   // MSCH-F1: the page's <input type="datetime-local"> has no offset, and the

@@ -46,6 +46,9 @@
     "locationInvalid": "Saisissez un lien https:// sur zoom.us ou zoomgov.com.",
     "locationHint": "Prérempli avec votre salle Zoom enregistrée sur la page Réunion.",
     "emailInviteOff": "Les invitations par e-mail ne sont pas encore envoyées",
+    "emailInviteOn": "Envoyer une invitation d'agenda par e-mail à chaque client (vous êtes en copie)",
+    "createdEmailed": "{{created}} séances créées, {{emailed}} invitations envoyées",
+    "notEmailed": "{{n}} invitations n'ont pas pu être envoyées",
     "join": "Rejoindre Zoom"
   },
   "workbench": {

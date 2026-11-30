@@ -438,7 +438,9 @@ export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkSchedu
     return Promise.resolve()
       .then(() => toUtcInstant(input.startsAt))
       .then((startsAt) =>
-        agentApi.post<Envelope<{ created?: number; sessions?: BeSession[] }>>("/v1/agents/coach/schedule/sessions", {
+        agentApi.post<
+          Envelope<{ created?: number; sessions?: BeSession[]; emailed?: number; notEmailed?: unknown[] }>
+        >("/v1/agents/coach/schedule/sessions", {
           clientIds: input.clientIds,
           startsAt,
           durationMin: input.durationMin,
@@ -451,8 +453,17 @@ export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkSchedu
         }),
       )
       .then((r) => {
-        const entries = (r.data?.data?.sessions ?? []).map(toScheduleEntry)
-        return { created: Number(r.data?.data?.created ?? entries.length), emailed: 0, entries }
+        const data = r.data?.data
+        const entries = (data?.sessions ?? []).map(toScheduleEntry)
+        // PW-MEET-3: only the server's own count, never the number asked for.
+        // Absent (invites off, or an older deploy) reads as 0.
+        const emailed = Number(data?.emailed ?? 0)
+        return {
+          created: Number(data?.created ?? entries.length),
+          emailed: Number.isFinite(emailed) ? emailed : 0,
+          notEmailed: Array.isArray(data?.notEmailed) ? data.notEmailed.length : 0,
+          entries,
+        }
       })
   }
   const start = new Date(input.startsAt).getTime()
@@ -469,6 +480,7 @@ export function createSessionsBulk(input: BulkScheduleInput): Promise<BulkSchedu
   return Promise.resolve({
     created: entries.length,
     emailed: input.sendInvites ? entries.length : 0,
+    notEmailed: 0,
     entries,
   })
 }
@@ -550,6 +562,20 @@ export async function sendClientAssessmentImport(
   const d = r.data?.data
   if (!d) throw new Error("The server did not confirm the send")
   return d
+}
+
+/**
+ * PW-MEET-3: may the Schedule form offer to email calendar invites? True only
+ * when the server says both of its gates are on for this practitioner. A 404
+ * (an older deploy), any error, or fixture mode is "off", so the checkbox stays
+ * disabled exactly as before. The create route re-checks before it sends.
+ */
+export function getSessionInvitesStatus(): Promise<{ enabled: boolean }> {
+  if (!USE_COACH_BACKEND) return Promise.resolve({ enabled: false })
+  return agentApi
+    .get<Envelope<{ enabled?: boolean }>>("/v1/agents/coach/schedule/invites-status")
+    .then((r) => ({ enabled: r.data?.data?.enabled === true }))
+    .catch(() => ({ enabled: false }))
 }
 
 /**

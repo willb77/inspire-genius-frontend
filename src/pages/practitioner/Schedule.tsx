@@ -27,6 +27,7 @@ import {
   useMeetingRoom,
 } from "@/hooks/practitioner/useCoachClient"
 import { useScheduleAssistantStatus } from "@/hooks/practitioner/useScheduleAssistant"
+import { useSessionInvitesStatus } from "@/hooks/practitioner/useSessionInvitesStatus"
 import { ScheduleAssistantPanel } from "@/components/practitioner/ScheduleAssistantPanel"
 import { proposalToFormValues, type ScheduleProposal } from "@/lib/practitioner/scheduleProposal"
 import { isZoomLink, safeZoomHref } from "@/lib/practitioner/zoomLink"
@@ -52,6 +53,9 @@ export default function PractitionerSchedule() {
   const meetingRoom = useMeetingRoom()
   // PW-MEET-5: the assistant panel exists only while the server says it is on.
   const assistantOn = useScheduleAssistantStatus().data?.enabled === true
+  // PW-MEET-3: the invite checkbox is live only while the server says invites
+  // are on for this practitioner. Off (or unknown) it stays disabled, as before.
+  const invitesOn = useSessionInvitesStatus().data?.enabled === true
 
   const [prompt, setPrompt] = useState("")
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -60,6 +64,8 @@ export default function PractitionerSchedule() {
   const [spacingMin, setSpacingMin] = useState<number>(10)
   const [topic, setTopic] = useState("")
   const [message, setMessage] = useState("")
+  // Default UNCHECKED: mail to clients is always the practitioner's own tick.
+  const [sendInvites, setSendInvites] = useState(false)
   // PW-MEET-2: null = untouched, so the field shows the saved Zoom link and the
   // request omits `location` (the server stamps the saved link). A string,
   // including "", is the practitioner's explicit choice.
@@ -99,6 +105,7 @@ export default function PractitionerSchedule() {
     setSpacingMin(10)
     setTopic("")
     setMessage("")
+    setSendInvites(false)
     setLocationEdit(null)
   }
 
@@ -131,15 +138,27 @@ export default function PractitionerSchedule() {
       spacingMin,
       topic: topic.trim(),
       message: message.trim(),
-      // Nothing emails an invite yet: the server ignores this flag, so never claim it.
-      sendInvites: false,
+      // Only when invites are on for this practitioner AND they ticked the box.
+      sendInvites: invitesOn && sendInvites,
       ...(locationEdit !== null ? { location: locationEdit.trim() } : {}),
     }
     createSessions.mutate(input, {
       onSuccess: (result) => {
+        // The counts are the server's own; nothing here assumes an invite went.
         toast.success(
-          t("schedule.createdNoEmail", { created: result.created, defaultValue: "{{created}} sessions created" }),
+          input.sendInvites
+            ? t("schedule.createdEmailed", {
+                created: result.created,
+                emailed: result.emailed,
+                defaultValue: "{{created}} sessions created, {{emailed}} invites emailed",
+              })
+            : t("schedule.createdNoEmail", { created: result.created, defaultValue: "{{created}} sessions created" }),
         )
+        if (input.sendInvites && result.notEmailed > 0) {
+          toast.warning(
+            t("schedule.notEmailed", { n: result.notEmailed, defaultValue: "{{n}} invites could not be sent" }),
+          )
+        }
         resetForm()
       },
       onError: () => {
@@ -343,15 +362,30 @@ export default function PractitionerSchedule() {
                 )}
               </div>
 
-              <label
-                htmlFor="schedule-invite"
-                className="flex items-center gap-2.5 cursor-not-allowed opacity-70"
-              >
-                <Checkbox id="schedule-invite" checked={false} disabled />
-                <span className="text-sm text-[#6b7280]">
-                  {t("schedule.emailInviteOff", { defaultValue: "Email invites are not sent yet" })}
-                </span>
-              </label>
+              {invitesOn ? (
+                <label htmlFor="schedule-invite" className="flex items-center gap-2.5 cursor-pointer">
+                  <Checkbox
+                    id="schedule-invite"
+                    checked={sendInvites}
+                    onCheckedChange={(v) => setSendInvites(v === true)}
+                  />
+                  <span className="text-sm text-[#111827]">
+                    {t("schedule.emailInviteOn", {
+                      defaultValue: "Email a calendar invite to each client (you are copied)",
+                    })}
+                  </span>
+                </label>
+              ) : (
+                <label
+                  htmlFor="schedule-invite"
+                  className="flex items-center gap-2.5 cursor-not-allowed opacity-70"
+                >
+                  <Checkbox id="schedule-invite" checked={false} disabled />
+                  <span className="text-sm text-[#6b7280]">
+                    {t("schedule.emailInviteOff", { defaultValue: "Email invites are not sent yet" })}
+                  </span>
+                </label>
+              )}
 
               <Button
                 className="w-full bg-[#3B5BFF] hover:bg-[#2A47CC] text-white"
