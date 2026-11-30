@@ -318,6 +318,7 @@
     "yourRoleMatches": "Suas correspondências de cargos"
   },
   "fitNav": {
+    "blueprintUserDisabled": "Não disponível para o perfil Usuário",
     "notAvailable": "{{label}} — indisponível",
     "toolsLabel": "Ferramentas do Job Fit"
   },
@@ -329,10 +330,10 @@
     "fitBody": "Seu perfil PRISM comparado a esse blueprint, dimensão por dimensão: onde você se alinha, onde não e em que medida.",
     "fitTitle": "Veja a compatibilidade",
     "heading": "Para que serve o Job Fit",
-    "headingCareersJobs": "Para que serve o Careers and Jobs",
+    "headingCareersJobs": "Para que serve Carreiras e empregos",
     "introEmphasis": "Uma pontuação de compatibilidade é uma comparação, não um veredito",
     "introLead": "O Job Fit compara como você é com o que um cargo realmente exige, para que você veja a diferença e aja sobre ela.",
-    "introLeadCareersJobs": "O Careers and Jobs compara como você é com o que um cargo realmente exige, para que você veja a diferença e aja sobre ela.",
+    "introLeadCareersJobs": "Carreiras e empregos compara como você é com o que um cargo realmente exige, para que você veja a diferença e aja sobre ela.",
     "introTail": "— uma pontuação baixa normalmente indica uma área de crescimento específica e identificável, e identificá-la é o objetivo."
   },
   "fitSummaryCard": {
@@ -431,7 +432,7 @@
     "unavailable": "O detalhamento de fit deste cargo não está disponível.",
     "v2Description": "Como seu perfil comportamental se compara às dimensões que este cargo coloca em primeiro lugar.",
     "notFound": "Este cargo não está disponível para você. Ele pode ter sido retirado ou não ter sido publicado para sua organização.",
-    "backToCareersJobs": "Voltar para Careers and Jobs"
+    "backToCareersJobs": "Voltar para Carreiras e empregos"
   },
   "careerProfile": {
     "aRecipient": "Um destinatário",
@@ -576,7 +577,7 @@
     "checkTheFit": "Verifique a aderência",
     "exploreCareers": "Explore carreiras",
     "knowYourself": "Conheça a si mesmo",
-    "label": "Sua jornada no Careers and Jobs",
+    "label": "Sua jornada em Carreiras e empregos",
     "planTheRoute": "Planeje o caminho",
     "stepOf": "Passo {{n}} de {{total}}"
   },

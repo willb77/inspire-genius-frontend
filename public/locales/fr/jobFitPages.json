@@ -197,7 +197,7 @@
     "unavailable": "Le détail de l'adéquation pour ce poste n'est pas disponible.",
     "v2Description": "Comment votre profil comportemental se compare aux dimensions que ce poste place en priorité.",
     "notFound": "Ce poste ne vous est pas accessible. Il a peut-être été retiré ou n'a pas été publié pour votre organisation.",
-    "backToCareersJobs": "Retour à Careers and Jobs"
+    "backToCareersJobs": "Retour à Carrières et emplois"
   },
   "gapsPage": {
     "topDomainLead": "Parmi vos correspondances, votre plus grand écart moyen se situe dans le domaine suivant :",
@@ -442,6 +442,7 @@
     "yourRoleMatches": "Vos correspondances de postes"
   },
   "fitNav": {
+    "blueprintUserDisabled": "Non disponible pour le rôle Utilisateur",
     "notAvailable": "{{label}} — non disponible",
     "toolsLabel": "Outils Job Fit"
   },
@@ -453,10 +454,10 @@
     "fitBody": "Votre profil PRISM face à ce blueprint, dimension par dimension : où vous êtes aligné, où vous ne l'êtes pas, et dans quelle mesure.",
     "fitTitle": "Voir l'adéquation",
     "heading": "À quoi sert Job Fit",
-    "headingCareersJobs": "À quoi sert Careers and Jobs",
+    "headingCareersJobs": "À quoi sert Carrières et emplois",
     "introEmphasis": "Un score d'adéquation est une comparaison, pas un verdict",
     "introLead": "Job Fit compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
-    "introLeadCareersJobs": "Careers and Jobs compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
+    "introLeadCareersJobs": "Carrières et emplois compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
     "introTail": "— un score faible révèle généralement un axe de progression précis et identifiable, et c'est justement l'objectif de l'identifier."
   },
   "fitSummaryCard": {
@@ -576,7 +577,7 @@
     "checkTheFit": "Vérifier l'adéquation",
     "exploreCareers": "Explorer les métiers",
     "knowYourself": "Se connaître",
-    "label": "Votre parcours dans Careers and Jobs",
+    "label": "Votre parcours dans Carrières et emplois",
     "planTheRoute": "Tracer le parcours",
     "stepOf": "Étape {{n}} sur {{total}}"
   },

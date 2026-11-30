@@ -2,8 +2,9 @@ import { NavLink } from "react-router-dom"
 import { Lock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
-import { jobFitToolsFor } from "@/constants/vertical-subnav"
+import { JOB_FIT_BLUEPRINT_USER_DISABLED_REASON, jobFitToolsFor } from "@/constants/vertical-subnav"
 import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
+import { translateNavLabel } from "@/components/shared/layout/navLabels"
 import { useAuth } from "@/context/useAuth"
 import { isUserRole, type UserRole } from "@/types/roles"
 
@@ -22,6 +23,8 @@ import { isUserRole, type UserRole } from "@/types/roles"
 
 export default function FitNav() {
   const { t } = useTranslation("jobFitPages")
+  // Pill labels are declared in English (shared with the sidebar); translate at paint time, as the sidebar does.
+  const { t: tShell } = useTranslation("shellUi")
   const { user } = useAuth()
   // Same resolution as `VerticalShell`, which feeds the sidebar: an unknown or
   // missing role is treated as `user`, so the two surfaces always agree.
@@ -37,8 +40,9 @@ export default function FitNav() {
   return (
     <div className="mb-6 space-y-3">
       <nav aria-label={t("fitNav.toolsLabel", "Job Fit tools")} className="flex flex-wrap gap-1.5">
-        {tools.map(({ to, icon: Icon, label, disabled, disabledReason }) =>
-          disabled ? (
+        {tools.map(({ to, icon: Icon, label: rawLabel, disabled, disabledReason }) => {
+          const label = translateNavLabel(tShell, "items", rawLabel)
+          return disabled ? (
             // Greyed: listed so the tool stays discoverable, but no href, not in
             // the tab order, and announced as disabled — mirroring the
             // sidebar's locked item.
@@ -47,8 +51,10 @@ export default function FitNav() {
               role="link"
               aria-disabled="true"
               title={
-                disabledReason ??
-                t("fitNav.notAvailable", { defaultValue: "{{label}} — not available", label })
+                disabledReason === JOB_FIT_BLUEPRINT_USER_DISABLED_REASON
+                  ? t("fitNav.blueprintUserDisabled", "Not available for the User role")
+                  : (disabledReason ??
+                    t("fitNav.notAvailable", { defaultValue: "{{label}} — not available", label }))
               }
               className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-sm text-[#6b7280]/50"
             >
@@ -73,7 +79,7 @@ export default function FitNav() {
               {label}
             </NavLink>
           )
-        )}
+        })}
       </nav>
     </div>
   )
