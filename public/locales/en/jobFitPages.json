@@ -307,6 +307,7 @@
     "yourRoleMatches": "Your role matches"
   },
   "fitNav": {
+    "blueprintUserDisabled": "Not available for the User role",
     "notAvailable": "{{label}} — not available",
     "toolsLabel": "Job Fit tools"
   },

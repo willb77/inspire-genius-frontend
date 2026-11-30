@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
+import { translateNavLabel } from "@/components/shared/layout/navLabels"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import { CAREER_DISCOVERY_TOOLS } from "@/constants/vertical-subnav"
@@ -35,11 +36,12 @@ import { nextStageRoute } from "@/lib/career-discovery/nextStage"
  */
 export function DiscoveryNav() {
   const { t } = useTranslation("careerDiscoveryPages")
+  const { t: tShell } = useTranslation("shellUi")
   // JF-11: one "My profile" entry when the server folds Who I am into About me.
   const items = discoveryMenu(CAREER_DISCOVERY_TOOLS, useProfileMerged())
   return (
     <nav aria-label={t("shellNavLabel", "Career & Education Discovery")} className="mb-6 flex flex-wrap gap-1.5">
-      {items.map(({ to, icon: Icon, label }) => (
+      {items.map(({ to, icon: Icon, label: rawLabel }) => (
         <NavLink
           key={to}
           to={to}
@@ -54,7 +56,7 @@ export function DiscoveryNav() {
           }
         >
           <Icon className="h-4 w-4" aria-hidden />
-          {label}
+          {translateNavLabel(tShell, "items", rawLabel)}
         </NavLink>
       ))}
     </nav>

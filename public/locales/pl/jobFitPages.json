@@ -303,7 +303,7 @@
     "payHeading": "Wynagrodzenie – {{area}}",
     "scoredAgainst": "Oceniono względem wzorca w wersji {{version}}",
     "notFound": "Ta rola nie jest dla Ciebie dostępna. Mogła zostać wycofana albo nie została opublikowana dla Twojej organizacji.",
-    "backToCareersJobs": "Wróć do Careers and Jobs"
+    "backToCareersJobs": "Wróć do sekcji Kariera i praca"
   },
   "fitFollowUpCard": {
     "ask": "Zapytaj",
@@ -342,6 +342,7 @@
     "yourRoleMatches": "Twoje dopasowania do ról"
   },
   "fitNav": {
+    "blueprintUserDisabled": "Niedostępne dla roli Użytkownik",
     "notAvailable": "{{label}} — niedostępne",
     "toolsLabel": "Narzędzia Job Fit"
   },
@@ -353,10 +354,10 @@
     "fitBody": "Twój profil PRISM zestawiony z tym blueprintem, wymiar po wymiarze — gdzie się zgadzacie, gdzie nie i jak bardzo.",
     "fitTitle": "Zobacz dopasowanie",
     "heading": "Do czego służy Job Fit",
-    "headingCareersJobs": "Do czego służy Careers and Jobs",
+    "headingCareersJobs": "Do czego służy sekcja Kariera i praca",
     "introEmphasis": "Wynik dopasowania to porównanie, a nie wyrok",
     "introLead": "Job Fit porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
-    "introLeadCareersJobs": "Careers and Jobs porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
+    "introLeadCareersJobs": "Sekcja Kariera i praca porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
     "introTail": "— niski wynik zwykle oznacza konkretny obszar rozwoju, który można nazwać, a nazwanie go jest sednem."
   },
   "fitSummaryCard": {
@@ -576,7 +577,7 @@
     "checkTheFit": "Sprawdź dopasowanie",
     "exploreCareers": "Poznaj zawody",
     "knowYourself": "Poznaj siebie",
-    "label": "Twoja ścieżka w Careers and Jobs",
+    "label": "Twoja ścieżka w sekcji Kariera i praca",
     "planTheRoute": "Zaplanuj drogę",
     "stepOf": "Krok {{n}} z {{total}}"
   },

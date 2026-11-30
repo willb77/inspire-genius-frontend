@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { ArrowRight, Compass, GraduationCap, Route as RouteIcon, Sparkles } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
 import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
+import { translateNavLabel } from "@/components/shared/layout/navLabels"
 import { useVerticalAccess } from "@/verticals/core"
 import { useCareerExerciseSwitch } from "@/hooks/career-exercise/useCounselorCareerExercise"
 import {
@@ -35,11 +36,12 @@ import { FavoritesList } from "./FavoritesList"
  */
 export default function JobFitHome() {
   const { t } = useTranslation("jobFitPages")
+  const { t: tShell } = useTranslation("shellUi")
   const discovery = useVerticalAccess("career-discovery")
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-[#1f2937]">{CAREERS_AND_JOBS_LABEL}</h1>
+        <h1 className="text-2xl font-semibold text-[#1f2937]">{translateNavLabel(tShell, "items", CAREERS_AND_JOBS_LABEL)}</h1>
         <p className="text-[#6b7280]">
           {t("jobFitHome.intro", "The kinds of work that suit you, the jobs in them, and the way in.")}
         </p>

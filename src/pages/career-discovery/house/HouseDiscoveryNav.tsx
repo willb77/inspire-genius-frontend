@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { CalendarRange } from "lucide-react"
+import { translateNavLabel } from "@/components/shared/layout/navLabels"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import { CAREER_DISCOVERY_TOOLS } from "@/constants/vertical-subnav"
@@ -29,6 +30,7 @@ const DEGREE_PLAN_ENTRY = {
  */
 export function HouseDiscoveryNav() {
   const { t } = useTranslation("careerDiscoveryPages")
+  const { t: tShell } = useTranslation("shellUi")
   const DEGREE_PLAN: NavItemDef = { ...DEGREE_PLAN_ENTRY, label: t("houseNavDegreePlan", "Degree plan") }
   useLocation() // re-render on every move, so a just-opened cost is picked up
   const status = useDiscoveryStatus()
@@ -50,9 +52,9 @@ export function HouseDiscoveryNav() {
 
   return (
     <nav aria-label={t("shellNavLabel", "Career & Education Discovery")} className="mb-6 flex flex-wrap gap-1.5">
-      {items.map(({ to, icon: Icon, label }) => (
+      {items.map(({ to, icon: Icon, label: rawLabel }) => (
         <NavLink
-          key={label}
+          key={rawLabel}
           to={to}
           end
           className={({ isActive }) =>
@@ -65,7 +67,7 @@ export function HouseDiscoveryNav() {
           }
         >
           <Icon className="h-4 w-4" aria-hidden />
-          {label}
+          {translateNavLabel(tShell, "items", rawLabel)}
         </NavLink>
       ))}
     </nav>
