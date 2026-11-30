@@ -76,3 +76,32 @@ it("no link when the mount passes no client route (the manager Studio)", () => {
   renderAt(linked)
   expect(screen.queryByTestId("member-card-client-record")).toBeNull()
 })
+
+describe("STUDIO-ACT P3: Upload files on the card", () => {
+  function renderUpload(member: RosterMember, clientRoute: string | undefined, onUploadFiles?: jest.Mock) {
+    return render(
+      <MemoryRouter>
+        <MemberCard member={member} clientRoute={clientRoute} onUploadFiles={onUploadFiles} />
+      </MemoryRouter>,
+    )
+  }
+
+  it("a linked client's card offers it and hands over the client id and name", () => {
+    const fn = jest.fn()
+    renderUpload(linked, ROUTES.PRACTITIONER.CLIENT_DETAIL, fn)
+    fireEvent.click(screen.getByTestId("member-card-upload-files"))
+    expect(fn).toHaveBeenCalledWith({ clientId: "cl-1", name: "Lee Client" })
+  })
+
+  it("is absent without the practitioner's clientRoute, even if a handler is passed", () => {
+    renderUpload(linked, undefined, jest.fn())
+    expect(screen.queryByTestId("member-card-upload-files")).toBeNull()
+  })
+
+  it("is absent on a card with no client id, and when no handler is passed", () => {
+    renderUpload(base, ROUTES.PRACTITIONER.CLIENT_DETAIL, jest.fn())
+    expect(screen.queryByTestId("member-card-upload-files")).toBeNull()
+    renderUpload(linked, ROUTES.PRACTITIONER.CLIENT_DETAIL)
+    expect(screen.queryByTestId("member-card-upload-files")).toBeNull()
+  })
+})

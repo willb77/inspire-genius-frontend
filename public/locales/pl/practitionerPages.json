@@ -405,7 +405,8 @@
     "clientRecord": "Karta klienta",
     "clientRecordAria": "Otwórz kartę klienta {{name}}: sesje, dokumenty, działania następcze i import PRISM",
     "lensClients": "Moi klienci",
-    "scopeClients": "To są Twoi klienci. Klient, który połączył konto InspiresGenius, ma kartę; osoby dodane przez Ciebie, które jeszcze się nie połączyły, są wymienione poniżej."
+    "scopeClients": "To są Twoi klienci. Klient, który połączył konto InspiresGenius, ma kartę; osoby dodane przez Ciebie, które jeszcze się nie połączyły, są wymienione poniżej.",
+    "replacesOpenLink": "Dla tego klienta jest już otwarty link. Ponowne zaproszenie zastąpi go, a wcześniejszy link przestanie działać."
   },
   "clientImport": {
     "cardTitle": "DISC i CliftonStrengths",
@@ -437,6 +438,22 @@
   },
   "studioHeader": {
     "clients": "Klienci",
-    "practiceOverview": "Przegląd praktyki"
+    "practiceOverview": "Przegląd praktyki",
+    "myClients": "Moi klienci"
+  },
+  "studioUpload": {
+    "open": "Prześlij pliki",
+    "openAria": "Prześlij pliki dla {{name}}",
+    "title": "Prześlij pliki dla {{name}}",
+    "help": "Raport PRISM importuje się wyłącznie z pliku CSV; PDF raportu PRISM nie zawiera wyników. CV, biografia lub inny dokument są zapisywane w karcie klienta.",
+    "kind": "Co przesyłasz?",
+    "kindPrism": "Raport PRISM (CSV)",
+    "kindResume": "CV",
+    "kindBio": "Biogram",
+    "kindOther": "Inny dokument",
+    "file": "Plik",
+    "chooseFile": "Wybierz plik do przesłania.",
+    "prismDone": "Raport PRISM zaimportowany dla {{name}}.",
+    "docDone": "Plik dodany do karty klienta {{name}}."
   }
 }

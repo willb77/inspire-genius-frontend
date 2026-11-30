@@ -60,6 +60,11 @@ jest.mock("@/components/manager/development/LinkRequestsNotice", () => ({
   LinkRequestsNotice: () => null,
 }))
 
+jest.mock("@/hooks/practitioner/useCoachClient", () => ({
+  useImportClientPrism: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
+  useUploadClientResource: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
+}))
+
 import DevelopmentStudio from "../DevelopmentStudio"
 
 const cov = { prism: false, clifton: false, disc: false }
@@ -126,4 +131,22 @@ it("not after a failed read: a failure is never shown beside a partial list", ()
   rosterState = { data: undefined, isLoading: false, isError: true }
   renderStudio("practitioner")
   expect(screen.queryByTestId("unconnected-section-stub")).toBeNull()
+})
+
+describe("STUDIO-ACT P1/P3: practitioner mount only", () => {
+  it("the practitioner mount links My Clients even with the roster switch off, and can upload for a connected client", () => {
+    renderStudio("practitioner")
+    expect(screen.getByTestId("studio-my-clients-link")).toHaveAttribute("href", "/practitioner/clients")
+    fireEvent.click(screen.getByTestId("member-card-upload-files"))
+    expect(screen.getByTestId("client-upload-dialog")).toHaveTextContent("Upload files for Lee Client")
+  })
+
+  it("the manager mount, given the same roster, has no My Clients link, no upload action, no dialog", () => {
+    renderStudio("manager")
+    expect(screen.queryByTestId("studio-my-clients-link")).toBeNull()
+    expect(screen.queryByTestId("studio-clients-link")).toBeNull()
+    expect(screen.queryByTestId("member-card-upload-files")).toBeNull()
+    expect(screen.queryByTestId("client-upload-dialog")).toBeNull()
+    expect(screen.queryByText("Upload files")).toBeNull()
+  })
 })

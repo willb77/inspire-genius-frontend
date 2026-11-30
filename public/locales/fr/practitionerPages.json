@@ -403,7 +403,8 @@
     "clientRecord": "Fiche client",
     "clientRecordAria": "Ouvrir la fiche client de {{name}} : séances, documents, suivis et import PRISM",
     "lensClients": "Mes clients",
-    "scopeClients": "Voici vos clients. Un client qui a connecté un compte InspiresGenius a une carte ; les personnes ajoutées qui ne se sont pas encore connectées sont listées ci-dessous."
+    "scopeClients": "Voici vos clients. Un client qui a connecté un compte InspiresGenius a une carte ; les personnes ajoutées qui ne se sont pas encore connectées sont listées ci-dessous.",
+    "replacesOpenLink": "Un lien est déjà ouvert pour ce client. Inviter à nouveau le remplace, et le lien précédent cesse de fonctionner."
   },
   "clientImport": {
     "cardTitle": "DISC et CliftonStrengths",
@@ -435,6 +436,22 @@
   },
   "studioHeader": {
     "clients": "Liste des clients",
-    "practiceOverview": "Aperçu du cabinet"
+    "practiceOverview": "Aperçu du cabinet",
+    "myClients": "Mes clients"
+  },
+  "studioUpload": {
+    "open": "Téléverser des fichiers",
+    "openAria": "Téléverser des fichiers pour {{name}}",
+    "title": "Téléverser des fichiers pour {{name}}",
+    "help": "Un rapport PRISM s’importe uniquement depuis son CSV ; un PDF de rapport PRISM ne contient pas les scores. Un CV, une biographie ou un autre document est enregistré dans la fiche du client.",
+    "kind": "Que téléversez-vous ?",
+    "kindPrism": "Rapport PRISM (CSV)",
+    "kindResume": "CV",
+    "kindBio": "Biographie",
+    "kindOther": "Autre document",
+    "file": "Fichier",
+    "chooseFile": "Choisissez un fichier à téléverser.",
+    "prismDone": "Rapport PRISM importé pour {{name}}.",
+    "docDone": "Fichier ajouté à la fiche de {{name}}."
   }
 }
