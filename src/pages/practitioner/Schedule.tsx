@@ -26,6 +26,9 @@ import {
   useCreateSessionsBulk,
   useMeetingRoom,
 } from "@/hooks/practitioner/useCoachClient"
+import { useScheduleAssistantStatus } from "@/hooks/practitioner/useScheduleAssistant"
+import { ScheduleAssistantPanel } from "@/components/practitioner/ScheduleAssistantPanel"
+import { proposalToFormValues, type ScheduleProposal } from "@/lib/practitioner/scheduleProposal"
 import { isZoomLink, safeZoomHref } from "@/lib/practitioner/zoomLink"
 import type { BulkScheduleInput } from "@/types/practitioner/coachClient"
 
@@ -47,6 +50,8 @@ export default function PractitionerSchedule() {
   const scheduleQuery = useCoachSchedule()
   const createSessions = useCreateSessionsBulk()
   const meetingRoom = useMeetingRoom()
+  // PW-MEET-5: the assistant panel exists only while the server says it is on.
+  const assistantOn = useScheduleAssistantStatus().data?.enabled === true
 
   const [prompt, setPrompt] = useState("")
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -96,6 +101,19 @@ export default function PractitionerSchedule() {
     setMessage("")
     setLocationEdit(null)
   }
+
+  // PW-MEET-5: copy a proposal into the form fields. Never submits; the
+  // practitioner presses Schedule sessions.
+  const fillFromProposal = (proposal: ScheduleProposal) => {
+    const v = proposalToFormValues(proposal)
+    setSelectedIds(new Set(v.clientIds))
+    if (v.startsAt) setStartsAt(v.startsAt)
+    if (v.durationMin != null) setDurationMin(v.durationMin)
+    if (v.spacingMin != null) setSpacingMin(v.spacingMin)
+    if (v.topic) setTopic(v.topic)
+  }
+  const durationOptions = [...new Set<number>([...DURATION_OPTIONS, durationMin])].sort((a, b) => a - b)
+  const spacingOptions = [...new Set<number>([...SPACING_OPTIONS, spacingMin])].sort((a, b) => a - b)
 
   const canSubmit =
     selectedIds.size > 0 &&
@@ -157,6 +175,9 @@ export default function PractitionerSchedule() {
           {/* Create sessions form */}
           <DataCard title={t("schedule.createCard", { defaultValue: "Create sessions with clients" })}>
             <div className="space-y-4">
+              {assistantOn ? (
+                <ScheduleAssistantPanel onFill={fillFromProposal} />
+              ) : (
               <div className="space-y-1.5">
                 <Label htmlFor="schedule-prompt" className="text-[#111827]">
                   {t("schedule.describe", { defaultValue: "Describe what you want to schedule" })}
@@ -168,6 +189,7 @@ export default function PractitionerSchedule() {
                   placeholder={t("schedule.describePlaceholder", { defaultValue: "e.g. Weekly PRISM debriefs for my new cohort" })}
                 />
               </div>
+              )}
 
               <div className="space-y-2">
                 <Label className="text-[#111827] flex items-center gap-1.5">
@@ -242,7 +264,7 @@ export default function PractitionerSchedule() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {DURATION_OPTIONS.map((min) => (
+                      {durationOptions.map((min) => (
                         <SelectItem key={min} value={String(min)}>
                           {t("schedule.minutes", { min: min, defaultValue: "{{min}} minutes" })}
                         </SelectItem>
@@ -261,7 +283,7 @@ export default function PractitionerSchedule() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {SPACING_OPTIONS.map((min) => (
+                      {spacingOptions.map((min) => (
                         <SelectItem key={min} value={String(min)}>
                           {t("schedule.minutes", { min: min, defaultValue: "{{min}} minutes" })}
                         </SelectItem>

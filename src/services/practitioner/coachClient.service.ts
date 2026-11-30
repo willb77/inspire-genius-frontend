@@ -551,3 +551,16 @@ export async function sendClientAssessmentImport(
   if (!d) throw new Error("The server did not confirm the send")
   return d
 }
+
+/**
+ * PW-MEET-5: is the Schedule assistant switched on for this practitioner? The
+ * server never answers 403 here; any failure is "off", so the page stays as it
+ * was. Off where the coach backend is not deployed.
+ */
+export function getScheduleAssistantStatus(): Promise<{ enabled: boolean }> {
+  if (!USE_COACH_BACKEND) return Promise.resolve({ enabled: false })
+  return agentApi
+    .get<Envelope<{ enabled?: boolean }>>("/v1/agents/coach/schedule-assistant/status")
+    .then((r) => ({ enabled: r.data?.data?.enabled === true }))
+    .catch(() => ({ enabled: false }))
+}

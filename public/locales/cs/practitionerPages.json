@@ -496,5 +496,25 @@
     "cancel": "Zrušit",
     "confirm": "Odeslat e-mail",
     "copyLinkAria": "Kopírovat odkaz pro {{name}}"
+  },
+  "scheduleAssistant": {
+    "title": "Popište, co chcete naplánovat",
+    "hint": "Navrhnu plán a vyplním formulář níže. Nic se nezarezervuje, dokud nestisknete Naplánovat sezení.",
+    "send": "Odeslat",
+    "thinking": "Přemýšlím…",
+    "notSet": "Nenastaveno",
+    "proposal": "Navržená sezení",
+    "proposalIncomplete": "Navržená sezení (některé údaje chybí)",
+    "clients": "Klienti",
+    "notMatched": "Nenalezeni mezi vašimi klienty",
+    "ambiguous": "Více než jedna shoda",
+    "when": "Začátek",
+    "fill": "Vyplnit formulář",
+    "notice": {
+      "recurrence_not_supported": "Opakovaná sezení zatím nejsou podporována. Tento plán pokrývá jednu sadu sezení.",
+      "timezone_missing": "Nebylo uvedeno časové pásmo; zkontrolujte čas začátku.",
+      "start_in_past": "Tento čas začátku už uplynul.",
+      "extraction_unavailable": "Podrobnosti se mi teď nepodařilo přečíst. Vyplňte formulář ručně nebo to zkuste znovu."
+    }
   }
 }
