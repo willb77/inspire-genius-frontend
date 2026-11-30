@@ -19,8 +19,6 @@ import { useThemesAllowed } from "@/hooks/useIgTheme";
 import { isHouseStyleOn } from "@/lib/house/areaSwitch";
 import { INTERVIEW_GUIDE_LABEL } from "@/components/interview/house/practiceWords";
 import type { TFunction } from "i18next";
-import { WORKSPACE_GUIDE_VIDEO_URL } from "@/constants/guideVideos";
-import { isNewHomeEnabled } from "@/lib/surfaceFlags";
 
 /**
  * The Interview Studio tour (2:52), narrated: Interview Studio, Recording &
@@ -93,21 +91,11 @@ function guidePillFor(pathname: string, t: TFunction): GuidePill | null {
   // reachable from the Videos dropdown on Home.
   if (matchesPrefix(pathname, GOALS_STUDIO_PREFIXES)) return null;
   if (matchesPrefix(pathname, ROLE_CONSOLE_PREFIXES)) return null;
-  // Home (the new surface) carries this film in its own Videos dropdown instead
-  // (request), so the header pill is dropped THERE only. Every other user page
-  // keeps it, and so does classic Home (/home/classic, or /home with the new
-  // surfaces switched off), which has no Videos dropdown to move it into.
-  if (
-    (pathname === ROUTES.HOME || pathname === `${ROUTES.HOME}/`) &&
-    isNewHomeEnabled()
-  ) {
-    return null;
-  }
-  return {
-    label: t("userTopHeader.watchWorkspaceGuide", { defaultValue: "Watch: My Workspace guide" }),
-    url: WORKSPACE_GUIDE_VIDEO_URL,
-    testId: "workspace-guide-video",
-  };
+  // The "Watch: My Workspace guide" pill is removed from every page
+  // (Bill, 2026-11-30: "Remove this pill from all stable pages"; the FE is one
+  // build for dev and stable). The film is still reachable from the Videos
+  // dropdown on Home (userPages.json videoWorkspaceGuide).
+  return null;
 }
 
 export default function UserTopHeader() {
