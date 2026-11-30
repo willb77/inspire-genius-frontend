@@ -38,6 +38,14 @@ export const getDiscoveryJourney = () => get<DiscoveryJourney>("/journey")
 export const getDiscoveryPortrait = () => get<SelfPortrait>("/portrait")
 export const getDiscoveryCareers = () => get<DiscoveryCareers>("/careers")
 export const getDiscoveryPays = () => get<DiscoveryPays>("/salaries")
+
+/** F3: the same areas, each with its pay in one state. The state is used for the lookup and never stored. */
+export async function getDiscoveryLocalPays(state: string) {
+  const { data } = await agentApi.get<VerticalApiResponse<DiscoveryPays>>(`${PREFIX}/salaries`, {
+    params: { state },
+  })
+  return data
+}
 export const getDiscoveryGoals = () => get<DiscoveryGoals>("/goals")
 export const getDiscoveryAlignment = () => get<DiscoveryAlignment>("/alignment")
 export const getDiscoveryAlignmentJob = (jobId: string) =>

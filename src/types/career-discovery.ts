@@ -62,10 +62,29 @@ export type WageRange = {
   highOccupation?: WageEnd | null
 }
 
+/** F3: one career area's pay in the chosen state. Present only when a state was sent. */
+export type LocalAreaPay = {
+  range: WageRange | null
+  /** How many of the area's occupations have a published figure in the state, of how many. */
+  priced: number
+  of: number
+  note: string | null
+}
+
 export type PayArea = {
   family: string
   affinity: number | null
   range: WageRange | null
+  note: string | null
+  local?: LocalAreaPay | null
+}
+
+/** F3: present only when pay by state is switched on for the caller. The state is never stored. */
+export type LocalPayBlock = {
+  available: boolean
+  state: string | null
+  stateName: string | null
+  status: "ready" | "empty" | "unavailable" | null
   note: string | null
 }
 
@@ -75,6 +94,7 @@ export type DiscoveryPays = {
   provider?: string
   asOf?: string
   note?: string | null
+  localPay?: LocalPayBlock
 }
 
 export type DiscoveryGoals = { count: number; titles: string[] }

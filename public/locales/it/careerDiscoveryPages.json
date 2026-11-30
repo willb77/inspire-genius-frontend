@@ -273,5 +273,11 @@
   "planLearningPath": "Percorso di apprendimento e istruzione",
   "planLoading": "Stiamo preparando il tuo piano",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Apri Goals Studio"
+  "planGoalsStudioLink": "Apri Goals Studio",
+  "payChooseState": "Scegli uno stato",
+  "payLocalFailed": "Non è stato possibile caricare la retribuzione in questo stato. I dati degli Stati Uniti restano validi.",
+  "payLocalLoading": "Caricamento delle retribuzioni in {{state}}",
+  "payStateLabel": "Retribuzione nel tuo stato (o in qualsiasi altro)",
+  "payStateNote": "Usato solo per cercare la retribuzione. Non viene salvato.",
+  "payUnitedStates": "Stati Uniti"
 }

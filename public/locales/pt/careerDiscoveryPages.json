@@ -273,5 +273,11 @@
   "progNotAvailable": "indisponível",
   "progOnlyPublished": "Somente escolas que publicaram seu catálogo aqui são listadas.",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Abrir o Goals Studio"
+  "planGoalsStudioLink": "Abrir o Goals Studio",
+  "payChooseState": "Escolha um estado",
+  "payLocalFailed": "Não foi possível carregar o salário neste estado. Os números dos Estados Unidos continuam válidos.",
+  "payLocalLoading": "Carregando salários em {{state}}",
+  "payStateLabel": "Salário no seu estado (ou em qualquer outro)",
+  "payStateNote": "Usado apenas para consultar o salário. Não é salvo.",
+  "payUnitedStates": "Estados Unidos"
 }

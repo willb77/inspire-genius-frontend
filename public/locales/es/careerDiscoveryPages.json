@@ -273,5 +273,11 @@
   "journeyBirthYearLabel": "Año de nacimiento",
   "journeyComingNext": "Próximamente",
   "progComponentLine": "{{label}}: {{text}}",
-  "planGoalsStudioLink": "Abrir Goals Studio"
+  "planGoalsStudioLink": "Abrir Goals Studio",
+  "payChooseState": "Elige un estado",
+  "payLocalFailed": "No se pudo cargar el salario en este estado. Las cifras de Estados Unidos siguen siendo válidas.",
+  "payLocalLoading": "Cargando salarios en {{state}}",
+  "payStateLabel": "Salario en tu estado (o en cualquier otro)",
+  "payStateNote": "Solo se usa para consultar el salario. No se guarda.",
+  "payUnitedStates": "Estados Unidos"
 }
