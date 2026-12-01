@@ -732,6 +732,10 @@
     "tabs": {
       "aria": "Pagine di {{stage}}",
       "leaves": "Apre la sua pagina"
+    },
+    "embed": {
+      "aria": "Pannelli di Talent Studio",
+      "overview": "Panoramica"
     }
   }
 }
