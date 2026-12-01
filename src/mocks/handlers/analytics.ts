@@ -32,18 +32,6 @@ export const analyticsHandlers = [
       timeToHire: [{ position: "Frontend", days: 21 }, { position: "Backend", days: 28 }, { position: "PM", days: 18 }, { position: "Designer", days: 24 }],
     } })
   ),
-  http.get("/v1/analytics/company", () =>
-    HttpResponse.json({ success: true, data: {
-      deptComparison: [
-        { dept: "Engineering", engagement: 88, training: 82, prism: 84 }, { dept: "Marketing", engagement: 76, training: 76, prism: 79 },
-        { dept: "Sales", engagement: 92, training: 91, prism: 86 }, { dept: "HR", engagement: 85, training: 88, prism: 81 },
-        { dept: "Product", engagement: 80, training: 73, prism: 83 }, { dept: "Design", engagement: 78, training: 85, prism: 88 },
-      ],
-      engagementTrend: Array.from({ length: 12 }, (_, i) => ({ month: `M${i + 1}`, pct: 70 + Math.floor(Math.random() * 20) })),
-      licenseUtil: [{ name: "Active", value: 192 }, { name: "Unused", value: 55 }, { name: "Pending", value: 12 }],
-      costPerUser: months.map((m) => ({ month: m, cost: +(380 + Math.random() * 80).toFixed(0) })),
-    } })
-  ),
   http.get("/v1/analytics/practitioner", () =>
     HttpResponse.json({ success: true, data: {
       clientEngagement: [

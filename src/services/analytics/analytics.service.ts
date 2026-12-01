@@ -7,8 +7,13 @@ export function getUserAnalytics() {
 export function getManagerAnalytics() {
   return api.get<BaseApiResponse<unknown>>("/v1/analytics/manager")
 }
+/**
+ * Company-admin summary. Served by dashboard-service at `/api/company/analytics`.
+ * It was `/v1/analytics/company`, which API Gateway routes to the observability
+ * Lambda — that router only has `/user`, so every call 404'd.
+ */
 export function getCompanyAnalytics() {
-  return api.get<BaseApiResponse<unknown>>("/v1/analytics/company")
+  return api.get<BaseApiResponse<unknown>>("/api/company/analytics")
 }
 export function getPractitionerAnalytics() {
   return api.get<BaseApiResponse<unknown>>("/v1/analytics/practitioner")

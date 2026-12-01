@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import CompanyAdminAnalytics from "../Analytics";
 import { useCompanyAnalytics as useCompanyAnalyticsHookMock } from "@/hooks/analytics/useAnalytics";
 
@@ -92,13 +92,47 @@ describe("CompanyAdminAnalytics", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders placeholder data notice", () => {
+  it("renders the in-progress notice, not a claim that data is live", () => {
     render(<CompanyAdminAnalytics />);
     expect(
-      screen.getByText(
-        "Analytics data is currently placeholder. Live metrics and reporting are in progress."
-      )
+      screen.getByText(/reporting is in progress\. Charts stay empty until real data exists/i)
     ).toBeInTheDocument();
+  });
+
+  it("invents no data: with no series every chart shows its empty state", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: { totalUsers: 10 },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    expect(screen.getAllByText("No data yet.")).toHaveLength(4);
+    expect(screen.queryByText("Engineering")).not.toBeInTheDocument();
+  });
+
+  it("renders real series when the backend sends them", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: { dept: [{ dept: "Ops", engagement: 70, training: 60, prism: 50 }] },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    // dept series present -> that chart is not empty; the other three still are
+    expect(screen.getAllByText("No data yet.")).toHaveLength(3);
+  });
+
+  it("export with no data says so instead of downloading an empty file", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    fireEvent.click(screen.getByText("CSV"));
+    expect(global.URL.createObjectURL).not.toHaveBeenCalled();
   });
 
   it("renders ChartKit chart cards via DataCard titles", () => {

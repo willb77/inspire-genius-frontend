@@ -16,14 +16,7 @@ import { FileJson, FileSpreadsheet, Info } from "lucide-react"
 import { toast } from "sonner"
 import { useCompanyAnalytics as useCompanyAnalyticsHook } from "@/hooks/analytics/useAnalytics"
 
-const FALLBACK_DEPT = [
-  { dept: "Engineering", engagement: 88, training: 82, prism: 84 }, { dept: "Marketing", engagement: 76, training: 76, prism: 79 },
-  { dept: "Sales", engagement: 92, training: 91, prism: 86 }, { dept: "HR", engagement: 85, training: 88, prism: 81 },
-  { dept: "Product", engagement: 80, training: 73, prism: 83 }, { dept: "Design", engagement: 78, training: 85, prism: 88 },
-]
-const FALLBACK_ENGAGEMENT = Array.from({ length: 12 }, (_, i) => ({ month: `M${i + 1}`, pct: 70 + Math.floor(Math.random() * 20) }))
-const FALLBACK_LICENSE: GoalsBreakdownDatum[] = [{ name: "Active", value: 192 }, { name: "Unused", value: 55 }, { name: "Pending", value: 12 }]
-const FALLBACK_COST_TREND = [{ month: "Oct", cost: 410 }, { month: "Nov", cost: 395 }, { month: "Dec", cost: 420 }, { month: "Jan", cost: 445 }, { month: "Feb", cost: 430 }, { month: "Mar", cost: 433 }]
+type DeptRow = { dept: string; engagement: number; training: number; prism: number }
 const LICENSE_COLORS = ["#10B981", "#e5e7eb", "#3B5BFF"]
 
 function download(content: string, name: string, type: string) {
@@ -48,19 +41,21 @@ export default function CompanyAdminAnalytics() {
   const { data: analyticsData, isLoading, error, refetch } = useCompanyAnalyticsHook()
 
   const ad = analyticsData as {
-    dept?: typeof FALLBACK_DEPT;
-    engagement?: typeof FALLBACK_ENGAGEMENT;
-    license?: typeof FALLBACK_LICENSE;
-    costTrend?: typeof FALLBACK_COST_TREND;
+    dept?: DeptRow[];
+    engagement?: { month: string; pct: number }[];
+    license?: GoalsBreakdownDatum[];
+    costTrend?: { month: string; cost: number }[];
   } | undefined
 
-  const DEPT = ad?.dept ?? FALLBACK_DEPT
-  const ENGAGEMENT = ad?.engagement ?? FALLBACK_ENGAGEMENT
-  const LICENSE = ad?.license ?? FALLBACK_LICENSE
-  const COST_TREND = ad?.costTrend ?? FALLBACK_COST_TREND
+  // No invented data: when the backend sends no series the chart shows its empty state.
+  const DEPT = ad?.dept
+  const ENGAGEMENT = ad?.engagement
+  const LICENSE = ad?.license
+  const COST_TREND = ad?.costTrend
+  const noData = <p className="text-[13px] text-[#6b7280]">{t("analyticsNoData", { defaultValue: "No data yet." })}</p>
 
-  const exportCSV = useCallback(() => { download("dept,engagement,training,prism\n" + DEPT.map((d) => `${d.dept},${d.engagement},${d.training},${d.prism}`).join("\n"), "company-analytics.csv", "text/csv"); toast.success(t("analyticsExportedCsv", { defaultValue: "Exported CSV" })) }, [DEPT, t])
-  const exportJSON = useCallback(() => { download(JSON.stringify(DEPT, null, 2), "company-analytics.json", "application/json"); toast.success(t("analyticsExportedJson", { defaultValue: "Exported JSON" })) }, [DEPT, t])
+  const exportCSV = useCallback(() => { if (!DEPT?.length) { toast.info(t("analyticsNothingToExport", { defaultValue: "Nothing to export yet." })); return } download("dept,engagement,training,prism\n" + DEPT.map((d) => `${d.dept},${d.engagement},${d.training},${d.prism}`).join("\n"), "company-analytics.csv", "text/csv"); toast.success(t("analyticsExportedCsv", { defaultValue: "Exported CSV" })) }, [DEPT, t])
+  const exportJSON = useCallback(() => { if (!DEPT?.length) { toast.info(t("analyticsNothingToExport", { defaultValue: "Nothing to export yet." })); return } download(JSON.stringify(DEPT, null, 2), "company-analytics.json", "application/json"); toast.success(t("analyticsExportedJson", { defaultValue: "Exported JSON" })) }, [DEPT, t])
 
   const errorString = error ? t("analyticsLoadFailed", { defaultValue: "Failed to load analytics data." }) : undefined
 
@@ -70,7 +65,7 @@ export default function CompanyAdminAnalytics() {
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 flex items-start gap-2">
         <Info className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
         <p className="text-[13px] text-amber-800">
-          {t("analyticsPlaceholderNotice", { defaultValue: "Analytics data is currently placeholder. Live metrics and reporting are in progress." })}
+          {t("analyticsNoDataNotice", { defaultValue: "Live department, engagement, license and cost-trend reporting is in progress. Charts stay empty until real data exists." })}
         </p>
       </div>
 
@@ -105,6 +100,7 @@ export default function CompanyAdminAnalytics() {
           valueKey="engagement"
           loading={isLoading}
           error={errorString}
+          emptyState={noData}
           height={220}
         />
 
@@ -115,6 +111,7 @@ export default function CompanyAdminAnalytics() {
           series={[{ key: "pct", label: t("analyticsEngagementPct", { defaultValue: "Engagement %" }), color: "#3B5BFF" }]}
           loading={isLoading}
           error={errorString}
+          emptyState={noData}
           height={220}
         />
 
@@ -124,6 +121,7 @@ export default function CompanyAdminAnalytics() {
           colors={LICENSE_COLORS}
           loading={isLoading}
           error={errorString}
+          emptyState={noData}
           height={200}
         />
 
@@ -134,6 +132,7 @@ export default function CompanyAdminAnalytics() {
           primary={{ key: "cost", label: t("analyticsPerUser", { defaultValue: "$/user" }), color: "#EF4444" }}
           loading={isLoading}
           error={errorString}
+          emptyState={noData}
           height={200}
         />
       </div>

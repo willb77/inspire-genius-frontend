@@ -53,6 +53,21 @@ describe("useAnalytics hooks", () => {
     })
   })
 
+  it("useCompanyAnalytics maps dashboard-service snake_case to camelCase", async () => {
+    const svc = jest.requireMock("@/services/analytics/analytics.service")
+    svc.getCompanyAnalytics.mockResolvedValueOnce({
+      data: { data: { total_users: 31, active_users: 20, avg_prism_score: 45.2, training_completion: 60 } },
+    })
+    const { result } = renderHook(() => useCompanyAnalytics(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toEqual({
+      totalUsers: 31,
+      activeUsers: 20,
+      avgPrismScore: 45.2,
+      trainingCompletion: 60,
+    })
+  })
+
   it("usePractitionerAnalytics fetches practitioner analytics", async () => {
     const { result } = renderHook(() => usePractitionerAnalytics(), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
