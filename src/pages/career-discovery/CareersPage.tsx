@@ -3,9 +3,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { discoveryErrorMessage, useDiscoveryCareers } from "@/hooks/career-discovery/useCareerDiscovery"
 import { DiscoveryError, DiscoveryLoading, NoticeCard, StageHeader } from "./DiscoveryParts"
 import { useDiscoveryContext } from "./discoveryContext"
+import { withPrism } from "@/lib/withPrism"
 
 export default function CareersPage() {
-  const { t } = useTranslation("careerDiscoveryPages")
+  const { t, i18n } = useTranslation("careerDiscoveryPages")
+  const isEnglish = (i18n.language ?? "en").toLowerCase().startsWith("en")
   const { journey } = useDiscoveryContext()
   const { data, isLoading, isError, error } = useDiscoveryCareers(journey.mayProceed)
   if (isLoading) return <DiscoveryLoading label={t("careersLoading", "Ranking career areas")} />
@@ -21,7 +23,8 @@ export default function CareersPage() {
       />
       {data.families.length === 0 ? (
         <NoticeCard title={t("careersEmptyTitle", "Nothing to rank yet")}>
-          <p>{data.note ?? t("careersEmptyBody", "Add your PRISM and your career areas will appear here.")}</p>
+          {/* CC-1: the server's `note` is English-only copy; the translated key says the same thing. */}
+          <p>{withPrism(t("careersEmptyBody", "Add your PRISM and your career areas will appear here."))}</p>
         </NoticeCard>
       ) : (
         <ol className="space-y-3">
@@ -39,7 +42,9 @@ export default function CareersPage() {
           ))}
         </ol>
       )}
-      {data.families.length > 0 && data.note ? (
+      {/* CC-1: with a ranking, `note` is the server's fixed decision-support line, English only.
+          It has no translation, so it is shown to English readers only; the lead above says the same in every language. */}
+      {data.families.length > 0 && data.note && isEnglish ? (
         <p className="max-w-3xl text-xs text-muted-foreground">{data.note}</p>
       ) : null}
     </div>

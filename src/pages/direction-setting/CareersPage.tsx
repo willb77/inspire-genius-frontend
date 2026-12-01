@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { ArrowRight, Compass, Loader2, ListOrdered, Scale } from "lucide-react"
@@ -121,7 +122,7 @@ function FamilyRow({ family, rank }: { family: RoleFamilyAffinity; rank: number 
 }
 
 /** No PRISM on file. The backend explains why; we add the way out. */
-function NoDataYet({ note }: { note: string }) {
+function NoDataYet({ note }: { note: ReactNode }) {
   const { t } = useTranslation("directionPages")
   return (
     <Card className="border-dashed">
@@ -193,13 +194,13 @@ export default function CareersPage() {
 
       {empty ? (
         <NoDataYet
-          note={
-            data.note ??
+          // CC-1: the server's `note` is English-only copy; this key says the same in every language.
+          note={withPrism(
             t(
-              "careers.notEnoughToRank",
-              "We don't have enough about you yet to rank anything honestly."
+              "careers.noPrismNote",
+              "Add or complete your PRISM assessment and your career areas will appear here."
             )
-          }
+          )}
         />
       ) : (
         <>

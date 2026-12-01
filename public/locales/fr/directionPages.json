@@ -442,6 +442,7 @@
     "familyAffinityAria": "Affinité avec {{family}}",
     "familyScoreDetail": "{{meaning}} — évalué sur {{dimensions}} de vos dimensions comportementales, à une distance de {{distance}} du profil de la famille.",
     "nothingToRankYet": "Rien à classer pour le moment",
+    "noPrismNote": "Ajoutez ou complétez votre évaluation PRISM et vos domaines de carrière apparaîtront ici.",
     "thisStageWorksByComparing": "Cette étape fonctionne en comparant votre façon préférée de travailler à ce que chaque type de rôle demande généralement. Il lui faut donc votre côté de la comparaison avant de pouvoir dire quoi que ce soit d'utile. Rien n'est perdu entre-temps.",
     "addYourPrism": "Ajouter votre PRISM",
     "workingOutWhichKindsOf": "Recherche des types de travail qui vous conviennent…",

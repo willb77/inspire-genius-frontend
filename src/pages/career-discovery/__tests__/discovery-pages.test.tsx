@@ -202,7 +202,11 @@ describe("stage pages for a 13+ person", () => {
   test("Career areas with no PRISM says why", async () => {
     m.getDiscoveryCareers.mockReturnValue(ok({ families: [], note: "Add your PRISM." }))
     renderAt(`${B}/careers`)
-    expect(await screen.findByText("Add your PRISM.")).toBeInTheDocument()
+    // CC-1: the page's own translated line, not the server's English note.
+    await screen.findByText("Nothing to rank yet")
+    // (PRISM is its own italic element, so read the text content, not one text node.)
+    expect(document.body.textContent).toContain("Add your PRISM and your career areas will appear here.")
+    expect(screen.queryByText("Add your PRISM.")).not.toBeInTheDocument()
   })
 
   test("a stage failure is rendered", async () => {
