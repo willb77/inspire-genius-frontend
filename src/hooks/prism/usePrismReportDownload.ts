@@ -6,9 +6,12 @@ import {
   adminDeleteUserPrismScores,
   adminUploadUserPrismPdf,
   getMyPrismReport,
+  getMemberPrismReport,
+  getMemberPrismReportDownloadUrl,
   getMyPrismReportDownloadUrl,
   getPrismReportDownloadUrl,
   replaceMyPrismReport,
+  type MemberPrismReport,
   type MyPrismReport,
   type PrismReportDownload,
   type PrismScoresDeleteResult,
@@ -58,6 +61,29 @@ export function usePrismReportDownloadUrl() {
 export function useMyPrismReportDownloadUrl() {
   return useMutation<PrismReportDownload, unknown, { kind?: 'pdf' | 'csv' } | void>({
     mutationFn: (vars) => getMyPrismReportDownloadUrl(vars?.kind ?? 'pdf'),
+  })
+}
+
+/**
+ * PRACT-PRISM-PDF: whether a member's PRISM report PDF can be opened by THIS
+ * viewer (the member, a super-admin, or a linked practitioner holding their
+ * `prism` grant). The server 404s everyone else, so callers show a link only on
+ * `data?.pdf_available` and never on an error. No retry: a 404 is an answer.
+ */
+export function useMemberPrismReport(memberId: string | undefined) {
+  return useQuery<MemberPrismReport>({
+    queryKey: ['prism', 'report', 'member', memberId ?? ''],
+    queryFn: () => getMemberPrismReport(memberId ?? ''),
+    enabled: !!memberId,
+    staleTime: 60_000,
+    retry: false,
+  })
+}
+
+/** A fresh presigned URL for a member's PRISM PDF, fetched at click time. */
+export function useMemberPrismReportDownloadUrl() {
+  return useMutation<PrismReportDownload, unknown, { memberId: string }>({
+    mutationFn: ({ memberId }) => getMemberPrismReportDownloadUrl(memberId),
   })
 }
 

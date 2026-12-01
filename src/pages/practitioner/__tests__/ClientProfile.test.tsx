@@ -20,6 +20,8 @@ let mockImportAvailable = false
 jest.mock("@/hooks/practitioner/useCoachClient", () => ({
   useCoachClient: () => mockUseCoachClient(),
   useClientPrism: () => mockUseClientPrism(),
+  useClientPrismReport: () => ({ data: undefined }),
+  useClientPrismReportDownloadUrl: () => ({ mutateAsync: jest.fn() }),
   useUploadClientResource: () => ({ mutate: jest.fn(), isPending: false }),
   useImportClientPrism: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
   get clientImportAvailable() {

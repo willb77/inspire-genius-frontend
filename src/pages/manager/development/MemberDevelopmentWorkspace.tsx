@@ -619,6 +619,7 @@ export default function MemberDevelopmentWorkspace({
     profile: (
       <BehavioralProfilePanel
         profile={dossier.profile}
+        memberId={dossier.memberId}
         notShared={dossier.prismNotShared}
         noAccount={dossier.prismNoAccount}
         memberName={member.name}

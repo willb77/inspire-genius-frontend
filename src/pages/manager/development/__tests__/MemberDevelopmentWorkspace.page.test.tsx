@@ -204,3 +204,6 @@ describe.each(AUDIENCES)("the person page as a %s (U4, panels not mocked)", (aud
     expect(within(section).queryAllByRole("row")).toHaveLength(0)
   })
 })
+
+// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))

@@ -5,6 +5,10 @@
     "showNumbers": "Afficher les chiffres",
     "assessedOn": "· évalué le {{date}}"
   },
+  "memberReportLink": {
+    "title": "Rapport PRISM",
+    "view": "Voir le rapport PRISM"
+  },
   "mentalToughness": {
     "heading": "Résilience mentale"
   },

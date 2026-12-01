@@ -1,9 +1,19 @@
 import { useTranslation } from "react-i18next"
 import type { ClientPrism } from "@/types/practitioner/coachClient"
 import { withPrism } from "@/lib/withPrism"
+import { QUADRANT_CONFIG } from "@/constants/prism"
 
 /** Canon order and names — PRISM has four colours, and Orange is not one. */
 const COLOURS = ["Gold", "Green", "Blue", "Red"] as const
+
+/**
+ * Each bar in its own quadrant's colour, from the canonical map the radar and
+ * the 8-dimension table already use (`QUADRANT_CONFIG`). Not the
+ * `--color-prism-*` CSS tokens: `--color-prism-gold` there holds the Red hex.
+ */
+const BAR_HEX: Record<(typeof COLOURS)[number], string> = Object.fromEntries(
+  Object.values(QUADRANT_CONFIG).map((q) => [q.label, q.color]),
+) as Record<(typeof COLOURS)[number], string>
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr)
@@ -35,8 +45,9 @@ export function ClientPrismPanel({ prism, clientName }: ClientPrismPanelProps) {
               <span className="w-20 shrink-0 text-sm font-medium text-[#111827]">{name}</span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#e5e7eb]">
                 <div
-                  className="h-full rounded-full bg-[#3B5BFF]"
-                  style={{ width: `${Math.min(100, score ?? 0)}%` }}
+                  className="h-full rounded-full"
+                  data-testid={`client-prism-bar-${name}`}
+                  style={{ width: `${Math.min(100, score ?? 0)}%`, backgroundColor: BAR_HEX[name] }}
                 />
               </div>
               <span className="w-8 shrink-0 text-right text-sm tabular-nums text-[#6b7280]">

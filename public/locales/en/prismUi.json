@@ -207,6 +207,10 @@
     "hideNumbers": "Hide the numbers",
     "showNumbers": "Show the numbers"
   },
+  "memberReportLink": {
+    "title": "PRISM Report",
+    "view": "View PRISM report"
+  },
   "mentalToughness": {
     "heading": "Mental Toughness"
   },

@@ -282,3 +282,6 @@ describe("MemberDevelopmentWorkspace — eleven sections in five groups (U4), St
     expect(screen.queryByRole("tab", { name: "Conversations" })).not.toBeInTheDocument()
   })
 })
+
+// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))

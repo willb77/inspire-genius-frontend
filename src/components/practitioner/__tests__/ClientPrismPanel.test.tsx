@@ -47,3 +47,25 @@ describe("ClientPrismPanel", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/couldn.t be loaded/i)
   })
 })
+
+describe("ClientPrismPanel bar colours", () => {
+  it("colours each bar by its own quadrant from the canonical QUADRANT_CONFIG", () => {
+    render(
+      <ClientPrismPanel
+        clientName="Casey"
+        prism={{ state: "shared", colours: { Gold: 61, Green: 72, Blue: 40, Red: 55 }, assessedAt: null }}
+      />,
+    )
+    const expected: Record<string, string> = {
+      Gold: "#ECC94B",
+      Green: "#38A169",
+      Blue: "#3182CE",
+      Red: "#E53E3E",
+    }
+    for (const [name, hex] of Object.entries(expected)) {
+      const bar = screen.getByTestId(`client-prism-bar-${name}`)
+      expect(bar).toHaveStyle({ backgroundColor: hex })
+      expect(bar).not.toHaveClass("bg-[#3B5BFF]")
+    }
+  })
+})

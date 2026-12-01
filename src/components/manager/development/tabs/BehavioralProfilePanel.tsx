@@ -43,6 +43,7 @@ import type {
 import { useDevSkin } from "../skin"
 import { useTranslation } from "react-i18next"
 import { withPrism } from "@/lib/withPrism"
+import { MemberPrismReportLink } from "@/components/prism/MemberPrismReportLink"
 
 type CliftonDomain = CliftonTheme["domain"]
 
@@ -251,11 +252,16 @@ export type BehavioralProfilePanelProps = {
   assessmentsRequestPending?: boolean
   assessmentsRequestSent?: boolean
   memberName?: string
+  /**
+   * PRACT-PRISM-PDF: the member's id, for the "View PRISM report" link. The
+   * link shows only when the server says THIS viewer can open the PDF.
+   */
+  memberId?: string
 }
 
 export function BehavioralProfilePanel({
   profile, onInvite, notShared, noAccount, onRequestAccess, requestPending, requestSent,
-  onRequestAssessments, assessmentsRequestPending, assessmentsRequestSent, memberName,
+  onRequestAssessments, assessmentsRequestPending, assessmentsRequestSent, memberName, memberId,
 }: BehavioralProfilePanelProps) {
   const { t } = useTranslation("managerPages")
   const sk = useDevSkin()
@@ -340,8 +346,9 @@ export function BehavioralProfilePanel({
     <div className="space-y-6">
       {/* PRISM radar + text table */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle className={cn("text-base", sk.heading)}>{withPrism(t("behavioralProfilePanel.prismBehavioralMap", { defaultValue: "PRISM behavioral map" }))}</CardTitle>
+          {memberId ? <MemberPrismReportLink memberId={memberId} /> : null}
         </CardHeader>
         <CardContent>
           {coverage.prism && prism.length > 0 ? (

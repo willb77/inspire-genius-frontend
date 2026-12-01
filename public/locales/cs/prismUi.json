@@ -166,6 +166,10 @@
     "hideNumbers": "Skrýt čísla",
     "showNumbers": "Zobrazit čísla"
   },
+  "memberReportLink": {
+    "title": "Zpráva PRISM",
+    "view": "Zobrazit zprávu PRISM"
+  },
   "mentalToughness": {
     "heading": "Mentální odolnost"
   },
