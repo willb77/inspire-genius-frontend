@@ -185,8 +185,6 @@
   },
   "radialMap": {
     "ariaLabel": "Behaviorální mapa PRISM – radiální kolo s Vaším profilem zaneseným napříč osmi způsoby chování.",
-    "colDimension": "Dimenze",
-    "colQuadrant": "Kvadrant",
     "tableCaption": "Skóre osmi dimenzí PRISM (textový ekvivalent radiální mapy)."
   },
   "activeRequest": {
@@ -233,13 +231,6 @@
     "unlocking": "Odemykání...",
     "upgrade": "Upgradovat",
     "viewReport": "Zobrazit report"
-  },
-  "behavioralMap": {
-    "colDimension": "Dimenze",
-    "colQuadrant": "Kvadrant",
-    "colScore": "Skóre",
-    "dimFallback": "Dim {{id}}",
-    "tableCaption": "Skóre 8 dimenzí PRISM (textový ekvivalent paprskového grafu)."
   },
   "behaviourChart": {
     "heading": "8D dimenze chování"

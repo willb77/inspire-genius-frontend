@@ -542,10 +542,6 @@
     "askToSeeThisProfile": "Chiedi di vedere questo profilo",
     "askToSeeTheirAssessments": "Chiedi di vedere le sue valutazioni",
     "prismBehavioralMap": "Mappa comportamentale PRISM",
-    "prism8DimensionScoresText": "Punteggi PRISM su 8 dimensioni (equivalente testuale del grafico radar).",
-    "dimension": "Dimensione",
-    "quadrant": "Quadrante",
-    "score": "Punteggio",
     "overlayNotSharedTitle": "Non condiviso con te",
     "overlayNotSharedBody": "{{who}} ha un risultato {{framework}} registrato, ma non ha condiviso le sue valutazioni con te."
   },

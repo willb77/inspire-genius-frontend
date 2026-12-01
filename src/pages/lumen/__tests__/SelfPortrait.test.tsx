@@ -95,7 +95,7 @@ describe("SelfPortrait", () => {
     render(<SelfPortrait />)
     const table = screen.getByRole("table")
     expect(table.closest(".sr-only")).toBeNull()
-    expect(screen.getByRole("columnheader", { name: "Underlying" })).toBeInTheDocument()
+    expect(screen.getByTestId("prism-row-underlying")).toBeInTheDocument()
     expect(
       table.compareDocumentPosition(screen.getByTestId("assistant-markdown")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -106,10 +106,12 @@ describe("SelfPortrait", () => {
     mockPortrait(FULL)
     render(<SelfPortrait />)
     const table = screen.getByRole("table")
-    expect(within(table).getByText("Innovating").closest("tr")).toHaveTextContent("90")
-    expect(within(table).getByText("Coordinating").closest("tr")).toHaveTextContent("10")
+    // Rows are layers, columns the eight behaviours (Innovating = 1st, Coordinating = 4th, Focusing = 5th).
+    const cells = within(within(table).getByTestId("prism-row-underlying")).getAllByRole("cell")
+    expect(cells[0]).toHaveTextContent("90")
+    expect(cells[3]).toHaveTextContent("10")
     // Only measured dimensions are plotted, none invented.
-    expect(within(table).getByText("Focusing").closest("tr")).toHaveTextContent("—")
+    expect(cells[4]).toHaveTextContent("—")
   })
 
   test("lists corroborating instruments with their confidence", () => {

@@ -1,43 +1,31 @@
 /**
- * PRISM Radial Map — the real PRISM 8-Dimensional "wheel", rendered as
- * self-contained inline SVG, with the behavioural profile layers overlaid.
+ * PRISM Radial Map — the one shared PRISM behavioural map, rendered as
+ * self-contained inline SVG, with a compact score panel under it.
  *
- * This is the productionised replacement for the generic recharts spider
- * (`PrismBehavioralMap`): it reproduces PRISM's own circular map — four colour
- * quadrants (Gold top-left, Green top-right, Blue bottom-right, Red
- * bottom-left), eight behaviour spokes, grid rings at 35/65/75/100 — instead of
- * an off-the-shelf radar. Traced parametrically from the PRISM 'Professional'
- * report map; see `docs/prism/brain-map/` in the monorepo for the reference
- * generator.
+ * Reproduces PRISM's own circular map: four colour quadrants (Gold top-left,
+ * Green top-right, Blue bottom-right, Red bottom-left), eight behaviour spokes,
+ * grid rings at 35/65/75/100. Used by every PRISM map display: Home, the Prism
+ * Data menu, the Lumen Self-Portrait and the Development Studio member page.
  *
- * Layers follow the report KEY:
- *   Underlying = red solid · Adapted = purple dashed · Consistent = blue solid ·
- *   Blueprint  = green solid (benchmark, optional).
- *
- * Today the platform persists only the Underlying set, so `underlying` is the
- * one required layer and a single polygon renders. `adapted` / `consistent` /
- * `blueprint` are optional and light up automatically once that data is
- * captured — nothing else changes.
+ * Score panel (bottom right of the tile): one ROW per layer — Underlying,
+ * Adaptive, Consistent — and one COLUMN per behaviour. A checkbox left of each
+ * row draws/hides that layer's polygon; a "Show scores" toggle shows/hides the
+ * numbers. DEFAULT: every layer that has data is drawn (a layer with no data is
+ * a disabled row showing "—", never a guess). `adapted` / `consistent` are
+ * optional, so a backend that does not send them yields an Underlying-only map.
  *
  * The SVG uses no external fonts/images/CSS, so it survives the print/PDF
  * export path unchanged — matching the agent-engine's `prism_map.py` contract.
  */
-import type { JSX } from "react"
+import { useState, type JSX } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { BEHAVIOUR_CONFIG, QUADRANT_CONFIG } from "@/constants/prism"
 import type {
   PrismDimension,
   PrismDimensionId,
   PrismQuadrantId,
 } from "@/types/development"
+import { cn } from "@/lib/utils"
 import { withPrism } from "@/lib/withPrism"
 
 /** One of the four profile layers PRISM overlays on the map. */
@@ -48,7 +36,7 @@ const LAYER_STYLE: Record<
   { label: string; stroke: string; dash?: string; width: number }
 > = {
   underlying: { label: "Underlying", stroke: "#E53E3E", width: 2.6 },
-  adapted: { label: "Adapted", stroke: "#7C3AED", dash: "8 5", width: 2.4 },
+  adapted: { label: "Adaptive", stroke: "#7C3AED", dash: "8 5", width: 2.4 },
   consistent: { label: "Consistent", stroke: "#2B6CB0", width: 2.4 },
   blueprint: { label: "Blueprint", stroke: "#2F855A", width: 2.2 },
 }
@@ -76,9 +64,10 @@ const RINGS = [35, 65, 75, 100] as const
 
 /** Widest the wheel may be in compact mode (half of the 560px full-size map). */
 const COMPACT_WHEEL_PX = 264
-/** Compact crop: x 0..560, y 40..564 — labels span ~y48..512, key sits at y552. */
-const COMPACT_VIEWBOX = "0 40 560 524"
-const COMPACT_KEY_Y = 552
+/** Compact crop: x 0..560, y 40..530 — labels span ~y48..512 (no key in the SVG any more). */
+const COMPACT_VIEWBOX = "0 40 560 490"
+/** Full-size wheel cap: roughly double the old half-width tile. */
+const FULL_WHEEL_PX = 760
 
 const CX = 280
 const CY = 280
@@ -139,25 +128,22 @@ function polygon(
 export type PrismRadialMapProps = {
   /** The primary (Underlying) layer — the 8 behaviours, score 0–100. Required. */
   underlying: PrismDimension[]
-  /** Optional overlays; render automatically when supplied. */
+  /** Optional layers; their rows enable (and polygons draw) when supplied. */
   adapted?: PrismDimension[]
   consistent?: PrismDimension[]
   blueprint?: PrismDimension[]
   /**
-   * Half-size placement (additive, default false = unchanged layout). The
-   * wheel is capped at COMPACT_WHEEL_PX and by viewport height, with the
-   * viewBox cropped to the drawn area (no empty bands above/below, key moved up
-   * under the wheel), and the score table is shown BESIDE it (stacked below
-   * `lg`) in a compact type/padding scale. Used by the Lumen Self-Portrait.
+   * Smaller placement (default false). The wheel is capped at COMPACT_WHEEL_PX
+   * and by viewport height, with the viewBox cropped to the drawn area, and the
+   * score panel is set in a tighter type scale. Used by the Lumen Self-Portrait.
    */
   compact?: boolean
 }
 
-/**
- * The radar polygons draw back-to-front so the Underlying layer sits on top
- * (it is the one users read first and the one always present).
- */
+/** Back-to-front, so the Underlying polygon sits on top. */
 const DRAW_ORDER: LayerKey[] = ["blueprint", "consistent", "adapted", "underlying"]
+/** The three rows of the score panel, in reading order. */
+const ROW_ORDER = ["underlying", "adapted", "consistent"] as const
 
 export function PrismRadialMap({
   underlying,
@@ -173,29 +159,49 @@ export function PrismRadialMap({
     consistent,
     blueprint,
   }
-  const present = DRAW_ORDER.filter((k) => (layers[k]?.length ?? 0) > 0)
+  const hasData = (k: LayerKey): boolean => (layers[k]?.length ?? 0) > 0
+  // Default: every layer with data is drawn. State holds only the layers the
+  // viewer has switched OFF, so data arriving later is drawn without a reset.
+  const [hidden, setHidden] = useState<ReadonlySet<LayerKey>>(new Set())
+  const [showScores, setShowScores] = useState(true)
+  const drawn = DRAW_ORDER.filter((k) => hasData(k) && (k === "blueprint" || !hidden.has(k)))
+
+  // Literal keys (not a template) so the prismUi key-usage guard can see them.
+  const layerLabel = (k: LayerKey): string => {
+    switch (k) {
+      case "underlying":
+        return t("radialMap.layer.underlying", { defaultValue: "Underlying" })
+      case "adapted":
+        return t("radialMap.layer.adapted", { defaultValue: "Adaptive" })
+      case "consistent":
+        return t("radialMap.layer.consistent", { defaultValue: "Consistent" })
+      default:
+        return LAYER_STYLE[k].label
+    }
+  }
+  const toggleLayer = (k: LayerKey): void =>
+    setHidden((prev) => {
+      const next = new Set(prev)
+      if (next.has(k)) next.delete(k)
+      else next.add(k)
+      return next
+    })
 
   return (
-    <div
-      className={
-        compact
-          ? "grid items-center gap-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-6"
-          : "grid gap-6 lg:grid-cols-2"
-      }
-    >
+    <div className="flex flex-col gap-3" data-testid="prism-map-tile">
       <div
-        className={compact ? "mx-auto lg:mx-0" : "w-full"}
-        // Compact viewBox is 560x524: width = height * 560/524. Capped by
+        className={compact ? "mx-auto" : "mx-auto w-full"}
+        // Compact viewBox is 560x490: width = height * 560/490. Capped by
         // COMPACT_WHEEL_PX and by viewport height.
         style={
           compact
-            ? { width: `min(100%, ${COMPACT_WHEEL_PX}px, calc(40vh * 1.0687))` }
-            : undefined
+            ? { width: `min(100%, ${COMPACT_WHEEL_PX}px, calc(40vh * 1.143))` }
+            : { maxWidth: `${FULL_WHEEL_PX}px` }
         }
         data-testid="prism-radial-map"
       >
         <svg
-          viewBox={compact ? COMPACT_VIEWBOX : "0 0 560 600"}
+          viewBox={compact ? COMPACT_VIEWBOX : "0 0 560 540"}
           width="100%"
           role="img"
           aria-label={t("radialMap.ariaLabel", {
@@ -273,84 +279,102 @@ export function PrismRadialMap({
           })}
 
           {/* Profile layer polygons (back-to-front) */}
-          {present.map((k) => (
-            <g key={`layer-${k}`}>{polygon(byId(layers[k]), LAYER_STYLE[k])}</g>
+          {drawn.map((k) => (
+            <g key={`layer-${k}`} data-testid={`prism-layer-${k}`}>
+              {polygon(byId(layers[k]), LAYER_STYLE[k])}
+            </g>
           ))}
-
-          {/* KEY — only the layers actually present, in reading order */}
-          {present
-            .slice()
-            .reverse()
-            .map((k, i) => {
-              const s = LAYER_STYLE[k]
-              return (
-                <g key={`key-${k}`} transform={`translate(${20 + i * 135}, ${compact ? COMPACT_KEY_Y : 588})`}>
-                  <line
-                    x1={0}
-                    y1={-4}
-                    x2={26}
-                    y2={-4}
-                    stroke={s.stroke}
-                    strokeWidth={3}
-                    strokeDasharray={s.dash}
-                  />
-                  <text x={32} y={0} fontSize={12} fill={s.stroke}>
-                    {s.label}
-                  </text>
-                </g>
-              )
-            })}
         </svg>
       </div>
 
-      {/* Accessible score table — the text equivalent of the wheel. Columns
-          expand to whatever layers were supplied (today: Underlying only). */}
-      <div className={compact ? "w-full max-w-md justify-self-center text-xs lg:justify-self-start" : undefined}>
-      <Table>
-        <caption className="sr-only">
-          {withPrism(t("radialMap.tableCaption", { defaultValue: "PRISM 8-dimension scores (text equivalent of the radial map)." }))}
-        </caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead className={compact ? "h-8 px-2" : undefined}>{t("radialMap.colDimension", { defaultValue: "Dimension" })}</TableHead>
-            <TableHead className={compact ? "h-8 px-2" : undefined}>{t("radialMap.colQuadrant", { defaultValue: "Quadrant" })}</TableHead>
-            {present.map((k) => (
-              <TableHead key={`h-${k}`} className={compact ? "h-8 px-2 text-right" : "text-right"}>
-                {LAYER_STYLE[k].label}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {IDS.map((id) => {
-            const q = BEHAVIOUR_CONFIG[id].quadrant as PrismQuadrantId
-            const scoreMaps = present.map((k) => byId(layers[k]))
-            return (
-              <TableRow key={id}>
-                <TableCell className={compact ? "px-2 py-1 font-medium" : "font-medium"}>{BEHAVIOUR_CONFIG[id].label}</TableCell>
-                <TableCell className={compact ? "px-2 py-1" : undefined}>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: QUADRANT_CONFIG[q].color }}
-                      aria-hidden="true"
-                    />
-                    {QUADRANT_CONFIG[q].label}
-                  </span>
-                </TableCell>
-                {present.map((k, ci) => {
-                  const v = scoreMaps[ci].get(id)
-                  return (
-                    <TableCell key={`c-${k}-${id}`} className={compact ? "px-2 py-1 text-right tabular-nums" : "text-right tabular-nums"}>
-                      {v ?? "—"}
-                    </TableCell>
-                  )
-                })}
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+      {/* Score panel — bottom right of the tile. Rows = layers, columns = the
+          eight behaviours. It is also the text equivalent of the wheel. */}
+      <div
+        className={cn("ml-auto max-w-full overflow-x-auto rounded-md border bg-white/70 p-2", compact ? "text-[10px]" : "text-xs")}
+        data-testid="prism-score-panel"
+      >
+        <div className="mb-1 flex items-center justify-end">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={showScores}
+              onChange={(e) => setShowScores(e.target.checked)}
+              data-testid="prism-scores-toggle"
+            />
+            {t("radialMap.showScores", { defaultValue: "Show scores" })}
+          </label>
+        </div>
+        <table className="border-collapse">
+          <caption className="sr-only">
+            {withPrism(t("radialMap.tableCaption", { defaultValue: "PRISM 8-dimension scores (text equivalent of the radial map)." }))}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="px-1 py-0.5 text-left font-medium text-slate-500">
+                <span className="sr-only">{t("radialMap.colLayer", { defaultValue: "Layer" })}</span>
+              </th>
+              {IDS.map((id) => {
+                const q = BEHAVIOUR_CONFIG[id].quadrant as PrismQuadrantId
+                return (
+                  <th
+                    key={`h-${id}`}
+                    scope="col"
+                    className="px-1 py-0.5 text-center font-medium text-slate-700"
+                    style={{ borderBottom: `3px solid ${QUADRANT_CONFIG[q].color}` }}
+                    title={`${BEHAVIOUR_CONFIG[id].label} (${QUADRANT_CONFIG[q].label})`}
+                  >
+                    {BEHAVIOUR_CONFIG[id].label}
+                  </th>
+                )
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {ROW_ORDER.map((k) => {
+              const available = hasData(k)
+              const scores = byId(layers[k])
+              const label = layerLabel(k)
+              return (
+                <tr
+                  key={`r-${k}`}
+                  data-testid={`prism-row-${k}`}
+                  title={available ? undefined : t("radialMap.notAvailable", { defaultValue: "Not available" })}
+                  className={available ? undefined : "text-slate-400"}
+                >
+                  <th scope="row" className="whitespace-nowrap px-1 py-0.5 text-left font-medium">
+                    <label className="inline-flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={available && !hidden.has(k)}
+                        disabled={!available}
+                        onChange={() => toggleLayer(k)}
+                        aria-label={t("radialMap.showLayer", { defaultValue: "Show {{layer}} on the map", layer: label })}
+                        data-testid={`prism-layer-toggle-${k}`}
+                      />
+                      <span
+                        className="inline-block h-0.5 w-4"
+                        style={{
+                          backgroundColor: LAYER_STYLE[k].dash ? "transparent" : LAYER_STYLE[k].stroke,
+                          borderTop: LAYER_STYLE[k].dash ? `2px dashed ${LAYER_STYLE[k].stroke}` : undefined,
+                        }}
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </label>
+                  </th>
+                  {IDS.map((id) => {
+                    const v = scores.get(id)
+                    return (
+                      <td key={`c-${k}-${id}`} className="px-1 py-0.5 text-center tabular-nums">
+                        {!available ? "—" : showScores ? (v ?? "—") : ""}
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   )

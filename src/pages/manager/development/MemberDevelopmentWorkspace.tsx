@@ -63,6 +63,8 @@ import {
 import { useTranslation } from "react-i18next"
 
 // Lazy-loaded tab panels
+import { MemberPrismReportLink } from "@/components/prism/MemberPrismReportLink"
+
 const BehavioralProfilePanel = lazy(() =>
   import("@/components/manager/development/tabs/BehavioralProfilePanel").then((m) => ({ default: m.BehavioralProfilePanel })),
 )
@@ -619,7 +621,6 @@ export default function MemberDevelopmentWorkspace({
     profile: (
       <BehavioralProfilePanel
         profile={dossier.profile}
-        memberId={dossier.memberId}
         notShared={dossier.prismNotShared}
         noAccount={dossier.prismNoAccount}
         memberName={member.name}
@@ -756,6 +757,10 @@ export default function MemberDevelopmentWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* PRACT-PRISM-PDF: View PRISM report, in the header of BOTH studios
+                (Team + Client Development Studio share this page). Renders
+                nothing unless the server says THIS viewer may open the PDF. */}
+            <MemberPrismReportLink memberId={dossier.memberId} />
             {dossier.events && dossier.events.length > 0 ? (
               <Popover>
                 <PopoverTrigger asChild>

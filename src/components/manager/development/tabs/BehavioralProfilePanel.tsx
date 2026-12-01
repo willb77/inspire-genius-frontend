@@ -7,28 +7,12 @@
  * confidence; a Clifton / DISC result that exists but is not shared with the
  * viewer (TDS A2, the `assessments` grant) renders "Not shared with you". No client-side re-scoring — all numbers come from the dossier.
  */
-import {
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
-  ResponsiveContainer,
-} from "recharts"
 import { Lock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { BEHAVIOUR_CONFIG, QUADRANT_CONFIG } from "@/constants/prism"
+import { QUADRANT_CONFIG } from "@/constants/prism"
 import {
   CLIFTON_DOMAIN_CONFIG,
   CONFIDENCE_BADGE_VARIANT,
@@ -43,7 +27,7 @@ import type {
 import { useDevSkin } from "../skin"
 import { useTranslation } from "react-i18next"
 import { withPrism } from "@/lib/withPrism"
-import { MemberPrismReportLink } from "@/components/prism/MemberPrismReportLink"
+import { PrismRadialMap } from "@/components/prism/PrismRadialMap"
 
 type CliftonDomain = CliftonTheme["domain"]
 
@@ -252,16 +236,11 @@ export type BehavioralProfilePanelProps = {
   assessmentsRequestPending?: boolean
   assessmentsRequestSent?: boolean
   memberName?: string
-  /**
-   * PRACT-PRISM-PDF: the member's id, for the "View PRISM report" link. The
-   * link shows only when the server says THIS viewer can open the PDF.
-   */
-  memberId?: string
 }
 
 export function BehavioralProfilePanel({
   profile, onInvite, notShared, noAccount, onRequestAccess, requestPending, requestSent,
-  onRequestAssessments, assessmentsRequestPending, assessmentsRequestSent, memberName, memberId,
+  onRequestAssessments, assessmentsRequestPending, assessmentsRequestSent, memberName,
 }: BehavioralProfilePanelProps) {
   const { t } = useTranslation("managerPages")
   const sk = useDevSkin()
@@ -336,87 +315,21 @@ export function BehavioralProfilePanel({
     )
   }
 
-  const radarData = prism.map((d) => ({
-    dimension: d.label || BEHAVIOUR_CONFIG[d.id]?.label || `Dim ${d.id}`,
-    score: d.score,
-    quadrant: d.quadrant,
-  }))
-
   return (
     <div className="space-y-6">
       {/* PRISM radar + text table */}
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
           <CardTitle className={cn("text-base", sk.heading)}>{withPrism(t("behavioralProfilePanel.prismBehavioralMap", { defaultValue: "PRISM behavioral map" }))}</CardTitle>
-          {memberId ? <MemberPrismReportLink memberId={memberId} /> : null}
         </CardHeader>
         <CardContent>
           {coverage.prism && prism.length > 0 ? (
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="h-72 w-full" data-testid="prism-radar">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData} outerRadius="70%">
-                    <PolarGrid />
-                    <PolarAngleAxis
-                      dataKey="dimension"
-                      tick={{ fontSize: 11, fill: "#475569" }}
-                    />
-                    <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                    <Radar
-                      name="PRISM"
-                      dataKey="score"
-                      stroke={sk.brandHex}
-                      fill={sk.brandHex}
-                      fillOpacity={0.25}
-                      dot={(props: { cx?: number; cy?: number; payload?: { quadrant?: PrismQuadrantId } }) => {
-                        const q = props.payload?.quadrant ?? 1
-                        return (
-                          <circle
-                            key={`${props.cx}-${props.cy}`}
-                            cx={props.cx}
-                            cy={props.cy}
-                            r={3.5}
-                            fill={quadrantColor(q as PrismQuadrantId)}
-                            stroke="#fff"
-                            strokeWidth={1}
-                          />
-                        )
-                      }}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-              {/* Text-equivalent table for accessibility */}
-              <Table>
-                <caption className="sr-only">{withPrism(t("behavioralProfilePanel.prism8DimensionScoresText", { defaultValue: "PRISM 8-dimension scores (text equivalent of the radar chart)." }))}</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("behavioralProfilePanel.dimension", { defaultValue: "Dimension" })}</TableHead>
-                    <TableHead>{t("behavioralProfilePanel.quadrant", { defaultValue: "Quadrant" })}</TableHead>
-                    <TableHead className="text-right">{t("behavioralProfilePanel.score", { defaultValue: "Score" })}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {prism.map((d) => (
-                    <TableRow key={d.id}>
-                      <TableCell className="font-medium">
-                        {d.label || BEHAVIOUR_CONFIG[d.id]?.label}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: quadrantColor(d.quadrant) }}
-                            aria-hidden="true"
-                          />
-                          {QUADRANT_CONFIG[d.quadrant].label}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{d.score}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            <div data-testid="prism-radar">
+              <PrismRadialMap
+                underlying={prism}
+                adapted={profile.prismAdapted}
+                consistent={profile.prismConsistent}
+              />
             </div>
           ) : (
             <InviteToAddCard framework="PRISM" onInvite={onInvite ? () => onInvite("prism") : undefined} />

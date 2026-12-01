@@ -75,6 +75,9 @@ export type FrameworkCoverage = {
 
 export type BehavioralProfile = {
   prism: PrismDimension[]
+  /** Adaptive / Consistent layers, when the server sends them. Absent ⇒ Underlying-only map. */
+  prismAdapted?: PrismDimension[]
+  prismConsistent?: PrismDimension[]
   clifton?: CliftonTheme[]
   disc?: DiscScores
   reconciliation: Reconciliation
@@ -622,6 +625,9 @@ export type BulkMembersResult = {
 /** The caller's own 8 PRISM behaviours, for the HomeV2 behavioral-map popup. */
 export type SelfPrismResponse = {
   dimensions: PrismDimension[]
+  /** Optional Adaptive / Consistent layers (absent on older backends). */
+  adapted?: PrismDimension[]
+  consistent?: PrismDimension[]
   hasData: boolean
   assessedAt?: string | null
 }

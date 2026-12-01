@@ -44,13 +44,6 @@
     "upgrade": "Passa a un piano superiore",
     "viewReport": "Visualizza il report"
   },
-  "behavioralMap": {
-    "colDimension": "Dimensione",
-    "colQuadrant": "Quadrante",
-    "colScore": "Punteggio",
-    "dimFallback": "Dim. {{id}}",
-    "tableCaption": "Punteggi PRISM nelle 8 dimensioni (equivalente testuale del grafico radar)."
-  },
   "behaviourChart": {
     "heading": "Dimensioni comportamentali 8D"
   },
@@ -202,9 +195,16 @@
   },
   "radialMap": {
     "ariaLabel": "Mappa comportamentale PRISM: ruota radiale con il tuo profilo tracciato sugli otto comportamenti.",
-    "colDimension": "Dimensione",
-    "colQuadrant": "Quadrante",
-    "tableCaption": "Punteggi PRISM nelle 8 dimensioni (equivalente testuale della mappa radiale)."
+    "tableCaption": "Punteggi PRISM nelle 8 dimensioni (equivalente testuale della mappa radiale).",
+    "showScores": "Mostra i punteggi",
+    "showLayer": "Mostra {{layer}} sulla mappa",
+    "notAvailable": "Non disponibile",
+    "colLayer": "Livello",
+    "layer": {
+      "underlying": "Sottostante",
+      "adapted": "Adattivo",
+      "consistent": "Coerente"
+    }
   },
   "replaceData": {
     "buttonLabel": "Sostituisci i dati PRISM",
