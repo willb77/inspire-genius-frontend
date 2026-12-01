@@ -732,6 +732,10 @@
     "tabs": {
       "aria": "Stránky: {{stage}}",
       "leaves": "Otevře vlastní stránku"
+    },
+    "embed": {
+      "aria": "Panely Talent Studio",
+      "overview": "Přehled"
     }
   }
 }

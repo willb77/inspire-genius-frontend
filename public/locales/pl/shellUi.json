@@ -732,6 +732,10 @@
     "tabs": {
       "aria": "Strony: {{stage}}",
       "leaves": "Otwiera osobną stronę"
+    },
+    "embed": {
+      "aria": "Panele Talent Studio",
+      "overview": "Przegląd"
     }
   }
 }

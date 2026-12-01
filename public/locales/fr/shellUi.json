@@ -732,6 +732,10 @@
     "tabs": {
       "aria": "Pages {{stage}}",
       "leaves": "Ouvre sa propre page"
+    },
+    "embed": {
+      "aria": "Panneaux de Talent Studio",
+      "overview": "Vue d'ensemble"
     }
   }
 }
