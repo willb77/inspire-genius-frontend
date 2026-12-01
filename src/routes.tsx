@@ -434,6 +434,28 @@ function DiscoveryCareersRoute() {
   return v2 && jobFit.hasAccess ? <Navigate to={CAREERS_AND_JOBS} replace /> : withSuspense(<DiscoveryCareers />);
 }
 
+// FE-TALENT — Job Blueprint creation and Careers and Jobs, embedded IN Talent
+// Studio for manager, practitioner and super-admin. The vertical pages are the
+// same components; the embed page supplies the chrome, the job_fit_v2 + vertical
+// gates and the navigation rebasing. The vertical routes above are unchanged.
+const TalentStudioEmbedPage = React.lazy(() => import("@/pages/talent-studio/TalentStudioEmbedPage"));
+function talentStudioEmbedRoutes(role: "super-admin" | "manager" | "practitioner"): RouteObject[] {
+  const b = `/${role}/talent-studio`;
+  const wrap = (panel: "blueprint" | "careers", el: React.ReactNode) =>
+    withSuspense(
+      <TalentStudioEmbedPage role={role} panel={panel}>
+        {withSuspense(el)}
+      </TalentStudioEmbedPage>,
+    );
+  return [
+    { path: `${b}/job-blueprint`, element: wrap("blueprint", <JobBlueprintAuthoringPage />) },
+    { path: `${b}/job-blueprint/dna/:id`, element: wrap("blueprint", <JobBlueprintDnaDetailPage />) },
+    { path: `${b}/careers-jobs`, element: wrap("careers", <JobFitHome />) },
+    { path: `${b}/careers-jobs/fit/:jobId`, element: wrap("careers", <JobFitDetailPage />) },
+    { path: `${b}/careers-jobs/pathway`, element: wrap("careers", <JobFitPathwayPage />) },
+  ];
+}
+
 // Central route configuration compatible with useRoutes
 export const routes: RouteObject[] = [
   { path: "/", element: <Navigate to="/login" replace /> },
@@ -630,6 +652,7 @@ export const routes: RouteObject[] = [
       { path: "/super-admin/interview-live", element: withSuspense(<SuperAdminInterviewLive />) },
       // TS-2 — Talent Studio Overview: links to the stages of the group, no data.
       { path: "/super-admin/talent-studio", element: withSuspense(<SuperAdminTalentStudioOverview />) },
+      ...talentStudioEmbedRoutes("super-admin"),
       // Combined Plan §A.E3.4 — document research (Sage)
       { path: "/super-admin/research", element: withSuspense(<SuperAdminResearch />) },
       // Saved-research workspace browser — Q + A pairs from POST /v1/tasks/results
@@ -716,6 +739,7 @@ export const routes: RouteObject[] = [
       { path: "/manager/interview-studio", element: withSuspense(<WorkspaceInterviewStudio audience="manager" />) },
       // TS-2 — Talent Studio Overview: links to the stages of the group, no data.
       { path: "/manager/talent-studio", element: withSuspense(<WorkspaceTalentStudioOverview audience="manager" />) },
+      ...talentStudioEmbedRoutes("manager"),
       // TS-4a — Team fit: the matches team members have shared, read-only. Scores nobody.
       { path: "/manager/team-fit", element: withSuspense(<WorkspaceTeamFit audience="manager" />) },
       { path: "/manager/character-lab", element: withSuspense(<WorkspaceCharacterLab audience="manager" />) },
@@ -803,6 +827,7 @@ export const routes: RouteObject[] = [
       { path: "/practitioner/interview-live", element: withSuspense(<WorkspaceInterviewLive audience="practitioner" />) },
       { path: "/practitioner/interview-studio", element: withSuspense(<WorkspaceInterviewStudio audience="practitioner" />) },
       { path: "/practitioner/talent-studio", element: withSuspense(<WorkspaceTalentStudioOverview audience="practitioner" />) },
+      ...talentStudioEmbedRoutes("practitioner"),
       { path: "/practitioner/team-fit", element: withSuspense(<WorkspaceTeamFit audience="practitioner" />) },
       { path: "/practitioner/character-lab", element: withSuspense(<WorkspaceCharacterLab audience="practitioner" />) },
       { path: "/practitioner/team-composition", element: withSuspense(<WorkspaceTeamComposition audience="practitioner" />) },

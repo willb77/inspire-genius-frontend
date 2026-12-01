@@ -732,6 +732,10 @@
     "tabs": {
       "aria": "{{stage}} pages",
       "leaves": "Opens its own page"
+    },
+    "embed": {
+      "aria": "Talent Studio panels",
+      "overview": "Overview"
     }
   }
 }

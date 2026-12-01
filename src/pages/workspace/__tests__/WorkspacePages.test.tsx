@@ -18,6 +18,8 @@ import type { WorkspaceAudience } from "@/layouts/WorkspaceLayout"
 // tested on their own (TalentStudioStageTabs.test.tsx), so this page test stubs
 // them and keeps rendering the page as it did.
 jest.mock("@/components/talent-studio/TalentStudioStageTabs", () => ({ __esModule: true, default: () => null }))
+// FE-TALENT: the Overview's embedded-panel tabs read the switch and entitlements; tested in embed/__tests__.
+jest.mock("@/components/talent-studio/embed/TalentStudioEmbedTabs", () => ({ __esModule: true, default: () => null }))
 jest.mock("@/hooks/nav/useToolsSection", () => ({
   ...jest.requireActual("@/hooks/nav/useToolsSection"),
   useTalentStudioStageTabsHere: () => null,
