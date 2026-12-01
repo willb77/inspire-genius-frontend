@@ -430,11 +430,12 @@ describe("CareersPage", () => {
     })
     renderPage(<CareersPage />)
     expect(screen.getByText("Nothing to rank yet")).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "Add or complete your PRISM assessment to see ranked career areas."
-      )
-    ).toBeInTheDocument()
+    // CC-1: the page shows its own translated line, not the server's English note.
+    // (PRISM is its own italic element, so read the text content, not one text node.)
+    expect(document.body.textContent).toContain(
+      "Add or complete your PRISM assessment and your career areas will appear here."
+    )
+    expect(screen.queryByText("Add or complete your PRISM assessment to see ranked career areas.")).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Add your PRISM/ })).toHaveAttribute(
       "href",
       "/vertical/direction-setting/establish"

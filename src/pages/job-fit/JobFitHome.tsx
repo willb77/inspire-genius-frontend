@@ -6,6 +6,7 @@ import { ROUTES } from "@/constants/routes"
 import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
 import { translateNavLabel } from "@/components/shared/layout/navLabels"
 import { useVerticalAccess } from "@/verticals/core"
+import { withPrism } from "@/lib/withPrism"
 import { useCareerExerciseSwitch } from "@/hooks/career-exercise/useCounselorCareerExercise"
 import {
   discoveryErrorMessage,
@@ -132,8 +133,8 @@ function FieldsBody({
   if (families.length === 0) {
     return (
       <p className="mt-3 text-sm text-[#475569]">
-        {careers.data.note ??
-          t("fieldsBody.addPrism", "Add your PRISM and the fields that suit you will appear here.")}
+        {/* CC-1: the server's `note` is English-only copy; the translated key says the same thing. */}
+        {withPrism(t("fieldsBody.addPrism", "Add your PRISM and the fields that suit you will appear here."))}
       </p>
     )
   }

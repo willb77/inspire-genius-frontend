@@ -135,10 +135,12 @@ describe("JF-8 — Careers and Jobs page", () => {
     expect(screen.queryByRole("list", { name: "Fields that suit you" })).not.toBeInTheDocument()
   })
 
-  it("no fields yet: shows the server's note", () => {
+  it("no fields yet: shows the page's own line, not the server's English note (CC-1)", () => {
     mockCareers = { data: { families: [], note: "Add your PRISM first." } }
     renderHome()
-    expect(screen.getByText("Add your PRISM first.")).toBeInTheDocument()
+    // (PRISM is its own italic element, so read the text content, not one text node.)
+    expect(document.body.textContent).toContain("Add your PRISM and the fields that suit you will appear here.")
+    expect(screen.queryByText("Add your PRISM first.")).not.toBeInTheDocument()
   })
 
   it("loading states are announced, not blank", () => {
