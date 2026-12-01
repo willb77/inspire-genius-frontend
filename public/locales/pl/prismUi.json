@@ -271,7 +271,16 @@
   },
   "radialMap": {
     "ariaLabel": "Mapa behawioralna PRISM — koło radialne z Twoim profilem naniesionym na osiem zachowań.",
-    "tableCaption": "Wyniki PRISM w 8 wymiarach (tekstowy odpowiednik mapy radialnej)."
+    "tableCaption": "Wyniki PRISM w 8 wymiarach (tekstowy odpowiednik mapy radialnej).",
+    "showScores": "Pokaż wyniki",
+    "showLayer": "Pokaż warstwę {{layer}} na mapie",
+    "notAvailable": "Niedostępne",
+    "colLayer": "Warstwa",
+    "layer": {
+      "underlying": "Podstawowy",
+      "adapted": "Adaptacyjny",
+      "consistent": "Spójny"
+    }
   },
   "replaceData": {
     "buttonLabel": "Zastąp dane PRISM",

@@ -185,7 +185,16 @@
   },
   "radialMap": {
     "ariaLabel": "Behaviorální mapa PRISM – radiální kolo s Vaším profilem zaneseným napříč osmi způsoby chování.",
-    "tableCaption": "Skóre osmi dimenzí PRISM (textový ekvivalent radiální mapy)."
+    "tableCaption": "Skóre osmi dimenzí PRISM (textový ekvivalent radiální mapy).",
+    "showScores": "Zobrazit skóre",
+    "showLayer": "Zobrazit vrstvu {{layer}} na mapě",
+    "notAvailable": "Není k dispozici",
+    "colLayer": "Vrstva",
+    "layer": {
+      "underlying": "Základní",
+      "adapted": "Adaptivní",
+      "consistent": "Konzistentní"
+    }
   },
   "activeRequest": {
     "questionnaireNamed": "Dotazník {{type}}",
