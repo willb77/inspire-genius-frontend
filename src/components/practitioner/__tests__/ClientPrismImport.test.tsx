@@ -19,6 +19,12 @@ const mockImport = jest.fn()
 jest.mock("@/services/practitioner/coachClient.service", () => ({
   importClientPrismCsv: (...args: unknown[]) => mockImport(...args),
 }))
+// PRACT-PRISM-PDF-B renders the practitioner's own filed PDFs beside the CSV pill.
+jest.mock("@/services/practitioner/practitionerPrismPdf.service", () => ({
+  listPrismPdfUploads: () => Promise.resolve([]),
+  uploadClientPrismPdf: jest.fn(),
+  getPrismPdfUploadUrl: jest.fn(),
+}))
 
 function wrap(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })

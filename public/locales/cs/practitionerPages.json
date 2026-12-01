@@ -132,6 +132,22 @@
     "failed": "Import se nezdařil. Do profilu klienta {{name}} nebylo nic přidáno.",
     "done": "Importováno. Tato zpráva PRISM je nyní v profilu InspiresGenius klienta {{name}} jako jeho aktuální PRISM."
   },
+  "clientPrismPdf": {
+    "open": "Importovat zprávu PRISM (PDF)",
+    "description": "Tímto se PDF zprávy uloží do vašich záznamů; skóre se dál berou z CSV a váš klient tento soubor nevidí. Uložit lze pouze soubor PDF, do 8 MB.",
+    "fileLabel": "Zpráva PRISM (soubor PDF)",
+    "chooseFile": "Nejprve vyberte PDF zprávy PRISM klienta.",
+    "pdfOnly": "Sem lze uložit pouze soubor PDF. Vyberte soubor .pdf.",
+    "tooLarge": "PDF je větší než 8 MB.",
+    "send": "Nahrát",
+    "failed": "Nahrání se nezdařilo. Nic nebylo uloženo.",
+    "done": "Tímto se PDF zprávy uloží do vašich záznamů; skóre se dál berou z CSV a váš klient tento soubor nevidí.",
+    "listTitle": "Vámi nahraná PDF zpráv PRISM",
+    "listEmpty": "Pro tohoto klienta jste zatím nenahráli žádné PDF zprávy PRISM.",
+    "listFailed": "Vámi nahraná PDF zpráv PRISM se teď nepodařilo načíst. Zkuste to za chvíli znovu.",
+    "view": "Zobrazit nahrané PDF",
+    "viewerTitle": "Vámi nahrané PDF zprávy PRISM"
+  },
   "matrix": {
     "chooseFile": "Vyberte soubor k nahrání.",
     "enterText": "Zadejte text k uložení.",

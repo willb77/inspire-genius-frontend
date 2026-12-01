@@ -424,6 +424,22 @@
     "failed": "Import nie powiódł się. Do profilu klienta {{name}} nic nie dodano.",
     "done": "Zaimportowano. Ten raport PRISM jest teraz w profilu InspiresGenius klienta {{name}} jako jego bieżący PRISM."
   },
+  "clientPrismPdf": {
+    "open": "Importuj raport PRISM (PDF)",
+    "description": "To zapisuje plik PDF raportu w Twojej dokumentacji; wyniki nadal pochodzą z pliku CSV, a Twój klient nie widzi tego pliku. Można zapisać tylko plik PDF, do 8 MB.",
+    "fileLabel": "Raport PRISM (plik PDF)",
+    "chooseFile": "Najpierw wybierz plik PDF raportu PRISM klienta.",
+    "pdfOnly": "Tutaj można zapisać tylko plik PDF. Wybierz plik .pdf.",
+    "tooLarge": "Plik PDF jest większy niż 8 MB.",
+    "send": "Prześlij",
+    "failed": "Przesyłanie nie powiodło się. Nic nie zostało zapisane.",
+    "done": "To zapisuje plik PDF raportu w Twojej dokumentacji; wyniki nadal pochodzą z pliku CSV, a Twój klient nie widzi tego pliku.",
+    "listTitle": "Przesłane przez Ciebie pliki PDF raportów PRISM",
+    "listEmpty": "Nie przesłano jeszcze żadnego pliku PDF raportu PRISM dla tego klienta.",
+    "listFailed": "Nie udało się teraz wczytać przesłanych plików PDF raportów PRISM. Spróbuj ponownie za chwilę.",
+    "view": "Wyświetl przesłany PDF",
+    "viewerTitle": "Przesłany przez Ciebie PDF raportu PRISM"
+  },
   "studioRoster": {
     "notConnected": "Jeszcze niepołączony",
     "notConnectedHeading": "Klienci, którzy jeszcze nie połączyli konta ({{count}})",

@@ -149,6 +149,22 @@
     "failed": "The import failed. Nothing was added to {{name}}’s profile.",
     "done": "Imported. This PRISM report is now on {{name}}’s InspiresGenius profile as their current PRISM."
   },
+  "clientPrismPdf": {
+    "open": "Import PRISM report (PDF)",
+    "description": "This stores the report PDF for your records; scores still come from the CSV, and your client does not see this file. Only a PDF file can be stored, up to 8 MB.",
+    "fileLabel": "PRISM report (PDF file)",
+    "chooseFile": "Choose the client’s PRISM report PDF first.",
+    "pdfOnly": "Only a PDF file can be stored here. Choose a .pdf file.",
+    "tooLarge": "The PDF is larger than 8 MB.",
+    "send": "Upload",
+    "failed": "The upload failed. Nothing was stored.",
+    "done": "This stores the report PDF for your records; scores still come from the CSV, and your client does not see this file.",
+    "listTitle": "Your uploaded PRISM report PDFs",
+    "listEmpty": "You have not uploaded a PRISM report PDF for this client.",
+    "listFailed": "Your uploaded PRISM report PDFs couldn’t be loaded just now. Try again shortly.",
+    "view": "View uploaded PDF",
+    "viewerTitle": "Your uploaded PRISM report PDF"
+  },
   "clients": {
     "inProgress": "In progress",
     "none": "None",

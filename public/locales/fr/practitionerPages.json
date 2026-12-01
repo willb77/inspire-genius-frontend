@@ -354,6 +354,22 @@
     "failed": "L’importation a échoué. Rien n’a été ajouté au profil de {{name}}.",
     "done": "Importé. Ce rapport PRISM figure désormais sur le profil InspiresGenius de {{name}} comme son PRISM actuel."
   },
+  "clientPrismPdf": {
+    "open": "Importer un rapport PRISM (PDF)",
+    "description": "Ceci conserve le PDF du rapport pour vos dossiers ; les scores proviennent toujours du CSV, et votre client ne voit pas ce fichier. Seul un fichier PDF peut être enregistré, jusqu’à 8 Mo.",
+    "fileLabel": "Rapport PRISM (fichier PDF)",
+    "chooseFile": "Choisissez d’abord le PDF du rapport PRISM du client.",
+    "pdfOnly": "Seul un fichier PDF peut être enregistré ici. Choisissez un fichier .pdf.",
+    "tooLarge": "Le PDF dépasse 8 Mo.",
+    "send": "Téléverser",
+    "failed": "Le téléversement a échoué. Rien n’a été enregistré.",
+    "done": "Ceci conserve le PDF du rapport pour vos dossiers ; les scores proviennent toujours du CSV, et votre client ne voit pas ce fichier.",
+    "listTitle": "Vos PDF de rapports PRISM téléversés",
+    "listEmpty": "Vous n’avez téléversé aucun PDF de rapport PRISM pour ce client.",
+    "listFailed": "Vos PDF de rapports PRISM téléversés n’ont pas pu être chargés pour le moment. Réessayez dans un instant.",
+    "view": "Voir le PDF téléversé",
+    "viewerTitle": "Votre PDF de rapport PRISM téléversé"
+  },
   "prismPanel": {
     "assessed": "Évalué le {{date}}",
     "notShared": "{{name}} n’a pas partagé son PRISM avec vous. Cette personne peut le partager depuis sa page Partage.",
