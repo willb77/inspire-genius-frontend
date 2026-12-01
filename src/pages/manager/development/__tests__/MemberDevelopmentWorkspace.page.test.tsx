@@ -138,18 +138,26 @@ describe.each(AUDIENCES)("the person page as a %s (U4, panels not mocked)", (aud
     const profile = sections[0] as HTMLElement
     expect(profile).toContainElement(radar)
 
-    // eight score rows, one per dimension, each with its score, in canon order
-    const rows = within(profile).getAllByRole("row").slice(1)
-    expect(rows).toHaveLength(8)
-    rows.forEach((row, i) => {
-      expect(within(row).getByText(EIGHT[i].label)).toBeInTheDocument()
-      expect(within(row).getByText(String(EIGHT[i].score))).toBeInTheDocument()
-    })
+    // the shared map's Underlying row: eight scores, one per dimension, in canon order
+    const cells = within(within(profile).getByTestId("prism-row-underlying")).getAllByRole("cell")
+    expect(cells).toHaveLength(8)
+    cells.forEach((cell, i) => expect(cell).toHaveTextContent(String(EIGHT[i].score)))
+    const heads = within(profile).getAllByRole("columnheader").slice(1)
+    heads.forEach((h, i) => expect(h).toHaveTextContent(EIGHT[i].label))
 
     // and the write-up comes after it, never before
     const writeUp = await screen.findByTestId("write-up-marker")
     expect(sections[1]).toContainElement(writeUp)
     expect(radar.compareDocumentPosition(writeUp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("mounts the View PRISM report pill in the page header, for this member", async () => {
+    renderPage(audience, dossier())
+    const pill = await screen.findByTestId("report-pill")
+    expect(pill).toHaveTextContent("m-1")
+    expect(pill.closest("header")).not.toBeNull()
+    // exactly once: the profile panel no longer mounts a second copy
+    expect(screen.getAllByTestId("report-pill")).toHaveLength(1)
   })
 
   it("a legacy ?tab=profile-studio link still opens with the radar above the write-up", async () => {
@@ -205,5 +213,11 @@ describe.each(AUDIENCES)("the person page as a %s (U4, panels not mocked)", (aud
   })
 })
 
-// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
-jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))
+// PRACT-PRISM-PDF: the report link reads its own route and decides its own
+// visibility (tested beside it); here it is a marker so the page's MOUNT of it
+// can be asserted for both studios.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({
+  MemberPrismReportLink: ({ memberId }: { memberId: string }) => (
+    <span data-testid="report-pill">{memberId}</span>
+  ),
+}))

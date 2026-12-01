@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import "@testing-library/jest-dom"
 
 import { BehavioralProfilePanel } from "../BehavioralProfilePanel"
@@ -43,10 +43,12 @@ describe("BehavioralProfilePanel", () => {
   it("renders the PRISM text-equivalent table with all 8 dimensions", () => {
     render(<BehavioralProfilePanel profile={fullProfile} />)
     // Text equivalent of the radar (accessibility)
-    expect(screen.getByText("Innovating")).toBeInTheDocument()
-    expect(screen.getByText("Evaluating")).toBeInTheDocument()
-    // Scores rendered in the table
-    expect(screen.getByText("80")).toBeInTheDocument()
+    expect(screen.getAllByText("Innovating").length).toBeGreaterThan(0)
+    expect(screen.getAllByText("Evaluating").length).toBeGreaterThan(0)
+    // Scores rendered in the shared map's Underlying row
+    expect(within(screen.getByTestId("prism-row-underlying")).getByText("80")).toBeInTheDocument()
+    // The shared map, not the old recharts spider
+    expect(screen.getByTestId("prism-radial-map")).toBeInTheDocument()
     // Reconciliation
     expect(screen.getByText("Structured innovator")).toBeInTheDocument()
     expect(screen.getByText(/How to work with this person/i)).toBeInTheDocument()
@@ -65,7 +67,7 @@ describe("BehavioralProfilePanel", () => {
     }
     render(<BehavioralProfilePanel profile={prismOnly} />)
     // PRISM table still renders
-    expect(screen.getByText("Innovating")).toBeInTheDocument()
+    expect(screen.getAllByText("Innovating").length).toBeGreaterThan(0)
     // Missing overlays render as invite-to-add cards
     expect(screen.getByText(/CliftonStrengths not on file/i)).toBeInTheDocument()
     expect(screen.getByText(/DISC not on file/i)).toBeInTheDocument()
@@ -242,5 +244,36 @@ describe("BehavioralProfilePanel — withheld vs none on file", () => {
     )
     expect(screen.getByTestId("prism-state-no-account")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /ask to see this profile/i })).not.toBeInTheDocument()
+  })
+})
+
+describe("BehavioralProfilePanel — shared map layers", () => {
+  const base = (extra: Partial<BehavioralProfile>): BehavioralProfile => ({
+    prism,
+    reconciliation: { headline: "h", throughLine: "t", discrepancies: [], confidence: "low" },
+    coverage: { prism: true, clifton: false, disc: false },
+    ...extra,
+  })
+
+  it("passes prismAdapted / prismConsistent to the shared map", () => {
+    const adapted = prism.map((d) => ({ ...d, score: 11 }))
+    const consistent = prism.map((d) => ({ ...d, score: 22 }))
+    render(<BehavioralProfilePanel profile={base({ prismAdapted: adapted, prismConsistent: consistent })} />)
+    expect(within(screen.getByTestId("prism-row-adapted")).getAllByRole("cell")[0]).toHaveTextContent("11")
+    expect(within(screen.getByTestId("prism-row-consistent")).getAllByRole("cell")[0]).toHaveTextContent("22")
+    expect(screen.getByTestId("prism-layer-toggle-adapted")).toBeChecked()
+  })
+
+  it("without the new fields the map is Underlying-only and the other rows are disabled", () => {
+    render(<BehavioralProfilePanel profile={base({})} />)
+    expect(screen.getByTestId("prism-layer-toggle-adapted")).toBeDisabled()
+    expect(screen.getByTestId("prism-layer-toggle-consistent")).toBeDisabled()
+    expect(screen.queryByTestId("prism-layer-adapted")).not.toBeInTheDocument()
+  })
+
+  it("withheld PRISM still shows the not-shared state and no map", () => {
+    render(<BehavioralProfilePanel profile={base({ prism: [], prismAdapted: prism })} notShared memberName="Sam" />)
+    expect(screen.getByTestId("prism-state-not-shared")).toBeInTheDocument()
+    expect(screen.queryByTestId("prism-radial-map")).not.toBeInTheDocument()
   })
 })

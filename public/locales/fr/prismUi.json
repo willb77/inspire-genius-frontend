@@ -24,9 +24,16 @@
   },
   "radialMap": {
     "ariaLabel": "Carte comportementale PRISM — roue radiale présentant votre profil sur les huit comportements.",
-    "colDimension": "Dimension",
-    "colQuadrant": "Quadrant",
-    "tableCaption": "Scores PRISM sur 8 dimensions (équivalent textuel de la carte radiale)."
+    "tableCaption": "Scores PRISM sur 8 dimensions (équivalent textuel de la carte radiale).",
+    "showScores": "Afficher les scores",
+    "showLayer": "Afficher {{layer}} sur la carte",
+    "notAvailable": "Non disponible",
+    "colLayer": "Couche",
+    "layer": {
+      "underlying": "Sous-jacent",
+      "adapted": "Adaptatif",
+      "consistent": "Constant"
+    }
   },
   "replaceData": {
     "buttonLabel": "Remplacer les données PRISM",
@@ -157,13 +164,6 @@
     "unlocking": "Déblocage...",
     "upgrade": "Mettre à niveau",
     "viewReport": "Voir le rapport"
-  },
-  "behavioralMap": {
-    "colDimension": "Dimension",
-    "colQuadrant": "Quadrant",
-    "colScore": "Score",
-    "dimFallback": "Dim {{id}}",
-    "tableCaption": "Scores PRISM des 8 dimensions (équivalent textuel du graphique radar)."
   },
   "behaviourChart": {
     "heading": "8 dimensions de comportement"

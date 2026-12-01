@@ -565,9 +565,6 @@
     "viewAsListAccessible": "Ver como lista (accesible)"
   },
   "behavioralProfilePanel": {
-    "dimension": "Dimensión",
-    "quadrant": "Cuadrante",
-    "score": "Puntuación",
     "cliftonstrengths": "CliftonStrengths",
     "disc": "DISC",
     "primary": "Principal:",
@@ -594,7 +591,6 @@
     "askToSeeThisProfile": "Pedir ver este perfil",
     "askToSeeTheirAssessments": "Pedir ver sus evaluaciones",
     "prismBehavioralMap": "Mapa conductual PRISM",
-    "prism8DimensionScoresText": "Puntuaciones PRISM de 8 dimensiones (equivalente en texto del gráfico de radar).",
     "overlayNotSharedTitle": "No compartido contigo",
     "overlayNotSharedBody": "{{who}} tiene un resultado de {{framework}} registrado, pero no ha compartido sus evaluaciones contigo."
   },

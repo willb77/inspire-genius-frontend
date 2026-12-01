@@ -31,6 +31,23 @@ describe("PrismSelfMapContent", () => {
     expect(screen.getByTestId("prism-radial-map")).toBeInTheDocument()
   })
 
+  it("passes the Adaptive and Consistent layers through to the shared map", () => {
+    const adapted = DIMS.map((d) => ({ ...d, score: 41 }))
+    const consistent = DIMS.map((d) => ({ ...d, score: 52 }))
+    useMyPrism.mockReturnValue({ data: { hasData: true, dimensions: DIMS, adapted, consistent } })
+    render(<PrismSelfMapContent />)
+    expect(screen.getByTestId("prism-layer-toggle-adapted")).toBeChecked()
+    expect(screen.getByTestId("prism-row-adapted")).toHaveTextContent("41")
+    expect(screen.getByTestId("prism-row-consistent")).toHaveTextContent("52")
+  })
+
+  it("an older backend (no adapted/consistent) gives an Underlying-only map", () => {
+    useMyPrism.mockReturnValue({ data: { hasData: true, dimensions: DIMS } })
+    render(<PrismSelfMapContent />)
+    expect(screen.getByTestId("prism-layer-toggle-adapted")).toBeDisabled()
+    expect(screen.getByTestId("prism-layer-toggle-consistent")).toBeDisabled()
+  })
+
   it("prompts to complete an assessment when there is no data", () => {
     useMyPrism.mockReturnValue({ data: { hasData: false, dimensions: [] } })
     render(<PrismSelfMapContent />)

@@ -25,10 +25,6 @@
     "askToSeeThisProfile": "Požádat o zobrazení tohoto profilu",
     "askToSeeTheirAssessments": "Požádat o zobrazení hodnocení",
     "prismBehavioralMap": "Behaviorální mapa PRISM",
-    "prism8DimensionScoresText": "Skóre PRISM v 8 dimenzích (textový ekvivalent paprskového grafu).",
-    "dimension": "Dimenze",
-    "quadrant": "Kvadrant",
-    "score": "Skóre",
     "cliftonstrengths": "CliftonStrengths",
     "overlayNotSharedTitle": "Nesdíleno s vámi",
     "overlayNotSharedBody": "{{who}} má uložený výsledek {{framework}}, ale nesdílel(a) s vámi svá hodnocení."

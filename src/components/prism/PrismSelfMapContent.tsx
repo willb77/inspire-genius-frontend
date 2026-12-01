@@ -33,7 +33,7 @@ export function PrismSelfMapContent(): JSX.Element {
     )
   }
   if (data?.hasData) {
-    return <PrismRadialMap underlying={data.dimensions} />
+    return <PrismRadialMap underlying={data.dimensions} adapted={data.adapted} consistent={data.consistent} />
   }
   return (
     <p className="py-10 text-center text-sm text-muted-foreground">

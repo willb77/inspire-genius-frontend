@@ -62,13 +62,6 @@
     "unlocking": "Odblokowywanie...",
     "upgrade": "Ulepsz"
   },
-  "behavioralMap": {
-    "colDimension": "Wymiar",
-    "colQuadrant": "Ćwiartka",
-    "colScore": "Wynik",
-    "dimFallback": "Wymiar {{id}}",
-    "tableCaption": "Wyniki PRISM w 8 wymiarach (tekstowy odpowiednik wykresu radarowego)."
-  },
   "behaviourChart": {
     "heading": "8 wymiarów zachowania"
   },
@@ -278,9 +271,16 @@
   },
   "radialMap": {
     "ariaLabel": "Mapa behawioralna PRISM — koło radialne z Twoim profilem naniesionym na osiem zachowań.",
-    "colDimension": "Wymiar",
-    "colQuadrant": "Kwadrant",
-    "tableCaption": "Wyniki PRISM w 8 wymiarach (tekstowy odpowiednik mapy radialnej)."
+    "tableCaption": "Wyniki PRISM w 8 wymiarach (tekstowy odpowiednik mapy radialnej).",
+    "showScores": "Pokaż wyniki",
+    "showLayer": "Pokaż warstwę {{layer}} na mapie",
+    "notAvailable": "Niedostępne",
+    "colLayer": "Warstwa",
+    "layer": {
+      "underlying": "Podstawowy",
+      "adapted": "Adaptacyjny",
+      "consistent": "Spójny"
+    }
   },
   "replaceData": {
     "buttonLabel": "Zastąp dane PRISM",

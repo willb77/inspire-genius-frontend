@@ -116,9 +116,16 @@
   },
   "radialMap": {
     "ariaLabel": "Mapa comportamental PRISM — roda radial com o seu perfil distribuído pelos oito comportamentos.",
-    "colDimension": "Dimensão",
-    "colQuadrant": "Quadrante",
-    "tableCaption": "Pontuações das 8 dimensões do PRISM (equivalente em texto do mapa radial)."
+    "tableCaption": "Pontuações das 8 dimensões do PRISM (equivalente em texto do mapa radial).",
+    "showScores": "Mostrar pontuações",
+    "showLayer": "Mostrar {{layer}} no mapa",
+    "notAvailable": "Indisponível",
+    "colLayer": "Camada",
+    "layer": {
+      "underlying": "Subjacente",
+      "adapted": "Adaptativo",
+      "consistent": "Consistente"
+    }
   },
   "activeRequest": {
     "copied": "Copiado",
@@ -289,13 +296,6 @@
     "unlocking": "Desbloqueando...",
     "upgrade": "Fazer upgrade",
     "viewReport": "Ver relatório"
-  },
-  "behavioralMap": {
-    "colDimension": "Dimensão",
-    "colQuadrant": "Quadrante",
-    "colScore": "Pontuação",
-    "dimFallback": "Dim {{id}}",
-    "tableCaption": "Pontuações das 8 dimensões do PRISM (equivalente em texto do gráfico de radar)."
   },
   "behaviourChart": {
     "heading": "Dimensões de comportamento 8D"

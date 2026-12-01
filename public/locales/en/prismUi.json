@@ -44,13 +44,6 @@
     "upgrade": "Upgrade",
     "viewReport": "View Report"
   },
-  "behavioralMap": {
-    "colDimension": "Dimension",
-    "colQuadrant": "Quadrant",
-    "colScore": "Score",
-    "dimFallback": "Dim {{id}}",
-    "tableCaption": "PRISM 8-dimension scores (text equivalent of the radar chart)."
-  },
   "behaviourChart": {
     "heading": "8D Behaviour Dimensions"
   },
@@ -226,9 +219,16 @@
   },
   "radialMap": {
     "ariaLabel": "PRISM behavioral map — radial wheel with your profile plotted across the eight behaviours.",
-    "colDimension": "Dimension",
-    "colQuadrant": "Quadrant",
-    "tableCaption": "PRISM 8-dimension scores (text equivalent of the radial map)."
+    "tableCaption": "PRISM 8-dimension scores (text equivalent of the radial map).",
+    "showScores": "Show scores",
+    "showLayer": "Show {{layer}} on the map",
+    "notAvailable": "Not available",
+    "colLayer": "Layer",
+    "layer": {
+      "underlying": "Underlying",
+      "adapted": "Adaptive",
+      "consistent": "Consistent"
+    }
   },
   "replaceData": {
     "buttonLabel": "Replace PRISM Data",
