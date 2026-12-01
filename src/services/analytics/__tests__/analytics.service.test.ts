@@ -23,7 +23,7 @@ describe("analytics.service", () => {
   it.each([
     ["getUserAnalytics", getUserAnalytics, "/v1/analytics/user"],
     ["getManagerAnalytics", getManagerAnalytics, "/v1/analytics/manager"],
-    ["getCompanyAnalytics", getCompanyAnalytics, "/v1/analytics/company"],
+    ["getCompanyAnalytics", getCompanyAnalytics, "/api/company/analytics"],
     ["getPractitionerAnalytics", getPractitionerAnalytics, "/v1/analytics/practitioner"],
     ["getDistributorAnalytics", getDistributorAnalytics, "/v1/analytics/distributor"],
     ["getPlatformAnalytics", getPlatformAnalytics, "/v1/analytics/platform"],
