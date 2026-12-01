@@ -1070,3 +1070,6 @@ describe("D-15: goal-linked rows withheld, and practitioner: hide", () => {
     expect(mockProbeEnabled.every((e) => e === false)).toBe(true)
   })
 })
+
+// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))

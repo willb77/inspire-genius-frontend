@@ -97,6 +97,10 @@
     "hideNumbers": "Ocultar os números",
     "showNumbers": "Mostrar os números"
   },
+  "memberReportLink": {
+    "title": "Relatório PRISM",
+    "view": "Ver relatório PRISM"
+  },
   "mentalToughness": {
     "heading": "Resistência mental"
   },

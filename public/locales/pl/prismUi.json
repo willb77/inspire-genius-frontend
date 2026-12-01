@@ -259,6 +259,10 @@
     "hideNumbers": "Ukryj liczby",
     "showNumbers": "Pokaż liczby"
   },
+  "memberReportLink": {
+    "title": "Raport PRISM",
+    "view": "Zobacz raport PRISM"
+  },
   "mentalToughness": {
     "heading": "Odporność psychiczna"
   },

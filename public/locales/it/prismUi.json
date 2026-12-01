@@ -183,6 +183,10 @@
     "hideNumbers": "Nascondi i numeri",
     "showNumbers": "Mostra i numeri"
   },
+  "memberReportLink": {
+    "title": "Report PRISM",
+    "view": "Visualizza il report PRISM"
+  },
   "mentalToughness": {
     "heading": "Mental Toughness"
   },

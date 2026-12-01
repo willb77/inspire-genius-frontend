@@ -123,6 +123,10 @@
     "hideNumbers": "Ocultar los números",
     "showNumbers": "Mostrar los números"
   },
+  "memberReportLink": {
+    "title": "Informe PRISM",
+    "view": "Ver informe PRISM"
+  },
   "mentalToughness": {
     "heading": "Fortaleza mental"
   },

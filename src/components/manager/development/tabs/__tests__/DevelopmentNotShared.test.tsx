@@ -142,3 +142,6 @@ describe("MemberDevelopmentWorkspace — S-7 wiring", () => {
     expect(tag).toMatch(/notShared=\{dossier\.developmentNotShared\}/)
   })
 })
+
+// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))

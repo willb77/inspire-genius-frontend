@@ -372,6 +372,34 @@ export async function getClientPrism(clientId: string): Promise<ClientPrism | nu
 }
 
 /**
+ * PRACT-PRISM-PDF: whether this client's PRISM report PDF can be opened by the
+ * caller. The server resolves the client's own account from the link, so the
+ * page names the client only by its coach-record id. `null` where the coach
+ * backend is not deployed — the page then shows no link. 403/404 throw: the
+ * caller is not allowed, and the page shows no link either.
+ */
+export async function getClientPrismReport(
+  clientId: string,
+): Promise<{ pdfAvailable: boolean } | null> {
+  if (!USE_COACH_BACKEND) return null
+  const r = await agentApi.get<Envelope<{ available: boolean; pdf_available: boolean }>>(
+    `/v1/agents/coach/clients/${encodeURIComponent(clientId)}/prism/report`,
+  )
+  return { pdfAvailable: r.data?.data?.pdf_available === true }
+}
+
+/** A 5-minute presigned URL for this client's PRISM PDF, minted at click time. */
+export async function getClientPrismReportDownloadUrl(clientId: string): Promise<{ url: string }> {
+  if (!USE_COACH_BACKEND) throw new Error("PRISM report is not available here")
+  const r = await agentApi.get<Envelope<{ url: string }>>(
+    `/v1/agents/coach/clients/${encodeURIComponent(clientId)}/prism/report/download`,
+  )
+  const url = r.data?.data?.url
+  if (!url) throw new Error("No report URL returned")
+  return { url }
+}
+
+/**
  * TDS U12 (CSA #2210, "link only"): import a linked client's PRISM report CSV.
  * The page names the client only by its coach-record id; the server resolves
  * the client's own account from the link, so nothing sent here can choose whose

@@ -16,6 +16,7 @@ const KEYS = {
   clients: ["practitioner", "clients"] as const,
   client: (id: string) => ["practitioner", "client", id] as const,
   clientPrism: (id: string) => ["practitioner", "client", id, "prism"] as const,
+  clientPrismReport: (id: string) => ["practitioner", "client", id, "prism-report"] as const,
   schedule: ["practitioner", "schedule"] as const,
   meetingRoom: ["practitioner", "meeting-room"] as const,
   credits: ["practitioner", "credits"] as const,
@@ -40,6 +41,28 @@ export function useClientPrism(id: string | undefined) {
     queryKey: KEYS.clientPrism(id ?? ""),
     queryFn: () => coachClient.getClientPrism(id ?? ""),
     enabled: !!id,
+  })
+}
+
+/**
+ * PRACT-PRISM-PDF: whether this client's PRISM report PDF can be opened by the
+ * caller. Show a link only on `data?.pdfAvailable`; a 403/404 is "no link".
+ */
+export function useClientPrismReport(id: string | undefined) {
+  return useQuery({
+    queryKey: KEYS.clientPrismReport(id ?? ""),
+    queryFn: () => coachClient.getClientPrismReport(id ?? ""),
+    enabled: !!id,
+    staleTime: 60_000,
+    retry: false,
+  })
+}
+
+/** A fresh presigned URL for this client's PRISM PDF, fetched at click time. */
+export function useClientPrismReportDownloadUrl() {
+  return useMutation({
+    mutationFn: (args: { clientId: string }) =>
+      coachClient.getClientPrismReportDownloadUrl(args.clientId),
   })
 }
 

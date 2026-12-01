@@ -269,3 +269,6 @@ describe("person page — the words follow the audience (U9)", () => {
     expect(DEV_TEXT["dev.workspace.share"]).toBe("Share with member")
   })
 })
+
+// PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
+jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))

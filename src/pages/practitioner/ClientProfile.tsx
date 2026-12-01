@@ -11,6 +11,7 @@ import PractitionerLayout from "@/layouts/PractitionerLayout"
 import DataCard from "@/components/dashboard/DataCard"
 import ArtifactStatusMatrix from "@/components/practitioner/ArtifactStatusMatrix"
 import ClientPrismPanel from "@/components/practitioner/ClientPrismPanel"
+import { ClientPrismReportLink } from "@/components/practitioner/ClientPrismReportLink"
 import ClientPrismImport from "@/components/practitioner/ClientPrismImport"
 import { prismImportOffered } from "@/components/practitioner/clientPrismImportHelpers"
 import { Button } from "@/components/ui/button"
@@ -190,6 +191,8 @@ export default function PractitionerClientProfile() {
             ) : (
               <p className="text-sm text-[#6b7280]">{withPrism(t("clientProfile.noPrism", { defaultValue: "No PRISM scores on file for this client yet." }))}</p>
             )}
+            {/* PRACT-PRISM-PDF: shown only when the server says this caller can open the PDF. */}
+            <ClientPrismReportLink clientId={data.id} />
             {/* TDS U12: the import writes to the linked client's own profile (coach route, CSA #2210). */}
             {prismImportOffered(prismQuery.data) && <ClientPrismImport clientId={data.id} clientName={data.name} />}
           </div>

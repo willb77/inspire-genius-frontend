@@ -68,6 +68,35 @@ export async function getMyPrismReportDownloadUrl(
   return resp.data
 }
 
+/**
+ * PRACT-PRISM-PDF: whether ANOTHER member's PRISM report PDF can be opened by
+ * the caller. The server answers 404 unless the caller is the member, a
+ * super-admin, or a practitioner on a live client link holding the member's
+ * live `prism` grant, so a 404 means "no link to show", never a failure to
+ * render.
+ */
+export type MemberPrismReport = {
+  available: boolean
+  pdf_available: boolean
+}
+
+export async function getMemberPrismReport(memberId: string): Promise<MemberPrismReport> {
+  const resp = await api.get<MemberPrismReport>(
+    `${BASE}/report/members/${encodeURIComponent(memberId)}`,
+  )
+  return resp.data
+}
+
+/** A 5-minute presigned URL for the member's PRISM PDF, minted at click time. */
+export async function getMemberPrismReportDownloadUrl(
+  memberId: string,
+): Promise<PrismReportDownload> {
+  const resp = await api.get<PrismReportDownload>(
+    `${BASE}/report/members/${encodeURIComponent(memberId)}/download`,
+  )
+  return resp.data
+}
+
 export type ReplaceReportResult = {
   status: boolean
   assessment_id: string
