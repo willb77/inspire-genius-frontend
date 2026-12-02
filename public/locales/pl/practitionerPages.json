@@ -307,6 +307,7 @@
     "upcoming": "Nadchodzące sesje",
     "clientFallback": "Klient",
     "noSessions": "Nie zaplanowano jeszcze żadnych sesji.",
+    "noUpcoming": "Brak nadchodzących sesji. Minione rezerwacje są na stronie każdego klienta.",
     "durationMin": "{{min}} min",
     "created": "Utworzono sesji: {{created}}, wysłano zaproszeń e-mail: {{emailed}}",
     "createFailed": "Nie udało się utworzyć sesji. Spróbuj ponownie.",
@@ -353,6 +354,7 @@
     "activatedLinked": "aktywowani, powiązani klienci",
     "upcomingSessions": "Nadchodzące sesje",
     "noSessionsBooked": "Nie zaplanowano żadnych sesji. Dodaj sesję w harmonogramie.",
+    "noUpcomingSessions": "Brak nadchodzących sesji. Dodaj sesję w harmonogramie.",
     "everyClientBooked": "Każdy klient ma zaplanowaną następną sesję."
   },
   "myPractice": {

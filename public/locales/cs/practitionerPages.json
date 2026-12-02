@@ -196,6 +196,7 @@
     "upcoming": "Nadcházející sezení",
     "clientFallback": "Klient",
     "noSessions": "Zatím nejsou naplánována žádná sezení.",
+    "noUpcoming": "Žádná nadcházející sezení. Minulé rezervace jsou na stránce každého klienta.",
     "durationMin": "{{min}} min",
     "createdNoEmail": "Vytvořeno sezení: {{created}}",
     "location": "Odkaz na Zoom (volitelné)",
@@ -232,6 +233,7 @@
     "activatedLinked": "aktivovaní, propojení klienti",
     "upcomingSessions": "Nadcházející schůzky",
     "noSessionsBooked": "Nejsou objednány žádné schůzky. Přidejte ji v rozvrhu.",
+    "noUpcomingSessions": "Žádné nadcházející schůzky. Přidejte ji v rozvrhu.",
     "everyClientBooked": "Každý klient má objednanou další schůzku."
   },
   "careerExercise": {

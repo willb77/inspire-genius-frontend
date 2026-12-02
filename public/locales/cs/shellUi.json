@@ -683,6 +683,8 @@
       "rosterError": "Váš tým se nepodařilo načíst. Jde o problém s načítáním, ne o prázdný tým.",
       "rosterEmpty": "Ve Studiu rozvoje týmu zatím nemáte žádné členy týmu. Nejprve je přidejte tam.",
       "openStudio": "Otevřít Studio rozvoje týmu",
+      "openStudioClient": "Otevřít Studio rozvoje klientů",
+      "rosterEmptyClient": "Ve Studiu rozvoje klientů zatím nemáte žádné klienty. Nejprve je přidejte tam.",
       "retry": "Zkusit znovu",
       "showMatches": "Zobrazit shody",
       "hideMatches": "Skrýt shody",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Skrýt shody: {{name}}",
       "openMember": "Otevřít ve Studiu rozvoje týmu",
       "openMemberFor": "Otevřít ve Studiu rozvoje týmu: {{name}}",
+      "openMemberClient": "Otevřít ve Studiu rozvoje klientů",
+      "openMemberForClient": "Otevřít ve Studiu rozvoje klientů: {{name}}",
       "matchesLoading": "Načítání shod…",
       "matchesError": "Shody uživatele {{name}} se teď nepodařilo načíst. To není totéž jako žádné shody.",
       "notShared": {

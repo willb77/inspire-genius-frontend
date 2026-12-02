@@ -31,6 +31,7 @@ import { useSessionInvitesStatus } from "@/hooks/practitioner/useSessionInvitesS
 import { ScheduleAssistantPanel } from "@/components/practitioner/ScheduleAssistantPanel"
 import { proposalToFormValues, type ScheduleProposal } from "@/lib/practitioner/scheduleProposal"
 import { isZoomLink, safeZoomHref } from "@/lib/practitioner/zoomLink"
+import { upcomingSessions } from "@/components/practitioner/clientSessions"
 import type { BulkScheduleInput } from "@/types/practitioner/coachClient"
 
 const DURATION_OPTIONS = [30, 45, 60, 90] as const
@@ -76,6 +77,10 @@ export default function PractitionerSchedule() {
 
   const clients = clientsQuery.data ?? []
   const entries = scheduleQuery.data ?? []
+  // Walk F1: the feed is titled "Upcoming", so it lists only bookings that have
+  // not started yet (the route returns past ones too). Past bookings stay on
+  // each client's page.
+  const upcoming = upcomingSessions(entries)
 
   // The schedule API returns only client_id; the service maps it into clientName,
   // so resolve the display name from the roster this page already loaded.
@@ -398,20 +403,22 @@ export default function PractitionerSchedule() {
           </DataCard>
 
           {/* Upcoming sessions feed */}
-          <DataCard title={t("schedule.upcoming", { defaultValue: "Upcoming sessions" })} badge={entries.length}>
+          <DataCard title={t("schedule.upcoming", { defaultValue: "Upcoming sessions" })} badge={upcoming.length}>
             {scheduleQuery.isLoading ? (
               <div className="space-y-2">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <Skeleton key={i} className="h-16 w-full" />
                 ))}
               </div>
-            ) : entries.length === 0 ? (
+            ) : upcoming.length === 0 ? (
               <div className="text-sm text-[#6b7280] py-8 text-center">
-                {t("schedule.noSessions", { defaultValue: "No sessions scheduled yet." })}
+                {entries.length > 0
+                  ? t("schedule.noUpcoming", { defaultValue: "No upcoming sessions. Past bookings are on each client's page." })
+                  : t("schedule.noSessions", { defaultValue: "No sessions scheduled yet." })}
               </div>
             ) : (
               <ul className="divide-y divide-[#e5e7eb]">
-                {entries.map((entry) => (
+                {upcoming.map((entry) => (
                   <li key={entry.id} className="py-3 first:pt-0">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">

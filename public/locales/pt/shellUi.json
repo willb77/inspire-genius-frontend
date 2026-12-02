@@ -683,6 +683,8 @@
       "rosterError": "Não foi possível carregar sua equipe. É um problema de carregamento, não uma equipe vazia.",
       "rosterEmpty": "Você ainda não tem membros da equipe no Team Development Studio. Adicione-os lá primeiro.",
       "openStudio": "Abrir o Team Development Studio",
+      "openStudioClient": "Abrir o Estúdio de desenvolvimento de clientes",
+      "rosterEmptyClient": "Você ainda não tem clientes no Estúdio de desenvolvimento de clientes. Adicione-os lá primeiro.",
       "retry": "Tentar novamente",
       "showMatches": "Mostrar correspondências",
       "hideMatches": "Ocultar correspondências",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Ocultar correspondências de {{name}}",
       "openMember": "Abrir no Team Development Studio",
       "openMemberFor": "Abrir {{name}} no Team Development Studio",
+      "openMemberClient": "Abrir no Estúdio de desenvolvimento de clientes",
+      "openMemberForClient": "Abrir {{name}} no Estúdio de desenvolvimento de clientes",
       "matchesLoading": "Carregando correspondências…",
       "matchesError": "Não foi possível carregar as correspondências de {{name}} agora. Isso não é o mesmo que não ter nenhuma.",
       "notShared": {

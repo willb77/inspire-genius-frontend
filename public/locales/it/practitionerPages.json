@@ -331,6 +331,7 @@
     "upcoming": "Prossime sessioni",
     "clientFallback": "Cliente",
     "noSessions": "Nessuna sessione ancora pianificata.",
+    "noUpcoming": "Nessuna sessione in programma. Le prenotazioni passate sono nella pagina di ogni cliente.",
     "durationMin": "{{min}} min",
     "createdNoEmail": "{{created}} sessioni create",
     "location": "Link Zoom (facoltativo)",
@@ -367,6 +368,7 @@
     "activatedLinked": "clienti collegati e attivati",
     "upcomingSessions": "Prossime sessioni",
     "noSessionsBooked": "Non ci sono sessioni prenotate. Usa l'agenda per aggiungerne una.",
+    "noUpcomingSessions": "Nessuna sessione in programma. Usa l'agenda per aggiungerne una.",
     "everyClientBooked": "Ogni cliente ha una sessione successiva prenotata."
   },
   "matrix": {

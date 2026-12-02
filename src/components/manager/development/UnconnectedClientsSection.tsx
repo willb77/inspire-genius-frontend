@@ -91,8 +91,15 @@ export function UnconnectedClientsSection({ search = "" }: { search?: string }) 
             data-testid="unconnected-client-card"
             className={cn("flex flex-col gap-2 border-dashed p-4", sk.radius, sk.border200)}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className={cn("truncate text-sm font-semibold", sk.text900)}>{c.name}</span>
+            <div className="flex items-start justify-between gap-2">
+              {/* Walk F10: wrap the name instead of truncating it; tooltip for a very long one. */}
+              <span
+                data-testid="unconnected-client-name"
+                title={c.name}
+                className={cn("min-w-0 line-clamp-2 break-words text-sm font-semibold", sk.text900)}
+              >
+                {c.name}
+              </span>
               <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", sk.border200, sk.text500)}>
                 <UserX className="h-3 w-3" aria-hidden="true" />
                 {tp("studioRoster.notConnected", { defaultValue: "Not connected yet" })}

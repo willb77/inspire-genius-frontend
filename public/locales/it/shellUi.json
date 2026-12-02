@@ -683,6 +683,8 @@
       "rosterError": "Non è stato possibile caricare il tuo team. È un problema di caricamento, non un team vuoto.",
       "rosterEmpty": "Non hai ancora membri del team in Team Development Studio. Aggiungili prima lì.",
       "openStudio": "Apri Team Development Studio",
+      "openStudioClient": "Apri Studio di sviluppo dei clienti",
+      "rosterEmptyClient": "Non hai ancora clienti in Studio di sviluppo dei clienti. Aggiungili prima lì.",
       "retry": "Riprova",
       "showMatches": "Mostra corrispondenze",
       "hideMatches": "Nascondi corrispondenze",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Nascondi le corrispondenze di {{name}}",
       "openMember": "Apri in Team Development Studio",
       "openMemberFor": "Apri {{name}} in Team Development Studio",
+      "openMemberClient": "Apri in Studio di sviluppo dei clienti",
+      "openMemberForClient": "Apri {{name}} in Studio di sviluppo dei clienti",
       "matchesLoading": "Caricamento delle corrispondenze…",
       "matchesError": "Non è stato possibile caricare le corrispondenze di {{name}} in questo momento. Non è la stessa cosa che non averne.",
       "notShared": {

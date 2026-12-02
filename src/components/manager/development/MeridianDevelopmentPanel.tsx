@@ -39,6 +39,7 @@ import {
 import type { Milestone, SummitGoal, DevelopmentGap } from "@/types/development"
 import { useDevSkin } from "./skin"
 import { MeridianExportMenu } from "./MeridianExportMenu"
+import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown"
 import { useTranslation } from "react-i18next"
 
 type DevTab =
@@ -393,9 +394,19 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
               <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full", turn.role === "user" ? "bg-slate-200" : sk.accentBgSoft)}>
                 {turn.role === "user" ? <User className={cn("h-3.5 w-3.5", sk.text500)} /> : <Bot className={cn("h-3.5 w-3.5", sk.accentText)} />}
               </span>
-              <div className={cn("max-w-[80%] whitespace-pre-wrap rounded-lg p-2 text-xs", sk.text700, turn.role === "user" ? sk.bgMuted100 : sk.bgMuted50)}>
-                {turn.content}
-              </div>
+              {/* Walk F3: Meridian answers in markdown; render it (as every other
+                  Meridian chat surface does) instead of printing "**" literally.
+                  The viewer's own words stay plain text. */}
+              {turn.role === "user" ? (
+                <div className={cn("max-w-[80%] whitespace-pre-wrap rounded-lg p-2 text-xs", sk.text700, sk.bgMuted100)}>
+                  {turn.content}
+                </div>
+              ) : (
+                <AssistantMarkdown
+                  text={turn.content}
+                  className={cn("max-w-[80%] min-w-0 break-words rounded-lg p-2 text-xs", sk.text700, sk.bgMuted50)}
+                />
+              )}
             </div>
           ))
         )}
@@ -404,8 +415,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
             <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full", sk.accentBgSoft)}>
               <Bot className={cn("h-3.5 w-3.5", sk.accentText)} />
             </span>
-            <div className={cn("max-w-[80%] whitespace-pre-wrap rounded-lg p-2 text-xs", sk.bgMuted50, sk.text500)}>
-              {partial ? stripActionBlock(partial) : t("meridianDevelopmentPanel.thinking", { defaultValue: "Thinking…" })}
+            <div className={cn("max-w-[80%] min-w-0 break-words rounded-lg p-2 text-xs", sk.bgMuted50, sk.text500)}>
+              {partial ? (
+                <AssistantMarkdown text={stripActionBlock(partial)} />
+              ) : (
+                t("meridianDevelopmentPanel.thinking", { defaultValue: "Thinking…" })
+              )}
             </div>
           </div>
         ) : null}

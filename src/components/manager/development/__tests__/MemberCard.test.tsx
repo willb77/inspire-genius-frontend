@@ -30,6 +30,19 @@ function renderCard(member: RosterMember, onInvite?: () => void) {
 }
 
 describe("MemberCard", () => {
+  // Walk F10: names were cut to a few letters on the client cards. jsdom has no
+  // layout, so this pins the classes: the name wraps (clamped at two lines),
+  // is never single-line truncated, and the full name is in the tooltip.
+  it("lets the name wrap instead of truncating it, with the full name as a tooltip", () => {
+    renderCard({ ...baseMember, name: "Alexandria Montgomery-Whitfield" })
+    const name = screen.getByTestId("member-card-name")
+    expect(name).toHaveTextContent("Alexandria Montgomery-Whitfield")
+    expect(name).toHaveAttribute("title", "Alexandria Montgomery-Whitfield")
+    expect(name.className).not.toMatch(/\btruncate\b/)
+    expect(name.className).toContain("break-words")
+    expect(name.className).toContain("line-clamp-2")
+  })
+
   it("renders identity, headline, and top match", () => {
     renderCard(baseMember)
     expect(screen.getByText("Jordan Rivera")).toBeInTheDocument()

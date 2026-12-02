@@ -13,6 +13,7 @@ import {
   useCoachCredits,
   useCoachSchedule,
 } from "@/hooks/practitioner/useCoachClient"
+import { upcomingSessions } from "@/components/practitioner/clientSessions"
 
 /**
  * Practitioner Workbench home — the V2 surface from the practitioner-workbench
@@ -55,7 +56,11 @@ export default function PractitionerWorkbenchHome() {
     }
     // No "No prep" badge: a schedule entry carries no preparation field, and a
     // badge we cannot back is worse than none.
-    const upcoming: WorkbenchPerson[] = sessions.slice(0, 5).map((s, i) => ({
+    // Walk F1: only bookings that have not started yet. The schedule route
+    // returns past bookings too, and listing yesterday's session under
+    // "Upcoming" contradicted the client page ("date passed").
+    const future = upcomingSessions(sessions)
+    const upcoming: WorkbenchPerson[] = future.slice(0, 5).map((s, i) => ({
       id: s.id ?? `session-${i}`,
       name: entryName(s),
       meta: dateMeta(s.startsAt) ?? t("workbench.noDate", { defaultValue: "No date recorded" }),
@@ -121,7 +126,10 @@ export default function PractitionerWorkbenchHome() {
         title: t("workbench.upcomingSessions", { defaultValue: "Upcoming sessions" }),
         action: { label: t("workbench.openSchedule", { defaultValue: "Open schedule" }), to: ROUTES.PRACTITIONER.SCHEDULE },
         rows: upcoming,
-        emptyMessage: t("workbench.noSessionsBooked", { defaultValue: "No sessions are booked. Use the schedule to add one." }),
+        emptyMessage:
+          sessions.length > 0
+            ? t("workbench.noUpcomingSessions", { defaultValue: "No upcoming sessions. Use the schedule to add one." })
+            : t("workbench.noSessionsBooked", { defaultValue: "No sessions are booked. Use the schedule to add one." }),
       },
       attention: {
         title: t("workbench.needsAttention", { defaultValue: "Needs attention" }),

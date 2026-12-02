@@ -683,6 +683,8 @@
       "rosterError": "No se pudo cargar tu equipo. Es un problema de carga, no un equipo vacío.",
       "rosterEmpty": "Aún no tienes miembros del equipo en Team Development Studio. Añádelos allí primero.",
       "openStudio": "Abrir Team Development Studio",
+      "openStudioClient": "Abrir Estudio de desarrollo de clientes",
+      "rosterEmptyClient": "Aún no tienes clientes en Estudio de desarrollo de clientes. Añádelos allí primero.",
       "retry": "Reintentar",
       "showMatches": "Mostrar compatibilidades",
       "hideMatches": "Ocultar compatibilidades",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Ocultar compatibilidades de {{name}}",
       "openMember": "Abrir en Team Development Studio",
       "openMemberFor": "Abrir a {{name}} en Team Development Studio",
+      "openMemberClient": "Abrir en Estudio de desarrollo de clientes",
+      "openMemberForClient": "Abrir a {{name}} en Estudio de desarrollo de clientes",
       "matchesLoading": "Cargando compatibilidades…",
       "matchesError": "No se pudieron cargar las compatibilidades de {{name}} en este momento. Eso no es lo mismo que no tener ninguna.",
       "notShared": {

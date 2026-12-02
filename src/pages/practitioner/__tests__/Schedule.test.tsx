@@ -60,6 +60,16 @@ function renderPage() {
   )
 }
 
+// Walk F1: the feed shows only bookings at or after "now", so every test here
+// runs on a fixed clock (Date only; timers stay real) set before the fixtures.
+const ONLY_DATE = [
+  "hrtime", "nextTick", "performance", "queueMicrotask", "requestAnimationFrame", "cancelAnimationFrame",
+  "requestIdleCallback", "cancelIdleCallback", "setImmediate", "clearImmediate", "setInterval",
+  "clearInterval", "setTimeout", "clearTimeout",
+] as const
+beforeEach(() => jest.useFakeTimers({ now: new Date("2026-07-01T00:00:00Z"), doNotFake: [...ONLY_DATE] }))
+afterEach(() => jest.useRealTimers())
+
 describe("PractitionerSchedule", () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -93,6 +103,37 @@ describe("PractitionerSchedule", () => {
     mockUseCoachSchedule.mockReturnValue(q([]))
     renderPage()
     expect(screen.getByText("No sessions scheduled yet.")).toBeInTheDocument()
+  })
+
+  // Walk F1: a session that has already started is not "upcoming". The client
+  // page counts it as "date passed"; the feed now agrees.
+  it("lists only sessions at or after now, soonest first, and counts only those in the badge", () => {
+    jest.setSystemTime(new Date("2026-12-02T12:00:00Z"))
+    mockUseCoachSchedule.mockReturnValue(
+      q([
+        { id: "later", clientName: "Marcus Chen", startsAt: "2026-12-09T10:00:00Z", durationMin: 60, topic: "Later topic" },
+        { id: "past", clientName: "Marcus Chen", startsAt: "2026-12-01T10:00:00Z", durationMin: 60, topic: "Yesterday topic" },
+        { id: "soon", clientName: "Marcus Chen", startsAt: "2026-12-02T15:00:00Z", durationMin: 60, topic: "Soon topic" },
+      ]),
+    )
+    renderPage()
+    expect(screen.queryByText("Yesterday topic")).not.toBeInTheDocument()
+    const soon = screen.getByText("Soon topic")
+    const later = screen.getByText("Later topic")
+    expect(soon.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const card = screen.getByRole("region", { name: "Upcoming sessions" })
+    expect(card).toHaveTextContent(/Upcoming sessions\s*2/)
+  })
+
+  it("says nothing is upcoming, not that nothing is scheduled, when every booking has passed", () => {
+    jest.setSystemTime(new Date("2026-12-02T12:00:00Z"))
+    mockUseCoachSchedule.mockReturnValue(
+      q([{ id: "past", clientName: "Marcus Chen", startsAt: "2026-12-01T10:00:00Z", durationMin: 60, topic: "Yesterday topic" }]),
+    )
+    renderPage()
+    expect(screen.queryByText("Yesterday topic")).not.toBeInTheDocument()
+    expect(screen.getByText("No upcoming sessions. Past bookings are on each client's page.")).toBeInTheDocument()
+    expect(screen.queryByText("No sessions scheduled yet.")).not.toBeInTheDocument()
   })
 })
 

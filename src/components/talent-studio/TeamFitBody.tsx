@@ -59,10 +59,12 @@ function studioRoutes(audience: WorkspaceAudience): { roster: string; member: st
 function MemberRow({
   member,
   memberRoute,
+  audience,
   onOnDemandOffered,
 }: {
   member: RosterMember
   memberRoute: string
+  audience: WorkspaceAudience
   onOnDemandOffered: () => void
 }) {
   const { t } = useTranslation("shellUi")
@@ -98,13 +100,24 @@ function MemberRow({
           </Button>
           <Link
             to={memberRoute.replace(":memberId", encodeURIComponent(member.memberId))}
-            aria-label={t(`${K}.openMemberFor`, {
-              defaultValue: "Open {{name}} in Team Development Studio",
-              name,
-            })}
+            aria-label={
+              // Walk F8: a practitioner's studio is the Client Development Studio.
+              // Literal keys (not a template) so the i18n key guard sees them.
+              audience === "practitioner"
+                ? t("talentStudio.teamFit.openMemberForClient", {
+                    defaultValue: "Open {{name}} in Client Development Studio",
+                    name,
+                  })
+                : t(`${K}.openMemberFor`, {
+                    defaultValue: "Open {{name}} in Team Development Studio",
+                    name,
+                  })
+            }
             className="inline-flex items-center rounded-md px-3 py-1.5 text-sm text-primary underline-offset-4 hover:underline"
           >
-            {t(`${K}.openMember`, { defaultValue: "Open in Team Development Studio" })}
+            {audience === "practitioner"
+              ? t("talentStudio.teamFit.openMemberClient", { defaultValue: "Open in Client Development Studio" })
+              : t(`${K}.openMember`, { defaultValue: "Open in Team Development Studio" })}
           </Link>
         </div>
       </div>
@@ -170,12 +183,18 @@ function TeamFitRoster({
     return (
       <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
         <p>
-          {t(`${K}.rosterEmpty`, {
-            defaultValue: "You have no team members in Team Development Studio yet. Add them there first.",
-          })}
+          {audience === "practitioner"
+            ? t("talentStudio.teamFit.rosterEmptyClient", {
+                defaultValue: "You have no clients in Client Development Studio yet. Add them there first.",
+              })
+            : t(`${K}.rosterEmpty`, {
+                defaultValue: "You have no team members in Team Development Studio yet. Add them there first.",
+              })}
         </p>
         <Link to={routes.roster} className="mt-2 inline-block text-primary underline-offset-4 hover:underline">
-          {t(`${K}.openStudio`, { defaultValue: "Open Team Development Studio" })}
+          {audience === "practitioner"
+            ? t("talentStudio.teamFit.openStudioClient", { defaultValue: "Open Client Development Studio" })
+            : t(`${K}.openStudio`, { defaultValue: "Open Team Development Studio" })}
         </Link>
       </div>
     )
@@ -207,6 +226,7 @@ function TeamFitRoster({
               key={m.memberId}
               member={m}
               memberRoute={routes.member}
+              audience={audience}
               onOnDemandOffered={onOnDemandOffered}
             />
           ))}

@@ -70,8 +70,19 @@ describe("PractitionerWorkbenchHome — clients under management", () => {
   })
 })
 
+// Fake only Date (not timers), so "now" is fixed and these tests do not rot as
+// the calendar passes the fixture dates.
+const ONLY_DATE = [
+  "hrtime", "nextTick", "performance", "queueMicrotask", "requestAnimationFrame", "cancelAnimationFrame",
+  "requestIdleCallback", "cancelIdleCallback", "setImmediate", "clearImmediate", "setInterval",
+  "clearInterval", "setTimeout", "clearTimeout",
+] as const
+const NOW = new Date("2026-12-02T12:00:00")
+
 describe("PractitionerWorkbenchHome — upcoming sessions and needs attention", () => {
+  afterEach(() => jest.useRealTimers())
   beforeEach(() => {
+    jest.useFakeTimers({ now: NOW, doNotFake: [...ONLY_DATE] })
     captured = null
     mockCredits.mockReturnValue({ data: undefined })
     mockClients = [
@@ -92,11 +103,40 @@ describe("PractitionerWorkbenchHome — upcoming sessions and needs attention", 
     expect(row.badge).toBeUndefined()
   })
 
-  it("falls back to null name and 'No date recorded' when unknown", () => {
+  it("falls back to a null name when the client is not on the roster", () => {
+    mockSchedule = [
+      { id: "s3", clientId: "zzz", clientName: "zzz", startsAt: "2026-12-04T09:00:00", durationMin: 60, topic: "y" },
+    ]
     render(<PractitionerWorkbenchHome />)
-    const row = captured!.upcoming.rows[1]
-    expect(row.name).toBeNull()
-    expect(row.meta).toBe("No date recorded")
+    expect(captured!.upcoming.rows[0].name).toBeNull()
+  })
+
+  // Walk F1: the overview listed yesterday's session as upcoming while the
+  // client page said "date passed". Upcoming = starts at or after now.
+  it("lists only sessions that have not started, soonest first", () => {
+    mockSchedule = [
+      { id: "later", clientId: "c1", clientName: "c1", startsAt: "2026-12-09T10:00:00", durationMin: 60, topic: "x" },
+      { id: "yesterday", clientId: "c2", clientName: "c2", startsAt: "2026-12-01T10:00:00", durationMin: 60, topic: "x" },
+      { id: "undated", clientId: "c2", clientName: "c2", startsAt: "", durationMin: 60, topic: "x" },
+      { id: "soon", clientId: "c2", clientName: "c2", startsAt: "2026-12-02T15:00:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.upcoming.rows.map((r) => r.id)).toEqual(["soon", "later"])
+  })
+
+  it("says there is nothing upcoming (not that nothing is booked) when every booking has passed", () => {
+    mockSchedule = [
+      { id: "yesterday", clientId: "c1", clientName: "c1", startsAt: "2026-12-01T10:00:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.upcoming.rows).toEqual([])
+    expect(captured!.upcoming.emptyMessage).toBe("No upcoming sessions. Use the schedule to add one.")
+  })
+
+  it("keeps the 'nothing booked' message when the schedule is empty", () => {
+    mockSchedule = []
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.upcoming.emptyMessage).toBe("No sessions are booked. Use the schedule to add one.")
   })
 
   it("builds the booked set from clientId", () => {
