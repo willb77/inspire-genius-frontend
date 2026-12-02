@@ -50,6 +50,12 @@ jest.mock("@/components/practitioner/ClientGoalsCard", () => ({
   __esModule: true,
   default: ({ clientId }: { clientId: string }) => <div data-testid="goals-card">{clientId}</div>,
 }))
+// PRACT-PRISM-PDF-B: the PDF pill and the practitioner's own filings render inside the import.
+jest.mock("@/hooks/practitioner/usePractitionerPrismPdf", () => ({
+  usePractitionerPrismPdfUploads: () => ({ data: [], isLoading: false, isError: false }),
+  useUploadClientPrismPdf: () => ({ mutate: jest.fn(), reset: jest.fn(), isPending: false }),
+  usePrismPdfUploadUrl: () => ({ mutateAsync: jest.fn() }),
+}))
 
 const DETAIL = {
   id: "cl-1",

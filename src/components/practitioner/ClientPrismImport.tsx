@@ -27,6 +27,8 @@ import { useImportClientPrism } from "@/hooks/practitioner/useCoachClient"
 import { apiErrorMessage } from "@/lib/apiErrorMessage"
 import { withPrism } from "@/lib/withPrism"
 import { isCsvFile } from "./clientPrismImportHelpers"
+import ClientPrismPdfImport from "./ClientPrismPdfImport"
+import PractitionerPrismPdfUploads from "./PractitionerPrismPdfUploads"
 
 interface ClientPrismImportProps {
   clientId: string
@@ -40,10 +42,13 @@ export default function ClientPrismImport({ clientId, clientName }: ClientPrismI
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  // PRACT-PRISM-PDF-B: a PDF filed for the practitioner's own records.
+  const [pdfDone, setPdfDone] = useState(false)
 
   function openDialog() {
     setError(null)
     setDone(false)
+    setPdfDone(false)
     importPrism.reset()
     setOpen(true)
   }
@@ -94,15 +99,33 @@ export default function ClientPrismImport({ clientId, clientName }: ClientPrismI
           )}
         </p>
       )}
-      <Button
-        variant="outline"
-        size="sm"
-        className="border-[#e5e7eb] text-[#3B5BFF] hover:bg-[#eef1ff] hover:text-[#2A47CC]"
-        onClick={openDialog}
-      >
-        <Upload className="mr-1.5 h-4 w-4" />
-        {withPrism(t("clientPrismImport.open", { defaultValue: "Import PRISM report (CSV)" }))}
-      </Button>
+      {pdfDone && (
+        <p role="status" className="text-sm text-[#065F46]" data-testid="client-prism-pdf-done">
+          {t("clientPrismPdf.done", {
+            defaultValue:
+              "This stores the report PDF for your records; scores still come from the CSV, and your client does not see this file.",
+          })}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-[#e5e7eb] text-[#3B5BFF] hover:bg-[#eef1ff] hover:text-[#2A47CC]"
+          onClick={openDialog}
+        >
+          <Upload className="mr-1.5 h-4 w-4" />
+          {withPrism(t("clientPrismImport.open", { defaultValue: "Import PRISM report (CSV)" }))}
+        </Button>
+        <ClientPrismPdfImport
+          clientId={clientId}
+          onUploaded={() => {
+            setDone(false)
+            setPdfDone(true)
+          }}
+        />
+      </div>
+      <PractitionerPrismPdfUploads clientId={clientId} />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

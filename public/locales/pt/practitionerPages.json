@@ -207,6 +207,22 @@
     "failed": "A importação falhou. Nada foi adicionado ao perfil de {{name}}.",
     "done": "Importado. Este relatório PRISM agora está no perfil InspiresGenius de {{name}} como o PRISM atual."
   },
+  "clientPrismPdf": {
+    "open": "Importar relatório PRISM (PDF)",
+    "description": "Isto guarda o PDF do relatório para os seus registros; as pontuações continuam vindo do CSV, e o seu cliente não vê este arquivo. Só é possível guardar um arquivo PDF, de até 8 MB.",
+    "fileLabel": "Relatório PRISM (arquivo PDF)",
+    "chooseFile": "Escolha primeiro o PDF do relatório PRISM do cliente.",
+    "pdfOnly": "Só é possível guardar um arquivo PDF aqui. Escolha um arquivo .pdf.",
+    "tooLarge": "O PDF tem mais de 8 MB.",
+    "send": "Enviar",
+    "failed": "O envio falhou. Nada foi guardado.",
+    "done": "Isto guarda o PDF do relatório para os seus registros; as pontuações continuam vindo do CSV, e o seu cliente não vê este arquivo.",
+    "listTitle": "Os PDFs de relatórios PRISM que você enviou",
+    "listEmpty": "Você ainda não enviou nenhum PDF de relatório PRISM para este cliente.",
+    "listFailed": "Não foi possível carregar agora os PDFs de relatórios PRISM que você enviou. Tente novamente em instantes.",
+    "view": "Ver PDF enviado",
+    "viewerTitle": "O PDF do relatório PRISM que você enviou"
+  },
   "clients": {
     "inProgress": "Em andamento",
     "none": "Nenhum",
