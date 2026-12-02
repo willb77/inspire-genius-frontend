@@ -39,7 +39,12 @@ export const CLIENT_RESOURCES: ResourceDef[] = [
   { key: "goals", label: "Goals", kind: "text" },
 ]
 
-export type PrismStatus = "ready" | "in_progress" | "none"
+/**
+ * `not_shared`: the client has PRISM but has not shared it with this
+ * practitioner. `unavailable`: the server could not read it (a failure, not
+ * "none"). Both come only from a backend that sends `prism_state`.
+ */
+export type PrismStatus = "ready" | "in_progress" | "none" | "not_shared" | "unavailable"
 
 export type ClientSummary = {
   id: string
@@ -49,6 +54,8 @@ export type ClientSummary = {
   sessions: number
   prismScore: number | null
   prismStatus: PrismStatus
+  /** When the shared PRISM was assessed (ISO), if the server said. Absent on fixtures. */
+  prismAssessedAt?: string | null
   topGoals: string[]
   /** number of CLIENT_RESOURCES present on file */
   resourcesPresent: number

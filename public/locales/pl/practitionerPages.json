@@ -201,7 +201,11 @@
     "addClient": "Dodaj klienta",
     "tabClients": "Klienci",
     "tabInvitations": "Zaproszenia",
-    "colPrism": "PRISM"
+    "colPrism": "PRISM",
+    "prismCompleted": "Ukończono",
+    "prismCompletedOn": "Ukończono {{date}}",
+    "prismNotShared": "Nieudostępnione",
+    "prismCouldNotLoad": "Nie udało się wczytać"
   },
   "comingSoon": {
     "schedule": {
@@ -248,7 +252,11 @@
     "welcomeBack": "Witaj ponownie, {{name}}",
     "myClients": "Moi klienci",
     "noClients": "Nie masz jeszcze klientów. Dodaj pierwszego klienta, aby zacząć.",
-    "sessions": "Sesje: {{sessions}}"
+    "sessions": "Sesje: {{sessions}}",
+    "prismCompleted": "PRISM ukończony",
+    "prismCompletedOn": "PRISM ukończony {{date}}",
+    "prismNotShared": "PRISM nieudostępniony",
+    "prismCouldNotLoad": "Nie udało się wczytać PRISM"
   },
   "meeting": {
     "screenSharing": {

@@ -51,7 +51,16 @@ type BeClient = {
   target?: string | null
   cohort?: string | null
   linked_user_sub?: string | null
+  /**
+   * Walk F2: the client's PRISM as THIS practitioner may see it. Absent from a
+   * backend that predates it, so it is optional and the old reading applies.
+   * `assessment_status` is an intake field, not PRISM.
+   */
+  prism_state?: BePrismState | null
+  /** ISO timestamp of the shared PRISM assessment, or null. */
+  prism_assessed_at?: string | null
 }
+type BePrismState = "not_linked" | "not_shared" | "no_prism" | "unavailable" | "shared"
 type BeArtifacts = {
   clientId: string
   /** Resources the backend actually looked for: key -> present. */
@@ -82,6 +91,27 @@ function prismStatusFrom(status?: string | null): PrismStatus {
   return "none"
 }
 
+/**
+ * Walk F2: PRISM from `prism_state` when the backend sends it. Without it
+ * (a backend before the field) the old `assessment_status` reading stands, so
+ * nothing regresses until that backend is promoted.
+ */
+function prismFrom(c: BeClient): { prismStatus: PrismStatus; prismAssessedAt: string | null } {
+  switch (c.prism_state) {
+    case "shared":
+      return { prismStatus: "ready", prismAssessedAt: c.prism_assessed_at ?? null }
+    case "not_shared":
+      return { prismStatus: "not_shared", prismAssessedAt: null }
+    case "unavailable":
+      return { prismStatus: "unavailable", prismAssessedAt: null }
+    case "not_linked":
+    case "no_prism":
+      return { prismStatus: "none", prismAssessedAt: null }
+    default:
+      return { prismStatus: prismStatusFrom(c.assessment_status), prismAssessedAt: null }
+  }
+}
+
 function toSummary(c: BeClient): ClientSummary {
   return {
     id: c.client_id,
@@ -90,7 +120,7 @@ function toSummary(c: BeClient): ClientSummary {
     org: c.org ?? "",
     sessions: 0,
     prismScore: null,
-    prismStatus: prismStatusFrom(c.assessment_status),
+    ...prismFrom(c),
     topGoals: [],
     resourcesPresent: 0,
     status: "new",

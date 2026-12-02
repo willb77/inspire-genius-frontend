@@ -110,6 +110,7 @@
     "uploadAPrismReportYouAlready": "Téléverser un rapport PRISM que vous avez déjà",
     "uploadReportBlurb": "Vous avez déjà passé PRISM ailleurs? Téléversez le rapport et nous en lirons les scores. Vous pourrez vérifier ce que nous avons lu avant tout enregistrement.",
     "scoresOnFile": "Scores enregistrés",
+    "reportOnFile": "Rapport PRISM enregistré",
     "nothingUploadedYet": "Rien n'a encore été téléversé",
     "replaceReport": "Remplacer le rapport",
     "uploadReport": "Téléverser le rapport",

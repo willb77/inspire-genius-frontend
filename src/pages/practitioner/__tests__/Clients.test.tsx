@@ -51,6 +51,14 @@ const q = (data: unknown, over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
+const PRISM_STATES = [
+  { id: "p-1", name: "Client Shared Dated", email: "a@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "ready", prismAssessedAt: "2026-11-20T10:00:00Z", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-2", name: "Client Shared Undated", email: "b@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "ready", prismAssessedAt: null, topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-3", name: "Client Not Shared", email: "c@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "not_shared", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-4", name: "Client Unavailable", email: "d@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "unavailable", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-5", name: "Client None", email: "e@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "none", topGoals: [], resourcesPresent: 0, status: "new" },
+]
+
 function renderPage(path = "/practitioner/clients") {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -82,6 +90,21 @@ describe("PractitionerClients", () => {
     renderPage()
     expect(screen.getByText("Marcus Chen")).toBeInTheDocument()
     expect(screen.getByText("Sophie Laurent")).toBeInTheDocument()
+  })
+
+  // Walk F2: a shared PRISM with no score on the roster read "None".
+  it("labels each PRISM state honestly in the roster", () => {
+    mockUseCoachClients.mockReturnValue(q(PRISM_STATES))
+    renderPage()
+    const row = (name: string) => screen.getByText(name).closest("tr") as HTMLElement
+    expect(row("Client Shared Dated")).toHaveTextContent("Completed 20 Nov 2026")
+    expect(row("Client Shared Undated")).toHaveTextContent("Completed")
+    expect(row("Client Not Shared")).toHaveTextContent("Not shared")
+    expect(row("Client Unavailable")).toHaveTextContent("Couldn't load")
+    expect(row("Client None")).toHaveTextContent("None")
+    for (const n of ["Client Shared Dated", "Client Shared Undated", "Client Not Shared", "Client Unavailable"]) {
+      expect(row(n)).not.toHaveTextContent("None")
+    }
   })
 
   it("renders a loading state without crashing", () => {

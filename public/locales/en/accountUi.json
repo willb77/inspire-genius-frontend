@@ -83,6 +83,7 @@
     "uploadAPrismReportYouAlready": "Upload a PRISM report you already have",
     "uploadReportBlurb": "Done PRISM somewhere else? Upload the report and we'll read the scores off it. You get to check what we read before anything is saved.",
     "scoresOnFile": "Scores on file",
+    "reportOnFile": "PRISM report on file",
     "nothingUploadedYet": "Nothing uploaded yet",
     "replaceReport": "Replace report",
     "uploadReport": "Upload report",

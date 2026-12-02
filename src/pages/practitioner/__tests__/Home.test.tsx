@@ -35,6 +35,14 @@ const ROSTER = [
   { id: "cl-2", name: "Ryan Park", email: "r@x.com", org: "BuildRight", sessions: 4, prismScore: null, prismStatus: "none", topGoals: [], resourcesPresent: 1, status: "new" },
 ]
 
+const PRISM_STATES = [
+  { id: "p-1", name: "Client Shared Dated", email: "a@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "ready", prismAssessedAt: "2026-11-20T10:00:00Z", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-2", name: "Client Shared Undated", email: "b@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "ready", prismAssessedAt: null, topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-3", name: "Client Not Shared", email: "c@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "not_shared", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-4", name: "Client Unavailable", email: "d@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "unavailable", topGoals: [], resourcesPresent: 0, status: "new" },
+  { id: "p-5", name: "Client None", email: "e@x.com", org: "O", sessions: 0, prismScore: null, prismStatus: "none", topGoals: [], resourcesPresent: 0, status: "new" },
+]
+
 function renderHome() {
   return render(
     <MemoryRouter>
@@ -81,6 +89,18 @@ describe("PractitionerHome", () => {
     mockCredits.mockReturnValue(q({ clientsUnderManagement: null }))
     renderHome()
     expect(tile()).toContain("—")
+  })
+
+  // Walk F2: same reading as the roster.
+  it("labels each client's PRISM the same way the roster does", () => {
+    mockClients.mockReturnValue(q(PRISM_STATES))
+    renderHome()
+    const body = document.body
+    expect(body).toHaveTextContent("PRISM completed 20 Nov 2026")
+    expect(body).toHaveTextContent("PRISM not shared")
+    expect(body).toHaveTextContent("PRISM couldn't load")
+    // Only the client with neither link nor PRISM says "No PRISM".
+    expect(screen.getAllByText((_, el) => el?.tagName === "SPAN" && el.textContent === "No PRISM")).toHaveLength(1)
   })
 
   it("renders the 2-column client list", () => {
