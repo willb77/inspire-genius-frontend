@@ -25,13 +25,8 @@ describe("practitioner menu (U9)", () => {
     }).toMatchInlineSnapshot(`
       {
         "main": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "tools": [
           "Role Blueprint Match -> /practitioner/job-blueprint",
@@ -43,8 +38,10 @@ describe("practitioner menu (U9)", () => {
     `)
   })
 
-  it("leads with the Client Development Studio", () => {
-    expect(main[0]).toMatchObject({ label: "Client Development Studio", to: ROUTES.PRACTITIONER.DEVELOPMENT })
+  it("is Practice overview then the Client Development Studio (FE-PRACT-MENU)", () => {
+    expect(main[0]).toMatchObject({ label: "Practice overview" })
+    expect(main[1]).toMatchObject({ label: "Client Development Studio", to: ROUTES.PRACTITIONER.DEVELOPMENT })
+    expect(main).toHaveLength(2)
   })
 
   it("lists the Studio once across the whole sidebar, by route and by label", () => {
@@ -60,12 +57,21 @@ describe("practitioner menu (U9)", () => {
   })
 
   it("a control: the uniqueness check does catch a label listed twice", () => {
-    const labels = [...flat(main), ...flat([...tools, main[0]])].map((i) => i.label)
+    const labels = [...flat(main), ...flat([...tools, main[1]])].map((i) => i.label)
     const dupes = labels.filter((l, idx) => labels.indexOf(l) !== idx)
     expect(dupes).toEqual(["Client Development Studio"])
   })
 
-  it("keeps My Clients until U11 folds it into the Studio", () => {
-    expect(main.map((i) => i.to)).toContain(ROUTES.PRACTITIONER.CLIENTS)
+  it("FE-PRACT-MENU: My Clients, My PRISM Practice, Schedule, Surveys and Reports are pills on Practice overview, not menu rows", () => {
+    const routes = main.map((i) => i.to)
+    for (const to of [
+      ROUTES.PRACTITIONER.CLIENTS,
+      ROUTES.PRACTITIONER.PRACTICE,
+      ROUTES.PRACTITIONER.SCHEDULE,
+      ROUTES.SURVEYS,
+      ROUTES.PRACTITIONER.ANALYTICS,
+    ]) {
+      expect(routes).not.toContain(to)
+    }
   })
 })

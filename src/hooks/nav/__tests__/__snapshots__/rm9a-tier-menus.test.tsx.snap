@@ -143,24 +143,14 @@ exports[`1. role sidebar through UnifiedLayout, tier build practitioner 1`] = `
 {
   "collapseOnMount": false,
   "items": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
   ],
   "sections": [
     {
       "items": [
-        "Client Development Studio -> /practitioner/development",
         "Practice overview -> /practitioner/home?view=overview",
-        "My Clients -> /practitioner/clients",
-        "My PRISM Practice -> /practitioner/practice",
-        "Schedule -> /practitioner/schedule",
-        "Surveys -> /surveys",
-        "Reports -> /practitioner/analytics",
+        "Client Development Studio -> /practitioner/development",
       ],
       "section": "",
     },
@@ -476,13 +466,8 @@ exports[`2. a /vertical/* page sidebar, tier build practitioner 1`] = `
 [
   {
     "items": [
-      "Client Development Studio -> /practitioner/development",
       "Practice overview -> /practitioner/home?view=overview",
-      "My Clients -> /practitioner/clients",
-      "My PRISM Practice -> /practitioner/practice",
-      "Schedule -> /practitioner/schedule",
-      "Surveys -> /surveys",
-      "Reports -> /practitioner/analytics",
+      "Client Development Studio -> /practitioner/development",
     ],
     "section": "",
   },
@@ -835,24 +820,14 @@ exports[`3. Lumen's no-access page, tier build practitioner 1`] = `
 {
   "collapseOnMount": false,
   "items": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
   ],
   "sections": [
     {
       "items": [
-        "Client Development Studio -> /practitioner/development",
         "Practice overview -> /practitioner/home?view=overview",
-        "My Clients -> /practitioner/clients",
-        "My PRISM Practice -> /practitioner/practice",
-        "Schedule -> /practitioner/schedule",
-        "Surveys -> /surveys",
-        "Reports -> /practitioner/analytics",
+        "Client Development Studio -> /practitioner/development",
       ],
       "section": "",
     },
@@ -1100,24 +1075,14 @@ exports[`4. the three pages that chose their own chrome, tier build Goals Studio
 {
   "collapseOnMount": false,
   "items": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
   ],
   "sections": [
     {
       "items": [
-        "Client Development Studio -> /practitioner/development",
         "Practice overview -> /practitioner/home?view=overview",
-        "My Clients -> /practitioner/clients",
-        "My PRISM Practice -> /practitioner/practice",
-        "Schedule -> /practitioner/schedule",
-        "Surveys -> /surveys",
-        "Reports -> /practitioner/analytics",
+        "Client Development Studio -> /practitioner/development",
       ],
       "section": "",
     },
@@ -1440,24 +1405,14 @@ exports[`4. the three pages that chose their own chrome, tier build My developme
 {
   "collapseOnMount": false,
   "items": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
   ],
   "sections": [
     {
       "items": [
-        "Client Development Studio -> /practitioner/development",
         "Practice overview -> /practitioner/home?view=overview",
-        "My Clients -> /practitioner/clients",
-        "My PRISM Practice -> /practitioner/practice",
-        "Schedule -> /practitioner/schedule",
-        "Surveys -> /surveys",
-        "Reports -> /practitioner/analytics",
+        "Client Development Studio -> /practitioner/development",
       ],
       "section": "",
     },
@@ -1780,24 +1735,14 @@ exports[`4. the three pages that chose their own chrome, tier build Role Practic
 {
   "collapseOnMount": false,
   "items": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
   ],
   "sections": [
     {
       "items": [
-        "Client Development Studio -> /practitioner/development",
         "Practice overview -> /practitioner/home?view=overview",
-        "My Clients -> /practitioner/clients",
-        "My PRISM Practice -> /practitioner/practice",
-        "Schedule -> /practitioner/schedule",
-        "Surveys -> /surveys",
-        "Reports -> /practitioner/analytics",
+        "Client Development Studio -> /practitioner/development",
       ],
       "section": "",
     },

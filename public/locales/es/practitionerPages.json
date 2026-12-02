@@ -1,6 +1,9 @@
 {
   "workbench": {
     "openSchedule": "Abrir agenda",
+    "myPractice": "Mi práctica",
+    "surveys": "Encuestas",
+    "reports": "Informes",
     "activeClients": "Clientes activos",
     "onRoster": "en tu lista",
     "sessionsBooked": "Sesiones reservadas",

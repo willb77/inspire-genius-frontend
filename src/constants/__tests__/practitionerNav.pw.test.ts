@@ -24,9 +24,9 @@ const ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "
 describe("PW-NAV D2: the Practice overview row", () => {
   const row = PRACTITIONER_NAV_ITEMS.find((i) => i.label === "Practice overview")
 
-  it("is in the practitioner menu, second after the Studio, and the old label is gone", () => {
+  it("is in the practitioner menu, first (FE-PRACT-MENU: ahead of the Studio), and the old label is gone", () => {
     expect(row).toBeDefined()
-    expect(PRACTITIONER_NAV_ITEMS.map((i) => i.label)[1]).toBe("Practice overview")
+    expect(PRACTITIONER_NAV_ITEMS.map((i) => i.label)[0]).toBe("Practice overview")
     expect(PRACTITIONER_NAV_ITEMS.some((i) => i.label === "Practitioner Home")).toBe(false)
   })
 

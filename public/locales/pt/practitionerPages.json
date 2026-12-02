@@ -2,6 +2,9 @@
   "workbench": {
     "clientRoster": "Lista de clientes",
     "openSchedule": "Abrir agenda",
+    "myPractice": "Minha prática",
+    "surveys": "Pesquisas",
+    "reports": "Relatórios",
     "activeClients": "Clientes ativos",
     "onRoster": "na sua lista",
     "sessionsBooked": "Sessões agendadas",
