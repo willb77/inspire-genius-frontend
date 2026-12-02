@@ -41,19 +41,45 @@ import {
   ClientInvitesPanel,
 } from "@/components/practitioner/invites/ClientInvitesPanel"
 import { withPrism } from "@/lib/withPrism"
+import { prismCellOf } from "@/components/practitioner/prismCell"
 
 const TOTAL_RESOURCES = 10
 
 function PrismCell({ client }: { client: ClientSummary }) {
   const { t } = useTranslation("practitionerPages")
-  if (client.prismStatus === "ready" && client.prismScore !== null) {
+  const cell = prismCellOf(client)
+  if (cell.kind === "score") {
     return (
       <span className="inline-flex items-center rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#065F46]">
-        {client.prismScore}
+        {cell.score}
       </span>
     )
   }
-  if (client.prismStatus === "in_progress") {
+  // Walk F2: a shared PRISM with no score on the roster is completed, not "None".
+  if (cell.kind === "completed") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#065F46]">
+        {cell.assessedOn
+          ? t("clients.prismCompletedOn", { date: cell.assessedOn, defaultValue: "Completed {{date}}" })
+          : t("clients.prismCompleted", { defaultValue: "Completed" })}
+      </span>
+    )
+  }
+  if (cell.kind === "not_shared") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-[#E0E7FF] px-2.5 py-0.5 text-xs font-medium text-[#3730A3]">
+        {t("clients.prismNotShared", { defaultValue: "Not shared" })}
+      </span>
+    )
+  }
+  if (cell.kind === "unavailable") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">
+        {t("clients.prismCouldNotLoad", { defaultValue: "Couldn't load" })}
+      </span>
+    )
+  }
+  if (cell.kind === "in_progress") {
     return (
       <span className="inline-flex items-center rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#92400E]">
         {t("clients.inProgress", { defaultValue: "In progress" })}

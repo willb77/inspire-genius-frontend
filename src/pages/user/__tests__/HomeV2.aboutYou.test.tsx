@@ -209,7 +209,10 @@ describe("HomeV2 — HOME-1 switch", () => {
     mockLatestPrism.mockReturnValue(prism({ data: { file_name: "prism.csv" } }));
     wrap();
     const panel = screen.getByTestId(PANEL);
-    expect(within(panel).getByText("Scores on file")).toBeInTheDocument();
+    // Walk F5: latest-prism proves a PRISM document, which it can return with
+    // no scores behind it, so Home claims a report, not scores.
+    expect(within(panel).getByText("PRISM report on file")).toBeInTheDocument();
+    expect(within(panel).queryByText("Scores on file")).toBeNull();
     expect(within(panel).getByText("Results are in")).toBeInTheDocument();
     // Scores loaded: the survey tile becomes "Your Scores" with View Scores.
     expect(within(panel).getByText("Your Scores")).toBeInTheDocument();

@@ -172,7 +172,11 @@
     "bulkDescriptionBefore": "Collez un client par ligne sous la forme",
     "bulkDescriptionAfter": ", ou téléversez un fichier CSV.",
     "pasteRows": "Coller des lignes",
-    "colPrism": "PRISM"
+    "colPrism": "PRISM",
+    "prismCompleted": "Terminé",
+    "prismCompletedOn": "Terminé le {{date}}",
+    "prismNotShared": "Non partagé",
+    "prismCouldNotLoad": "Chargement impossible"
   },
   "comingSoon": {
     "schedule": {
@@ -219,7 +223,11 @@
     "welcomeBack": "Bon retour, {{name}}",
     "myClients": "Mes clients",
     "noClients": "Aucun client pour le moment. Ajoutez votre premier client pour commencer.",
-    "sessions": "{{sessions}} séances"
+    "sessions": "{{sessions}} séances",
+    "prismCompleted": "PRISM terminé",
+    "prismCompletedOn": "PRISM terminé le {{date}}",
+    "prismNotShared": "PRISM non partagé",
+    "prismCouldNotLoad": "Chargement de PRISM impossible"
   },
   "meeting": {
     "screenSharing": {

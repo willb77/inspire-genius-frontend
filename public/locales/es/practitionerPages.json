@@ -267,7 +267,11 @@
     "pasteRows": "Pegar filas",
     "uploadCsv": "…o sube un archivo CSV",
     "import": "Importar",
-    "colPrism": "PRISM"
+    "colPrism": "PRISM",
+    "prismCompleted": "Completado",
+    "prismCompletedOn": "Completado el {{date}}",
+    "prismNotShared": "No compartido",
+    "prismCouldNotLoad": "No se pudo cargar"
   },
   "comingSoon": {
     "schedule": {
@@ -336,7 +340,11 @@
     "welcomeBack": "Te damos la bienvenida de nuevo, {{name}}",
     "myClients": "Mis clientes",
     "noClients": "Aún no hay clientes. Añade tu primer cliente para empezar.",
-    "sessions": "{{sessions}} sesiones"
+    "sessions": "{{sessions}} sesiones",
+    "prismCompleted": "PRISM completado",
+    "prismCompletedOn": "PRISM completado el {{date}}",
+    "prismNotShared": "PRISM no compartido",
+    "prismCouldNotLoad": "No se pudo cargar PRISM"
   },
   "meeting": {
     "screenSharing": {

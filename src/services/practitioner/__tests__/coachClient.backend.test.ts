@@ -35,6 +35,37 @@ describe("coachClient.service (backend mode)", () => {
     mockPut.mockReset()
   })
 
+  // Walk F2: PRISM comes from prism_state when the backend sends it;
+  // assessment_status is an intake field and is not PRISM.
+  test.each([
+    ["shared", "2026-11-20T10:00:00Z", "ready", "2026-11-20T10:00:00Z"],
+    ["not_shared", null, "not_shared", null],
+    ["unavailable", null, "unavailable", null],
+    ["not_linked", null, "none", null],
+    ["no_prism", null, "none", null],
+  ] as const)("prism_state %s maps to prismStatus", async (state, at, status, assessedAt) => {
+    mockGet.mockResolvedValueOnce(
+      env([{ client_id: "u1", first_name: "Ada", assessment_status: "intake-pending", prism_state: state, prism_assessed_at: at }]),
+    )
+    const [c] = await svc.listClients()
+    expect(c.prismStatus).toBe(status)
+    expect(c.prismAssessedAt).toBe(assessedAt)
+    expect(c.prismScore).toBeNull()
+  })
+
+  test("a backend without prism_state keeps the old assessment_status reading (no regression before promote)", async () => {
+    mockGet.mockResolvedValueOnce(
+      env([
+        { client_id: "u1", first_name: "Ada", assessment_status: "intake-pending" },
+        { client_id: "u2", first_name: "Bo", assessment_status: "ready" },
+        { client_id: "u3", first_name: "Cy", assessment_status: "in_progress" },
+      ]),
+    )
+    const rows = await svc.listClients()
+    expect(rows.map((r) => r.prismStatus)).toEqual(["none", "ready", "in_progress"])
+    expect(rows.map((r) => r.prismAssessedAt)).toEqual([null, null, null])
+  })
+
   test("listClients calls the real endpoint and maps rows", async () => {
     mockGet.mockResolvedValueOnce(
       env([

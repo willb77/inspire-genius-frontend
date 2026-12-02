@@ -207,7 +207,11 @@
     "bulkDescriptionAfter": ", or upload a CSV file.",
     "pasteRows": "Paste rows",
     "uploadCsv": "…or upload a CSV file",
-    "import": "Import"
+    "import": "Import",
+    "prismCompleted": "Completed",
+    "prismCompletedOn": "Completed {{date}}",
+    "prismNotShared": "Not shared",
+    "prismCouldNotLoad": "Couldn't load"
   },
   "comingSoon": {
     "schedule": {
@@ -254,7 +258,11 @@
     "welcomeBack": "Welcome back, {{name}}",
     "myClients": "My Clients",
     "noClients": "No clients yet. Add your first client to get started.",
-    "sessions": "{{sessions}} sessions"
+    "sessions": "{{sessions}} sessions",
+    "prismCompleted": "PRISM completed",
+    "prismCompletedOn": "PRISM completed {{date}}",
+    "prismNotShared": "PRISM not shared",
+    "prismCouldNotLoad": "PRISM couldn't load"
   },
   "meeting": {
     "screenSharing": {

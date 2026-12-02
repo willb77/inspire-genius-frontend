@@ -22,6 +22,7 @@ import {
   ChevronRight,
 } from "lucide-react"
 import { withPrism } from "@/lib/withPrism"
+import { prismCellOf } from "@/components/practitioner/prismCell"
 
 /**
  * Practitioner Home — same format as the standard My Workspace Home (HomeV2):
@@ -60,10 +61,29 @@ export default function PractitionerHome() {
   ]
 
   const prismBadge = (c: (typeof roster)[number]) => {
-    if (c.prismStatus === "ready" && c.prismScore !== null) {
-      return <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46]">{withPrism(t("home.prismScore", { score: c.prismScore, defaultValue: "PRISM {{score}}" }))}</span>
+    const cell = prismCellOf(c)
+    if (cell.kind === "score") {
+      return <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46]">{withPrism(t("home.prismScore", { score: cell.score, defaultValue: "PRISM {{score}}" }))}</span>
     }
-    if (c.prismStatus === "in_progress") {
+    // Walk F2: same reading as the Clients roster (prismCellOf).
+    if (cell.kind === "completed") {
+      return (
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46]">
+          {withPrism(
+            cell.assessedOn
+              ? t("home.prismCompletedOn", { date: cell.assessedOn, defaultValue: "PRISM completed {{date}}" })
+              : t("home.prismCompleted", { defaultValue: "PRISM completed" }),
+          )}
+        </span>
+      )
+    }
+    if (cell.kind === "not_shared") {
+      return <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#E0E7FF] text-[#3730A3]">{withPrism(t("home.prismNotShared", { defaultValue: "PRISM not shared" }))}</span>
+    }
+    if (cell.kind === "unavailable") {
+      return <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C]">{withPrism(t("home.prismCouldNotLoad", { defaultValue: "PRISM couldn't load" }))}</span>
+    }
+    if (cell.kind === "in_progress") {
       return <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#92400E]">{t("home.inProgress", { defaultValue: "In progress" })}</span>
     }
     return <span className="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#F3F4F6] text-[#6B7280]">{withPrism(t("home.noPrism", { defaultValue: "No PRISM" }))}</span>

@@ -48,6 +48,22 @@ const renderPanel = (props: Partial<Parameters<typeof AboutYouPanel>[0]> = {}) =
 
 beforeEach(() => jest.clearAllMocks())
 
+describe("AboutYouPanel — walk F5: the PRISM label claims only what the host's fact proves", () => {
+  it("says 'Scores on file' by default (Direction Setting: scores are loaded)", () => {
+    setup()
+    renderPanel({ hasPrism: true })
+    expect(screen.getByText("Scores on file")).toBeInTheDocument()
+    expect(screen.queryByText("PRISM report on file")).toBeNull()
+  })
+
+  it("says 'PRISM report on file' when the host's fact is a document, not scores", () => {
+    setup()
+    renderPanel({ hasPrism: true, prismFact: "report" })
+    expect(screen.getByText("PRISM report on file")).toBeInTheDocument()
+    expect(screen.queryByText("Scores on file")).toBeNull()
+  })
+})
+
 describe("AboutYouPanel (HOME-1)", () => {
   it("calls no direction-setting API itself: the host owns journey progress", () => {
     // Static, because the failure (a 403 after a good upload for an

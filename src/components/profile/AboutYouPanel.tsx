@@ -55,6 +55,13 @@ export type AboutYouPanelVariant = "page" | "home"
 export interface AboutYouPanelProps {
   /** The host's own "has PRISM" fact. */
   hasPrism: boolean
+  /**
+   * Walk F5: what the host's `hasPrism` actually proves. `scores` (default,
+   * Direction Setting: PRISM scores are loaded) says "Scores on file".
+   * `report` (Home: `GET /v1/documents/latest-prism` returned a document,
+   * which it can do with no scores behind it) says "PRISM report on file".
+   */
+  prismFact?: "scores" | "report"
   /** The host could not determine `hasPrism` (a failed read, not a "no"). */
   prismUnknown?: boolean
   /** The host is still loading `hasPrism`. */
@@ -246,6 +253,7 @@ function Tile({
 
 export function AboutYouPanel({
   hasPrism,
+  prismFact = "scores",
   prismUnknown = false,
   prismLoading = false,
   onUploadPrism,
@@ -390,7 +398,11 @@ export function AboutYouPanel({
         }
         state={hasPrism ? "done" : "todo"}
         statusLabel={
-          hasPrism ? t("aboutYouPanel.scoresOnFile", { defaultValue: "Scores on file" }) : prismUnresolved ? unknownLabel : t("aboutYouPanel.nothingUploadedYet", { defaultValue: "Nothing uploaded yet" })
+          hasPrism
+            ? prismFact === "report"
+              ? t("aboutYouPanel.reportOnFile", { defaultValue: "PRISM report on file" })
+              : t("aboutYouPanel.scoresOnFile", { defaultValue: "Scores on file" })
+            : prismUnresolved ? unknownLabel : t("aboutYouPanel.nothingUploadedYet", { defaultValue: "Nothing uploaded yet" })
         }
         actionLabel={hasPrism ? t("aboutYouPanel.replaceReport", { defaultValue: "Replace report" }) : t("aboutYouPanel.uploadReport", { defaultValue: "Upload report" })}
         onAction={onUploadPrism}

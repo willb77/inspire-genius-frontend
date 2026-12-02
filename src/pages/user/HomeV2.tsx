@@ -711,6 +711,8 @@ export default function HomeV2() {
             <AboutYouPanel
               variant="home"
               hasPrism={hasReport}
+              // Walk F5: hasReport proves a PRISM document, not scores.
+              prismFact="report"
               prismUnknown={prismUnknown}
               prismLoading={prismLoading}
               onUploadPrism={() => setPrismReplaceOpen(true)}

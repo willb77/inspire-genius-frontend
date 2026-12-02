@@ -110,6 +110,7 @@
     "uploadAPrismReportYouAlready": "Sube un informe PRISM que ya tengas",
     "uploadReportBlurb": "¿Ya hiciste PRISM en otro lugar? Sube el informe y leeremos las puntuaciones. Podrás revisar lo que leímos antes de que se guarde nada.",
     "scoresOnFile": "Puntuaciones registradas",
+    "reportOnFile": "Informe PRISM registrado",
     "nothingUploadedYet": "Aún no has subido nada",
     "replaceReport": "Reemplazar informe",
     "uploadReport": "Subir informe",

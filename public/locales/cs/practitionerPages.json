@@ -328,7 +328,11 @@
     "pasteRows": "Vložit řádky",
     "uploadCsv": "…nebo nahrajte soubor CSV",
     "import": "Importovat",
-    "colPrism": "PRISM"
+    "colPrism": "PRISM",
+    "prismCompleted": "Dokončeno",
+    "prismCompletedOn": "Dokončeno {{date}}",
+    "prismNotShared": "Nesdíleno",
+    "prismCouldNotLoad": "Nepodařilo se načíst"
   },
   "comingSoon": {
     "schedule": {
@@ -375,7 +379,11 @@
     "welcomeBack": "Vítejte zpět, {{name}}",
     "myClients": "Moji klienti",
     "noClients": "Zatím nemáte žádné klienty. Začněte přidáním prvního klienta.",
-    "sessions": "Sezení: {{sessions}}"
+    "sessions": "Sezení: {{sessions}}",
+    "prismCompleted": "PRISM dokončen",
+    "prismCompletedOn": "PRISM dokončen {{date}}",
+    "prismNotShared": "PRISM nesdílen",
+    "prismCouldNotLoad": "PRISM se nepodařilo načíst"
   },
   "meeting": {
     "screenSharing": {
