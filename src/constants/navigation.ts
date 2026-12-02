@@ -1,7 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
-import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
-import { EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
+import { CAREERS_AND_JOBS_LABEL, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
+import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
 import { INTAKE_PRESETS, intakePresetHref } from "@/constants/intake"
@@ -575,7 +575,37 @@ export const TALENT_STUDIO_CAREERS_ROWS: ReadonlyArray<readonly [UserRole, NavIt
   ["manager", "practitioner", "super-admin"] as const
 ).map((role) => {
   const to = `${TALENT_STUDIO_EMBED_BASE[role]}/${EMBED_SEGMENT.careers}`
-  return [role, { to, icon: Compass, label: CAREERS_AND_JOBS_LABEL, activePrefix: to }] as const
+  // FE-TS-CJ-SUB: the four sub-pages have their own rows, so this row is not
+  // lit on them (a fit under it still is).
+  const activeExcept = Object.values(CAREERS_SUB_SEGMENT).map((seg) => `${to}/${seg}`)
+  return [role, { to, icon: Compass, label: CAREERS_AND_JOBS_LABEL, activePrefix: to, activeExcept }] as const
+})
+
+/**
+ * FE-TS-CJ-SUB — the Job Fit sub-menu (Pathway, Blueprint a role, Fit a JD,
+ * Coaching) as rows right under "Careers and Jobs" in Talent Studio. Labels and
+ * icons are the vertical's own (`JOB_FIT_TOOLS`), so translations are the
+ * existing nav.items keys. Each row opens the embedded route under the role's
+ * talent-studio prefix. The vertical's `user`-only greying of "Blueprint a role"
+ * is not applied: Talent Studio exists for manager, practitioner and
+ * super-admin only. Same gate as the Careers and Jobs row.
+ */
+const CAREERS_SUB_PAGES = [
+  [ROUTES.JOB_FIT.PATHWAY, CAREERS_SUB_SEGMENT.pathway],
+  [ROUTES.JOB_FIT.BLUEPRINT, CAREERS_SUB_SEGMENT.blueprint],
+  [ROUTES.JOB_FIT.TARGET, CAREERS_SUB_SEGMENT.target],
+  [ROUTES.JOB_FIT.COACH, CAREERS_SUB_SEGMENT.coach],
+] as const
+export const TALENT_STUDIO_CAREERS_SUB_ROWS: ReadonlyArray<readonly [UserRole, NavItemDef[]]> = (
+  ["manager", "practitioner", "super-admin"] as const
+).map((role) => {
+  const rows = CAREERS_SUB_PAGES.map(([vertical, seg]) => {
+    const tool = JOB_FIT_TOOLS.find((t) => t.to === vertical)
+    if (!tool) throw new Error(`JOB_FIT_TOOLS has no ${vertical}`)
+    const to = `${TALENT_STUDIO_EMBED_BASE[role]}/${EMBED_SEGMENT.careers}/${seg}`
+    return { to, icon: tool.icon, label: tool.label, activePrefix: to }
+  })
+  return [role, rows] as const
 })
 
 /**

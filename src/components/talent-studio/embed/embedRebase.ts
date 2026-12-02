@@ -24,6 +24,14 @@ export const TALENT_STUDIO_EMBED_BASE: Record<TalentStudioEmbedRole, string> = {
 export const EMBED_SEGMENT = { blueprint: "job-blueprint", careers: "careers-jobs" } as const
 export type TalentStudioEmbedPanel = keyof typeof EMBED_SEGMENT
 
+/**
+ * FE-TS-CJ-SUB — the pages under `<base>/careers-jobs/`. These are the Job Fit
+ * vertical's own sub-menu pages (Pathway, Blueprint a role, Fit a JD, Coaching).
+ * `blueprint` here is the JOB-FIT page /vertical/job-fit/blueprint; it is NOT
+ * the Role Blueprints panel (`EMBED_SEGMENT.blueprint`, "job-blueprint").
+ */
+export const CAREERS_SUB_SEGMENT = { pathway: "pathway", blueprint: "blueprint", target: "target", coach: "coach" } as const
+
 type Rule = { from: RegExp; to: (base: string, m: RegExpMatchArray) => string }
 
 /** Vertical address -> embedded address. Anything not matched here leaves, as today. */
@@ -35,7 +43,11 @@ export const EMBED_REBASE_RULES: readonly Rule[] = [
   // fold into the home when job_fit_v2 is on, which an embedded page requires.
   { from: /^\/vertical\/job-fit\/(?:home|matches|gaps)\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}` },
   { from: /^\/vertical\/job-fit\/fit\/([^/]+)\/?$/, to: (b, m) => `${b}/${EMBED_SEGMENT.careers}/fit/${m[1]}` },
-  { from: /^\/vertical\/job-fit\/pathway\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}/pathway` },
+  { from: /^\/vertical\/job-fit\/pathway\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}/${CAREERS_SUB_SEGMENT.pathway}` },
+  // FE-TS-CJ-SUB: Blueprint a role, Fit a JD and Coaching.
+  { from: /^\/vertical\/job-fit\/blueprint\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}/${CAREERS_SUB_SEGMENT.blueprint}` },
+  { from: /^\/vertical\/job-fit\/target\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}/${CAREERS_SUB_SEGMENT.target}` },
+  { from: /^\/vertical\/job-fit\/coach\/?$/, to: (b) => `${b}/${EMBED_SEGMENT.careers}/${CAREERS_SUB_SEGMENT.coach}` },
 ]
 
 /** Rebase one pathname; the same string back when it has no embedded form. */

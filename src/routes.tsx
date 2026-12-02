@@ -453,6 +453,10 @@ function talentStudioEmbedRoutes(role: "super-admin" | "manager" | "practitioner
     { path: `${b}/careers-jobs`, element: wrap("careers", <JobFitHome />) },
     { path: `${b}/careers-jobs/fit/:jobId`, element: wrap("careers", <JobFitDetailPage />) },
     { path: `${b}/careers-jobs/pathway`, element: wrap("careers", <JobFitPathwayPage />) },
+    // FE-TS-CJ-SUB: the other three Job Fit sub-menu pages, in place.
+    { path: `${b}/careers-jobs/blueprint`, element: wrap("careers", <JobFitBlueprintPage />) },
+    { path: `${b}/careers-jobs/target`, element: wrap("careers", <JobFitTargetPage />) },
+    { path: `${b}/careers-jobs/coach`, element: wrap("careers", <JobFitCoachPage />) },
   ];
 }
 

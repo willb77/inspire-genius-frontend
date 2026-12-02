@@ -108,7 +108,8 @@ describe("rebase table", () => {
   })
 
   it("declares exactly the destinations the embed routes serve", () => {
-    expect(EMBED_REBASE_RULES).toHaveLength(5)
+    // FE-TS-CJ-SUB: +3 (Blueprint a role, Fit a JD, Coaching).
+    expect(EMBED_REBASE_RULES).toHaveLength(8)
   })
 })
 

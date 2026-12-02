@@ -40,9 +40,19 @@ describe("RM-7 — isItemActive", () => {
     // string, which never equals a pathname, so it alone carries activePaths.
     // Anything else that grows one must be added here on purpose.
     expect(rows.filter((r) => r.activePaths).map((r) => r.to)).toEqual(["/practitioner/home?view=overview"])
+    // FE-TS-CJ-SUB: the only static rows carrying activeExcept are the three
+    // Talent Studio "Careers and Jobs" rows (not lit on their four sub-pages).
+    expect(
+      rows
+        .filter((r) => r.activeExcept)
+        .map((r) => r.to)
+        .sort(),
+    ).toEqual(
+      ["/manager", "/practitioner", "/super-admin"].map((r) => `${r}/talent-studio/careers-jobs`).sort(),
+    )
     const pages = [...new Set(rows.flatMap((r) => [r.to, `${r.to}/x`, r.activePrefix ?? ""]))].filter(Boolean)
     let pairs = 0
-    for (const row of rows.filter((r) => !r.activePaths)) {
+    for (const row of rows.filter((r) => !r.activePaths && !r.activeExcept)) {
       for (const page of pages) {
         if (isItemActive(page, row) !== before(page, row)) {
           expect({ row: row.to, page, now: isItemActive(page, row) }).toEqual({ row: row.to, page, now: before(page, row) })

@@ -104,7 +104,7 @@ describe("TS-4a — Team fit on the Talent Studio Overview", () => {
       expect(teamFitLinks(off.links)).toEqual([])
       // FE-TS-MENU: Careers and Jobs is a switch-gated stage too, so it leaves with Team fit.
       expect(off.headings.filter((h) => h.includes("Careers and Jobs"))).toEqual([])
-      expect(off.links).toEqual(on.links.filter((to) => !to.endsWith("/team-fit") && !to.endsWith("/careers-jobs")))
+      expect(off.links).toEqual(on.links.filter((to) => !to.endsWith("/team-fit") && !to.includes("/careers-jobs")))
       expect(off.links.length).toBeGreaterThan(0)
     },
   )
