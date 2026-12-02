@@ -286,6 +286,9 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
     // PW-NAV: a row may link to a page with a query string; the route is the path.
     const to = rawTo.split("?")[0]
     const vertical = /^(\/vertical\/[^/]+)(?:\/(.+))?$/.exec(to)
+    // FE-TS-MENU: the embedded Talent Studio pages are routed by a template.
+    const embedded = /^\/(?:super-admin|manager|practitioner)\/talent-studio\/(careers-jobs)$/.exec(to)
+    if (embedded) return routesSource.includes(`\`\${b}/${embedded[1]}\``)
     if (!vertical) return routesSource.includes(`path: "${to}"`)
     const [, root, rest] = vertical
     return routesSource.includes(`path: "${root}"`) && (!rest || routesSource.includes(`path: "${rest}"`))
@@ -299,7 +302,12 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
         mockExamGranted = true
         const rows = allRows(sidebar(role))
         const dupes = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i)
-        expect(dupes(rows.map((r) => r.label))).toEqual([])
+        // FE-TS-MENU: "Careers and Jobs" is deliberately in two places for an
+        // account entitled to job-fit: the My Workspace shortcut (the vertical's
+        // own page) and Talent Studio's stage (the embedded page). Different
+        // destinations, so the destination check below still holds for both.
+        const embeddedCareers = (r: { to: string }) => r.to.endsWith("/talent-studio/careers-jobs")
+        expect(dupes(rows.filter((r) => !embeddedCareers(r)).map((r) => r.label))).toEqual([])
         expect(dupes(rows.map((r) => r.to).filter(Boolean))).toEqual([])
       })
 

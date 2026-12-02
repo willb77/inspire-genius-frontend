@@ -35,6 +35,10 @@ jest.mock("@/lib/agentApi", () => ({ useAgentEngine: () => true }));
 // has no QueryClient and pins today's Tools section, so the switch is off here;
 // the on state is covered in hooks/nav/__tests__/jf13-talent-studio.test.tsx.
 jest.mock("@/hooks/job-fit/useSavedJobs", () => ({ useSavedJobsEnabled: () => false }));
+// FE-TS-MENU: the Talent Studio careers gate reads the entitlement list.
+jest.mock("@/verticals/core/useEnabledVerticals", () => ({
+  useEnabledVerticals: () => ({ data: [], isLoading: false }),
+}))
 jest.mock("@/hooks/super-admin/useBroadcast", () => ({
   useBroadcastAccess: () => ({ data: { authorized: false } }),
 }));

@@ -645,6 +645,10 @@
   "talentStudio": {
     "intro": "Najděte, poznejte a udržte lidi, na kterých váš tým stojí. Každý krok otevře stránku, kterou už máte.",
     "stages": {
+      "careers": {
+        "title": "Kariéra a práce",
+        "hint": "Porovnejte, jaký jste, s tím, co pozice vyžaduje."
+      },
       "roles": {
         "title": "Pozice",
         "hint": "Popište pozici a co vyžaduje."

@@ -26,6 +26,7 @@ import { TALENT_STUDIO_LABEL, useTalentStudioStages, type TalentStudioStageKey }
 
 /** English defaults; the translations are `talentStudio.stages.*` in shellUi. */
 const STAGE_COPY: Record<Exclude<TalentStudioStageKey, "overview">, { title: string; hint: string }> = {
+  careers: { title: "Careers and Jobs", hint: "Compare how you are wired with what a role demands." },
   roles: { title: "Roles", hint: "Describe the role and what it asks for." },
   candidates: { title: "Candidates", hint: "Add candidates and see how they match the role." },
   interviews: { title: "Interviews", hint: "Prepare, run and review interviews." },

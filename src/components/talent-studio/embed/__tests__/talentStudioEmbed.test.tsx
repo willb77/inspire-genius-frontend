@@ -208,11 +208,26 @@ describe("TalentStudioEmbedPage gates", () => {
 })
 
 describe("TalentStudioEmbedTabs on the Overview", () => {
-  it("shows both panels, none open, for an entitled viewer with the switch on", async () => {
+  // FE-TS-MENU (Bill, 2026-12-01: "Remove the Career and Jobs link from the Overview page"):
+  // Careers and Jobs is reached from the menu, so the Overview's strip carries
+  // Overview and Role Blueprints only. Mutation: drop the `active !== undefined`
+  // filter in TalentStudioEmbedTabs and this goes red.
+  it("shows Overview and Role Blueprints, none open, and NO Careers and Jobs link, for an entitled viewer with the switch on", async () => {
     await renderAt(<TalentStudioEmbedTabs role="practitioner" />, "/practitioner/talent-studio")
     const nav = screen.getByRole("navigation", { name: "Talent Studio panels" })
     expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Overview")
-    expect(nav.querySelectorAll("a")).toHaveLength(3)
+    const links = Array.from(nav.querySelectorAll("a")).map((a) => [a.textContent, a.getAttribute("href")])
+    expect(links).toEqual([
+      ["Overview", "/practitioner/talent-studio"],
+      ["Role Blueprints", "/practitioner/talent-studio/job-blueprint"],
+    ])
+    expect(nav.querySelector('a[href$="/careers-jobs"]')).toBeNull()
+  })
+
+  it("entitled to job-fit only: the Overview has no strip at all (its one extra tab is the removed link)", async () => {
+    mockEntitled = ["job-fit"]
+    await renderAt(<TalentStudioEmbedTabs role="manager" />, "/manager/talent-studio")
+    expect(screen.queryByRole("navigation")).toBeNull()
   })
 
   it.each(["false", "error", "loading"] as const)("renders nothing when the switch reads %s", async (mode) => {

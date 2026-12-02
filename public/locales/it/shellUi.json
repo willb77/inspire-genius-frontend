@@ -645,6 +645,10 @@
   "talentStudio": {
     "intro": "Trova, incontra e trattieni le persone da cui dipende il tuo team. Ogni passaggio apre una pagina che hai già.",
     "stages": {
+      "careers": {
+        "title": "Carriere e lavoro",
+        "hint": "Confronta come sei con ciò che richiede un ruolo."
+      },
       "roles": {
         "title": "Ruoli",
         "hint": "Descrivi il ruolo e ciò che richiede."
