@@ -643,6 +643,10 @@
   "talentStudio": {
     "intro": "Znajdź, poznaj i zatrzymaj ludzi, na których polega Twój zespół. Każdy krok otwiera stronę, którą już masz.",
     "stages": {
+      "careers": {
+        "title": "Kariera i praca",
+        "hint": "Porównaj swój profil z tym, czego wymaga stanowisko."
+      },
       "roles": {
         "title": "Stanowiska",
         "hint": "Opisz stanowisko i jego wymagania."

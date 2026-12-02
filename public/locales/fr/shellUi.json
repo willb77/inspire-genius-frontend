@@ -643,6 +643,10 @@
   "talentStudio": {
     "intro": "Trouvez, rencontrez et gardez les personnes dont votre équipe dépend. Chaque étape ouvre une page que vous avez déjà.",
     "stages": {
+      "careers": {
+        "title": "Carrières et emplois",
+        "hint": "Comparez votre profil à ce qu’exige un poste."
+      },
       "roles": {
         "title": "Postes",
         "hint": "Décrivez le poste et ce qu’il demande."

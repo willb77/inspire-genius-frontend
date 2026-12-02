@@ -643,6 +643,10 @@
   "talentStudio": {
     "intro": "Encontre, entreviste e mantenha as pessoas de quem sua equipe depende. Cada etapa abre uma página que você já tem.",
     "stages": {
+      "careers": {
+        "title": "Carreiras e empregos",
+        "hint": "Compare como você é com o que um cargo exige."
+      },
       "roles": {
         "title": "Cargos",
         "hint": "Descreva o cargo e o que ele exige."

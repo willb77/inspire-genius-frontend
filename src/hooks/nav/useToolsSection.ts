@@ -6,6 +6,7 @@ import type { NavItemDef, NavSectionDef } from "@/components/shared/layout/Sideb
 import type { UserRole } from "@/types/roles"
 import {
   TALENT_STUDIO_BLUEPRINT_PAGE_ROWS,
+  TALENT_STUDIO_CAREERS_ROWS,
   TALENT_STUDIO_BLUEPRINT_TOOLS,
   TALENT_STUDIO_INTERVIEW_ROWS,
   TALENT_STUDIO_INTERVIEW_TOOLS,
@@ -22,6 +23,8 @@ import { useVerticalLauncherSection } from "@/components/layout/useVerticalLaunc
 import { useBroadcastAccess } from "@/hooks/super-admin/useBroadcast"
 import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
 import { TEAM_FIT_BUILD_ENABLED } from "@/constants/teamFit"
+import { useVerticalAccess } from "@/verticals/core"
+import { EMBED_PANEL_VERTICAL } from "@/components/talent-studio/embed/useTalentStudioEmbedTabs"
 
 /**
  * The ONE "Tools" section — super-admin only (2026-08-12, request).
@@ -154,6 +157,7 @@ function splitCareerStudio(items: NavItemDef[]): { group: NavItemDef | null; res
  * The group is assembled as STAGES, in {@link TALENT_STUDIO_STAGE_ORDER}:
  *
  *   overview    Overview (the role's own Talent Studio page)
+ *   careers     Careers and Jobs (FE-TS-MENU; the embedded page, needs `job-fit`)
  *   roles       Role Blueprints · Job DNA (TS-5; manager only) · Role Blueprint Match
  *   candidates  Candidates (a page of the Role Blueprints vertical)
  *   interviews  the TS-3 rows, unchanged
@@ -183,11 +187,12 @@ const TALENT_STUDIO_BLUEPRINT_VERTICAL_PREFIX = TALENT_STUDIO_BLUEPRINT_PREFIXES
 
 export const TALENT_STUDIO_STAGE_ORDER = [
   "overview",
+  "careers",
   "roles",
-  "candidates",
   "interviews",
-  "insights",
   "teamFit",
+  "candidates",
+  "insights",
   "retain",
 ] as const
 export type TalentStudioStageKey = (typeof TALENT_STUDIO_STAGE_ORDER)[number]
@@ -224,6 +229,7 @@ function talentStudioStages(
   roleTools: NavItemDef[],
   catalogue: NavItemDef[],
   teamFit: boolean,
+  careers: boolean,
 ): { stages: TalentStudioStage[]; folded: Set<NavItemDef> } {
   const blueprintRole = roleTools.filter((i) => TALENT_STUDIO_BLUEPRINT_TOOLS.has(i))
   const interviewRole = roleTools.filter((i) => TALENT_STUDIO_INTERVIEW_TOOLS.has(i))
@@ -239,6 +245,9 @@ function talentStudioStages(
   // Talent Studio constant at all, as before TS-2.
   const knowledge = liftVertical(catalogue, TALENT_STUDIO_RETAIN_ROW.to)
   const overview = TALENT_STUDIO_OVERVIEW_ROWS.find(([r]) => r === role)?.[1]
+  // FE-TS-MENU: the embedded Careers and Jobs page. `careers` is the caller's
+  // "job_fit_v2 on AND entitled to job-fit", the embed tab's own gate.
+  const careersRow = careers ? TALENT_STUDIO_CAREERS_ROWS.find(([r]) => r === role)?.[1] : undefined
   const teamFitRow = teamFit ? TALENT_STUDIO_TEAM_FIT_ROWS.find(([r]) => r === role)?.[1] : undefined
   // TS-5: the manager's Job DNA page. Keyed to the role, and shown only beside
   // the Role Blueprints row, whose lock and reason it copies.
@@ -247,6 +256,7 @@ function talentStudioStages(
 
   const rows: Record<TalentStudioStageKey, NavItemDef[]> = {
     overview: overview ? [overview] : [],
+    careers: careersRow ? [careersRow] : [],
     // Define the role first (the vertical, then the manager's list of role
     // benchmarks), then match people to it.
     roles: [...blueprintVerticals, ...(jobDnaRow ? [jobDnaRow] : []), ...blueprintRole],
@@ -361,9 +371,10 @@ function withTalentStudio(
   role: UserRole,
   roleTools: NavItemDef[],
   catalogue: NavItemDef[],
+  careersAccess: boolean,
 ): ToolGrouping {
   // Only reached with `job_fit_v2` on, so the build flags are all that is left.
-  const { stages, folded } = talentStudioStages(role, roleTools, catalogue, TEAM_FIT_BUILD_ENABLED)
+  const { stages, folded } = talentStudioStages(role, roleTools, catalogue, TEAM_FIT_BUILD_ENABLED, careersAccess)
   // Overview alone is not a group: with nothing to give an overview of, the
   // section stays as it is (the rule before TS-2, kept). Team fit does not
   // make a group by itself either: it is a stage of one, not a reason for one.
@@ -403,6 +414,7 @@ type ToolGrouping = { roleTools: NavItemDef[]; catalogue: NavItemDef[]; talentSt
 export function useTalentStudioStages(role: UserRole): TalentStudioStage[] {
   const launcherSection = useVerticalLauncherSection()
   const jobFitV2 = useSavedJobsEnabled()
+  const careersAccess = useVerticalAccess(EMBED_PANEL_VERTICAL.careers).hasAccess
   return useMemo(() => {
     if (!canSeeToolsSection(role)) return []
     return talentStudioStages(
@@ -410,8 +422,9 @@ export function useTalentStudioStages(role: UserRole): TalentStudioStage[] {
       TOOL_ITEMS_BY_ROLE[role] ?? [],
       launcherSection?.items ?? [],
       jobFitV2 && TEAM_FIT_BUILD_ENABLED,
+      jobFitV2 && careersAccess,
     ).stages
-  }, [role, launcherSection, jobFitV2])
+  }, [role, launcherSection, jobFitV2, careersAccess])
 }
 
 /**
@@ -461,6 +474,7 @@ function useToolsAssembly(role: UserRole, liftTalentStudio: boolean): ToolsParts
   // JF-13: `job_fit_v2`, the same signal JF-8's menus read. Only a server
   // `true` is on; loading, an error and false all keep today's section.
   const jobFitV2 = useSavedJobsEnabled()
+  const careersAccess = useVerticalAccess(EMBED_PANEL_VERTICAL.careers).hasAccess
 
   return useMemo(() => {
     if (!canSeeToolsSection(role)) return { section: null, talentStudio: null }
@@ -468,7 +482,7 @@ function useToolsAssembly(role: UserRole, liftTalentStudio: boolean): ToolsParts
     const baseTools = TOOL_ITEMS_BY_ROLE[role] ?? []
     const launcherItems = launcherSection?.items ?? []
     const grouping = jobFitV2
-      ? withTalentStudio(role, baseTools, launcherItems)
+      ? withTalentStudio(role, baseTools, launcherItems, careersAccess)
       : withCareerStudio(baseTools, launcherItems)
     const talentStudio = liftTalentStudio ? grouping.talentStudio : null
     const roleTools = talentStudio ? grouping.roleTools.filter((i) => i !== talentStudio) : grouping.roleTools
@@ -498,7 +512,7 @@ function useToolsAssembly(role: UserRole, liftTalentStudio: boolean): ToolsParts
     const section: NavSectionDef | null =
       items.length === 0 ? null : { label: TOOLS_SECTION_LABEL, items, defaultCollapsed: true }
     return { section, talentStudio }
-  }, [role, launcherSection, broadcastAccess, jobFitV2, liftTalentStudio])
+  }, [role, launcherSection, broadcastAccess, jobFitV2, careersAccess, liftTalentStudio])
 }
 
 /** Today's Tools grouping (switch off): Career Studio just ahead of Interview Studio. */

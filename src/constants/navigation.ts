@@ -1,5 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
+import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
+import { EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
 import { INTAKE_PRESETS, intakePresetHref } from "@/constants/intake"
@@ -47,6 +49,7 @@ import {
   CreditCard,
   PieChart,
   Dna,
+  Compass,
 } from "lucide-react"
 
 /**
@@ -561,6 +564,21 @@ export const TALENT_STUDIO_OVERVIEW_ROWS: ReadonlyArray<readonly [UserRole, NavI
 ]
 
 /**
+ * FE-TS-MENU — "Careers and Jobs" as a Talent Studio stage: the vertical's page
+ * shown IN PLACE under the role's own talent-studio prefix (the embedded route,
+ * built from the same constants the embed tabs use, never a second spelling).
+ * Active on the pages under it (a fit, the pathway). Offered only with
+ * `job_fit_v2` on AND the `job-fit` entitlement (see `useToolsSection`).
+ * Pairs of [role, row]; an array, not a Map, so the registry test sees it.
+ */
+export const TALENT_STUDIO_CAREERS_ROWS: ReadonlyArray<readonly [UserRole, NavItemDef]> = (
+  ["manager", "practitioner", "super-admin"] as const
+).map((role) => {
+  const to = `${TALENT_STUDIO_EMBED_BASE[role]}/${EMBED_SEGMENT.careers}`
+  return [role, { to, icon: Compass, label: CAREERS_AND_JOBS_LABEL, activePrefix: to }] as const
+})
+
+/**
  * Candidates and Insights are two pages INSIDE the `job-blueprint` vertical
  * (its Candidates and Analytics tabs). They are shown only when the launcher
  * lists that vertical, and they copy its lock: greyed with the same reason
@@ -627,6 +645,7 @@ export const TALENT_STUDIO_RETAIN_ROW: Pick<NavItemDef, "to" | "label"> = {
  */
 export const TALENT_STUDIO_STAGE_ROWS = {
   overview: { label: "Overview", icon: LayoutDashboard },
+  careers: { label: CAREERS_AND_JOBS_LABEL, icon: Compass },
   roles: { label: "Roles", icon: Dna },
   candidates: { label: "Candidates", icon: Users },
   interviews: { label: "Interviews", icon: ClipboardCheck },

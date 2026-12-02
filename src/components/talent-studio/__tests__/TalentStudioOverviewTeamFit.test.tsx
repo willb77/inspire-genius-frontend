@@ -76,10 +76,10 @@ beforeEach(() => {
 
 describe("TS-4a — Team fit on the Talent Studio Overview", () => {
   it.each(["manager", "practitioner"] as UserRole[])(
-    "%s: a Team fit stage between Insights and Retain, linking to the role's own routed page",
+    "%s: a Team fit stage between Interviews and Candidates, linking to the role's own routed page",
     async (role) => {
       const { headings, links } = await page(role)
-      expect(headings).toEqual(["1.Roles", "2.Candidates", "3.Interviews", "4.Insights", "5.Team fit", "6.Retain"])
+      expect(headings).toEqual(["1.Careers and Jobs", "2.Roles", "3.Interviews", "4.Team fit", "5.Candidates", "6.Insights", "7.Retain"])
       const to = `/${role}/team-fit`
       expect(teamFitLinks(links)).toEqual([to])
       expect(hasAccess(role, to)).toBe(true)
@@ -102,7 +102,9 @@ describe("TS-4a — Team fit on the Talent Studio Overview", () => {
       const off = await page(role)
       expect(off.headings.filter((h) => h.includes("Team fit"))).toEqual([])
       expect(teamFitLinks(off.links)).toEqual([])
-      expect(off.links).toEqual(on.links.filter((to) => !to.endsWith("/team-fit")))
+      // FE-TS-MENU: Careers and Jobs is a switch-gated stage too, so it leaves with Team fit.
+      expect(off.headings.filter((h) => h.includes("Careers and Jobs"))).toEqual([])
+      expect(off.links).toEqual(on.links.filter((to) => !to.endsWith("/team-fit") && !to.endsWith("/careers-jobs")))
       expect(off.links.length).toBeGreaterThan(0)
     },
   )
@@ -112,7 +114,7 @@ describe("TS-4a — Team fit on the Talent Studio Overview", () => {
     async (role) => {
       mockTeamFitBuild = false
       const { headings, links } = await page(role)
-      expect(headings).toEqual(["1.Roles", "2.Candidates", "3.Interviews", "4.Insights", "5.Retain"])
+      expect(headings).toEqual(["1.Careers and Jobs", "2.Roles", "3.Interviews", "4.Candidates", "5.Insights", "6.Retain"])
       expect(teamFitLinks(links)).toEqual([])
     },
   )
