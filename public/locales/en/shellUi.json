@@ -683,6 +683,8 @@
       "rosterError": "Your team could not be loaded. This is a loading problem, not an empty team.",
       "rosterEmpty": "You have no team members in Team Development Studio yet. Add them there first.",
       "openStudio": "Open Team Development Studio",
+      "openStudioClient": "Open Client Development Studio",
+      "rosterEmptyClient": "You have no clients in Client Development Studio yet. Add them there first.",
       "retry": "Try again",
       "showMatches": "Show matches",
       "hideMatches": "Hide matches",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Hide matches for {{name}}",
       "openMember": "Open in Team Development Studio",
       "openMemberFor": "Open {{name}} in Team Development Studio",
+      "openMemberClient": "Open in Client Development Studio",
+      "openMemberForClient": "Open {{name}} in Client Development Studio",
       "matchesLoading": "Loading matches…",
       "matchesError": "{{name}}'s matches could not be loaded just now. That is not the same as having none.",
       "notShared": {

@@ -71,9 +71,23 @@ const RINGS = [35, 65, 75, 100] as const
  * the wheel AND its score panel fit together without scrolling the wheel away.
  */
 const MAP_TILE_PX = 540
-/** SVG viewBox is 560x540: width = height * 560/540. */
 const WHEEL_VIEWPORT_VH = 50
-const VIEWBOX = "0 0 560 540"
+/**
+ * Walk F4: 20 units of side gutter either side of the original 560-wide box, so
+ * the behaviour labels outside the rim ("Supporting", start-anchored at the
+ * right) are never cut off by the viewBox edge when the column is narrow. The
+ * wheel stays centred (CX unchanged).
+ */
+const VIEWBOX_PAD_X = 20
+const VIEWBOX_W = 560 + 2 * VIEWBOX_PAD_X
+const VIEWBOX_H = 540
+const VIEWBOX =`${-VIEWBOX_PAD_X} 0 ${VIEWBOX_W} ${VIEWBOX_H}`
+/**
+ * Wheel width = height x (viewBox width / height). With the ratio derived from
+ * the viewBox, a height-capped wheel is exactly WHEEL_VIEWPORT_VH tall and the
+ * drawn circle is the same size it was before the gutter was added.
+ */
+const WHEEL_ASPECT = (VIEWBOX_W / VIEWBOX_H).toFixed(4)
 
 const CX = 280
 const CY = 280
@@ -200,7 +214,7 @@ export function PrismRadialMap({
     >
       <div
         className="mx-auto"
-        style={{ width: `min(100%, calc(${WHEEL_VIEWPORT_VH}vh * 1.037))` }}
+        style={{ width: `min(100%, calc(${WHEEL_VIEWPORT_VH}vh * ${WHEEL_ASPECT}))` }}
         data-testid="prism-radial-map"
       >
         <svg

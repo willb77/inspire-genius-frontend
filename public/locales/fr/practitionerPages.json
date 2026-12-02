@@ -18,6 +18,7 @@
     "upcoming": "Prochaines séances",
     "clientFallback": "Client",
     "noSessions": "Aucune séance n'est encore planifiée.",
+    "noUpcoming": "Aucune séance à venir. Les réservations passées figurent sur la page de chaque client.",
     "durationMin": "{{min}} min",
     "created": "{{created}} séances créées, {{emailed}} invitations envoyées par e-mail",
     "createFailed": "Impossible de créer les séances. Veuillez réessayer.",
@@ -76,6 +77,7 @@
     "activatedLinked": "clients activés et liés",
     "upcomingSessions": "Prochaines séances",
     "noSessionsBooked": "Aucune séance n'est réservée. Utilisez l'agenda pour en ajouter une.",
+    "noUpcomingSessions": "Aucune séance à venir. Utilisez l'agenda pour en ajouter une.",
     "everyClientBooked": "Chaque client a une prochaine séance réservée."
   },
   "careerExercise": {

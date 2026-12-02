@@ -107,4 +107,17 @@ describe("PractitionerAnalytics", () => {
     render(<PractitionerAnalytics />)
     expect(screen.getByTestId("practitioner-layout")).toBeInTheDocument()
   })
+
+  // Walk F7: the page scrolled sideways (scrollWidth > viewport) because a wide
+  // table grew the layout's flex column. jsdom has no layout, so this pins the
+  // containment that stops it: everything on the page sits inside one box with
+  // inline-size containment and min-width 0.
+  it("contains its own width so a wide table cannot scroll the whole page sideways", () => {
+    render(<PractitionerAnalytics />)
+    const box = screen.getByTestId("practitioner-reports")
+    expect(box.className).toContain("[contain:inline-size]")
+    expect(box.className).toContain("min-w-0")
+    expect(box).toContainElement(screen.getByRole("heading", { name: "Reports" }))
+    expect(box).toContainElement(screen.getByRole("region", { name: "Client use" }))
+  })
 })

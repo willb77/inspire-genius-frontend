@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { cn } from "@/lib/utils"
 import DataCard from "@/components/dashboard/DataCard"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { usePracticeOutcomes } from "@/hooks/practitioner/usePractitionerOutcomes"
@@ -56,7 +57,9 @@ export default function PracticeOutcomesSection() {
                 {METRIC_ROWS.map(({ key }) => {
                   const m = describeMetric(t, key, metricOf(c, key))
                   return (
-                    <TableCell key={key} className={TONE_CLASS[m.tone]} role={m.tone === "error" ? "alert" : undefined}>
+                    // Walk F7: long values ("2 booked, date passed · 1 upcoming") wrap
+                    // instead of forcing the table wider than the page.
+                    <TableCell key={key} className={cn("whitespace-normal align-top", TONE_CLASS[m.tone])} role={m.tone === "error" ? "alert" : undefined}>
                       {m.text}
                     </TableCell>
                   )

@@ -50,6 +50,16 @@ function renderSection(search?: string) {
   )
 }
 
+// Walk F10: a not-connected client's name wraps rather than truncating.
+it("lets a client's name wrap instead of truncating it, with the full name as a tooltip", () => {
+  clients = [{ clientId: "cl-1", name: "Alexandria Montgomery-Whitfield" }]
+  renderSection()
+  const name = screen.getByTestId("unconnected-client-name")
+  expect(name).toHaveAttribute("title", "Alexandria Montgomery-Whitfield")
+  expect(name.className).not.toMatch(/\btruncate\b/)
+  expect(name.className).toContain("break-words")
+})
+
 it("renders nothing when there are no unconnected clients (every roster today)", () => {
   clients = []
   const { container } = renderSection()

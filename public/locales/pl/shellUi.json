@@ -683,6 +683,8 @@
       "rosterError": "Nie udało się wczytać zespołu. To problem z wczytywaniem, a nie pusty zespół.",
       "rosterEmpty": "Nie masz jeszcze członków zespołu w Studiu rozwoju zespołu. Najpierw dodaj ich tam.",
       "openStudio": "Otwórz Studio rozwoju zespołu",
+      "openStudioClient": "Otwórz Studio rozwoju klientów",
+      "rosterEmptyClient": "Nie masz jeszcze klientów w Studiu rozwoju klientów. Najpierw dodaj ich tam.",
       "retry": "Spróbuj ponownie",
       "showMatches": "Pokaż dopasowania",
       "hideMatches": "Ukryj dopasowania",
@@ -690,6 +692,8 @@
       "hideMatchesFor": "Ukryj dopasowania: {{name}}",
       "openMember": "Otwórz w Studiu rozwoju zespołu",
       "openMemberFor": "Otwórz w Studiu rozwoju zespołu: {{name}}",
+      "openMemberClient": "Otwórz w Studiu rozwoju klientów",
+      "openMemberForClient": "Otwórz w Studiu rozwoju klientów: {{name}}",
       "matchesLoading": "Wczytywanie dopasowań…",
       "matchesError": "Nie udało się teraz wczytać dopasowań osoby {{name}}. To nie to samo, co brak dopasowań.",
       "notShared": {

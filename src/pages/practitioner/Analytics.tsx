@@ -133,6 +133,13 @@ export default function PractitionerAnalytics() {
   const { t } = useTranslation("practitionerPages")
   return (
     <PractitionerLayout>
+      {/* Walk F7: contain the page's width. The layout's content column is a
+          flex item, so a wide nowrap table grew it past the viewport and the
+          whole page scrolled sideways with the table's right side cut off.
+          inline-size containment stops the tables' width from propagating up;
+          each table then scrolls inside its own box (the Table wrapper is
+          overflow-x-auto). */}
+      <div data-testid="practitioner-reports" className="min-w-0 w-full [contain:inline-size]">
       <h1 className="text-xl font-bold text-[#111827] mb-1">{t("analytics.title", { defaultValue: "Reports" })}</h1>
       <p className="text-[13px] text-[#6b7280] mb-1">
         {t("analytics.subtitle", { defaultValue: "Clients under management and per-client usage." })}
@@ -142,6 +149,7 @@ export default function PractitionerAnalytics() {
       <ClientUseSection />
       {/* G-2: renders nothing unless the report is on for this practitioner */}
       <PracticeOutcomesSection />
+      </div>
     </PractitionerLayout>
   )
 }

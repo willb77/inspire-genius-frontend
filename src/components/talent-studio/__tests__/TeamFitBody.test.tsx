@@ -276,12 +276,17 @@ describe("TS-4a — no tier and no fit band on this surface", () => {
 })
 
 describe("TS-4a — the member opens in the audience's own Team Development Studio", () => {
+  // Walk F8: a practitioner's studio is named Client Development Studio; a
+  // manager's stays Team Development Studio.
   it.each([
-    ["manager", "/manager/development/member-0001"],
-    ["practitioner", "/practitioner/development/member-0001"],
-  ] as const)("%s: the link goes to %s", async (audience, href) => {
+    ["manager", "/manager/development/member-0001", "Team Development Studio"],
+    ["practitioner", "/practitioner/development/member-0001", "Client Development Studio"],
+  ] as const)("%s: the link goes to %s and names %s", async (audience, href, studio) => {
     await mount(audience)
-    const link = await screen.findByRole("link", { name: "Open Ada Example in Team Development Studio" })
+    const link = await screen.findByRole("link", { name: `Open Ada Example in ${studio}` })
+    expect(link).toHaveTextContent(`Open in ${studio}`)
+    const other = studio === "Team Development Studio" ? "Client Development Studio" : "Team Development Studio"
+    expect(screen.queryByText(new RegExp(other))).toBeNull()
     expect(link).toHaveAttribute("href", href)
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href") ?? "")
     expect(hrefs).toHaveLength(ROSTER.length)
@@ -299,12 +304,22 @@ describe("TS-4a — the member opens in the audience's own Team Development Stud
   it("an empty roster links to the audience's own Studio, and is not an error", async () => {
     mockRoster.mockImplementation(() => envelope([]))
     await mount("practitioner")
-    expect(await screen.findByText(/You have no team members in Team Development Studio yet/)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Open Team Development Studio" })).toHaveAttribute(
+    expect(await screen.findByText(/You have no clients in Client Development Studio yet/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Open Client Development Studio" })).toHaveAttribute(
       "href",
       "/practitioner/development",
     )
     expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("a manager's empty roster still names Team Development Studio", async () => {
+    mockRoster.mockImplementation(() => envelope([]))
+    await mount("manager")
+    expect(await screen.findByText(/You have no team members in Team Development Studio yet/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Open Team Development Studio" })).toHaveAttribute(
+      "href",
+      "/manager/development",
+    )
   })
 })
 

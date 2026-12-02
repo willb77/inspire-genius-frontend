@@ -113,9 +113,41 @@ describe("PrismRadialMap", () => {
     expect(tiles[1]).toEqual(tiles[0])
     expect(tiles[0].tile).toContain("540px")
     expect(tiles[0].wheel).toContain("vh")
-    expect(tiles[0].viewBox).toBe("0 0 560 540")
+    expect(tiles[0].viewBox).toBe("-20 0 600 540")
     expect(tiles[0].panel).toContain("w-full")
     expect(tiles[0].panel).not.toContain("text-[10px]")
+  })
+
+  // Walk F4: "Supporting" was cut to "Supportin" at the right edge when the
+  // Studio's Meridian panel narrowed the column. An outer <svg> clips to its
+  // viewBox, so every label must lie inside it. Widths are a generous upper
+  // bound for a 14px sans-serif (0.6em per character; real faces run ~0.5em).
+  it("keeps every behaviour label inside the viewBox (nothing is clipped)", () => {
+    const { container } = render(<PrismRadialMap underlying={UNDERLYING} />)
+    const [minX, , width] = container.querySelector("svg")!.getAttribute("viewBox")!.split(" ").map(Number)
+    const maxX = minX + width
+    const labels = Array.from(container.querySelectorAll("text")).filter((el) => el.getAttribute("font-size") === "14")
+    expect(labels).toHaveLength(8)
+    for (const el of labels) {
+      const x = Number(el.getAttribute("x"))
+      const w = (el.textContent ?? "").length * 14 * 0.6
+      const anchor = el.getAttribute("text-anchor")
+      const [left, right] = anchor === "start" ? [x, x + w] : anchor === "end" ? [x - w, x] : [x - w / 2, x + w / 2]
+      expect({ label: el.textContent, inside: left >= minX && right <= maxX }).toEqual({ label: el.textContent, inside: true })
+    }
+  })
+
+  it("keeps the height-capped wheel the same size: the width ratio follows the viewBox", () => {
+    const { container } = render(<PrismRadialMap underlying={UNDERLYING} />)
+    const [, , w, h] = container.querySelector("svg")!.getAttribute("viewBox")!.split(" ").map(Number)
+    const style = screen.getByTestId("prism-radial-map").getAttribute("style") ?? ""
+    // jsdom folds `calc(50vh * r)` to `<50*r>vh`; accept either spelling.
+    const asCalc = /50vh\s*\*\s*([0-9.]+)/.exec(style)?.[1]
+    const folded = /min\(100%,\s*([0-9.]+)vh\)/.exec(style)?.[1]
+    const ratio = asCalc ? Number(asCalc) : Number(folded) / 50
+    if (Number.isNaN(ratio)) throw new Error(`unparsed wheel style: ${style}`)
+    // 50vh tall exactly, so the drawn circle (radius 210 of the 540 height) is unchanged.
+    expect(ratio).toBeCloseTo(w / h, 3)
   })
 
   it("the score panel is as wide as the wheel tile and lists all three rows with a readable checkbox", () => {

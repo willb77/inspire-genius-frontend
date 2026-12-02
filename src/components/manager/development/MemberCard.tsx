@@ -283,7 +283,16 @@ export function MemberCard({
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className={cn("truncate text-sm font-semibold", sk.text900)}>{member.name}</div>
+          {/* Walk F10: a normal first + last name wraps rather than being cut
+              to a few letters; only a very long one is clamped, and the tooltip
+              carries it in full. */}
+          <div
+            data-testid="member-card-name"
+            title={member.name}
+            className={cn("line-clamp-2 break-words text-sm font-semibold", sk.text900)}
+          >
+            {member.name}
+          </div>
           <div className={cn("truncate text-xs", sk.text500)}>
             {member.title ?? "—"}
             {member.department ? t("memberCard.text", { defaultValue: " · {{department}}", department: member.department }) : ""}

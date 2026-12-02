@@ -56,6 +56,13 @@ jest.mock("@/hooks/manager/development", () => ({
   useSaveChatMessage: () => ({ mutate: mockSaveChat }),
 }))
 
+// react-markdown is ESM-only and jest's CJS runtime cannot parse it. The stub
+// marks what reached the shared renderer, which is what walk F3 is about.
+jest.mock("@/components/user/chat/AssistantMarkdown", () => ({
+  __esModule: true,
+  default: ({ text }: { text: string }) => <div data-testid="assistant-markdown">{text}</div>,
+}))
+
 import { StrictMode } from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 
@@ -84,6 +91,32 @@ beforeEach(() => {
   mockHiddenTurns = 0
   chatState = { isProcessing: false, partial: "", error: null }
   capturedOptions = {}
+})
+
+describe("MeridianDevelopmentPanel — walk F3: Meridian's markdown is rendered, not printed", () => {
+  it("sends an assistant turn through the shared markdown renderer", () => {
+    mockHistory = [
+      { role: "user", content: "what should **I** avoid" },
+      { role: "assistant", content: "**Avoid:** micromanaging" },
+    ]
+    renderPanel()
+    const rendered = screen.getAllByTestId("assistant-markdown")
+    expect(rendered).toHaveLength(1)
+    expect(rendered[0]).toHaveTextContent("**Avoid:** micromanaging")
+  })
+
+  it("keeps the viewer's own words as plain text", () => {
+    mockHistory = [{ role: "user", content: "what should **I** avoid" }]
+    renderPanel()
+    expect(screen.queryByTestId("assistant-markdown")).toBeNull()
+    expect(screen.getByText("what should **I** avoid")).toBeInTheDocument()
+  })
+
+  it("renders a streaming partial through the markdown renderer too", () => {
+    chatState = { isProcessing: true, partial: "**Avoid:** micro", error: null }
+    renderPanel()
+    expect(screen.getByTestId("assistant-markdown")).toHaveTextContent("**Avoid:** micro")
+  })
 })
 
 describe("MeridianDevelopmentPanel", () => {

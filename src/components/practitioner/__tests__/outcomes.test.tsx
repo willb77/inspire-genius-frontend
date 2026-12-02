@@ -111,6 +111,16 @@ describe("PracticeOutcomesSection", () => {
     expect(screen.queryByText(/Showing the first/)).not.toBeInTheDocument()
   })
 
+  // Walk F7: long metric values wrap instead of forcing the table wider.
+  it("lets metric cells wrap (the shared table cell defaults to nowrap)", () => {
+    mockPractice.mockReturnValue(q({ clients: [outcomes()], total: 1, limit: 100, truncated: false }))
+    render(<PracticeOutcomesSection />)
+    const row = screen.getByText("Casey Client").closest("tr")!
+    const cells = Array.from(row.querySelectorAll("td")).slice(1)
+    expect(cells.length).toBeGreaterThan(0)
+    for (const c of cells) expect(c.className).toContain("whitespace-normal")
+  })
+
   it("says when the roll-up was truncated", () => {
     mockPractice.mockReturnValue(q({ clients: [outcomes()], total: 130, limit: 100, truncated: true }))
     render(<PracticeOutcomesSection />)

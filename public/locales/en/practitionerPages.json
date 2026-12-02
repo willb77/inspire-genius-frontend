@@ -349,6 +349,7 @@
     "upcoming": "Upcoming sessions",
     "clientFallback": "Client",
     "noSessions": "No sessions scheduled yet.",
+    "noUpcoming": "No upcoming sessions. Past bookings are on each client's page.",
     "durationMin": "{{min}} min",
     "createdNoEmail": "{{created}} sessions created",
     "location": "Zoom link (optional)",
@@ -385,6 +386,7 @@
     "activatedLinked": "activated, linked clients",
     "upcomingSessions": "Upcoming sessions",
     "noSessionsBooked": "No sessions are booked. Use the schedule to add one.",
+    "noUpcomingSessions": "No upcoming sessions. Use the schedule to add one.",
     "everyClientBooked": "Every client has a next session booked."
   },
   "careerExercise": {
