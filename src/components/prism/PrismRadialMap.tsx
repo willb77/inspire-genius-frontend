@@ -62,12 +62,18 @@ const QUAD_SPAN: Record<PrismQuadrantId, [number, number]> = {
 const IDS: PrismDimensionId[] = [1, 2, 3, 4, 5, 6, 7, 8]
 const RINGS = [35, 65, 75, 100] as const
 
-/** Widest the wheel may be in compact mode (half of the 560px full-size map). */
-const COMPACT_WHEEL_PX = 264
-/** Compact crop: x 0..560, y 40..530 — labels span ~y48..512 (no key in the SVG any more). */
-const COMPACT_VIEWBOX = "0 40 560 490"
-/** Full-size wheel cap: roughly double the old half-width tile. */
-const FULL_WHEEL_PX = 760
+/**
+ * ONE size for every placement (Home dialog, Prism Data menu, Studio member
+ * page, Lumen Self-Portrait). Before this the wheel was 264px in one place and
+ * up to 760px (taller than the screen) in another, so the numbers and the
+ * checkboxes were either tiny or off the bottom of the dialog. The tile is at
+ * most MAP_TILE_PX wide, and the wheel is also capped by the viewport height so
+ * the wheel AND its score panel fit together without scrolling the wheel away.
+ */
+const MAP_TILE_PX = 540
+/** SVG viewBox is 560x540: width = height * 560/540. */
+const WHEEL_VIEWPORT_VH = 50
+const VIEWBOX = "0 0 560 540"
 
 const CX = 280
 const CY = 280
@@ -133,9 +139,9 @@ export type PrismRadialMapProps = {
   consistent?: PrismDimension[]
   blueprint?: PrismDimension[]
   /**
-   * Smaller placement (default false). The wheel is capped at COMPACT_WHEEL_PX
-   * and by viewport height, with the viewBox cropped to the drawn area, and the
-   * score panel is set in a tighter type scale. Used by the Lumen Self-Portrait.
+   * @deprecated No effect. Every placement now uses the same size so the map
+   * reads the same everywhere (Bill, 2026-12-01). Kept so existing callers
+   * still compile.
    */
   compact?: boolean
 }
@@ -150,7 +156,6 @@ export function PrismRadialMap({
   adapted,
   consistent,
   blueprint,
-  compact = false,
 }: PrismRadialMapProps): JSX.Element {
   const { t } = useTranslation("prismUi")
   const layers: Record<LayerKey, PrismDimension[] | undefined> = {
@@ -188,20 +193,18 @@ export function PrismRadialMap({
     })
 
   return (
-    <div className="flex flex-col gap-3" data-testid="prism-map-tile">
+    <div
+      className="mx-auto flex w-full flex-col gap-3"
+      style={{ maxWidth: `${MAP_TILE_PX}px` }}
+      data-testid="prism-map-tile"
+    >
       <div
-        className={compact ? "mx-auto" : "mx-auto w-full"}
-        // Compact viewBox is 560x490: width = height * 560/490. Capped by
-        // COMPACT_WHEEL_PX and by viewport height.
-        style={
-          compact
-            ? { width: `min(100%, ${COMPACT_WHEEL_PX}px, calc(40vh * 1.143))` }
-            : { maxWidth: `${FULL_WHEEL_PX}px` }
-        }
+        className="mx-auto"
+        style={{ width: `min(100%, calc(${WHEEL_VIEWPORT_VH}vh * 1.037))` }}
         data-testid="prism-radial-map"
       >
         <svg
-          viewBox={compact ? COMPACT_VIEWBOX : "0 0 560 540"}
+          viewBox={VIEWBOX}
           width="100%"
           role="img"
           aria-label={t("radialMap.ariaLabel", {
@@ -270,7 +273,7 @@ export function PrismRadialMap({
                 x={lx}
                 y={ly}
                 textAnchor={anchor}
-                fontSize={13}
+                fontSize={14}
                 fill="#1A202C"
               >
                 {BEHAVIOUR_CONFIG[id].label}
@@ -287,16 +290,19 @@ export function PrismRadialMap({
         </svg>
       </div>
 
-      {/* Score panel — bottom right of the tile. Rows = layers, columns = the
-          eight behaviours. It is also the text equivalent of the wheel. */}
+      {/* Score panel — bottom right of the tile, as wide as the wheel so it
+          lines up with it. Rows = layers, columns = the eight behaviours. It is
+          also the text equivalent of the wheel. Column headings are set
+          vertically so eight columns fit the tile width at a readable size. */}
       <div
-        className={cn("ml-auto max-w-full overflow-x-auto rounded-md border bg-white/70 p-2", compact ? "text-[10px]" : "text-xs")}
+        className="w-full rounded-md border bg-white/80 p-2 text-xs"
         data-testid="prism-score-panel"
       >
-        <div className="mb-1 flex items-center justify-end">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+        <div className="mb-1.5 flex items-center justify-end">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-slate-700">
             <input
               type="checkbox"
+              className="size-4 cursor-pointer accent-slate-700"
               checked={showScores}
               onChange={(e) => setShowScores(e.target.checked)}
               data-testid="prism-scores-toggle"
@@ -304,10 +310,16 @@ export function PrismRadialMap({
             {t("radialMap.showScores", { defaultValue: "Show scores" })}
           </label>
         </div>
-        <table className="border-collapse">
+        <table className="w-full table-fixed border-collapse">
           <caption className="sr-only">
             {withPrism(t("radialMap.tableCaption", { defaultValue: "PRISM 8-dimension scores (text equivalent of the radial map)." }))}
           </caption>
+          <colgroup>
+            <col style={{ width: "7.75rem" }} />
+            {IDS.map((id) => (
+              <col key={`col-${id}`} />
+            ))}
+          </colgroup>
           <thead>
             <tr>
               <th scope="col" className="px-1 py-0.5 text-left font-medium text-slate-500">
@@ -319,11 +331,16 @@ export function PrismRadialMap({
                   <th
                     key={`h-${id}`}
                     scope="col"
-                    className="px-1 py-0.5 text-center font-medium text-slate-700"
+                    className="h-[4.75rem] px-0 pb-1 align-bottom text-[11px] font-medium text-slate-700"
                     style={{ borderBottom: `3px solid ${QUADRANT_CONFIG[q].color}` }}
                     title={`${BEHAVIOUR_CONFIG[id].label} (${QUADRANT_CONFIG[q].label})`}
                   >
-                    {BEHAVIOUR_CONFIG[id].label}
+                    <span
+                      className="mx-auto inline-block rotate-180 whitespace-nowrap"
+                      style={{ writingMode: "vertical-rl" }}
+                    >
+                      {BEHAVIOUR_CONFIG[id].label}
+                    </span>
                   </th>
                 )
               })}
@@ -339,12 +356,13 @@ export function PrismRadialMap({
                   key={`r-${k}`}
                   data-testid={`prism-row-${k}`}
                   title={available ? undefined : t("radialMap.notAvailable", { defaultValue: "Not available" })}
-                  className={available ? undefined : "text-slate-400"}
+                  className={cn("border-b last:border-b-0", available ? undefined : "text-slate-400")}
                 >
-                  <th scope="row" className="whitespace-nowrap px-1 py-0.5 text-left font-medium">
-                    <label className="inline-flex items-center gap-1.5">
+                  <th scope="row" className="px-1 py-1.5 text-left text-[13px] font-medium">
+                    <label className={cn("inline-flex items-center gap-1.5", available && "cursor-pointer")}>
                       <input
                         type="checkbox"
+                        className="size-4 cursor-pointer accent-slate-700 disabled:cursor-not-allowed"
                         checked={available && !hidden.has(k)}
                         disabled={!available}
                         onChange={() => toggleLayer(k)}
@@ -352,7 +370,7 @@ export function PrismRadialMap({
                         data-testid={`prism-layer-toggle-${k}`}
                       />
                       <span
-                        className="inline-block h-0.5 w-4"
+                        className="inline-block h-0.5 w-4 shrink-0"
                         style={{
                           backgroundColor: LAYER_STYLE[k].dash ? "transparent" : LAYER_STYLE[k].stroke,
                           borderTop: LAYER_STYLE[k].dash ? `2px dashed ${LAYER_STYLE[k].stroke}` : undefined,
@@ -365,7 +383,7 @@ export function PrismRadialMap({
                   {IDS.map((id) => {
                     const v = scores.get(id)
                     return (
-                      <td key={`c-${k}-${id}`} className="px-1 py-0.5 text-center tabular-nums">
+                      <td key={`c-${k}-${id}`} className="px-0 py-1.5 text-center text-[13px] tabular-nums">
                         {!available ? "—" : showScores ? (v ?? "—") : ""}
                       </td>
                     )
@@ -375,6 +393,15 @@ export function PrismRadialMap({
             })}
           </tbody>
         </table>
+        {ROW_ORDER.some((k) => !hasData(k)) ? (
+          // Say why a row is greyed out instead of leaving a silent dash: a
+          // layer exists only where that person's report carries it.
+          <p className="mt-1.5 text-[11px] text-slate-500" data-testid="prism-layers-missing">
+            {ROW_ORDER.filter((k) => !hasData(k))
+              .map((k) => `${layerLabel(k)}: ${t("radialMap.notAvailable", { defaultValue: "Not available" })}`)
+              .join(" · ")}
+          </p>
+        ) : null}
       </div>
     </div>
   )

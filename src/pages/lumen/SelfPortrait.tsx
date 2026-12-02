@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useSelfPortrait } from "@/hooks/lumen/useSelfPortrait"
+import { useMyPrism } from "@/hooks/prism/useMyPrism"
 import { ProvenanceNote } from "@/components/shared/ProvenanceNote"
 import {
   PortraitAnchorNote,
@@ -56,9 +57,8 @@ function toWheelLayer(prism: PrismAnchor): PrismDimension[] {
  * and is unchanged. The two pages now differ in composition as well as in voice
  * and navigation; edit one and you have not edited the other.
  *
- * Composition: header, then the Brain Map (`PrismRadialMap`, compact, capped
- * by viewport height, with its score table beside it, so the map and the start of
- * "In plain language" share one screen), then the narrative. The map is fed from `portrait.prism.dimensions`,
+ * Composition: header, then the Brain Map (`PrismRadialMap`, the same size as on every
+ * other page, with its score table under it), then the narrative. The map is fed from `portrait.prism.dimensions`,
  * the same data the bar chart used, so map and text cannot disagree. The four
  * quadrant colours are the wheel's own wedges; the eight scores are the
  * wheel's own visible table. `PortraitDimensions`
@@ -77,6 +77,11 @@ function toWheelLayer(prism: PrismAnchor): PrismDimension[] {
 export default function SelfPortrait() {
   const { t } = useTranslation("lumenPages")
   const { data: portrait, isLoading, isError } = useSelfPortrait()
+  // Adaptive and Consistent come from the growth service's own-PRISM read (the
+  // same one Home uses); the portrait carries Underlying only. Read-only and
+  // failure-tolerant: if it errors or has no layers, the map is Underlying-only
+  // exactly as before.
+  const myPrism = useMyPrism(true)
 
   if (isLoading) {
     return (
@@ -115,7 +120,7 @@ export default function SelfPortrait() {
 
       {wheel.length > 0 && (
         <div>
-          <PrismRadialMap underlying={wheel} compact />
+          <PrismRadialMap underlying={wheel} adapted={myPrism.data?.adapted} consistent={myPrism.data?.consistent} />
         </div>
       )}
 

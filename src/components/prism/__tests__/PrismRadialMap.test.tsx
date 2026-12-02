@@ -47,10 +47,11 @@ describe("PrismRadialMap", () => {
     expect(rowCells("consistent")[0]).toHaveTextContent("89")
   })
 
-  it("the score panel sits after the wheel and is right-aligned (bottom right of the tile)", () => {
+  it("the score panel sits after the wheel, inside the tile, spanning to its right edge (bottom right of the tile)", () => {
     render(<PrismRadialMap underlying={UNDERLYING} />)
     const panel = screen.getByTestId("prism-score-panel")
-    expect(panel).toHaveClass("ml-auto")
+    expect(screen.getByTestId("prism-map-tile")).toContainElement(panel)
+    expect(panel).toHaveClass("w-full")
     expect(
       screen.getByTestId("prism-radial-map").compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
@@ -95,18 +96,45 @@ describe("PrismRadialMap", () => {
     render(<PrismRadialMap underlying={UNDERLYING} adapted={[]} />)
   })
 
-  it("compact still renders: capped wheel, cropped viewBox, the same score panel", () => {
-    const { container } = render(<PrismRadialMap underlying={UNDERLYING} adapted={ADAPTED} compact />)
-    expect(screen.getByTestId("prism-radial-map").getAttribute("style")).toContain("264px")
-    expect(container.querySelector("svg")!.getAttribute("viewBox")).toBe("0 40 560 490")
-    expect(screen.getByTestId("prism-score-panel")).toHaveClass("text-[10px]")
-    expect(screen.getByTestId("prism-layer-toggle-adapted")).toBeChecked()
+  it("every placement has the SAME size: one tile cap, viewport-capped wheel, one panel scale", () => {
+    const tiles = [false, true].map((compact) => {
+      const { container, unmount } = render(<PrismRadialMap underlying={UNDERLYING} adapted={ADAPTED} compact={compact} />)
+      const out = {
+        tile: screen.getByTestId("prism-map-tile").getAttribute("style"),
+        wheel: screen.getByTestId("prism-radial-map").getAttribute("style"),
+        viewBox: container.querySelector("svg")!.getAttribute("viewBox"),
+        panel: screen.getByTestId("prism-score-panel").className,
+      }
+      unmount()
+      return out
+    })
+    // `compact` no longer changes anything: Home, Prism Data, the Studio page
+    // and Lumen all draw the one map.
+    expect(tiles[1]).toEqual(tiles[0])
+    expect(tiles[0].tile).toContain("540px")
+    expect(tiles[0].wheel).toContain("vh")
+    expect(tiles[0].viewBox).toBe("0 0 560 540")
+    expect(tiles[0].panel).toContain("w-full")
+    expect(tiles[0].panel).not.toContain("text-[10px]")
   })
 
-  it("full mode is enlarged: one column, wheel allowed to 760px", () => {
-    const { container } = render(<PrismRadialMap underlying={UNDERLYING} />)
-    expect(screen.getByTestId("prism-radial-map").getAttribute("style")).toContain("760px")
-    expect((container.firstChild as HTMLElement).className).not.toContain("grid-cols-2")
-    expect(container.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 560 540")
+  it("the score panel is as wide as the wheel tile and lists all three rows with a readable checkbox", () => {
+    render(<PrismRadialMap underlying={UNDERLYING} adapted={ADAPTED} consistent={ADAPTED} />)
+    for (const k of ["underlying", "adapted", "consistent"]) {
+      expect(screen.getByTestId(`prism-layer-toggle-${k}`).className).toContain("size-4")
+    }
+    expect(screen.getByTestId("prism-scores-toggle").className).toContain("size-4")
+  })
+
+  it("says why a row is greyed out, naming only the layers that are missing", () => {
+    render(<PrismRadialMap underlying={UNDERLYING} adapted={ADAPTED} />)
+    const note = screen.getByTestId("prism-layers-missing")
+    expect(note).toHaveTextContent("Consistent: Not available")
+    expect(note).not.toHaveTextContent("Adaptive: Not available")
+  })
+
+  it("shows no missing-layer note when all three layers are present", () => {
+    render(<PrismRadialMap underlying={UNDERLYING} adapted={ADAPTED} consistent={ADAPTED} />)
+    expect(screen.queryByTestId("prism-layers-missing")).not.toBeInTheDocument()
   })
 })
