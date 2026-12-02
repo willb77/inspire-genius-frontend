@@ -55,7 +55,7 @@ export function BehavioralMapDialog({
       )}
 
       <Dialog open={open} onOpenChange={(v) => setOpen(v)}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("behavioralMap.title", { defaultValue: "Your behavioral map" })}</DialogTitle>
             <DialogDescription>

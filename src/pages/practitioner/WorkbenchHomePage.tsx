@@ -90,6 +90,12 @@ export default function PractitionerWorkbenchHome() {
           : t("workbench.nothingScheduled", { defaultValue: "Nothing on your schedule yet." }),
       actions: [
         { label: t("workbench.clientRoster", { defaultValue: "Client roster" }), to: ROUTES.PRACTITIONER.CLIENTS, variant: "primary" },
+        // FE-PRACT-MENU (owner 2026-12-01): My Clients, My PRISM Practice, Schedule,
+        // Surveys and Reports left the sidebar; these pills are how a practitioner
+        // reaches them. None of those menu rows was gated, so none of these is.
+        { label: t("workbench.myPractice", { defaultValue: "My Practice" }), to: ROUTES.PRACTITIONER.PRACTICE, variant: "secondary" },
+        { label: t("workbench.surveys", { defaultValue: "Surveys" }), to: ROUTES.SURVEYS, variant: "secondary" },
+        { label: t("workbench.reports", { defaultValue: "Reports" }), to: ROUTES.PRACTITIONER.ANALYTICS, variant: "secondary" },
         { label: t("workbench.openSchedule", { defaultValue: "Open schedule" }), to: ROUTES.PRACTITIONER.SCHEDULE, variant: "secondary" },
       ],
       stats: [

@@ -14,3 +14,15 @@ export function prismImportOffered(prism: ClientPrism | null | undefined): boole
 export function isCsvFile(file: File): boolean {
   return /\.csv$/i.test(file.name)
 }
+
+/** PRACT-PRISM-PDF-B: the server's cap on a filed PRISM report PDF (8 MB). */
+export const PRISM_PDF_MAX_BYTES = 8 * 1024 * 1024
+
+/**
+ * A first, client-side refusal of anything that is not a PDF. The server still
+ * checks the content type and the file's own `%PDF-` header; this only saves an
+ * upload that would be refused.
+ */
+export function isPdfFile(file: File): boolean {
+  return file.type === "application/pdf" || /\.pdf$/i.test(file.name)
+}

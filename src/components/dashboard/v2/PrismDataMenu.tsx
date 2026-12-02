@@ -157,7 +157,7 @@ export function PrismDataMenu(): JSX.Element {
       </DropdownMenu>
 
       <Dialog open={mapOpen} onOpenChange={setMapOpen}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{withPrism(t("prismDataMenu.dialogTitle", { defaultValue: "Your PRISM Brain Map" }))}</DialogTitle>
             <DialogDescription>

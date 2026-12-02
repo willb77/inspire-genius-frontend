@@ -137,13 +137,8 @@ describe("RM-4 — each framed role's sidebar, section by section", () => {
       // PW-NAV (D3): the practitioner's personal section is headed "My own tools".
       sections: ["", "My own tools", "Tools", ""],
       own: [
-        "Client Development Studio",
         "Practice overview",
-        "My Clients",
-        "My PRISM Practice",
-        "Schedule",
-        "Surveys",
-        "Reports",
+        "Client Development Studio",
       ],
       workspace: WORKSPACE_ORDER,
     },

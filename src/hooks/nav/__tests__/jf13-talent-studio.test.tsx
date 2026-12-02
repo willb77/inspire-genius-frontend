@@ -435,7 +435,9 @@ describe("JF-13 — role × route reachability, before (off) and after (on)", ()
     // sidebar is now the house menu's groups (the classic Administration list
     // and the five Role Views rows are gone). Measured on the RM-9b branch:
     // 1086 pairs.
-    expect(pairs).toBeGreaterThanOrEqual(1050)
+    // Lowered again with FE-PRACT-MENU (2026-12-01): five practitioner rows left
+    // the sidebar for Practice overview pills. Measured: 1026 pairs.
+    expect(pairs).toBeGreaterThanOrEqual(1000)
     expect(toolPairs).toBeGreaterThanOrEqual(250)
     // RM-7 (2026-11-26): the tab arm of the walker is not vacuous. Measured on
     // the RM-7 branch: 84. Lowering it needs the same kind of

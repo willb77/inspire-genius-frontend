@@ -861,38 +861,35 @@ export const COMPANY_ADMIN_NAV_ITEMS: NavItemDef[] = [
  * by ROLE_PERMISSIONS (see src/types/roles.ts).
  */
 export const PRACTITIONER_NAV_ITEMS: NavItemDef[] = [
-  // U9 (decision D3): the Studio leads, as the manager's does, and is no longer
-  // in the Tools rollup for this role — an item in both places renders twice,
-  // and the sidebar keys rows by label. Not gated on
-  // VITE_FEATURE_TEAM_DEVELOPMENT: that build flag scopes the manager PILOT
-  // cohort, and the practitioner entry has never been behind it.
-  // My Clients stays below until U11 folds it into this Studio.
-  TEAM_DEVELOPMENT_ITEM_PRACTITIONER,
   // PW-NAV (D2, owner 2026-11-30): "Practice overview" opens the Workbench. A bare
   // /practitioner/home forwards to the Studio where the client roster is on
   // (RM-6 B); `?view=overview` is the documented way to open Home itself. The
   // query string never equals a pathname, so `activePaths` carries the active
   // state. Its `to` is no longer the folded HOME route, so the RM-6 B fold does
   // not hide it.
+  // FE-PRACT-MENU (owner 2026-12-01): the menu is Practice overview, Client
+  // Development Studio, Talent Studio (appended by useGatedNavItems), then the
+  // pinned Settings and Help & Support. It leads, ahead of the Studio.
   {
     to: PRACTICE_OVERVIEW_PATH,
     icon: Home,
     label: "Practice overview",
     activePaths: [ROUTES.PRACTITIONER.HOME],
   },
-  // Chat with Meridian moved to the My Workspace section in RM-4. It is the
-  // same row (/meridian/chat, autoLoadPrism): the menu takes it from
-  // getUserNavItems, not a practitioner-specific copy.
-  { to: ROUTES.PRACTITIONER.CLIENTS, icon: UserCheck, label: "My Clients" },
-  // TDS U12 (CSA #2210): "Client PRISM Assessments" is retired; a client's
-  // PRISM is imported from that client's page under My Clients.
-  // PI-2: the practitioner's own client code and PRISM account identifiers.
-  { to: ROUTES.PRACTITIONER.PRACTICE, icon: IdCard, label: "My PRISM Practice" },
-  { to: ROUTES.PRACTITIONER.SCHEDULE, icon: CalendarDays, label: "Schedule" },
-  { to: ROUTES.SURVEYS, icon: ClipboardList, label: "Surveys" },
-  { to: ROUTES.PRACTITIONER.ANALYTICS, icon: BarChart3, label: "Reports" },
-  // RM-4: Role Play and Résumé Writer are in My Workspace; Settings
+  // U9 (decision D3): the Studio is in this list and no longer in the Tools
+  // rollup for this role — an item in both places renders twice, and the sidebar
+  // keys rows by label. Not gated on VITE_FEATURE_TEAM_DEVELOPMENT: that build
+  // flag scopes the manager PILOT cohort, and the practitioner entry has never
+  // been behind it.
+  TEAM_DEVELOPMENT_ITEM_PRACTITIONER,
+  // FE-PRACT-MENU: My Clients, My PRISM Practice, Schedule, Surveys and Reports
+  // are no longer menu rows. Each is a pill on the Practice overview page
+  // (WorkbenchHomePage: Client roster, My Practice, Surveys, Reports, Open
+  // schedule); every route is unchanged. Chat with Meridian is in the My
+  // Workspace section (RM-4); Role Play and Résumé Writer too; Settings
   // (/practitioner/settings) and Help & Support are in the footer.
+  // TDS U12 (CSA #2210): "Client PRISM Assessments" is retired; a client's
+  // PRISM is imported from that client's page.
 ]
 
 /**
@@ -900,7 +897,10 @@ export const PRACTITIONER_NAV_ITEMS: NavItemDef[] = [
  * practitioner's clients (the `practitioner-client-roster` status), the Studio
  * is their one front page. Practitioner Home and My Clients leave the menu and
  * are opened from the Studio header; both routes stay. Off, this list is not
- * applied and the menu is exactly {@link PRACTITIONER_NAV_ITEMS}.
+ * applied and the menu is exactly {@link PRACTITIONER_NAV_ITEMS}. (FE-PRACT-MENU,
+ * 2026-12-01: My Clients is no longer a row of that list either, so today this
+ * filter drops nothing from it; it is kept as the documented fold and still
+ * guards a HOME or CLIENTS row if one is ever listed again.)
  */
 const PRACTITIONER_ROWS_FOLDED_INTO_STUDIO: ReadonlySet<string> = new Set([
   ROUTES.PRACTITIONER.HOME,

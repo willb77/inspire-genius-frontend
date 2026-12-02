@@ -1,6 +1,9 @@
 {
   "workbench": {
     "openSchedule": "Abrir agenda",
+    "myPractice": "Mi práctica",
+    "surveys": "Encuestas",
+    "reports": "Informes",
     "activeClients": "Clientes activos",
     "onRoster": "en tu lista",
     "sessionsBooked": "Sesiones reservadas",
@@ -204,6 +207,22 @@
     "send": "Importar",
     "failed": "La importación falló. No se añadió nada al perfil de {{name}}.",
     "done": "Importado. Este informe PRISM ya está en el perfil de InspiresGenius de {{name}} como su PRISM actual."
+  },
+  "clientPrismPdf": {
+    "open": "Importar informe PRISM (PDF)",
+    "description": "Esto guarda el PDF del informe para sus registros; las puntuaciones siguen viniendo del CSV y su cliente no ve este archivo. Solo se puede guardar un archivo PDF, de hasta 8 MB.",
+    "fileLabel": "Informe PRISM (archivo PDF)",
+    "chooseFile": "Elija primero el PDF del informe PRISM del cliente.",
+    "pdfOnly": "Aquí solo se puede guardar un archivo PDF. Elija un archivo .pdf.",
+    "tooLarge": "El PDF supera los 8 MB.",
+    "send": "Subir",
+    "failed": "La subida falló. No se guardó nada.",
+    "done": "Esto guarda el PDF del informe para sus registros; las puntuaciones siguen viniendo del CSV y su cliente no ve este archivo.",
+    "listTitle": "Sus PDF de informes PRISM subidos",
+    "listEmpty": "No ha subido ningún PDF de informe PRISM para este cliente.",
+    "listFailed": "No se pudieron cargar ahora sus PDF de informes PRISM subidos. Inténtelo de nuevo en breve.",
+    "view": "Ver PDF subido",
+    "viewerTitle": "Su PDF de informe PRISM subido"
   },
   "clients": {
     "inProgress": "En curso",

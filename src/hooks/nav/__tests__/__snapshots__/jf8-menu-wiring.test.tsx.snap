@@ -1099,13 +1099,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte manager: main m
 exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: main menu, every vertical's sidebar and the pill row 1`] = `
 {
   "mainMenu": [
-    "Client Development Studio -> /practitioner/development",
     "Practice overview -> /practitioner/home?view=overview",
-    "My Clients -> /practitioner/clients",
-    "My PRISM Practice -> /practitioner/practice",
-    "Schedule -> /practitioner/schedule",
-    "Surveys -> /surveys",
-    "Reports -> /practitioner/analytics",
+    "Client Development Studio -> /practitioner/development",
     "Chat with Meridian -> /meridian/chat",
     "Goals Studio -> /my/goals",
     "Career & Education Discovery -> /vertical/career-discovery/journey",
@@ -1127,13 +1122,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "career-discovery": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1188,13 +1178,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "direction-setting": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1249,13 +1234,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "grant": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1310,13 +1290,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "honor": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1356,13 +1331,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "job-blueprint": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1413,13 +1383,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "job-fit": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1470,13 +1435,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "knowledge-continuity": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },
@@ -1526,13 +1486,8 @@ exports[`JF-8 menus — job_fit_v2 off is today's, byte for byte practitioner: m
     "lumen": [
       {
         "items": [
-          "Client Development Studio -> /practitioner/development",
           "Practice overview -> /practitioner/home?view=overview",
-          "My Clients -> /practitioner/clients",
-          "My PRISM Practice -> /practitioner/practice",
-          "Schedule -> /practitioner/schedule",
-          "Surveys -> /surveys",
-          "Reports -> /practitioner/analytics",
+          "Client Development Studio -> /practitioner/development",
         ],
         "label": "",
       },

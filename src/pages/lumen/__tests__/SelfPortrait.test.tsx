@@ -5,9 +5,11 @@ import {
   useSelfPortraitDescription,
   useAskSelfPortrait,
 } from "@/hooks/lumen/useSelfPortrait"
+import { useMyPrism } from "@/hooks/prism/useMyPrism"
 import type { SelfPortrait as Portrait } from "@/types/lumen"
 
 jest.mock("@/hooks/lumen/useSelfPortrait")
+jest.mock("@/hooks/prism/useMyPrism")
 
 // react-markdown is ESM; jest can't transform it. Mock the renderer the
 // narrative card uses (same pattern as honor-evaluate.test).
@@ -22,10 +24,20 @@ const mockDescribe = useSelfPortraitDescription as jest.MockedFunction<
   typeof useSelfPortraitDescription
 >
 const mockAsk = useAskSelfPortrait as jest.MockedFunction<typeof useAskSelfPortrait>
+const mockMyPrism = useMyPrism as jest.MockedFunction<typeof useMyPrism>
+
+/** Eight behaviours for an extra layer, ids 1-8 (the shape /me/prism serves). */
+const layer = (base: number) =>
+  ["Innovating", "Initiating", "Supporting", "Coordinating", "Focusing", "Delivering", "Finishing", "Evaluating"].map(
+    (label, i) => ({ id: (i + 1) as 1, label, score: base + i, quadrant: ((Math.floor(i / 2) % 4) + 1) as 1 }),
+  )
 
 // The narrative card the page now mounts fetches a description and offers a
 // query box; give both benign defaults so the existing page assertions stand.
 beforeEach(() => {
+  mockMyPrism.mockReturnValue({
+    data: { dimensions: [], hasData: true, adapted: layer(40), consistent: layer(50) },
+  } as unknown as ReturnType<typeof useMyPrism>)
   mockDescribe.mockReturnValue({
     data: { answer: "You lead with steadiness.", is_description: true, disclaimer: "A mirror, not a diagnosis." },
     isLoading: false,
@@ -78,6 +90,24 @@ describe("SelfPortrait", () => {
     expect(screen.getByTestId("prism-radial-map")).toBeInTheDocument()
     // The bar chart (PortraitDimensions) is no longer rendered on this page.
     expect(screen.queryByText("The eight behavioural dimensions")).not.toBeInTheDocument()
+  })
+
+  test("the Lumen map offers all three layers: Adaptive and Consistent are fed from the own-PRISM read", () => {
+    mockPortrait(FULL)
+    render(<SelfPortrait />)
+    for (const k of ["underlying", "adapted", "consistent"]) {
+      expect(screen.getByTestId(`prism-layer-toggle-${k}`)).toBeEnabled()
+      expect(screen.getByTestId(`prism-layer-${k}`)).toBeInTheDocument()
+    }
+  })
+
+  test("with no own-PRISM layers the Lumen map is Underlying-only and says so", () => {
+    mockPortrait(FULL)
+    mockMyPrism.mockReturnValue({ data: undefined } as unknown as ReturnType<typeof useMyPrism>)
+    render(<SelfPortrait />)
+    expect(screen.getByTestId("prism-layer-underlying")).toBeInTheDocument()
+    expect(screen.queryByTestId("prism-layer-adapted")).not.toBeInTheDocument()
+    expect(screen.getByTestId("prism-layers-missing")).toHaveTextContent("Adaptive: Not available")
   })
 
   test("the Brain Map renders above the plain-language narrative", () => {

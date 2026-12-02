@@ -51,23 +51,20 @@ beforeEach(() => {
 })
 
 describe("RM-6 B: the practitioner menu follows the client-roster status", () => {
-  it("OFF: exactly today's practitioner rows", () => {
+  // FE-PRACT-MENU (2026-12-01): My Clients is no longer a menu row at all, so the
+  // switch changes nothing in this list; the own-work order is the same on and off.
+  it("OFF: exactly PRACTITIONER_NAV_ITEMS — Practice overview, then the Studio", () => {
     const { result } = renderHook(() => useGatedNavItems("practitioner"))
     expect(result.current).toEqual(PRACTITIONER_NAV_ITEMS)
-    expect(routesOf(result.current)).toContain(PRACTICE_OVERVIEW_PATH)
-    expect(routesOf(result.current)).toContain(ROUTES.PRACTITIONER.CLIENTS)
+    expect(routesOf(result.current)).toEqual([PRACTICE_OVERVIEW_PATH, ROUTES.PRACTITIONER.DEVELOPMENT])
+    expect(routesOf(result.current)).not.toContain(ROUTES.PRACTITIONER.CLIENTS)
   })
 
-  it("ON: My Clients leaves; Overview and every other row stays, in order", () => {
+  it("ON: the same two rows in the same order — Overview is not folded", () => {
     mockOn = true
     const { result } = renderHook(() => useGatedNavItems("practitioner"))
-    const expected = PRACTITIONER_NAV_ITEMS.filter(
-      (i) => i.to !== ROUTES.PRACTITIONER.CLIENTS,
-    )
-    expect(result.current).toEqual(expected)
-    expect(result.current).toHaveLength(PRACTITIONER_NAV_ITEMS.length - 1)
-    expect(routesOf(result.current)).toContain(PRACTICE_OVERVIEW_PATH)
-    expect(result.current[0].to).toBe(ROUTES.PRACTITIONER.DEVELOPMENT)
+    expect(result.current).toEqual(PRACTITIONER_NAV_ITEMS)
+    expect(routesOf(result.current)).toEqual([PRACTICE_OVERVIEW_PATH, ROUTES.PRACTITIONER.DEVELOPMENT])
   })
 
   it.each(["manager", "company-admin", "distributor", "user"] as const)(
