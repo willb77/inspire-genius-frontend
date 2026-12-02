@@ -62,7 +62,7 @@ export default function TalentStudioOverviewBody({ role }: { role: UserRole }) {
                   {t(`talentStudio.stages.${stage.key}.hint`, { defaultValue: copy.hint })}
                 </p>
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {stage.rows.map((row) => {
+                  {[...stage.rows, ...(stage.sub ?? [])].map((row) => {
                     const label = translateNavLabel(t, "items", row.label)
                     const Icon = row.icon
                     const shape = "inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm"

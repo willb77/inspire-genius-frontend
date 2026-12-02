@@ -282,7 +282,7 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
     const to = rawTo.split("?")[0]
     const vertical = /^(\/vertical\/[^/]+)(?:\/(.+))?$/.exec(to)
     // FE-TS-MENU: the embedded Talent Studio pages are routed by a template.
-    const embedded = /^\/(?:super-admin|manager|practitioner)\/talent-studio\/(careers-jobs)$/.exec(to)
+    const embedded = /^\/(?:super-admin|manager|practitioner)\/talent-studio\/(careers-jobs(?:\/(?:pathway|blueprint|target|coach))?)$/.exec(to)
     if (embedded) return routesSource.includes(`\`\${b}/${embedded[1]}\``)
     if (!vertical) return routesSource.includes(`path: "${to}"`)
     const [, root, rest] = vertical

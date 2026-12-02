@@ -7,6 +7,7 @@ import type { UserRole } from "@/types/roles"
 import {
   TALENT_STUDIO_BLUEPRINT_PAGE_ROWS,
   TALENT_STUDIO_CAREERS_ROWS,
+  TALENT_STUDIO_CAREERS_SUB_ROWS,
   TALENT_STUDIO_BLUEPRINT_TOOLS,
   TALENT_STUDIO_INTERVIEW_ROWS,
   TALENT_STUDIO_INTERVIEW_TOOLS,
@@ -196,7 +197,12 @@ export const TALENT_STUDIO_STAGE_ORDER = [
   "retain",
 ] as const
 export type TalentStudioStageKey = (typeof TALENT_STUDIO_STAGE_ORDER)[number]
-export type TalentStudioStage = { key: TalentStudioStageKey; rows: NavItemDef[] }
+/**
+ * `sub` (FE-TS-CJ-SUB): menu/Overview rows that follow the stage's own row(s)
+ * and are NOT tabs of the stage (so the stage's tab strip and landing row are
+ * unchanged). Only the careers stage has them.
+ */
+export type TalentStudioStage = { key: TalentStudioStageKey; rows: NavItemDef[]; sub?: NavItemDef[] }
 
 function liftVertical(items: NavItemDef[], prefix: string): NavItemDef | null {
   const hit = items.find((i) => i.to.startsWith(prefix))
@@ -248,6 +254,7 @@ function talentStudioStages(
   // FE-TS-MENU: the embedded Careers and Jobs page. `careers` is the caller's
   // "job_fit_v2 on AND entitled to job-fit", the embed tab's own gate.
   const careersRow = careers ? TALENT_STUDIO_CAREERS_ROWS.find(([r]) => r === role)?.[1] : undefined
+  const careersSub = careers ? TALENT_STUDIO_CAREERS_SUB_ROWS.find(([r]) => r === role)?.[1] : undefined
   const teamFitRow = teamFit ? TALENT_STUDIO_TEAM_FIT_ROWS.find(([r]) => r === role)?.[1] : undefined
   // TS-5: the manager's Job DNA page. Keyed to the role, and shown only beside
   // the Role Blueprints row, whose lock and reason it copies.
@@ -276,7 +283,11 @@ function talentStudioStages(
     retain: knowledge ? [{ ...knowledge, label: TALENT_STUDIO_RETAIN_ROW.label }] : [],
   }
   return {
-    stages: TALENT_STUDIO_STAGE_ORDER.map((key) => ({ key, rows: rows[key] })).filter((s) => s.rows.length > 0),
+    stages: TALENT_STUDIO_STAGE_ORDER.map((key) => ({
+      key,
+      rows: rows[key],
+      ...(key === "careers" && careersRow && careersSub ? { sub: careersSub } : {}),
+    })).filter((s) => s.rows.length > 0),
     folded: new Set<NavItemDef>([...blueprintRole, ...interviewRole]),
   }
 }
@@ -382,7 +393,7 @@ function withTalentStudio(
     return { roleTools, catalogue, talentStudio: null }
   }
   // RM-7: one row per stage; the stage's rows are its tabs.
-  const children = stages.map(talentStudioStageRow)
+  const children = stages.flatMap((s) => [talentStudioStageRow(s), ...(s.sub ?? [])])
 
   // Every tab leaves the loose catalogue, not only the rows the menu shows.
   const lifted = new Set(stages.flatMap((s) => s.rows).map((c) => c.to))
