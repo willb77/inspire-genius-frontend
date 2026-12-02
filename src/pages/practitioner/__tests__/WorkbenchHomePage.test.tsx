@@ -105,3 +105,28 @@ describe("PractitionerWorkbenchHome — upcoming sessions and needs attention", 
     expect(captured!.attention.rows[0].name).toBe("Grace Hopper")
   })
 })
+
+describe("PractitionerWorkbenchHome — hero pills (FE-PRACT-MENU)", () => {
+  beforeEach(() => {
+    captured = null
+    mockCredits.mockReturnValue({ data: undefined })
+    mockClients = []
+    mockSchedule = []
+  })
+
+  it("are Client roster, My Practice, Surveys, Reports, Open schedule, in that order, to the right routes", () => {
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.actions!.map((a) => `${a.label} -> ${a.to}`)).toEqual([
+      "Client roster -> /practitioner/clients",
+      "My Practice -> /practitioner/practice",
+      "Surveys -> /surveys",
+      "Reports -> /practitioner/analytics",
+      "Open schedule -> /practitioner/schedule",
+    ])
+  })
+
+  it("keeps Client roster as the one primary pill", () => {
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.actions!.filter((a) => a.variant === "primary").map((a) => a.label)).toEqual(["Client roster"])
+  })
+})

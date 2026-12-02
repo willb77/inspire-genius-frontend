@@ -591,20 +591,21 @@ describe("manager and practitioner tool sets (2026-08-31)", () => {
 describe("practitioner nav doors (X-3, Practitioner Programme)", () => {
   // TDS U12 (CSA #2210): "Client PRISM Assessments" is retired. Its import was
   // refused for every practitioner; a client's PRISM is imported from the
-  // client's page under My Clients, which stays.
-  it("no longer lists Client PRISM Assessments, and keeps My Clients", () => {
+  // client's page under My Clients, which stays (FE-PRACT-MENU: as a pill on
+  // Practice overview, not a menu row; the route and its role gate are unchanged).
+  it("no longer lists Client PRISM Assessments, and My Clients is a page not a row", () => {
     const rows = NAV_ITEMS_BY_ROLE.practitioner
     expect(rows.find((i) => i.to === ROUTES.PRACTITIONER.PRISM_CLIENTS)).toBeUndefined()
     expect(rows.find((i) => i.label === "Client PRISM Assessments")).toBeUndefined()
-    expect(rows.find((i) => i.to === ROUTES.PRACTITIONER.CLIENTS)?.label).toBe("My Clients")
+    expect(rows.find((i) => i.to === ROUTES.PRACTITIONER.CLIENTS)).toBeUndefined()
+    expect(hasAccess("practitioner", ROUTES.PRACTITIONER.CLIENTS)).toBe(true)
     // The old path still passes the role gate, so its redirect is reachable
     // rather than bouncing the practitioner home.
     expect(hasAccess("practitioner", ROUTES.PRACTITIONER.PRISM_CLIENTS)).toBe(true)
   })
 
-  it("gives the practitioner a door to My PRISM Practice (PI-2) they can pass through", () => {
-    const item = NAV_ITEMS_BY_ROLE.practitioner.find((i) => i.to === ROUTES.PRACTITIONER.PRACTICE)
-    expect(item?.label).toBe("My PRISM Practice")
+  it("My PRISM Practice (PI-2) is a pill on Practice overview, not a menu row, and the practitioner can pass through its route", () => {
+    expect(NAV_ITEMS_BY_ROLE.practitioner.find((i) => i.to === ROUTES.PRACTITIONER.PRACTICE)).toBeUndefined()
     expect(ROUTES.PRACTITIONER.PRACTICE).toBe("/practitioner/practice")
     expect(hasAccess("practitioner", ROUTES.PRACTITIONER.PRACTICE)).toBe(true)
   })

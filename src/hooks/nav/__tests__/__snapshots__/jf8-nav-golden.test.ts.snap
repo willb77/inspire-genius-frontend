@@ -270,13 +270,8 @@ exports[`JF-8 — menus with job_fit_v2 off are today's useGatedNavItems(manager
 
 exports[`JF-8 — menus with job_fit_v2 off are today's useGatedNavItems(practitioner) — the menu the role gets 1`] = `
 [
-  "Client Development Studio -> /practitioner/development",
   "Practice overview -> /practitioner/home?view=overview",
-  "My Clients -> /practitioner/clients",
-  "My PRISM Practice -> /practitioner/practice",
-  "Schedule -> /practitioner/schedule",
-  "Surveys -> /surveys",
-  "Reports -> /practitioner/analytics",
+  "Client Development Studio -> /practitioner/development",
   "Chat with Meridian -> /meridian/chat",
   "Goals Studio -> /my/goals",
   "Career & Education Discovery -> /vertical/career-discovery/journey",
