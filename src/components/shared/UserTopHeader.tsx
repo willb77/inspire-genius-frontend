@@ -16,27 +16,11 @@ import { ROLES, ROUTES } from "@/constants/routes";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeMenu from "@/components/shared/theme/ThemeMenu";
 import { useThemesAllowed } from "@/hooks/useIgTheme";
-import { isHouseStyleOn } from "@/lib/house/areaSwitch";
-import { INTERVIEW_GUIDE_LABEL } from "@/components/interview/house/practiceWords";
-import type { TFunction } from "i18next";
-
-/**
- * The Interview Studio tour (2:52), narrated: Interview Studio, Recording &
- * consent, Live Interview and its setup, and Practice Interview. Same public
- * demo bucket and the same new-key-not-overwrite rule as the film above.
- * The film predates 2026-10-18, when that menu row was renamed "Role Play"
- * (request) and moved out of the Interview Studio group; the narration still
- * says "Practice Interview".
- */
-const INTERVIEW_STUDIO_GUIDE_VIDEO_URL =
-  "https://ig-demo-public-videos.s3.amazonaws.com/IG_Interview_Studio.mp4";
 
 /**
  * Interview Studio and its sub-pages: the per-role Interview Studio and Live
  * Interview routes (the nav group in `navigation.ts`), plus the shared Practice
- * Interview page. These take the Interview Studio film instead of the My
- * Workspace one — including inside the role consoles, which otherwise show no
- * pill at all.
+ * Interview page. None of them shows a guide pill (see guidePillFor).
  */
 const INTERVIEW_STUDIO_PREFIXES = [
   "/super-admin/interview-studio",
@@ -77,16 +61,12 @@ const matchesPrefix = (pathname: string, prefixes: string[]) =>
 type GuidePill = { label: string; url: string; testId: string };
 
 /** Which guide film, if any, the header offers on this route. */
-function guidePillFor(pathname: string, t: TFunction): GuidePill | null {
-  if (matchesPrefix(pathname, INTERVIEW_STUDIO_PREFIXES)) {
-    return {
-      // House style (interview area, OFF by default): the film covers every
-      // interview page, not just Interview Studio, so it is titled for that.
-      label: isHouseStyleOn("interview") ? INTERVIEW_GUIDE_LABEL : t("userTopHeader.watchInterviewStudio", { defaultValue: "Watch: Interview Studio" }),
-      url: INTERVIEW_STUDIO_GUIDE_VIDEO_URL,
-      testId: "interview-studio-guide-video",
-    };
-  }
+function guidePillFor(pathname: string): GuidePill | null {
+  // The interview pages show no guide pill, for every role and with house
+  // style on or off (Bill, 2026-12-01: "Remove it from all interview pages").
+  // The Interview Studio film is still reachable from the Videos dropdown on
+  // Home (HomeV2 videos list, IG_Interview_Studio.mp4).
+  if (matchesPrefix(pathname, INTERVIEW_STUDIO_PREFIXES)) return null;
   // Goals Studio shows no guide pill (Bill, 2026-11-23). The film is still
   // reachable from the Videos dropdown on Home.
   if (matchesPrefix(pathname, GOALS_STUDIO_PREFIXES)) return null;
@@ -103,7 +83,7 @@ export default function UserTopHeader() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const guide = guidePillFor(pathname, t);
+  const guide = guidePillFor(pathname);
   const themesOn = useThemesAllowed();
   const email = user?.email ?? "";
   const role = user?.role ?? "";

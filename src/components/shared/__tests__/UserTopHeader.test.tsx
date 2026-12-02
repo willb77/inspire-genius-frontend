@@ -96,34 +96,53 @@ describe("UserTopHeader — My Workspace guide pill is removed everywhere", () =
   });
 });
 
-describe("UserTopHeader — Interview Studio guide pill", () => {
-  const INTERVIEW_URL =
-    "https://ig-demo-public-videos.s3.amazonaws.com/IG_Interview_Studio.mp4";
+describe("UserTopHeader — interview pages show no guide pill", () => {
+  // Bill, 2026-12-01: "Remove it from all interview pages". Every role, with
+  // house style on ("Watch: Interviews guide") and off ("Watch: Interview
+  // Studio"). The film stays in Home's Videos list.
+  afterEach(() => localStorage.clear());
 
-  it.each([
+  const INTERVIEW_PAGES = [
     "/super-admin/interview-studio",
     "/super-admin/interview-live",
     "/manager/interview-studio",
     "/manager/interview-live",
+    "/manager/interview-live/session-123",
     "/practitioner/interview-studio",
+    "/practitioner/interview-studio/setup",
     "/practitioner/interview-live",
+    "/practitioner/interview-live/session-123",
     "/interview-practice",
-  ])("shows the Interview pill on %s", (path) => {
+    "/interview-practice/results",
+  ];
+  const CASES = INTERVIEW_PAGES.flatMap((path) => [
+    ["off", path],
+    ["on", path],
+  ]);
+
+  it.each(CASES)("house style %s: no pill on %s", (style, path) => {
+    if (style === "on") localStorage.setItem("house_style_interview", "true");
     mockPathname = path;
     render(<UserTopHeader />);
-    const pill = screen.getByTestId("interview-studio-guide-video");
-    expect(pill).toHaveTextContent("Watch: Interview Studio");
-    expect(pill).toHaveAttribute("href", INTERVIEW_URL);
-    expect(pill).toHaveAttribute("target", "_blank");
-    expect(pill.getAttribute("rel")).toContain("noopener");
-    // One pill, not two.
-    expect(
-      screen.queryByTestId("workspace-guide-video"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("interview-studio-guide-video")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("workspace-guide-video")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Interviews guide/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Watch: Interview Studio/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Watch:/ })).not.toBeInTheDocument();
   });
 
+  it.each(["/practitioner/interview-live", "/interview-practice"])(
+    "control: the rest of the header still renders on %s",
+    (path) => {
+      mockPathname = path;
+      render(<UserTopHeader />);
+      expect(screen.getByText(/Welcome! Will Brown/)).toBeInTheDocument();
+      expect(screen.getByText(/Your AI coaches are ready/)).toBeInTheDocument();
+    },
+  );
+
   it.each([
-    // Look-alike routes outside the Interview Studio group.
+    // Look-alike routes outside the Interview Studio group: still no pill.
     "/manager/interviews",
     "/manager/interview-prep",
     "/practitioner/interview-prep",
@@ -131,17 +150,7 @@ describe("UserTopHeader — Interview Studio guide pill", () => {
   ])("does not show on %s", (path) => {
     mockPathname = path;
     render(<UserTopHeader />);
-    expect(
-      screen.queryByTestId("interview-studio-guide-video"),
-    ).not.toBeInTheDocument();
-  });
-
-  it("shows no guide pill at all on the other user pages", () => {
-    mockPathname = "/dashboard";
-    render(<UserTopHeader />);
-    expect(
-      screen.queryByTestId("interview-studio-guide-video"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("interview-studio-guide-video")).not.toBeInTheDocument();
   });
 });
 
@@ -160,37 +169,5 @@ describe("UserTopHeader — Goals Studio shows no guide pill", () => {
     render(<UserTopHeader />);
     expect(screen.queryByTestId("goals-studio-guide-video")).not.toBeInTheDocument();
     expect(screen.queryByTestId("workspace-guide-video")).not.toBeInTheDocument();
-  });
-});
-
-describe("UserTopHeader — interview guide film title (house style, interview area)", () => {
-  afterEach(() => localStorage.clear());
-
-  it("OFF: keeps today's title", () => {
-    mockPathname = "/interview-practice";
-    render(<UserTopHeader />);
-    expect(screen.getByTestId("interview-studio-guide-video")).toHaveTextContent("Watch: Interview Studio");
-  });
-
-  it.each(["/manager/interview-studio", "/practitioner/interview-live", "/interview-practice"])(
-    "ON: titles the same film for every interview page on %s",
-    (path) => {
-      localStorage.setItem("house_style_interview", "true");
-      mockPathname = path;
-      render(<UserTopHeader />);
-      const pill = screen.getByTestId("interview-studio-guide-video");
-      expect(pill).toHaveTextContent("Watch: Interviews guide");
-      expect(pill).not.toHaveTextContent("Interview Studio");
-      // Same film: only the title changes.
-      expect(pill).toHaveAttribute("href", expect.stringContaining("IG_Interview_Studio.mp4"));
-    },
-  );
-
-  it("ON: adds no pill on other pages", () => {
-    localStorage.setItem("house_style_interview", "true");
-    mockPathname = "/dashboard";
-    render(<UserTopHeader />);
-    expect(screen.queryByTestId("workspace-guide-video")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("interview-studio-guide-video")).not.toBeInTheDocument();
   });
 });
