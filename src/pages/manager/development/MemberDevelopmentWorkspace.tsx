@@ -64,6 +64,7 @@ import { useTranslation } from "react-i18next"
 
 // Lazy-loaded tab panels
 import { MemberPrismReportLink } from "@/components/prism/MemberPrismReportLink"
+import PractitionerPrismPdfUploads from "@/components/practitioner/PractitionerPrismPdfUploads"
 
 const BehavioralProfilePanel = lazy(() =>
   import("@/components/manager/development/tabs/BehavioralProfilePanel").then((m) => ({ default: m.BehavioralProfilePanel })),
@@ -619,18 +620,27 @@ export default function MemberDevelopmentWorkspace({
   // only the open group's sections render, and a section not on offer never does.
   const panels: Record<DevSection, ReactNode> = {
     profile: (
-      <BehavioralProfilePanel
-        profile={dossier.profile}
-        notShared={dossier.prismNotShared}
-        noAccount={dossier.prismNoAccount}
-        memberName={member.name}
-        onRequestAccess={() => requestPrism.mutate()}
-        requestPending={requestPrism.isPending}
-        requestSent={requestPrism.isSuccess}
-        onRequestAssessments={() => requestAssessments.mutate()}
-        assessmentsRequestPending={requestAssessments.isPending}
-        assessmentsRequestSent={requestAssessments.isSuccess}
-      />
+      <div className="space-y-6">
+        <BehavioralProfilePanel
+          profile={dossier.profile}
+          notShared={dossier.prismNotShared}
+          noAccount={dossier.prismNoAccount}
+          memberName={member.name}
+          onRequestAccess={() => requestPrism.mutate()}
+          requestPending={requestPrism.isPending}
+          requestSent={requestPrism.isSuccess}
+          onRequestAssessments={() => requestAssessments.mutate()}
+          assessmentsRequestPending={requestAssessments.isPending}
+          assessmentsRequestSent={requestAssessments.isSuccess}
+        />
+        {/* STUDIO-PDF-UPLOADS: the PRISM report PDFs the VIEWING practitioner
+            filed about this member, for their own records. A different source
+            from the header's "View PRISM report" (the member's own report); the
+            two are never merged. The server decides who is offered the list: a
+            manager, a company-admin or a practitioner without a live link gets a
+            404 and this renders nothing. */}
+        <PractitionerPrismPdfUploads memberId={dossier.memberId} />
+      </div>
     ),
     // Shares the Profile group with the radar, below it. It reads the member's
     // full PRISM as it mounts (flag-on builds only).
