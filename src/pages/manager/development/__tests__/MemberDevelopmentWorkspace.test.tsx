@@ -1073,3 +1073,7 @@ describe("D-15: goal-linked rows withheld, and practitioner: hide", () => {
 
 // PRACT-PRISM-PDF: the report link reads its own route; it is tested beside it.
 jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReportLink: () => null }))
+
+// STUDIO-PDF-UPLOADS: the practitioner's filed PDFs fetch their own list and are
+// tested in MemberDevelopmentWorkspace.page.test.tsx; here they are inert.
+jest.mock("@/components/practitioner/PractitionerPrismPdfUploads", () => ({ __esModule: true, default: () => null }))

@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import "@testing-library/jest-dom"
@@ -64,7 +64,22 @@ jest.mock("@/components/manager/development/tabs/ProfileStudioPanel", () => ({
   ProfileStudioPanel: () => <div data-testid="write-up-marker" />,
 }))
 
+// STUDIO-PDF-UPLOADS: the practitioner's own filed PRISM PDFs mount in the
+// Profile section for real; only their service is stubbed. `null` is what a
+// viewer the server does not offer the list to receives (its 404).
+const mockListUploads = jest.fn()
+jest.mock("@/services/practitioner/practitionerPrismPdf.service", () => ({
+  listPrismPdfUploads: (...a: unknown[]) => mockListUploads(...a),
+  getPrismPdfUploadUrl: jest.fn(),
+  uploadClientPrismPdf: jest.fn(),
+}))
+
 import MemberDevelopmentWorkspace from "../MemberDevelopmentWorkspace"
+
+beforeEach(() => {
+  mockListUploads.mockReset()
+  mockListUploads.mockResolvedValue(null)
+})
 
 // The eight dimensions come from the app's own PRISM table — names, order and
 // quadrants are canon and are not restated here. Only the scores are invented.
@@ -210,6 +225,45 @@ describe.each(AUDIENCES)("the person page as a %s (U4, panels not mocked)", (aud
     expect(within(section).queryByRole("button", { name: "Send invite" })).not.toBeInTheDocument()
     expect(screen.queryByTestId("prism-radar")).not.toBeInTheDocument()
     expect(within(section).queryAllByRole("row")).toHaveLength(0)
+  })
+})
+
+describe("STUDIO-PDF-UPLOADS: the practitioner's own filed PRISM PDFs on the Profile tab", () => {
+  const ROW = { uploadId: "up-1", filename: "Sample filed report.pdf", fileSize: 10, uploadedAt: "2026-11-20T10:00:00Z" }
+
+  it("lists them in the Profile section, below the radar, for this member", async () => {
+    mockListUploads.mockResolvedValue([ROW])
+    renderPage("practitioner", dossier())
+    const list = await screen.findByTestId("prism-pdf-uploads")
+    const section = screen.getByTestId("dev-section-profile")
+    expect(section).toContainElement(list)
+    expect(within(list).getByText("Sample filed report.pdf")).toBeInTheDocument()
+    expect(within(list).getByRole("button", { name: "View uploaded PDF" })).toBeInTheDocument()
+    expect(mockListUploads).toHaveBeenCalledWith({ memberId: "m-1" })
+    const radar = screen.getByTestId("prism-radar")
+    expect(radar.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // a separate source from the header's report link, which still mounts once
+    expect(screen.getAllByTestId("report-pill")).toHaveLength(1)
+    expect(list).not.toContainElement(screen.getByTestId("report-pill"))
+  })
+
+  it.each(["manager", "practitioner"] as const)("renders nothing when the list is not offered (%s)", async (audience) => {
+    renderPage(audience, dossier())
+    await screen.findByTestId("prism-radar")
+    await waitFor(() => expect(mockListUploads).toHaveBeenCalledWith({ memberId: "m-1" }))
+    // let the null settle, then: no list, no empty state, no alert
+    await waitFor(() => expect(screen.queryByTestId("prism-pdf-uploads")).not.toBeInTheDocument())
+    expect(screen.queryByText(/uploaded a PRISM report PDF/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("a list that could not be read says so, in the Profile section", async () => {
+    mockListUploads.mockRejectedValue(new Error("boom"))
+    renderPage("practitioner", dossier())
+    const alert = await screen.findByTestId("prism-pdf-uploads-error")
+    expect(alert).toHaveAttribute("role", "alert")
+    expect(screen.getByTestId("dev-section-profile")).toContainElement(alert)
+    expect(screen.queryByTestId("prism-pdf-uploads")).not.toBeInTheDocument()
   })
 })
 
