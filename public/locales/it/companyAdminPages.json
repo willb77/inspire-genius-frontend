@@ -123,7 +123,7 @@
   "analyticsExportedJson": "JSON esportato",
   "analyticsLoadFailed": "Impossibile caricare i dati di analisi.",
   "analyticsPlaceholderNotice": "I dati di analisi sono attualmente segnaposto. Metriche e report in tempo reale sono in lavorazione.",
-  "analyticsNoDataNotice": "I report in tempo reale su dipartimenti, coinvolgimento, licenze e andamento dei costi sono in lavorazione. I grafici restano vuoti finché non esistono dati reali.",
+  "analyticsNoDataNotice": "L'andamento del coinvolgimento e i report sui costi sono in corso e restano vuoti finché non esistono dati reali. I reparti con meno di {{min}} persone sono nascosti. Gli elenchi di persone e reparti vengono spostati sullo stesso organico, quindi per ora possono differire.",
   "analyticsNoData": "Ancora nessun dato.",
   "analyticsNothingToExport": "Ancora nulla da esportare.",
   "retry": "Riprova",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Come la tua organizzazione usa InspiresGenius, e cosa fanno e quanto costano i coach IA.",
   "hubAnalyticsTabAnalytics": "Analisi",
   "hubAnalyticsTabObservability": "Osservabilità IA",
-  "hubAnalyticsTabCohort": "Report di coorte"
+  "hubAnalyticsTabCohort": "Report di coorte",
+  "analyticsMemberActivation": "Attivazione dei membri",
+  "analyticsActiveInWindow": "Attivi negli ultimi {{days}} giorni",
+  "analyticsNotYetActive": "Non ancora attivi",
+  "analyticsActivityUnavailable": "I dati di attività non sono disponibili al momento.",
+  "analyticsHiddenGroups": "Piccoli gruppi nascosti: {{n}} (meno di {{min}} persone ciascuno)",
+  "analyticsWithPrism": "PRISM completato: {{n}} su {{total}}",
+  "dashHouseStatActive": "Attivi in 30 giorni",
+  "dashHouseRosterNote": "I dati su persone, attività e PRISM provengono dall'organico della tua organizzazione. Il riquadro Reparti e l'elenco dei reparti vengono spostati su di esso, quindi per ora possono differire."
 }

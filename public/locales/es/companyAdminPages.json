@@ -98,7 +98,7 @@
   "analyticsExportedJson": "JSON exportado",
   "analyticsLoadFailed": "No se pudieron cargar los datos de analítica.",
   "analyticsPlaceholderNotice": "Los datos de analítica son actualmente de ejemplo. Las métricas e informes en tiempo real están en desarrollo.",
-  "analyticsNoDataNotice": "Los informes en tiempo real de departamentos, participación, licencias y tendencia de costos están en desarrollo. Los gráficos permanecerán vacíos hasta que existan datos reales.",
+  "analyticsNoDataNotice": "La tendencia de participación y los informes de costes están en desarrollo y permanecen vacíos hasta que existan datos reales. Se ocultan los departamentos con menos de {{min}} personas. Las listas de personas y departamentos se están migrando al mismo censo, por lo que pueden diferir por ahora.",
   "analyticsNoData": "Aún no hay datos.",
   "analyticsNothingToExport": "Aún no hay nada que exportar.",
   "retry": "Reintentar",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Cómo usa tu organización InspiresGenius, y qué hacen y cuestan los coaches de IA.",
   "hubAnalyticsTabAnalytics": "Analíticas",
   "hubAnalyticsTabObservability": "Observabilidad de IA",
-  "hubAnalyticsTabCohort": "Informe de cohorte"
+  "hubAnalyticsTabCohort": "Informe de cohorte",
+  "analyticsMemberActivation": "Activación de miembros",
+  "analyticsActiveInWindow": "Activos en los últimos {{days}} días",
+  "analyticsNotYetActive": "Aún sin actividad",
+  "analyticsActivityUnavailable": "Los datos de actividad no están disponibles en este momento.",
+  "analyticsHiddenGroups": "Grupos pequeños ocultos: {{n}} (menos de {{min}} personas cada uno)",
+  "analyticsWithPrism": "PRISM completado: {{n}} de {{total}}",
+  "dashHouseStatActive": "Activos en 30 días",
+  "dashHouseRosterNote": "Las cifras de personas, actividad y PRISM provienen del censo de su organización. El panel de departamentos y su lista se están migrando a él, por lo que pueden diferir por ahora."
 }

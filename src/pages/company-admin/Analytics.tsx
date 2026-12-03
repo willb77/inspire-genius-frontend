@@ -9,15 +9,16 @@ import {
   GoalsBreakdownChart,
   CostTrendChart,
   UtilizationAreaChart,
-  type GoalsBreakdownDatum,
 } from "@/components/analytics/charts"
 import { Button } from "@/components/ui/button"
 import { FileJson, FileSpreadsheet, Info } from "lucide-react"
 import { toast } from "sonner"
 import { useCompanyAnalytics as useCompanyAnalyticsHook } from "@/hooks/analytics/useAnalytics"
+import { buildActivationSlices, isActivityKnown, type Activation } from "./activation"
 
-type DeptRow = { dept: string; engagement: number; training: number; prism: number }
-const LICENSE_COLORS = ["#10B981", "#e5e7eb", "#3B5BFF"]
+/** One department group from /api/company/analytics. Groups under the backend's threshold are never sent. */
+type DeptRow = { name: string; members: number; prism_coverage: number }
+const ACTIVATION_COLORS = ["#10B981", "#e5e7eb"]
 
 function download(content: string, name: string, type: string) {
   const b = new Blob([content], { type }); const u = URL.createObjectURL(b)
@@ -41,20 +42,37 @@ export default function CompanyAdminAnalytics() {
   const { data: analyticsData, isLoading, error, refetch } = useCompanyAnalyticsHook()
 
   const ad = analyticsData as {
-    dept?: DeptRow[];
+    departments?: DeptRow[];
+    hidden_small_groups?: number;
+    department_min_group?: number;
+    activation?: Activation | null;
     engagement?: { month: string; pct: number }[];
-    license?: GoalsBreakdownDatum[];
     costTrend?: { month: string; cost: number }[];
   } | undefined
 
-  // No invented data: when the backend sends no series the chart shows its empty state.
-  const DEPT = ad?.dept
-  const ENGAGEMENT = ad?.engagement
-  const LICENSE = ad?.license
-  const COST_TREND = ad?.costTrend
   const noData = <p className="text-[13px] text-[#6b7280]">{t("analyticsNoData", { defaultValue: "No data yet." })}</p>
+  // No invented data: when the backend sends no series the chart shows its empty state.
+  const DEPT = ad?.departments
+  const HIDDEN = ad?.hidden_small_groups ?? 0
+  const MIN_GROUP = ad?.department_min_group ?? 0
+  const ACT = ad?.activation ?? undefined
+  const ENGAGEMENT = ad?.engagement
+  const COST_TREND = ad?.costTrend
+  const ACTIVATION = buildActivationSlices(ACT, {
+    active: t("analyticsActiveInWindow", { defaultValue: "Active in the last {{days}} days", days: ACT?.window_days }),
+    notYet: t("analyticsNotYetActive", { defaultValue: "Not yet active" }),
+  })
+  const activationEmpty = ACT && !isActivityKnown(ACT)
+    ? <p className="text-[13px] text-[#6b7280]">{t("analyticsActivityUnavailable", { defaultValue: "Activity data is unavailable right now." })}</p>
+    : noData
+  const hiddenNote = HIDDEN > 0
+    ? t("analyticsHiddenGroups", { defaultValue: "Small groups hidden: {{n}} (fewer than {{min}} people each)", n: HIDDEN, min: MIN_GROUP })
+    : undefined
+  const activationNote = ACT && ACT.members > 0
+    ? t("analyticsWithPrism", { defaultValue: "PRISM completed: {{n}} of {{total}}", n: ACT.with_prism, total: ACT.members })
+    : undefined
 
-  const exportCSV = useCallback(() => { if (!DEPT?.length) { toast.info(t("analyticsNothingToExport", { defaultValue: "Nothing to export yet." })); return } download("dept,engagement,training,prism\n" + DEPT.map((d) => `${d.dept},${d.engagement},${d.training},${d.prism}`).join("\n"), "company-analytics.csv", "text/csv"); toast.success(t("analyticsExportedCsv", { defaultValue: "Exported CSV" })) }, [DEPT, t])
+  const exportCSV = useCallback(() => { if (!DEPT?.length) { toast.info(t("analyticsNothingToExport", { defaultValue: "Nothing to export yet." })); return } download("department,members,prism_coverage\n" + DEPT.map((d) => `"${String(d.name).replace(/"/g, '""')}",${d.members},${d.prism_coverage}`).join("\n"), "company-analytics.csv", "text/csv"); toast.success(t("analyticsExportedCsv", { defaultValue: "Exported CSV" })) }, [DEPT, t])
   const exportJSON = useCallback(() => { if (!DEPT?.length) { toast.info(t("analyticsNothingToExport", { defaultValue: "Nothing to export yet." })); return } download(JSON.stringify(DEPT, null, 2), "company-analytics.json", "application/json"); toast.success(t("analyticsExportedJson", { defaultValue: "Exported JSON" })) }, [DEPT, t])
 
   const errorString = error ? t("analyticsLoadFailed", { defaultValue: "Failed to load analytics data." }) : undefined
@@ -65,7 +83,7 @@ export default function CompanyAdminAnalytics() {
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 flex items-start gap-2">
         <Info className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
         <p className="text-[13px] text-amber-800">
-          {t("analyticsNoDataNotice", { defaultValue: "Live department, engagement, license and cost-trend reporting is in progress. Charts stay empty until real data exists." })}
+          {t("analyticsNoDataNotice", { defaultValue: "Engagement trend and cost reporting are in progress and stay empty until real data exists. Departments with fewer than {{min}} people are hidden. People and department lists are being moved to the same roster, so they can differ for now.", min: MIN_GROUP || 5 })}
         </p>
       </div>
 
@@ -95,9 +113,10 @@ export default function CompanyAdminAnalytics() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <EngagementChart
           title={t("analyticsDeptComparison", { defaultValue: "Department Comparison" })}
+          subtitle={hiddenNote}
           data={DEPT}
-          xKey="dept"
-          valueKey="engagement"
+          xKey="name"
+          valueKey="prism_coverage"
           loading={isLoading}
           error={errorString}
           emptyState={noData}
@@ -116,12 +135,13 @@ export default function CompanyAdminAnalytics() {
         />
 
         <GoalsBreakdownChart
-          title={t("analyticsLicenseUtilization", { defaultValue: "License Utilization" })}
-          data={LICENSE}
-          colors={LICENSE_COLORS}
+          title={t("analyticsMemberActivation", { defaultValue: "Member activation" })}
+          subtitle={activationNote}
+          data={ACTIVATION}
+          colors={ACTIVATION_COLORS}
           loading={isLoading}
           error={errorString}
-          emptyState={noData}
+          emptyState={activationEmpty}
           height={200}
         />
 

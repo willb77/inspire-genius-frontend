@@ -95,7 +95,7 @@ describe("CompanyAdminAnalytics", () => {
   it("renders the in-progress notice, not a claim that data is live", () => {
     render(<CompanyAdminAnalytics />);
     expect(
-      screen.getByText(/reporting is in progress\. Charts stay empty until real data exists/i)
+      screen.getByText(/in progress and stay empty until real data exists/i)
     ).toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe("CompanyAdminAnalytics", () => {
 
   it("renders real series when the backend sends them", () => {
     (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
-      data: { dept: [{ dept: "Ops", engagement: 70, training: 60, prism: 50 }] },
+      data: { departments: [{ name: "Ops", members: 8, prism_coverage: 50 }] },
       isLoading: false,
       error: null,
       refetch: mockRefetch,
@@ -121,6 +121,68 @@ describe("CompanyAdminAnalytics", () => {
     render(<CompanyAdminAnalytics />);
     // dept series present -> that chart is not empty; the other three still are
     expect(screen.getAllByText("No data yet.")).toHaveLength(3);
+  });
+
+  it("names how many small groups were hidden, and never their names", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: {
+        departments: [{ name: "Ops", members: 8, prism_coverage: 50 }],
+        hidden_small_groups: 2,
+        department_min_group: 5,
+      },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    expect(screen.getByText("Small groups hidden: 2 (fewer than 5 people each)")).toBeInTheDocument();
+  });
+
+  it("member activation shows real counts and the PRISM line", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: { activation: { members: 9, with_prism: 4, active_in_window: 6, not_yet_active: 3, window_days: 30 } },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    expect(screen.getByText("PRISM completed: 4 of 9")).toBeInTheDocument();
+    expect(screen.getByTestId("data-card-Member activation")).toBeInTheDocument();
+    // activation chart is not empty; the other three still are
+    expect(screen.getAllByText("No data yet.")).toHaveLength(3);
+  });
+
+  it("activity that could not be read says so, rather than showing zero or no data", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: { activation: { members: 9, with_prism: 4, active_in_window: null, not_yet_active: null, window_days: 30 } },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    render(<CompanyAdminAnalytics />);
+    expect(screen.getByText("Activity data is unavailable right now.")).toBeInTheDocument();
+  });
+
+  it("CSV export carries the real department rows, quoted", () => {
+    (useCompanyAnalyticsHookMock as jest.Mock).mockReturnValue({
+      data: { departments: [{ name: 'Ops, "North"', members: 8, prism_coverage: 50 }] },
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    const RealBlob = global.Blob;
+    const seen: unknown[] = [];
+    global.Blob = class {
+      constructor(parts: unknown) { seen.push(parts); }
+    } as unknown as typeof Blob;
+    try {
+      render(<CompanyAdminAnalytics />);
+      fireEvent.click(screen.getByText("CSV"));
+    } finally {
+      global.Blob = RealBlob;
+    }
+    expect(global.URL.createObjectURL).toHaveBeenCalled();
+    expect(seen[0]).toEqual(['department,members,prism_coverage\n"Ops, ""North""",8,50']);
   });
 
   it("export with no data says so instead of downloading an empty file", () => {
@@ -144,7 +206,7 @@ describe("CompanyAdminAnalytics", () => {
       screen.getByTestId("data-card-Company Engagement Trend")
     ).toBeInTheDocument();
     expect(
-      screen.getByTestId("data-card-License Utilization")
+      screen.getByTestId("data-card-Member activation")
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("data-card-Cost per User Trend")

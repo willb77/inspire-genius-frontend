@@ -107,7 +107,7 @@
   "analyticsExportedJson": "JSON exporté",
   "analyticsLoadFailed": "Échec du chargement des données d'analyse.",
   "analyticsPlaceholderNotice": "Les données d'analyse sont actuellement des données fictives. Les indicateurs et rapports en direct sont en cours de développement.",
-  "analyticsNoDataNotice": "Les rapports en direct sur les départements, l'engagement, les licences et l'évolution des coûts sont en cours de développement. Les graphiques restent vides tant qu'il n'existe pas de données réelles.",
+  "analyticsNoDataNotice": "La tendance d'engagement et les rapports de coûts sont en cours de développement et restent vides tant qu'il n'y a pas de données réelles. Les services de moins de {{min}} personnes sont masqués. Les listes des personnes et des services sont en cours de migration vers le même effectif, elles peuvent donc différer pour le moment.",
   "analyticsNoData": "Aucune donnée pour le moment.",
   "analyticsNothingToExport": "Rien à exporter pour le moment.",
   "retry": "Réessayer",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Comment votre organisation utilise InspiresGenius, et ce que font et coûtent les coachs IA.",
   "hubAnalyticsTabAnalytics": "Analyses",
   "hubAnalyticsTabObservability": "Observabilité de l'IA",
-  "hubAnalyticsTabCohort": "Bilan de cohorte"
+  "hubAnalyticsTabCohort": "Bilan de cohorte",
+  "analyticsMemberActivation": "Activation des membres",
+  "analyticsActiveInWindow": "Actifs au cours des {{days}} derniers jours",
+  "analyticsNotYetActive": "Pas encore actifs",
+  "analyticsActivityUnavailable": "Les données d'activité sont indisponibles pour le moment.",
+  "analyticsHiddenGroups": "Petits groupes masqués : {{n}} (moins de {{min}} personnes chacun)",
+  "analyticsWithPrism": "PRISM terminé : {{n}} sur {{total}}",
+  "dashHouseStatActive": "Actifs sur 30 jours",
+  "dashHouseRosterNote": "Les chiffres des personnes, de l'activité et de PRISM proviennent de l'effectif de votre organisation. La tuile Services et la liste des services y sont en cours de migration, elles peuvent donc différer pour le moment."
 }

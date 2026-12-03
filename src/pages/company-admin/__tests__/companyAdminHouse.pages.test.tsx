@@ -286,18 +286,36 @@ describe("switch ON: Dashboard", () => {
   })
 
   it("real figures from the server's own field names", () => {
-    analytics = { data: { total_users: 31, active_users: 20, avg_prism_score: 45.2, training_completion: 60 } }
+    analytics = { data: { total_users: 31, active_users: 20, avg_prism_score: 45.2, training_completion: 0, activation: { members: 31, with_prism: 14, active_in_window: 17, not_yet_active: 14, window_days: 30 } } }
     rollups = { data: { coverage_percent: 80, active_today: 0, avg_sessions_per_user: 1.5, monthly_llm_cost_usd: 12.3 } }
     depts = { data: { departments: [{ id: "d1", name: "Field Ops", headcount: 1 }] } }
     renderPage(<CompanyAdminDashboard />)
     expect(screen.getByText("31")).toBeInTheDocument()
-    expect(screen.getByText("60%")).toBeInTheDocument()
+    expect(screen.getByText("17")).toBeInTheDocument() // active in 30 days, from activation
     expect(screen.getByText("45.2%")).toBeInTheDocument()
     expect(screen.getByText("80%")).toBeInTheDocument()
     expect(screen.getByText("0")).toBeInTheDocument()
     expect(screen.getByText("1.50")).toBeInTheDocument()
     expect(screen.getByText("$12.30")).toBeInTheDocument()
     expect(screen.getByText("1 person")).toBeInTheDocument()
+  })
+
+  it("training completion is never shown: the backend has no source and sends 0", () => {
+    analytics = { data: { total_users: 31, active_users: 20, avg_prism_score: 45.2, training_completion: 0 } }
+    renderPage(<CompanyAdminDashboard />)
+    expect(screen.queryByText(/Training completed/i)).not.toBeInTheDocument()
+    expect(screen.queryByText("0%")).not.toBeInTheDocument()
+  })
+
+  it("activity that could not be read shows '—', not 0", () => {
+    analytics = { data: { total_users: 31, active_users: 20, avg_prism_score: 45.2, activation: { members: 31, with_prism: 14, active_in_window: null, not_yet_active: null, window_days: 30 } } }
+    renderPage(<CompanyAdminDashboard />)
+    expect(screen.getByText("Active in 30 days").parentElement).toHaveTextContent("—")
+  })
+
+  it("says the department list can differ from the roster-based figures", () => {
+    renderPage(<CompanyAdminDashboard />)
+    expect(screen.getByText(/can differ for now/i)).toBeVisible()
   })
 
   it("an empty department list is an empty state", () => {

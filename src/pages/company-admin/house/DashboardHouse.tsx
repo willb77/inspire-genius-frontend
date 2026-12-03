@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useCompanyDepartments, useCompanyAnalytics } from "@/hooks/company-admin/useCompanyAdmin"
 import { useObservabilityRollup } from "@/hooks/company-admin/useObservabilityRollup"
 import { ROUTES } from "@/constants/routes"
+import { withPrism } from "@/lib/withPrism"
 import { ValidationReviewQueue } from "@/components/job-blueprint/validation/ValidationReviewQueue"
 
 const DASH = "—"
@@ -63,8 +64,10 @@ export default function DashboardHouse() {
     { label: t("dashHouseStatPeople", { defaultValue: "People" }), value: show(pick(a, "total_users", "totalUsers")), to: ROUTES.COMPANY_ADMIN.USERS },
     { label: departmentsLabel, value: show(departments ? departments.length : null), to: ROUTES.COMPANY_ADMIN.ORGANIZATION },
     {
-      label: t("dashHouseStatTraining", { defaultValue: "Training completed" }),
-      value: show(pick(a, "training_completion", "trainingCompletion"), (n) => `${n}%`),
+      // Replaces "Training completed": training completion has no data source, so the
+      // backend's 0.0 would have rendered as a real "0%". Activity is read from AI usage.
+      label: t("dashHouseStatActive", { defaultValue: "Active in 30 days" }),
+      value: show(num((a?.activation as Record<string, unknown> | null | undefined)?.active_in_window)),
       to: ROUTES.COMPANY_ADMIN.ANALYTICS,
     },
     {
@@ -123,6 +126,9 @@ export default function DashboardHouse() {
           </Link>
         ))}
       </div>
+      <p className="-mt-3 mb-5 text-xs text-muted-foreground">
+        {withPrism(t("dashHouseRosterNote", { defaultValue: "People, activity and PRISM figures come from your organization's roster. The Departments tile and department list are being moved to it, so they can differ for now." }))}
+      </p>
 
       {/* N-4: the reviewer's queue; renders nothing unless switched on and a request names this admin. */}
       <ValidationReviewQueue />
