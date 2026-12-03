@@ -70,7 +70,10 @@ export default function PractitionerWorkbenchHome() {
     // "Needs attention" is deliberately derived from a fact we hold — a client
     // with no session on the schedule — rather than from a score we do not
     // compute yet. An invented urgency signal is worse than none.
-    const booked = new Set(sessions.map((s) => s.clientId).filter(Boolean))
+    // "Booked" means a NEXT session: the same upcoming set the list above uses.
+    // The schedule route returns past bookings too, and a client whose only
+    // session was last week has no next session booked.
+    const booked = new Set(future.map((s) => s.clientId).filter(Boolean))
     const attention: WorkbenchPerson[] = clients
       .filter((c) => !booked.has(c.id))
       .slice(0, 5)

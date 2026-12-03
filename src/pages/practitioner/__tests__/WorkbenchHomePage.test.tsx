@@ -144,6 +144,63 @@ describe("PractitionerWorkbenchHome — upcoming sessions and needs attention", 
     expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c2"])
     expect(captured!.attention.rows[0].name).toBe("Grace Hopper")
   })
+
+  // Owner 2026-12-02 ("4 change"): a client whose only session is in the past
+  // has no NEXT session booked, so they need attention. Booked = upcoming, by
+  // the same upcomingSessions rule the list above uses.
+  it("puts a client whose only session is in the past in Needs attention", () => {
+    mockSchedule = [
+      { id: "past", clientId: "c1", clientName: "c1", startsAt: "2026-11-25T10:00:00", durationMin: 60, topic: "x" },
+      { id: "next", clientId: "c2", clientName: "c2", startsAt: "2026-12-10T10:00:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c1"])
+    expect(stat("attention").value).toBe(1)
+  })
+
+  it("keeps a client with a past AND a future session out of Needs attention", () => {
+    mockSchedule = [
+      { id: "past", clientId: "c1", clientName: "c1", startsAt: "2026-11-25T10:00:00", durationMin: 60, topic: "x" },
+      { id: "next", clientId: "c1", clientName: "c1", startsAt: "2026-12-10T10:00:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c2"])
+  })
+
+  it("treats a session starting exactly now as booked and one a minute ago as not", () => {
+    mockSchedule = [
+      { id: "now", clientId: "c1", clientName: "c1", startsAt: "2026-12-02T12:00:00", durationMin: 60, topic: "x" },
+      { id: "just-past", clientId: "c2", clientName: "c2", startsAt: "2026-12-02T11:59:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c2"])
+    // And the upcoming list agrees on the same instant.
+    expect(captured!.upcoming.rows.map((r) => r.id)).toEqual(["now"])
+  })
+
+  it("does not count an undated booking as a next session", () => {
+    mockSchedule = [
+      { id: "undated", clientId: "c1", clientName: "c1", startsAt: "", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c1", "c2"])
+  })
+
+  it("reports the same Needs attention count as the list it shows", () => {
+    mockClients = [
+      { id: "c1", name: "Ada Lovelace" },
+      { id: "c2", name: "Grace Hopper" },
+      { id: "c3", name: "Alan Turing" },
+    ]
+    mockSchedule = [
+      { id: "past1", clientId: "c1", clientName: "c1", startsAt: "2026-11-01T10:00:00", durationMin: 60, topic: "x" },
+      { id: "past3", clientId: "c3", clientName: "c3", startsAt: "2026-12-01T10:00:00", durationMin: 60, topic: "x" },
+      { id: "next2", clientId: "c2", clientName: "c2", startsAt: "2026-12-05T10:00:00", durationMin: 60, topic: "x" },
+    ]
+    render(<PractitionerWorkbenchHome />)
+    expect(captured!.attention.rows.map((r) => r.id)).toEqual(["c1", "c3"])
+    expect(stat("attention").value).toBe(captured!.attention.rows.length)
+  })
 })
 
 describe("PractitionerWorkbenchHome — hero pills (FE-PRACT-MENU)", () => {
