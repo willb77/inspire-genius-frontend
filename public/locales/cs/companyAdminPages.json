@@ -78,7 +78,7 @@
   "analyticsExportedJson": "JSON exportován",
   "analyticsLoadFailed": "Analytická data se nepodařilo načíst.",
   "analyticsPlaceholderNotice": "Analytická data jsou zatím pouze zástupná. Živé metriky a reporty se připravují.",
-  "analyticsNoDataNotice": "Živé reporty o odděleních, zapojení, licencích a vývoji nákladů se připravují. Grafy zůstanou prázdné, dokud nebudou k dispozici skutečná data.",
+  "analyticsNoDataNotice": "Trend zapojení a reporty nákladů se připravují a zůstávají prázdné, dokud nebudou skutečná data. Oddělení s méně než {{min}} lidmi jsou skryta. Seznamy lidí a oddělení se přesouvají na stejný seznam zaměstnanců, takže se zatím mohou lišit.",
   "analyticsNoData": "Zatím žádná data.",
   "analyticsNothingToExport": "Zatím není co exportovat.",
   "retry": "Zkusit znovu",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Jak vaše organizace používá InspiresGenius a co dělají a stojí AI koučové.",
   "hubAnalyticsTabAnalytics": "Analytika",
   "hubAnalyticsTabObservability": "Pozorovatelnost AI",
-  "hubAnalyticsTabCohort": "Přehled kohorty"
+  "hubAnalyticsTabCohort": "Přehled kohorty",
+  "analyticsMemberActivation": "Aktivace členů",
+  "analyticsActiveInWindow": "Aktivní za posledních {{days}} dní",
+  "analyticsNotYetActive": "Zatím neaktivní",
+  "analyticsActivityUnavailable": "Data o aktivitě nejsou momentálně k dispozici.",
+  "analyticsHiddenGroups": "Skryté malé skupiny: {{n}} (méně než {{min}} lidí v každé)",
+  "analyticsWithPrism": "PRISM dokončen: {{n}} z {{total}}",
+  "dashHouseStatActive": "Aktivní za 30 dní",
+  "dashHouseRosterNote": "Údaje o lidech, aktivitě a PRISM pocházejí ze seznamu zaměstnanců vaší organizace. Dlaždice Oddělení a seznam oddělení se na něj přesouvají, takže se zatím mohou lišit."
 }

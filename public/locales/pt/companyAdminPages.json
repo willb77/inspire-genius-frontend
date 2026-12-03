@@ -63,7 +63,7 @@
   "analyticsExportedJson": "JSON exportado",
   "analyticsLoadFailed": "Falha ao carregar os dados de análise.",
   "analyticsPlaceholderNotice": "Os dados de análise são atualmente fictícios. As métricas e os relatórios em tempo real estão em desenvolvimento.",
-  "analyticsNoDataNotice": "Os relatórios em tempo real de departamentos, engajamento, licenças e tendência de custos estão em desenvolvimento. Os gráficos permanecem vazios até existirem dados reais.",
+  "analyticsNoDataNotice": "A tendência de engajamento e os relatórios de custos estão em desenvolvimento e permanecem vazios até haver dados reais. Departamentos com menos de {{min}} pessoas ficam ocultos. As listas de pessoas e departamentos estão sendo migradas para o mesmo cadastro, por isso podem diferir por enquanto.",
   "analyticsNoData": "Ainda não há dados.",
   "analyticsNothingToExport": "Ainda não há nada para exportar.",
   "retry": "Tentar novamente",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Como sua organização usa o InspiresGenius, e o que os coaches de IA fazem e custam.",
   "hubAnalyticsTabAnalytics": "Análises",
   "hubAnalyticsTabObservability": "Observabilidade de IA",
-  "hubAnalyticsTabCohort": "Relatório de coorte"
+  "hubAnalyticsTabCohort": "Relatório de coorte",
+  "analyticsMemberActivation": "Ativação de membros",
+  "analyticsActiveInWindow": "Ativos nos últimos {{days}} dias",
+  "analyticsNotYetActive": "Ainda não ativos",
+  "analyticsActivityUnavailable": "Os dados de atividade não estão disponíveis no momento.",
+  "analyticsHiddenGroups": "Grupos pequenos ocultos: {{n}} (menos de {{min}} pessoas cada)",
+  "analyticsWithPrism": "PRISM concluído: {{n}} de {{total}}",
+  "dashHouseStatActive": "Ativos em 30 dias",
+  "dashHouseRosterNote": "Os números de pessoas, atividade e PRISM vêm do cadastro da sua organização. O cartão Departamentos e a lista de departamentos estão sendo migrados para ele, por isso podem diferir por enquanto."
 }

@@ -2,7 +2,7 @@
   "analyticsExportedCsv": "Exported CSV",
   "analyticsExportedJson": "Exported JSON",
   "analyticsLoadFailed": "Failed to load analytics data.",
-  "analyticsNoDataNotice": "Live department, engagement, license and cost-trend reporting is in progress. Charts stay empty until real data exists.",
+  "analyticsNoDataNotice": "Engagement trend and cost reporting are in progress and stay empty until real data exists. Departments with fewer than {{min}} people are hidden. People and department lists are being moved to the same roster, so they can differ for now.",
   "analyticsNoData": "No data yet.",
   "analyticsNothingToExport": "Nothing to export yet.",
   "analyticsPlaceholderNotice": "Analytics data is currently placeholder. Live metrics and reporting are in progress.",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "How your organization uses InspiresGenius, and what the AI coaches do and cost.",
   "hubAnalyticsTabAnalytics": "Analytics",
   "hubAnalyticsTabObservability": "AI Observability",
-  "hubAnalyticsTabCohort": "Cohort Read-out"
+  "hubAnalyticsTabCohort": "Cohort Read-out",
+  "analyticsMemberActivation": "Member activation",
+  "analyticsActiveInWindow": "Active in the last {{days}} days",
+  "analyticsNotYetActive": "Not yet active",
+  "analyticsActivityUnavailable": "Activity data is unavailable right now.",
+  "analyticsHiddenGroups": "Small groups hidden: {{n}} (fewer than {{min}} people each)",
+  "analyticsWithPrism": "PRISM completed: {{n}} of {{total}}",
+  "dashHouseStatActive": "Active in 30 days",
+  "dashHouseRosterNote": "People, activity and PRISM figures come from your organization's roster. The Departments tile and department list are being moved to it, so they can differ for now."
 }

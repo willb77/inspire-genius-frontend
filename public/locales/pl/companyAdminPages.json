@@ -63,7 +63,7 @@
   "analyticsExportedJson": "Wyeksportowano JSON",
   "analyticsLoadFailed": "Nie udało się wczytać danych analitycznych.",
   "analyticsPlaceholderNotice": "Dane analityczne są obecnie przykładowe. Metryki na żywo i raportowanie są w przygotowaniu.",
-  "analyticsNoDataNotice": "Raporty na żywo dotyczące działów, zaangażowania, licencji i trendu kosztów są w przygotowaniu. Wykresy pozostaną puste, dopóki nie pojawią się prawdziwe dane.",
+  "analyticsNoDataNotice": "Trend zaangażowania i raporty kosztów są w przygotowaniu i pozostają puste do czasu pojawienia się rzeczywistych danych. Działy liczące mniej niż {{min}} osób są ukryte. Listy osób i działów są przenoszone na tę samą listę pracowników, więc na razie mogą się różnić.",
   "analyticsNoData": "Brak danych.",
   "analyticsNothingToExport": "Nie ma jeszcze nic do wyeksportowania.",
   "retry": "Spróbuj ponownie",
@@ -217,5 +217,13 @@
   "hubAnalyticsDescription": "Jak Twoja organizacja korzysta z InspiresGenius oraz co robią i ile kosztują coachowie AI.",
   "hubAnalyticsTabAnalytics": "Analityka",
   "hubAnalyticsTabObservability": "Obserwowalność AI",
-  "hubAnalyticsTabCohort": "Raport kohorty"
+  "hubAnalyticsTabCohort": "Raport kohorty",
+  "analyticsMemberActivation": "Aktywacja członków",
+  "analyticsActiveInWindow": "Aktywni w ciągu ostatnich {{days}} dni",
+  "analyticsNotYetActive": "Jeszcze nieaktywni",
+  "analyticsActivityUnavailable": "Dane o aktywności są obecnie niedostępne.",
+  "analyticsHiddenGroups": "Ukryte małe grupy: {{n}} (mniej niż {{min}} osób w każdej)",
+  "analyticsWithPrism": "PRISM ukończony: {{n}} z {{total}}",
+  "dashHouseStatActive": "Aktywni w 30 dni",
+  "dashHouseRosterNote": "Dane o osobach, aktywności i PRISM pochodzą z listy pracowników Twojej organizacji. Kafelek Działy i lista działów są przenoszone na tę listę, więc na razie mogą się różnić."
 }
