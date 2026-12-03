@@ -9,7 +9,6 @@ import { useMemberFitMatches } from "@/hooks/manager/development/useMemberFitMat
 import type { RosterMember } from "@/types/development"
 import type { PartialCoverage } from "@/lib/job-fit/coverage"
 import { fitMatchCoverage } from "./tabs/fitEngineMatchCopy"
-import { CoverageChips } from "./CoverageChips"
 import { PlanStatusBadge } from "./PlanStatusBadge"
 import { ProgressRing } from "./ProgressRing"
 import { ConfidenceDot } from "./ConfidenceDot"
@@ -218,7 +217,6 @@ export type MemberCardProps = {
  */
 export function MemberCard({
   member,
-  onInvite,
   memberRoute = ROUTES.MANAGER.DEVELOPMENT_MEMBER,
   sharingReadWorked = false,
   clientRoute,
@@ -318,12 +316,6 @@ export function MemberCard({
       {showSharingChip ? (
         <SharingChip display={sharing} categories={sharing === "shared" ? granted : []} name={member.name} />
       ) : null}
-
-      <CoverageChips
-        coverage={member.coverage}
-        size="sm"
-        onInvite={onInvite ? (fw) => onInvite(member.memberId, fw) : undefined}
-      />
 
       {headline ? (
         <div className="flex items-start gap-1.5">

@@ -55,7 +55,7 @@ describe("withheld card: chip, tick, and no withheld field", () => {
       // off for it, or an exempt caller), so "Not asked" would sit beside it.
       expect(screen.queryByTestId("member-card-sharing")).not.toBeInTheDocument()
     }
-    expect(screen.getByTestId("coverage-prism-complete")).toBeInTheDocument()
+    expect(screen.queryByTestId("coverage-prism-complete")).not.toBeInTheDocument()
     const shown = gatedOnScreen()
     for (const g of gone) expect(shown).not.toContain(g)
     expect(shown).toEqual(
@@ -103,7 +103,7 @@ describe("withheld card: chip, tick, and no withheld field", () => {
 
   it("with `withheld` present the kept PRISM tick does not hide the chip (D12a)", () => {
     renderCard(parse(u6dRow(["prism", "development"], NONE)))
-    expect(screen.getByTestId("coverage-prism-complete")).toBeInTheDocument()
+    expect(screen.queryByTestId("coverage-prism-complete")).not.toBeInTheDocument()
     expect(screen.getByTestId("member-card-sharing")).toBeInTheDocument()
   })
 })
