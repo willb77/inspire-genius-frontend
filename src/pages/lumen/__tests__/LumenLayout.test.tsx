@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom"
 import LumenLayout from "../LumenLayout"
 import { useVerticalAccess } from "@/verticals/core"
 import type { RoleMenuFrame } from "@/hooks/nav/useGatedNavItems"
+import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 
 jest.mock("@/verticals/core", () => ({
   useVerticalAccess: jest.fn(),
@@ -31,6 +32,17 @@ jest.mock("@/components/shared/layout/SidebarScaffold", () => ({
     return <div data-testid="app-shell">{children}</div>
   },
 }))
+// O-RM9BW-a: the workspace splice is the real `withWorkspaceVerticals`; only the
+// entitled vertical list (a server read) is fixed per test.
+const mockWorkspaceVerticals = jest.fn((): NavItemDef[] => [])
+jest.mock("@/components/layout/useVerticalLauncher", () => {
+  const actual = jest.requireActual("@/components/layout/useVerticalLauncher")
+  return {
+    ...actual,
+    useWorkspaceNavItems: (items: NavItemDef[]) =>
+      actual.withWorkspaceVerticals(items, mockWorkspaceVerticals()),
+  }
+})
 jest.mock("@/components/LoadingSpinner", () => ({
   __esModule: true,
   default: () => <div data-testid="loading" />,
@@ -47,7 +59,10 @@ const renderLayout = () =>
 
 describe("LumenLayout", () => {
   afterEach(() => jest.resetAllMocks())
-  beforeEach(() => mockFrame.mockImplementation(() => USER_FRAME))
+  beforeEach(() => {
+    mockFrame.mockImplementation(() => USER_FRAME)
+    mockWorkspaceVerticals.mockImplementation(() => [])
+  })
 
   test("shows the request-access state to an unentitled user, not a redirect", () => {
     // Core's RequireVertical would navigate to /home, which for a B2C visitor
@@ -132,5 +147,67 @@ describe("LumenLayout", () => {
     >)
     renderLayout()
     expect(mockScaffoldProps.mock.calls.at(-1)![0].navSections).toBeUndefined()
+  })
+
+  const ENTITLED: NavItemDef[] = [
+    { to: "/vertical/career-discovery", icon: () => null, label: "Career & Education Discovery" },
+    { to: "/vertical/job-fit/careers", icon: () => null, label: "Careers and Jobs" },
+  ]
+
+  test("O-RM9BW-a: an unframed user's menu includes the entitled workspace verticals", () => {
+    mockWorkspaceVerticals.mockImplementation(() => ENTITLED)
+    mockAccess.mockReturnValue({ hasAccess: false, isLoading: false } as ReturnType<
+      typeof useVerticalAccess
+    >)
+    renderLayout()
+    const labels = mockScaffoldProps.mock.calls
+      .at(-1)![0]
+      .navItems.map((i: NavItemDef) => i.label)
+    expect(labels).toEqual(expect.arrayContaining(["Career & Education Discovery", "Careers and Jobs"]))
+    // Spliced in above the Settings/Help tail, not appended after it.
+    expect(labels.indexOf("Careers and Jobs")).toBeLessThan(labels.indexOf("Settings"))
+  })
+
+  test("O-RM9BW-a: with no entitled workspace verticals the user's list is unchanged", () => {
+    mockAccess.mockReturnValue({ hasAccess: false, isLoading: false } as ReturnType<
+      typeof useVerticalAccess
+    >)
+    renderLayout()
+    const labels = mockScaffoldProps.mock.calls
+      .at(-1)![0]
+      .navItems.map((i: NavItemDef) => i.label)
+    expect(labels).not.toContain("Careers and Jobs")
+    expect(labels).not.toContain("Career & Education Discovery")
+  })
+
+  test("O-RM9BW-a: a framed role's menu (navSections) is unchanged by the splice", () => {
+    const footer = [{ to: "/help", icon: () => null, label: "Help & Support" }]
+    const own = [{ to: "/manager/team", icon: () => null, label: "My Team" }]
+    const workspace = [{ to: "/home", icon: () => null, label: "Home" }]
+    const frame: RoleMenuFrame = { own, workspace, tools: null, footer }
+    mockFrame.mockImplementation(() => frame)
+    mockAccess.mockReturnValue({ hasAccess: false, isLoading: false } as ReturnType<
+      typeof useVerticalAccess
+    >)
+
+    renderLayout()
+    const withoutProps = mockScaffoldProps.mock.calls.at(-1)![0]
+    const without = withoutProps.navSections
+    mockWorkspaceVerticals.mockImplementation(() => ENTITLED)
+    renderLayout()
+    const withProps = mockScaffoldProps.mock.calls.at(-1)![0]
+    const withEntitled = withProps.navSections
+
+    // The props a framed role is handed are exactly what they were before.
+    expect(withProps.navItems.map((i: NavItemDef) => i.label)).toEqual(
+      withoutProps.navItems.map((i: NavItemDef) => i.label),
+    )
+    expect(withProps.navItems.map((i: NavItemDef) => i.label)).not.toContain("Careers and Jobs")
+
+    // The sidebar renders navSections and ignores navItems when both are given,
+    // so the frame's sections are what a framed role sees — identical either way.
+    expect(withEntitled).toEqual(without)
+    expect(withEntitled[0].items).toBe(own)
+    expect(withEntitled[1].items).toBe(workspace)
   })
 })

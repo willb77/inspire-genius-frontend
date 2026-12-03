@@ -1,5 +1,7 @@
+import { useMemo } from "react"
 import SidebarScaffold from "@/components/shared/layout/SidebarScaffold"
 import LoadingSpinner from "@/components/LoadingSpinner"
+import { useWorkspaceNavItems } from "@/components/layout/useVerticalLauncher"
 import { roleNavItems } from "@/constants/navigation"
 import { useAgentEngine } from "@/lib/agentApi"
 import { useAuth } from "@/context/useAuth"
@@ -43,15 +45,24 @@ export default function LumenLayout() {
   const frame = useRoleMenuFrame(role)
   // RM-9b (D-2): the user's list is the toggle-aware one Home shows.
   const agentEngineOn = useAgentEngine()
+  // O-RM9BW-a: the flat list (user, super-admin) splices in the entitled
+  // workspace verticals, the same way useVerticalPageSections and UserLayout
+  // do — without it Career & Education Discovery and Careers and Jobs vanished
+  // from this page's menu. Framed roles render navSections (their My Workspace
+  // comes from the frame, already spliced) and are handed the bare list exactly
+  // as before. Called before the early returns so hook order never varies.
+  const baseItems = useMemo(() => roleNavItems(role, agentEngineOn), [role, agentEngineOn])
+  const workspaceItems = useWorkspaceNavItems(baseItems)
 
   // Waiting matters: rendering "not enabled" before entitlement resolves would
   // tell entitled users they have no access, on every single load.
   if (isLoading) return <LoadingSpinner />
 
   if (!hasAccess) {
-    const navItems = roleNavItems(role, agentEngineOn)
+    const navSections = frameSections(frame) ?? undefined
+    const navItems = navSections ? baseItems : workspaceItems
     return (
-      <SidebarScaffold navItems={navItems} navSections={frameSections(frame) ?? undefined}>
+      <SidebarScaffold navItems={navItems} navSections={navSections}>
         <LumenRequestAccess />
       </SidebarScaffold>
     )
