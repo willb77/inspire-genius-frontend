@@ -27,7 +27,7 @@ function renderCard(member: RosterMember, readWorked: boolean) {
   )
 }
 
-const GATED_TESTIDS = ["coverage-prism-complete", "coverage-clifton-complete", "coverage-disc-complete", "member-card-top-match"]
+const GATED_TESTIDS = ["member-card-top-match"]
 const HEADLINE = "Steady planner who prefers a clear brief."
 
 function gatedRendered(): string[] {
@@ -55,9 +55,6 @@ describe("the chip says exactly the server's state", () => {
 describe("task 4 — no chip that says 'not shared' beside a field the server still sent", () => {
   const absence = SHARING_CASES.filter((c) => c.claimsAbsence)
   const fields: Array<[string, (m: RosterMember) => RosterMember]> = [
-    ["PRISM tick", (m) => ({ ...m, coverage: { ...m.coverage, prism: true } })],
-    ["Clifton tick", (m) => ({ ...m, coverage: { ...m.coverage, clifton: true } })],
-    ["DISC tick", (m) => ({ ...m, coverage: { ...m.coverage, disc: true } })],
     ["headline", (m) => ({ ...m, reconciledHeadline: HEADLINE })],
     ["top match", (m) => ({ ...m, topMatch: { title: "Planning Lead", fitScore: 77 } })],
   ]
@@ -102,7 +99,7 @@ describe("task 4 — no chip that says 'not shared' beside a field the server st
     }
     renderCard(m, true)
     expect(screen.getByTestId("member-card-sharing")).toHaveTextContent(/^Shared: PRISM$/)
-    expect(screen.getByTestId("coverage-prism-complete")).toBeInTheDocument()
+    expect(screen.queryByTestId("coverage-prism-complete")).not.toBeInTheDocument()
   })
 
   it.each(["No account", "Not known"])("%s claims nothing and stays beside a PRISM tick", (label) => {
@@ -110,7 +107,7 @@ describe("task 4 — no chip that says 'not shared' beside a field the server st
     const m = parse(c.json)
     renderCard({ ...m, coverage: { ...m.coverage, prism: true } }, c.readWorked)
     expect(screen.getByTestId("member-card-sharing")).toHaveTextContent(label)
-    expect(screen.getByTestId("coverage-prism-complete")).toBeInTheDocument()
+    expect(screen.queryByTestId("coverage-prism-complete")).not.toBeInTheDocument()
   })
 })
 

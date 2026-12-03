@@ -52,16 +52,9 @@ describe("MemberCard", () => {
     expect(screen.getByText("82%")).toBeInTheDocument()
   })
 
-  it("shows complete coverage chips and an invite affordance for missing frameworks", () => {
-    const onInvite = jest.fn()
-    renderCard(baseMember, onInvite)
-    expect(screen.getByTestId("coverage-prism-complete")).toBeInTheDocument()
-    expect(screen.getByTestId("coverage-clifton-complete")).toBeInTheDocument()
-    // DISC is missing → invite button
-    const discInvite = screen.getByTestId("coverage-disc-invite")
-    expect(discInvite).toBeInTheDocument()
-    fireEvent.click(discInvite)
-    expect(onInvite).toHaveBeenCalledWith("m-1", "disc")
+  it("shows no PRISM / Clifton / DISC coverage chips (removed 2026-12-03)", () => {
+    renderCard(baseMember)
+    expect(screen.queryByTestId(/^coverage-/)).not.toBeInTheDocument()
   })
 
   it("is keyboard-focusable and navigable via Enter", () => {

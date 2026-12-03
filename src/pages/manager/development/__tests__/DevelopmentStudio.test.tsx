@@ -521,11 +521,10 @@ describe("DevelopmentStudio — where the page sends you", () => {
    * leave you on the roster — and the page's invite target is NOT verifiable
    * from the UI today. Fixing that is a behaviour change, not a test change.
    */
-  it("an invite chip does not leave the manager on the roster", () => {
+  it("the roster cards carry no invite chips (removed 2026-12-03)", () => {
     rosterState = { data: [member()], isLoading: false, isError: false }
     renderStudio()
-    fireEvent.click(screen.getByRole("button", { name: /DISC — invite to complete/i }))
-    expect(screen.getByText("manager workspace for m-1")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /invite to complete/i })).not.toBeInTheDocument()
   })
 
   it("a practitioner gets the practitioner chrome around the same roster", () => {
