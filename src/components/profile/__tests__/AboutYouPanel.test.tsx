@@ -62,6 +62,28 @@ describe("AboutYouPanel — walk F5: the PRISM label claims only what the host's
     expect(screen.getByText("PRISM report on file")).toBeInTheDocument()
     expect(screen.queryByText("Scores on file")).toBeNull()
   })
+
+  it("hasScores omitted: the survey tile follows hasPrism (Direction Setting unchanged)", () => {
+    setup()
+    renderPanel({ hasPrism: true })
+    expect(screen.getByText("Results are in")).toBeInTheDocument()
+  })
+
+  it("hasScores false: a report on file, but the survey tile does not say results are in", () => {
+    setup()
+    renderPanel({ hasPrism: true, prismFact: "report", hasScores: false })
+    expect(screen.getByText("PRISM report on file")).toBeInTheDocument()
+    expect(screen.queryByText("Results are in")).toBeNull()
+    expect(screen.getByText("Not requested yet")).toBeInTheDocument()
+    // The report still counts toward "on file": the counter is about artefacts.
+    expect(screen.getByText(/1 of 3 on file/)).toBeInTheDocument()
+  })
+
+  it("hasScores true: results are in", () => {
+    setup()
+    renderPanel({ hasPrism: true, prismFact: "report", hasScores: true })
+    expect(screen.getByText("Results are in")).toBeInTheDocument()
+  })
 })
 
 describe("AboutYouPanel (HOME-1)", () => {

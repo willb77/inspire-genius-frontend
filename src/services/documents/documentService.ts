@@ -314,6 +314,11 @@ type LatestPrismDocument = {
   // user has no such document. `file_name` keeps its old meaning.
   pdf_file_name?: string | null;
   csv_file_name?: string | null;
+  // Walk F5: true only when real PRISM scores exist (a prism_results row or an
+  // authoritative assessment); false when only a PRISM document is on file.
+  // Absent from an older document-service and null when the check could not
+  // run; callers then keep the old reading (a document means results).
+  has_scores?: boolean | null;
 };
 
 /**

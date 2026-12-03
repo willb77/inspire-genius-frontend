@@ -62,6 +62,13 @@ export interface AboutYouPanelProps {
    * which it can do with no scores behind it) says "PRISM report on file".
    */
   prismFact?: "scores" | "report"
+  /**
+   * Walk F5: real PRISM scores exist. Drives ONLY the survey tile ("Results
+   * are in" / Your Scores). Omitted, it follows `hasPrism`, so a host whose
+   * `hasPrism` already means scores (Direction Setting) is unchanged. Home
+   * passes it because its `hasPrism` can be a report with no scores behind it.
+   */
+  hasScores?: boolean
   /** The host could not determine `hasPrism` (a failed read, not a "no"). */
   prismUnknown?: boolean
   /** The host is still loading `hasPrism`. */
@@ -254,6 +261,7 @@ function Tile({
 export function AboutYouPanel({
   hasPrism,
   prismFact = "scores",
+  hasScores,
   prismUnknown = false,
   prismLoading = false,
   onUploadPrism,
@@ -307,7 +315,9 @@ export function AboutYouPanel({
   const prismUnresolved = !hasPrism && prismUnknown
   // A survey that has been requested but hasn't come back yet is progress, and
   // saying so beats showing an untouched tile to someone who has done the work.
-  const surveyState: TileState = hasPrism ? "done" : prism.latest ? "waiting" : "todo"
+  // Walk F5: "done" ("Results are in") needs scores, not merely a report.
+  const surveyDone = hasScores ?? hasPrism
+  const surveyState: TileState = surveyDone ? "done" : prism.latest ? "waiting" : "todo"
   const doneCount = [hasPrism, hasResume, hasBio].filter(Boolean).length
   const allOnFile = hasPrism && hasResume && hasBio && !profileError
   const collapsed = isHome && allOnFile && !expanded
