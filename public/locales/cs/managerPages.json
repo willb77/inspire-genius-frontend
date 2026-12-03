@@ -1,13 +1,5 @@
 {
   "behavioralProfilePanel": {
-    "disc": "DISC",
-    "primary": "Primární:",
-    "adapted": "Adaptovaný:",
-    "legendDRedIGreen": "Legenda: D→Red · I→Green · S→Green · C→Blue (mapování kvadrantů PRISM)",
-    "auraReconciliation": "Sladění s Aura",
-    "discrepancies": "Nesrovnalosti",
-    "howToWorkWithThis": "Jak s touto osobou spolupracovat",
-    "reconciliationIsAtReducedResolution": "Sladění probíhá se sníženým rozlišením – chybí jedna nebo více vrstev, proto je spolehlivost odpovídajícím způsobem nižší.",
     "inviteToAdd": "Pozvat k doplnění: {{framework}}",
     "notOnFile": "{{framework}} není k dispozici",
     "notYetAssessedThisOverlay": "Dosud nehodnoceno. Tato vrstva chybí, což snižuje spolehlivost sladění.",
@@ -23,11 +15,7 @@
     "askedDecidesAndDecliningCarries": "Žádost odeslána. {{who}} rozhoduje a odmítnutí pro něj/ni nemá žádné následky.",
     "asking": "Odesílání žádosti…",
     "askToSeeThisProfile": "Požádat o zobrazení tohoto profilu",
-    "askToSeeTheirAssessments": "Požádat o zobrazení hodnocení",
-    "prismBehavioralMap": "Behaviorální mapa PRISM",
-    "cliftonstrengths": "CliftonStrengths",
-    "overlayNotSharedTitle": "Nesdíleno s vámi",
-    "overlayNotSharedBody": "{{who}} má uložený výsledek {{framework}}, ale nesdílel(a) s vámi svá hodnocení."
+    "prismBehavioralMap": "Behaviorální mapa PRISM"
   },
   "bulkImport": {
     "bulkTeamImport": "Přidat lidi",

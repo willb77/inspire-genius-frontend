@@ -748,19 +748,7 @@
     "askedDecidesAndDecliningCarries": "Wysłano prośbę. Decyzja należy do: {{who}}, a odmowa nie niesie dla tej osoby żadnych konsekwencji.",
     "asking": "Wysyłanie prośby…",
     "askToSeeThisProfile": "Poproś o wgląd w ten profil",
-    "askToSeeTheirAssessments": "Poproś o wgląd w oceny",
-    "prismBehavioralMap": "Mapa behawioralna PRISM",
-    "cliftonstrengths": "CliftonStrengths",
-    "disc": "DISC",
-    "primary": "Podstawowy:",
-    "adapted": "Dostosowany:",
-    "legendDRedIGreen": "Legenda: D→Red · I→Green · S→Green · C→Blue (mapowanie kwadrantów PRISM)",
-    "auraReconciliation": "Uzgodnienie Aura",
-    "discrepancies": "Rozbieżności",
-    "howToWorkWithThis": "Jak współpracować z tą osobą",
-    "reconciliationIsAtReducedResolution": "Uzgodnienie ma obniżoną rozdzielczość — brakuje jednej lub więcej nakładek, więc pewność jest odpowiednio niższa.",
-    "overlayNotSharedTitle": "Nie udostępniono Tobie",
-    "overlayNotSharedBody": "{{who}} ma zapisany wynik {{framework}}, ale nie udostępnił(a) Ci swoich ocen."
+    "prismBehavioralMap": "Mapa behawioralna PRISM"
   },
   "bulkImport": {
     "bulkTeamImport": "Dodaj osoby",

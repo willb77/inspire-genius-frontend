@@ -62,19 +62,7 @@
     "askedDecidesAndDecliningCarries": "Asked. {{who}} decides, and declining carries no consequence for them.",
     "asking": "Asking…",
     "askToSeeThisProfile": "Ask to see this profile",
-    "askToSeeTheirAssessments": "Ask to see their assessments",
-    "prismBehavioralMap": "PRISM behavioral map",
-    "cliftonstrengths": "CliftonStrengths",
-    "disc": "DISC",
-    "primary": "Primary:",
-    "adapted": "Adapted:",
-    "legendDRedIGreen": "Legend: D→Red · I→Green · S→Green · C→Blue (PRISM quadrant mapping)",
-    "auraReconciliation": "Aura reconciliation",
-    "discrepancies": "Discrepancies",
-    "howToWorkWithThis": "How to work with this person",
-    "reconciliationIsAtReducedResolution": "Reconciliation is at reduced resolution — one or more overlays are missing, so confidence is lowered accordingly.",
-    "overlayNotSharedTitle": "Not shared with you",
-    "overlayNotSharedBody": "{{who}} has a {{framework}} result on file but has not shared their assessments with you."
+    "prismBehavioralMap": "PRISM behavioral map"
   },
   "bulkImport": {
     "bulkTeamImport": "Add people",

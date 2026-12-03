@@ -49,12 +49,12 @@ describe("BehavioralProfilePanel", () => {
     expect(within(screen.getByTestId("prism-row-underlying")).getByText("80")).toBeInTheDocument()
     // The shared map, not the old recharts spider
     expect(screen.getByTestId("prism-radial-map")).toBeInTheDocument()
-    // Reconciliation
-    expect(screen.getByText("Structured innovator")).toBeInTheDocument()
-    expect(screen.getByText(/How to work with this person/i)).toBeInTheDocument()
+    // CliftonStrengths, DISC and Aura reconciliation are no longer shown
+    expect(screen.queryByText("Structured innovator")).toBeNull()
+    expect(screen.queryByText("Achiever")).toBeNull()
   })
 
-  it("degraded (PRISM-only) path: renders Invite-to-add cards and a reduced-resolution note", () => {
+  it("PRISM-only path: renders the PRISM table and no overlay or reconciliation tiles", () => {
     const prismOnly: BehavioralProfile = {
       prism,
       reconciliation: {
@@ -68,11 +68,9 @@ describe("BehavioralProfilePanel", () => {
     render(<BehavioralProfilePanel profile={prismOnly} />)
     // PRISM table still renders
     expect(screen.getAllByText("Innovating").length).toBeGreaterThan(0)
-    // Missing overlays render as invite-to-add cards
-    expect(screen.getByText(/CliftonStrengths not on file/i)).toBeInTheDocument()
-    expect(screen.getByText(/DISC not on file/i)).toBeInTheDocument()
-    // Reconciliation confidence reduced note
-    expect(screen.getByText(/reduced resolution/i)).toBeInTheDocument()
+    expect(screen.queryByText(/CliftonStrengths not on file/i)).toBeNull()
+    expect(screen.queryByText(/DISC not on file/i)).toBeNull()
+    expect(screen.queryByText(/reduced resolution/i)).toBeNull()
   })
 
   it("no-PRISM path renders a PRISM invite card instead of the radar/table", () => {
@@ -171,7 +169,7 @@ describe("BehavioralProfilePanel — not shared (TDS-1b)", () => {
   it("renders the real profile untouched when the grant is live", () => {
     render(<BehavioralProfilePanel profile={fullProfile} />)
     expect(screen.queryByTestId("prism-state-not-shared")).not.toBeInTheDocument()
-    expect(screen.getByText("Structured innovator")).toBeInTheDocument()
+    expect(screen.getByTestId("prism-radar")).toBeInTheDocument()
   })
 })
 

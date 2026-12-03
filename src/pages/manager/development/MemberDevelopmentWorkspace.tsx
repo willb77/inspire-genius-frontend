@@ -1,7 +1,7 @@
 /**
  * Member Development Workspace (route: /manager/development/:memberId).
  *
- * Persistent header (identity, reconciled headline, confidence, coverage strip,
+ * Persistent header (identity, reconciled headline, confidence,
  * actions), then five GROUPS of sections (seven with the Studio flag on, until
  * U5 moves Compare and Scenarios), plus the member-scoped Meridian assistant
  * panel. `?tab=` still carries one of the eleven SECTION values it always did;
@@ -49,7 +49,6 @@ import {
 } from "@/hooks/manager/development"
 import { useCoachingAccessDenied } from "@/hooks/manager/development/useCoachingAccessDenied"
 import { useBetweenSessionTasksEnabled } from "@/hooks/switches/useBetweenSessionTasksEnabled"
-import { CoverageChips } from "@/components/manager/development/CoverageChips"
 import { sharePlanToast, SHARE_PLAN_ERROR } from "@/components/manager/development/sharePlanToast"
 import { ConfidenceDot } from "@/components/manager/development/ConfidenceDot"
 import { MeridianDevelopmentPanel } from "@/components/manager/development/MeridianDevelopmentPanel"
@@ -360,24 +359,6 @@ export default function MemberDevelopmentWorkspace({
       ),
   })
 
-  // TDS A3 (CSA #2213, option 2): the same ask for the `assessments` category,
-  // which governs CliftonStrengths and DISC (A2). Same route, same reason line,
-  // same success and failure handling as requestPrism above: the server's
-  // `detail` is rendered verbatim, including the one-live-pair 409.
-  const requestAssessments = useMutation({
-    mutationFn: () =>
-      requestStudentAccess({
-        studentUserId: memberId ?? "",
-        categories: { assessments: true },
-        reason: "Requested from the Team Development Studio.",
-      }),
-    onSuccess: () => toast.success(tm("memberDevelopmentWorkspace.askedTheyDecideAndDeclining", { defaultValue: "Asked. They decide, and declining costs them nothing." })),
-    onError: (err) =>
-      toast.error(
-        apiErrorMessage(err, tm("memberDevelopmentWorkspace.thatDidnTSendNothing", { defaultValue: "That didn't send — nothing was asked. Try again in a moment." })),
-      ),
-  })
-
   // D-06: career matches are PRISM-derived. With the PRISM withheld the server
   // sends none; nothing an older backend still sent is shown either.
   const matchesNotShared = Boolean(dossier?.prismNotShared)
@@ -589,11 +570,10 @@ export default function MemberDevelopmentWorkspace({
     )
   }
 
-  const { member, reconciledHeadline, overallConfidence, coverage } = {
+  const { member, reconciledHeadline, overallConfidence } = {
     member: dossier.member,
     reconciledHeadline: dossier.reconciledHeadline,
     overallConfidence: dossier.overallConfidence,
-    coverage: dossier.profile.coverage,
   }
 
   // D-15: the caller has no goals grant and goal-linked rows were withheld.
@@ -629,9 +609,6 @@ export default function MemberDevelopmentWorkspace({
           onRequestAccess={() => requestPrism.mutate()}
           requestPending={requestPrism.isPending}
           requestSent={requestPrism.isSuccess}
-          onRequestAssessments={() => requestAssessments.mutate()}
-          assessmentsRequestPending={requestAssessments.isPending}
-          assessmentsRequestSent={requestAssessments.isSuccess}
         />
         {/* STUDIO-PDF-UPLOADS: the PRISM report PDFs the VIEWING practitioner
             filed about this member, for their own records. A different source
@@ -756,12 +733,6 @@ export default function MemberDevelopmentWorkspace({
               <div className="mt-1.5 flex items-start gap-1.5">
                 <ConfidenceDot level={overallConfidence} className="mt-1" />
                 <p className={cn("text-sm", sk.text700)}>{reconciledHeadline}</p>
-              </div>
-              <div className="mt-2">
-                {/* No onInvite: there is no Clifton or DISC invite in the platform,
-                    and the old handler filed a Summit goals invite whichever chip
-                    was clicked. A missing framework says so instead. */}
-                <CoverageChips coverage={coverage} showDates />
               </div>
             </div>
           </div>
