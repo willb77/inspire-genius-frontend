@@ -25,6 +25,7 @@ import { isVerticalForceDisabled } from "@/components/layout/useVerticalLauncher
 import { WORKSPACE_ITEM_UNAVAILABLE_REASON } from "@/constants/navigation";
 import type { AxiosError } from "axios";
 import { useLatestPrism } from "@/hooks/documents/useLatestPrism";
+import { latestPrismHasScores } from "@/lib/prism/latestPrismHasScores";
 import { useMyProfile } from "@/hooks/profile/useProfile";
 import {
   WelcomeBackTile,
@@ -347,6 +348,11 @@ export default function HomeV2() {
   // retry. Anything else (500, network, CORS) means we do not know.
   const prismErrorStatus = (prismErrorObj as AxiosError | null)?.response?.status;
   const hasReport = !prismError && !!latestPrism?.file_name;
+  // Walk F5: `hasReport` proves a PRISM DOCUMENT; this proves SCORES. Gates
+  // what claims results: the survey tile (and so its View Scores, which the
+  // panel shows only on a done survey) and the Behavioral Scores pill. The
+  // report tile, the PDF and the Personal Info row stay on `hasReport`.
+  const hasScores = latestPrismHasScores(latestPrism, hasReport);
 
   // Entitlement gates USE, not SIGHT: an unentitled quick action still renders
   // (greyed + locked) so the capability stays discoverable. `[]` is also the
@@ -713,6 +719,8 @@ export default function HomeV2() {
               hasPrism={hasReport}
               // Walk F5: hasReport proves a PRISM document, not scores.
               prismFact="report"
+              // ...and the survey tile's "Results are in" needs scores.
+              hasScores={hasScores}
               prismUnknown={prismUnknown}
               prismLoading={prismLoading}
               onUploadPrism={() => setPrismReplaceOpen(true)}
@@ -734,7 +742,8 @@ export default function HomeV2() {
             lastActions={lastActions}
             lastActionsLoading={convLoading}
             onResumeConversation={goToChat}
-            hasReport={hasReport}
+            // The tile's prop only shows the Behavioral Scores pill: scores.
+            hasReport={hasScores}
             personalInfo={legacyControls ? personalInfo : []}
             onAddPersonalInfo={openAddPersonalInfo}
             onRetryPersonalInfo={retryPersonalInfo}

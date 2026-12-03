@@ -60,7 +60,7 @@ jest.mock("@/components/dashboard/v2/AddPersonalDocModal", () => ({
 const mockMyReport = jest.fn();
 const mockPdfUrl = jest.fn();
 jest.mock("@/hooks/prism/usePrismReportDownload", () => ({
-  useMyPrismReport: () => mockMyReport(),
+  useMyPrismReport: (enabled?: boolean) => mockMyReport(enabled),
   useMyPrismReportDownloadUrl: () => ({ mutateAsync: mockPdfUrl }),
 }));
 const mockMaterial = jest.fn();
@@ -303,5 +303,67 @@ describe("Home profile tiles — Upload additional info", () => {
     expect(within(panel()).getByRole("button", { name: "Update bio" })).toBeInTheDocument();
     expect(within(panel()).getByRole("button", { name: "View Bio and Data" })).toBeInTheDocument();
     expect(within(panel()).getByRole("button", { name: "Upload additional info" })).toBeInTheDocument();
+  });
+});
+
+// Walk F5 (2026-12-02): latest-prism can answer 200 for a report PDF with no
+// scores behind it. document-service now says so with `has_scores`.
+describe("Home profile tiles — walk F5: a report on file is not results", () => {
+  const latest = (has_scores: boolean | null | undefined) => ({
+    ...SCORES,
+    data: { file_name: "PRISM Report.pdf", ...(has_scores === undefined ? {} : { has_scores }) },
+  });
+
+  it("has_scores false: report on file, but the survey tile does not claim results", () => {
+    mockLatestPrism.mockReturnValue(latest(false));
+    wrap();
+    // The report tile keeps the document fact.
+    expect(within(panel()).getByText("PRISM report on file")).toBeInTheDocument();
+    // The survey tile is the request tile, not "Your Scores" / "Results are in".
+    expect(within(panel()).queryByText("Results are in")).toBeNull();
+    expect(within(panel()).queryByText("Your Scores")).toBeNull();
+    expect(within(panel()).getByText("Request your PRISM survey")).toBeInTheDocument();
+    expect(within(panel()).getByText("Not requested yet")).toBeInTheDocument();
+    expect(within(panel()).queryByRole("button", { name: "View Scores" })).toBeNull();
+    fireEvent.click(within(panel()).getByRole("button", { name: "Request the Survey" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/prism-assessment");
+    // And no Behavioral Scores pill with nothing for it to open.
+    expect(screen.queryByTestId("homev2-behavioral-scores")).toBeNull();
+  });
+
+  it("has_scores false with a survey requested: the tile says it is waiting", () => {
+    mockLatestPrism.mockReturnValue(latest(false));
+    mockSurveyStatus.mockReturnValue({ latest: { id: "x" }, isLoading: false, isError: false });
+    wrap();
+    expect(within(panel()).getByText(/Requested/)).toBeInTheDocument();
+    expect(within(panel()).queryByText("Results are in")).toBeNull();
+  });
+
+  it("has_scores false still fetches the report PDF state (the report tile is unchanged)", () => {
+    mockLatestPrism.mockReturnValue(latest(false));
+    mockMyReport.mockReturnValue({ data: { pdf_available: true } });
+    wrap();
+    // The report resolver is still asked: it is gated on the document, not scores.
+    expect(mockMyReport).toHaveBeenLastCalledWith(true);
+    expect(within(panel()).getByRole("button", { name: "View Report" })).toBeInTheDocument();
+  });
+
+  it("has_scores true: results are in, View Scores and the Behavioral Scores pill", () => {
+    mockLatestPrism.mockReturnValue(latest(true));
+    wrap();
+    expect(within(panel()).getByText("Results are in")).toBeInTheDocument();
+    expect(within(panel()).getByRole("button", { name: "View Scores" })).toBeInTheDocument();
+    expect(screen.getByTestId("homev2-behavioral-scores")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["absent (an older document-service)", undefined],
+    ["null (the check could not run)", null],
+  ])("has_scores %s: today's reading — a document means results", (_label, value) => {
+    mockLatestPrism.mockReturnValue(latest(value));
+    wrap();
+    expect(within(panel()).getByText("Results are in")).toBeInTheDocument();
+    expect(within(panel()).getByRole("button", { name: "View Scores" })).toBeInTheDocument();
+    expect(screen.getByTestId("homev2-behavioral-scores")).toBeInTheDocument();
   });
 });
