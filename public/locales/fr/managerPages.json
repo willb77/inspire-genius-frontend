@@ -320,19 +320,7 @@
     "askedDecidesAndDecliningCarries": "Demande envoyée. {{who}} décide, et un refus n'entraîne aucune conséquence pour cette personne.",
     "asking": "Envoi de la demande…",
     "askToSeeThisProfile": "Demander à voir ce profil",
-    "askToSeeTheirAssessments": "Demander à voir ses évaluations",
-    "prismBehavioralMap": "Carte comportementale PRISM",
-    "cliftonstrengths": "CliftonStrengths",
-    "disc": "DISC",
-    "primary": "Principal :",
-    "adapted": "Adapté :",
-    "legendDRedIGreen": "Légende : D→Red · I→Green · S→Green · C→Blue (correspondance des quadrants PRISM)",
-    "auraReconciliation": "Réconciliation Aura",
-    "discrepancies": "Écarts",
-    "howToWorkWithThis": "Comment travailler avec cette personne",
-    "reconciliationIsAtReducedResolution": "La réconciliation est à résolution réduite : une ou plusieurs couches sont manquantes, la confiance est donc abaissée en conséquence.",
-    "overlayNotSharedTitle": "Non partagé avec vous",
-    "overlayNotSharedBody": "{{who}} a un résultat {{framework}} enregistré, mais n'a pas partagé ses évaluations avec vous."
+    "prismBehavioralMap": "Carte comportementale PRISM"
   },
   "studentRoster": {
     "isNotSharedTheStudent": "{{what}} n'est pas partagé. L'étudiant n'a pas accordé cette catégorie : cela ne reflète pas son activité.",

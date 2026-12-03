@@ -565,15 +565,6 @@
     "viewAsListAccessible": "Ver como lista (accesible)"
   },
   "behavioralProfilePanel": {
-    "cliftonstrengths": "CliftonStrengths",
-    "disc": "DISC",
-    "primary": "Principal:",
-    "adapted": "Adaptado:",
-    "legendDRedIGreen": "Leyenda: D→Red · I→Green · S→Green · C→Blue (asignación de cuadrantes PRISM)",
-    "auraReconciliation": "Conciliación de Aura",
-    "discrepancies": "Discrepancias",
-    "howToWorkWithThis": "Cómo trabajar con esta persona",
-    "reconciliationIsAtReducedResolution": "La conciliación tiene una resolución reducida: faltan una o más capas, por lo que la confianza se reduce en consecuencia.",
     "inviteToAdd": "Invitar a añadir {{framework}}",
     "notOnFile": "{{framework}} no registrado",
     "notYetAssessedThisOverlay": "Aún no evaluado. Falta esta capa, lo que reduce la confianza de la conciliación.",
@@ -589,10 +580,7 @@
     "askedDecidesAndDecliningCarries": "Solicitud enviada. {{who}} decide, y rechazarla no tiene consecuencias para esa persona.",
     "asking": "Solicitando…",
     "askToSeeThisProfile": "Pedir ver este perfil",
-    "askToSeeTheirAssessments": "Pedir ver sus evaluaciones",
-    "prismBehavioralMap": "Mapa conductual PRISM",
-    "overlayNotSharedTitle": "No compartido contigo",
-    "overlayNotSharedBody": "{{who}} tiene un resultado de {{framework}} registrado, pero no ha compartido sus evaluaciones contigo."
+    "prismBehavioralMap": "Mapa conductual PRISM"
   },
   "bulkImport": {
     "bulkTeamImport": "Añadir personas",

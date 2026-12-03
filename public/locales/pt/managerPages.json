@@ -267,19 +267,7 @@
     "askedDecidesAndDecliningCarries": "Pedido enviado. {{who}} decide, e recusar não traz nenhuma consequência.",
     "asking": "Pedindo…",
     "askToSeeThisProfile": "Pedir para ver este perfil",
-    "askToSeeTheirAssessments": "Pedir para ver as avaliações",
-    "prismBehavioralMap": "Mapa comportamental PRISM",
-    "cliftonstrengths": "CliftonStrengths",
-    "disc": "DISC",
-    "primary": "Primário:",
-    "adapted": "Adaptado:",
-    "legendDRedIGreen": "Legenda: D→Red · I→Green · S→Green · C→Blue (mapeamento de quadrantes do PRISM)",
-    "auraReconciliation": "Reconciliação da Aura",
-    "discrepancies": "Discrepâncias",
-    "howToWorkWithThis": "Como trabalhar com esta pessoa",
-    "reconciliationIsAtReducedResolution": "A reconciliação está em resolução reduzida: uma ou mais sobreposições estão ausentes, então a confiança é reduzida de acordo.",
-    "overlayNotSharedTitle": "Não compartilhado com você",
-    "overlayNotSharedBody": "{{who}} tem um resultado de {{framework}} registrado, mas não compartilhou suas avaliações com você."
+    "prismBehavioralMap": "Mapa comportamental PRISM"
   },
   "dashboard": {
     "retry": "Tentar novamente",
