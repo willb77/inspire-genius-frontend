@@ -42,6 +42,8 @@ import { ReplacePrismDataDialog } from "@/components/prism/ReplacePrismDataButto
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation";
 import { AboutYouPanel } from "@/components/profile/AboutYouPanel";
 import { useHomeAboutYouPanelStatus } from "@/hooks/switches/useHomeAboutYouPanelEnabled";
+import { useHomeWorkspaceLayoutEnabled } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled";
+import { ProfilePills } from "@/components/profile/ProfilePills";
 import type { DashboardVideo } from "@/components/dashboard/v2/WatchVideoCard";
 import { BehavioralMapDialog } from "@/components/dashboard/v2/BehavioralMapDialog";
 import {
@@ -329,6 +331,10 @@ export default function HomeV2() {
   const panelStatus = useHomeAboutYouPanelStatus();
   const aboutYouOn = panelStatus === "on";
   const legacyControls = panelStatus === "off";
+  // HOME-1 (Dec 2026 Home Workspace): the five profile pills under the
+  // greeting, dark until the `home_workspace_layout` switch row exists. Off,
+  // loading and an error all read as off, and then nothing below changes.
+  const workspaceLayoutOn = useHomeWorkspaceLayoutEnabled();
   const [mapOpen, setMapOpen] = useState(false);
   const [viewDoc, setViewDoc] = useState<ViewableDoc | null>(null);
   const [bioListOpen, setBioListOpen] = useState(false);
@@ -706,6 +712,11 @@ export default function HomeV2() {
               </>
             ) : null}
           </header>
+
+          {/* HOME-1 (Dec 2026 Home Workspace, plan §4.2): the profile pill row.
+              Self-contained — it owns its dialogs — so it adds nothing to
+              Home's own wiring and renders nothing while the switch is off. */}
+          {workspaceLayoutOn ? <ProfilePills /> : null}
 
           {/* HOME-1 (CSA 2026-10-22-home-1, option 1). The same component as
               Direction Setting's Establish stage, with Home's own answers:
