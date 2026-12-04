@@ -12,6 +12,12 @@ jest.mock("@/hooks/super-admin/vertical-entitlements/useVerticalEntitlementsAdmi
   useRevokeVertical: () => ({ mutate: revoke, isPending: false }),
   entitlementsErrorMessage: (_e: unknown, f: string) => f,
 }));
+jest.mock("@/components/super-admin/talent-studio/TalentStudioPersonControl", () => ({
+  __esModule: true,
+  default: (props: { userId: string; enabled: boolean }) => (
+    <div data-testid="ts-person" data-user={props.userId} data-enabled={String(props.enabled)} />
+  ),
+}));
 jest.mock("@/verticals/core", () => ({
   getVertical: (key: string) =>
     ({ lumen: { title: "Lumen" }, grant: { title: "GRANT" } } as Record<string, { title: string }>)[key],
@@ -131,5 +137,31 @@ describe("VerticalEntitlementsDialog", () => {
     };
     renderIt();
     expect(screen.getByText(/GRANT revoked by a@example.com/)).toBeInTheDocument();
+  });
+
+  it("names a Talent Studio change as one, never as a revoke", () => {
+    query = {
+      data: view({
+        history: [
+          { id: "e2", action: "talent_studio_user_set", actor_email: "a@example.com", at: "t", detail: { before: "default", after: "off" } },
+          { id: "e3", action: "talent_studio_user_set", actor_email: "a@example.com", at: "t", detail: {} },
+          { id: "e4", action: "grant", actor_email: "a@example.com", at: "t", detail: { vertical: "lumen" } },
+          { id: "e5", action: "something_else", actor_email: "a@example.com", at: "t", detail: {} },
+        ],
+      }),
+    };
+    renderIt();
+    expect(screen.getByText(/Talent Studio set to off \(was default\) by a@example.com/)).toBeInTheDocument();
+    expect(screen.getByText(/Talent Studio set to \? by a@example.com/)).toBeInTheDocument();
+    expect(screen.getByText(/Lumen granted by a@example.com/)).toBeInTheDocument();
+    expect(screen.getByText(/something_else by a@example.com/)).toBeInTheDocument();
+    expect(screen.queryByText(/Talent Studio.*revoked/)).toBeNull();
+  });
+
+  it("mounts the Talent Studio control for this person", () => {
+    query = { data: view() };
+    renderIt();
+    expect(screen.getByTestId("ts-person")).toHaveAttribute("data-user", "u1");
+    expect(screen.getByTestId("ts-person")).toHaveAttribute("data-enabled", "true");
   });
 });

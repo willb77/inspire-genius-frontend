@@ -17,7 +17,9 @@ import {
   useRevokeVertical,
   useUserEntitlements,
 } from "@/hooks/super-admin/vertical-entitlements/useVerticalEntitlementsAdmin";
+import TalentStudioPersonControl from "@/components/super-admin/talent-studio/TalentStudioPersonControl";
 import { getVertical, type VerticalKey } from "@/verticals/core";
+import type { AccessAdminEvent } from "@/types/super-admin/prism-access";
 import type { UserEntitlements } from "@/types/super-admin/vertical-entitlements";
 
 export type EntitlementsTarget = { id: string; email: string; name?: string };
@@ -31,6 +33,23 @@ interface VerticalEntitlementsDialogProps {
 /** The vertical's own title from the registry, or its key. */
 function verticalTitle(key: string): string {
   return getVertical(key as VerticalKey)?.title ?? key;
+}
+
+/**
+ * One history line, named by what the event actually was. This list also carries
+ * Talent Studio changes (``talent_studio_user_set``), so an action that is not a
+ * vertical grant or revoke is never described as one.
+ */
+function historyText(h: AccessAdminEvent): string {
+  if (h.action === "talent_studio_user_set") {
+    const after = typeof h.detail?.after === "string" ? h.detail.after : "";
+    const before = typeof h.detail?.before === "string" ? h.detail.before : "";
+    return `Talent Studio set to ${after || "?"}${before ? ` (was ${before})` : ""}`;
+  }
+  const key = typeof h.detail?.vertical === "string" ? h.detail.vertical : "";
+  if (h.action === "grant") return `${verticalTitle(key)} granted`;
+  if (h.action === "revoke") return `${verticalTitle(key)} revoked`;
+  return h.action;
 }
 
 type KeyState = { on: boolean; onEveryRow: boolean; onAnyRow: boolean };
@@ -208,6 +227,8 @@ export default function VerticalEntitlementsDialog({
                 changes {view.unmanaged_count === 1 ? "it" : "them"}.
               </p>
             )}
+            {target && <TalentStudioPersonControl userId={target.id} enabled={open} />}
+
             <p className="text-xs text-muted-foreground">
               Some vertical tools add their own vertical when they onboard someone, so a revoked
               vertical can come back that way.
@@ -217,15 +238,11 @@ export default function VerticalEntitlementsDialog({
               <div className="border-t pt-3">
                 <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">History</p>
                 <ul className="space-y-1 text-xs text-muted-foreground">
-                  {view.history.map((h) => {
-                    const key = typeof h.detail?.vertical === "string" ? h.detail.vertical : "";
-                    return (
-                      <li key={h.id}>
-                        {h.at ?? ""} — {verticalTitle(key)} {h.action === "grant" ? "granted" : "revoked"} by{" "}
-                        {h.actor_email}
-                      </li>
-                    );
-                  })}
+                  {view.history.map((h) => (
+                    <li key={h.id}>
+                      {h.at ?? ""} — {historyText(h)} by {h.actor_email}
+                    </li>
+                  ))}
                 </ul>
               </div>
             )}
