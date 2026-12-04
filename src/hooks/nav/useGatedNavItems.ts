@@ -10,6 +10,7 @@ import {
   roleNavItems,
   getWorkspaceSectionItems,
   practitionerFrontPageMenu,
+  ROLE_PLAY_ITEM,
 } from "@/constants/navigation"
 import { usePractitionerClientRosterEnabled } from "@/hooks/switches/usePractitionerClientRosterEnabled"
 import { ROUTES } from "@/constants/routes"
@@ -108,19 +109,22 @@ export type RoleMenuFrame = {
  *   the distributor). The user menu less Home, Settings and Help, in the owner's
  *   2026-10-29 order, with entitled career verticals spliced in front of Role
  *   Play. Rendered as a VISIBLE plain group (owner decision, 2026-10-12: "Keep the My
- *   Workspace menu visible").
+ *   Workspace menu visible"). A1 (2026-12-03): for manager and practitioner
+ *   with `job_fit_v2` on and job-fit entitled, Talent Studio's Careers and Jobs
+ *   row (Pathway, Fit a JD, Coaching under it) sits here, in front of Role Play.
  * - **Tools** — as before, less Talent Studio and Goals Studio.
  * - **Footer** — Settings and Help & Support (RM-D2).
  */
 export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
-  const { section: tools, talentStudio } = useToolsParts(role)
+  const { section: tools, talentStudio, careersWorkspace } = useToolsParts(role)
   const own = useOwnWorkItems(role, talentStudio)
   // Always the Meridian chat row (/meridian/chat, autoLoadPrism), whatever the
   // legacy `agent_engine_enabled` browser toggle says: it is the practitioner's
   // row today, unconditionally, and RM-4 moves it without changing it. The
   // toggle still switches the user's and super-admin's menus, as before.
   const workspaceBase = useMemo(() => getWorkspaceSectionItems(true), [])
-  const workspace = useWorkspaceNavItems(workspaceBase)
+  const spliced = useWorkspaceNavItems(workspaceBase)
+  const workspace = useMemo(() => withCareersWorkspaceRow(spliced, careersWorkspace), [spliced, careersWorkspace])
   return useMemo(
     () => ({
       own,
@@ -131,6 +135,20 @@ export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
     }),
     [role, own, workspace, tools],
   )
+}
+
+/**
+ * A1 (2026-12-03) — the workspace section with the Careers and Jobs row (from
+ * Talent Studio; see `splitCareersOut` in useToolsSection) placed in front of
+ * Role Play, so it follows the spliced workspace verticals. `null` (switch off,
+ * not entitled, or a role whose Talent Studio is not in its main menu) returns
+ * the list unchanged, the same array.
+ */
+export function withCareersWorkspaceRow(items: NavItemDef[], careers: NavItemDef | null): NavItemDef[] {
+  if (!careers) return items
+  const at = items.findIndex((i) => i.to === ROLE_PLAY_ITEM.to)
+  const insertAt = at === -1 ? items.length : at
+  return [...items.slice(0, insertAt), careers, ...items.slice(insertAt)]
 }
 
 /**

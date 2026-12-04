@@ -171,7 +171,14 @@ describe("JF-8 menus — job_fit_v2 on", () => {
   // (JF-13's, built under the same switch) sits in their own list rather than
   // in Tools. Its shape is pinned in jf13-talent-studio.test.tsx and
   // rm4-menu-frame.test.tsx, so it is left out here, as Tools is.
-  const withoutTalentStudio = (lines: string[]) => lines.filter((l) => l !== "Talent Studio -> ")
+  // A1 (2026-12-03): Talent Studio's own Careers and Jobs row (the embedded
+  // page, Pathway / Fit a JD / Coaching under it) moved from that group to the
+  // manager's and practitioner's workspace section, under the same switch. Its
+  // shape is pinned in a1-careers-workspace.test.tsx, so it is left out here
+  // exactly as the group is. Only that one destination per role is exempted.
+  const A1_WORKSPACE_ROW = new RegExp(`^${CAREERS_AND_JOBS_LABEL} -> /(?:manager|practitioner)/talent-studio/careers-jobs$`)
+  const withoutTalentStudio = (lines: string[]) =>
+    lines.filter((l) => l !== "Talent Studio -> " && !A1_WORKSPACE_ROW.test(l))
   const swapMainEntry = (line: string) =>
     line === "Career Fit -> /vertical/job-fit/matches"
       ? `${CAREERS_AND_JOBS_LABEL} -> ${CAREERS_AND_JOBS_PATH}`
@@ -181,7 +188,10 @@ describe("JF-8 menus — job_fit_v2 on", () => {
     const off = await dumpFor(role, "false")
     const on = await dumpFor(role, "true")
     expect(withoutTalentStudio(on.mainMenu)).toEqual(off.mainMenu.map(swapMainEntry))
-    expect(on.mainMenu.filter((l) => l.startsWith(CAREERS_AND_JOBS_LABEL))).toHaveLength(1)
+    // One vertical entry. (A1's embedded Talent Studio row, a different page,
+    // is the only other row with this label; see A1_WORKSPACE_ROW above.)
+    expect(withoutTalentStudio(on.mainMenu).filter((l) => l.startsWith(CAREERS_AND_JOBS_LABEL))).toHaveLength(1)
+    expect(on.mainMenu.filter((l) => l.startsWith(CAREERS_AND_JOBS_LABEL)).length).toBeLessThanOrEqual(2)
     expect(on.mainMenu.some((l) => l.startsWith("Career Fit"))).toBe(false)
     // Discovery's own door is untouched.
     expect(on.mainMenu).toContain("Career & Education Discovery -> /vertical/career-discovery/journey")
