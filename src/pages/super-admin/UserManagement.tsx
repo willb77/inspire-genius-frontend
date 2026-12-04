@@ -74,6 +74,7 @@ import { usePrismAccessPermissions } from "@/hooks/super-admin/prism-access/useP
 import VerticalEntitlementsDialog, {
   type EntitlementsTarget,
 } from "@/components/super-admin/vertical-entitlements/VerticalEntitlementsDialog";
+import TalentStudioAccessDialog from "@/components/super-admin/talent-studio/TalentStudioAccessDialog";
 import { useVerticalEntitlementsPermission } from "@/hooks/super-admin/vertical-entitlements/useVerticalEntitlementsAdmin";
 import { VERTICAL_ENTITLEMENTS_CAPABILITY } from "@/types/super-admin/vertical-entitlements";
 import { Prism } from "@/components/shared/Prism"
@@ -240,6 +241,8 @@ export default function UserManagement() {
   const { canManageEntitlements } = useVerticalEntitlementsPermission(canAssignOrg);
   const [entitlementsOpen, setEntitlementsOpen] = useState(false);
   const [entitlementApproversOpen, setEntitlementApproversOpen] = useState(false);
+  // Talent Studio by role — the same approver gate as the entitlements.
+  const [talentStudioOpen, setTalentStudioOpen] = useState(false);
   const [entitlementsTarget, setEntitlementsTarget] = useState<EntitlementsTarget | null>(null);
   const openEntitlements = useCallback((target: EntitlementsTarget) => {
     setEntitlementsTarget(target);
@@ -726,6 +729,12 @@ export default function UserManagement() {
                   <Prism /> approvers
                 </Button>
               )}
+              {canManageEntitlements && (
+                <Button variant="outline" onClick={() => setTalentStudioOpen(true)}>
+                  <ShieldCheck className="size-4" />
+                  Talent Studio access
+                </Button>
+              )}
               {isOwner && (
                 <Button variant="outline" onClick={() => setEntitlementApproversOpen(true)}>
                   <ShieldCheck className="size-4" />
@@ -890,6 +899,10 @@ export default function UserManagement() {
         onOpenChange={setEntitlementsOpen}
         target={entitlementsTarget}
       />
+
+      {canManageEntitlements && (
+        <TalentStudioAccessDialog open={talentStudioOpen} onOpenChange={setTalentStudioOpen} />
+      )}
 
       {isOwner && (
         <Dialog open={entitlementApproversOpen} onOpenChange={setEntitlementApproversOpen}>

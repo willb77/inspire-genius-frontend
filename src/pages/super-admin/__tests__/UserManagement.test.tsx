@@ -112,6 +112,12 @@ jest.mock(
     props.open ? <div data-testid="entitlements-dialog">{props.target?.email}</div> : null
 );
 
+jest.mock(
+  "@/components/super-admin/talent-studio/TalentStudioAccessDialog",
+  () => (props: { open: boolean }) =>
+    props.open ? <div data-testid="talent-studio-dialog" /> : null
+);
+
 // Default mock for UserFormModal
 let mockFormSubmitData = {
   first_name: "John",
@@ -1390,6 +1396,15 @@ describe("UserManagement — vertical entitlements (approvers only)", () => {
     renderPage();
     expect(screen.queryByText("Vertical entitlements")).not.toBeInTheDocument();
     expect(screen.queryByText("Entitlement approvers")).not.toBeInTheDocument();
+    expect(screen.queryByText("Talent Studio access")).not.toBeInTheDocument();
+  });
+
+  it("an approver gets the Talent Studio access button, which opens the role dialog", () => {
+    mockEntitlementPerms = { canManageEntitlements: true };
+    renderPage();
+    expect(screen.queryByTestId("talent-studio-dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Talent Studio access"));
+    expect(screen.getByTestId("talent-studio-dialog")).toBeInTheDocument();
   });
 
   it("asks the backend only for a super-admin", () => {
