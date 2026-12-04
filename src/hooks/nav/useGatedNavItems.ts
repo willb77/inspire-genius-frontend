@@ -14,6 +14,7 @@ import {
 } from "@/constants/navigation"
 import { usePractitionerClientRosterEnabled } from "@/hooks/switches/usePractitionerClientRosterEnabled"
 import { ROUTES } from "@/constants/routes"
+import { CAREERS_AND_JOBS_PATH } from "@/constants/vertical-subnav"
 import { useWorkspaceNavItems, withWorkspaceVerticals } from "@/components/layout/useVerticalLauncher"
 import { useExamAccess } from "@/hooks/super-admin/usePrismExam"
 import { useAgentEngine } from "@/lib/agentApi"
@@ -143,12 +144,19 @@ export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
  * Role Play, so it follows the spliced workspace verticals. `null` (switch off,
  * not entitled, or a role whose Talent Studio is not in its main menu) returns
  * the list unchanged, the same array.
+ *
+ * When the row is placed, the job-fit vertical's own "Careers and Jobs" row
+ * (`CAREERS_AND_JOBS_PATH`, /vertical/job-fit/home) leaves this section, so the
+ * section has ONE "Careers and Jobs" (Bill, 2026-12-04 00:52 EST: "A1: keep
+ * the extra rows; fix the duplicate"). Without the moved row the vertical row
+ * stays exactly as it was.
  */
 export function withCareersWorkspaceRow(items: NavItemDef[], careers: NavItemDef | null): NavItemDef[] {
   if (!careers) return items
-  const at = items.findIndex((i) => i.to === ROLE_PLAY_ITEM.to)
-  const insertAt = at === -1 ? items.length : at
-  return [...items.slice(0, insertAt), careers, ...items.slice(insertAt)]
+  const rest = items.filter((i) => i.to !== CAREERS_AND_JOBS_PATH)
+  const at = rest.findIndex((i) => i.to === ROLE_PLAY_ITEM.to)
+  const insertAt = at === -1 ? rest.length : at
+  return [...rest.slice(0, insertAt), careers, ...rest.slice(insertAt)]
 }
 
 /**

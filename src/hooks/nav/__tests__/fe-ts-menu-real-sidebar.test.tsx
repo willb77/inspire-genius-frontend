@@ -13,6 +13,8 @@
  * A1 (2026-12-03): the embedded row moved from the Talent Studio group to the
  * workspace section ("My Workspace" / "My own tools"), with Pathway, Fit a JD
  * and Coaching under it; Blueprint a role stays in Talent Studio after Overview.
+ * And (Bill, 2026-12-04: "fix the duplicate") while that row is present, the
+ * vertical's own row leaves the section: ONE "Careers and Jobs" in the sidebar.
  */
 const mockNavigate = jest.fn()
 let mockPath = "/manager/talent-studio/careers-jobs"
@@ -122,40 +124,37 @@ afterEach(() => errors.mockRestore())
 const keyWarnings = () =>
   errors.mock.calls.filter((c) => /same key|unique "key"/i.test(String(c[0]) + String(c[1] ?? "")))
 
-describe.each(["manager", "practitioner"] as UserRole[])("%s: two Careers and Jobs rows in the real sidebar", (role) => {
+// A1 duplicate fix (Bill, 2026-12-04 00:52 EST): with the moved row present, the
+// vertical's own "Careers and Jobs" row (/vertical/job-fit/home) leaves the
+// workspace section, so the sidebar has ONE row of that name.
+describe.each(["manager", "practitioner"] as UserRole[])("%s: one Careers and Jobs row in the real sidebar", (role) => {
   const embedded = `/${role}/talent-studio/careers-jobs`
   const vertical = "/vertical/job-fit/home"
 
-  it("renders both, with distinct destinations, and no duplicate-key warning", () => {
+  it("renders exactly one, opening the embedded page, and no duplicate-key warning", () => {
     renderSidebar(role, `/${role}/talent-studio`)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const dests = rows.map(destinationOf).sort()
-    expect(dests).toEqual([embedded, vertical].sort())
+    expect(rows).toHaveLength(1)
+    expect(rows.map(destinationOf)).toEqual([embedded])
     expect(keyWarnings()).toEqual([])
   })
 
-  it.each([
-    [embedded, embedded],
-    [`${embedded}/fit/abc`, embedded],
-  ])("at %s only the Talent Studio row is active", (path, expectActive) => {
+  it.each([embedded, `${embedded}/fit/abc`])("at %s the row is active", (path) => {
     renderSidebar(role, path)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const active = rows.filter((r) => r.getAttribute("data-active") === "true")
-    expect(active.map(destinationOf)).toEqual([expectActive])
+    expect(rows).toHaveLength(1)
+    expect(rows[0].getAttribute("data-active")).toBe("true")
     expect(keyWarnings()).toEqual([])
   })
 
-  it("at the vertical's own page only the My Workspace row is active", () => {
+  it("at the vertical's own page the embedded row is not active", () => {
     renderSidebar(role, vertical)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const active = rows.filter((r) => r.getAttribute("data-active") === "true")
-    expect(active.map(destinationOf)).toEqual([vertical])
+    expect(rows).toHaveLength(1)
+    expect(rows[0].getAttribute("data-active")).not.toBe("true")
     expect(keyWarnings()).toEqual([])
   })
 
@@ -263,11 +262,11 @@ describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs i
     }
   })
 
-  it("the My Workspace Careers and Jobs shortcut is unchanged and still opens the vertical home", () => {
+  it("the vertical's own Careers and Jobs row is not in the sidebar while the moved row is", () => {
     renderSidebar(role, `${embedded}/coach`)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    expect(rows.map(destinationOf).sort()).toEqual([embedded, "/vertical/job-fit/home"].sort())
+    expect(rows).toHaveLength(1)
+    expect(rows.map(destinationOf)).toEqual([embedded])
   })
 })
