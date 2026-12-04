@@ -68,6 +68,13 @@ export const ROUTES = {
   /** Résumé Writer — the person's own résumé (2026-10-19). Same `/my/*` rule as above. */
   MY_RESUME: "/my/resume",
   /**
+   * My Roadmap — the "Employment and Education" page (HOME-3, Dec 2026 Home
+   * Workspace plan §9). A pill row into Career & Education Discovery and
+   * Careers and Jobs, plus the Job Fit coach as a tile. Same `/my/*` rule as
+   * above. Not in any menu yet; the menu cut-over is its own package.
+   */
+  MY_ROADMAP: "/my/roadmap",
+  /**
    * PRISM exam for a granted user — manager or above with a grant (2026-10-27).
    * Outside `/super-admin` so those roles can reach it; the server decides access.
    */

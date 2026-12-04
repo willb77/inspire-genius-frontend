@@ -524,5 +524,22 @@
     "sessionSummaries": "{{count}} riepiloghi di sessione",
     "storedMessages": "{{messages}} messaggi memorizzati in {{sessions}} sessioni",
     "semanticEntries": "{{count}} voci semantiche"
+  },
+  "myRoadmap": {
+    "title": "Lavoro e formazione",
+    "subtitle": "I tuoi strumenti per carriera e formazione in un unico posto. Ognuno apre la propria pagina.",
+    "discoveryHeading": "Scoperta di carriere e percorsi formativi",
+    "careersJobsHeading": "Carriere e lavori",
+    "coachingHeading": "Coaching",
+    "checking": "Verifica dell'accesso…",
+    "notIncluded": "Non incluso nel tuo piano",
+    "lockedBody": "{{name}} non è incluso nel tuo piano, quindi questi strumenti sono disattivati.",
+    "notAvailable": "{{label}} — non disponibile",
+    "coachingLocked": "Il coaching fa parte di Carriere e lavori, che non è incluso nel tuo piano.",
+    "openCoachPage": "Apri la pagina completa di coaching",
+    "pills": {
+      "degreePlan": "Piano di studi",
+      "discoveryGoals": "Obiettivi di scoperta"
+    }
   }
 }

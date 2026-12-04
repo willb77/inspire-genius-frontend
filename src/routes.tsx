@@ -91,6 +91,7 @@ const GoalRoadmapPage = React.lazy(() => import("@/pages/summit/GoalRoadmapPage"
 // (TDS-4c). Self-scoped; needs no manager and carries no role prefix.
 const MyDevelopment = React.lazy(() => import("@/pages/user/MyDevelopment"));
 const MyResume = React.lazy(() => import("@/pages/user/MyResumePage"));
+const MyRoadmap = React.lazy(() => import("@/pages/user/MyRoadmapPage"));
 const DiagnosticChat = React.lazy(() => import("@/pages/user/DiagnosticChat"));
 
 // ── Super Admin pages ───────────────────────────────────────────────────────
@@ -571,6 +572,10 @@ export const routes: RouteObject[] = [
       // Résumé Writer (2026-10-19) — the person's own résumé, in the same `/my/*`
       // namespace so every role reaches it (ProtectedRoute gates role prefixes only).
       { path: "/my/resume", element: withSuspense(<MyResume />) },
+      // My Roadmap — "Employment and Education" (HOME-3). A pill row only: every
+      // pill links into the existing /vertical/* routes, so VerticalShell, the
+      // Discovery switch and its age gate still decide what each page shows.
+      { path: "/my/roadmap", element: withSuspense(<MyRoadmap />) },
       // /summit/* — the surface's old home — redirected here for one release
       // after Phase 3 (2026-09-04) and was retired the same day the surface
       // became Goals Studio (request: "I will deprecate the Summit interface").
