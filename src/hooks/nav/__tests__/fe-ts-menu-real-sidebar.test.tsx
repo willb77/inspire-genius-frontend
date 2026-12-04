@@ -9,6 +9,12 @@
  * the question is whether the two collide. This renders UnifiedLayout through
  * the real SidebarScaffold and checks: both rows exist, distinct destinations,
  * no React duplicate-key warning, and exactly the right row is active.
+ *
+ * A1 (2026-12-03): the embedded row moved from the Talent Studio group to the
+ * workspace section ("My Workspace" / "My own tools"), with Pathway, Fit a JD
+ * and Coaching under it; Blueprint a role stays in Talent Studio after Overview.
+ * And (Bill, 2026-12-04: "fix the duplicate") while that row is present, the
+ * vertical's own row leaves the section: ONE "Careers and Jobs" in the sidebar.
  */
 const mockNavigate = jest.fn()
 let mockPath = "/manager/talent-studio/careers-jobs"
@@ -73,11 +79,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import "@/verticals"
 import UnifiedLayout from "@/layouts/UnifiedLayout"
 import type { UserRole } from "@/types/roles"
+import { workspaceSectionLabel } from "@/constants/navigation"
 
 const LABEL = "Careers and Jobs"
 // FE-TS-CJ-SUB: the Job Fit sub-menu under Careers and Jobs, in the vertical's order.
-const SUB = ["Pathway", "Blueprint a role", "Fit a JD", "Coaching"]
-const SUB_SEG = ["pathway", "blueprint", "target", "coach"]
+// A1 (2026-12-03): Pathway, Fit a JD and Coaching moved with Careers and Jobs to
+// the workspace section (as its sub rows); Blueprint a role stays in Talent Studio.
+const MOVED = ["Pathway", "Fit a JD", "Coaching"]
+const MOVED_SEG = ["pathway", "target", "coach"]
 
 function renderSidebar(role: UserRole, path: string) {
   mockPath = path
@@ -115,49 +124,47 @@ afterEach(() => errors.mockRestore())
 const keyWarnings = () =>
   errors.mock.calls.filter((c) => /same key|unique "key"/i.test(String(c[0]) + String(c[1] ?? "")))
 
-describe.each(["manager", "practitioner"] as UserRole[])("%s: two Careers and Jobs rows in the real sidebar", (role) => {
+// A1 duplicate fix (Bill, 2026-12-04 00:52 EST): with the moved row present, the
+// vertical's own "Careers and Jobs" row (/vertical/job-fit/home) leaves the
+// workspace section, so the sidebar has ONE row of that name.
+describe.each(["manager", "practitioner"] as UserRole[])("%s: one Careers and Jobs row in the real sidebar", (role) => {
   const embedded = `/${role}/talent-studio/careers-jobs`
   const vertical = "/vertical/job-fit/home"
 
-  it("renders both, with distinct destinations, and no duplicate-key warning", () => {
+  it("renders exactly one, opening the embedded page, and no duplicate-key warning", () => {
     renderSidebar(role, `/${role}/talent-studio`)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const dests = rows.map(destinationOf).sort()
-    expect(dests).toEqual([embedded, vertical].sort())
+    expect(rows).toHaveLength(1)
+    expect(rows.map(destinationOf)).toEqual([embedded])
     expect(keyWarnings()).toEqual([])
   })
 
-  it.each([
-    [embedded, embedded],
-    [`${embedded}/fit/abc`, embedded],
-  ])("at %s only the Talent Studio row is active", (path, expectActive) => {
+  it.each([embedded, `${embedded}/fit/abc`])("at %s the row is active", (path) => {
     renderSidebar(role, path)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const active = rows.filter((r) => r.getAttribute("data-active") === "true")
-    expect(active.map(destinationOf)).toEqual([expectActive])
+    expect(rows).toHaveLength(1)
+    expect(rows[0].getAttribute("data-active")).toBe("true")
     expect(keyWarnings()).toEqual([])
   })
 
-  it("at the vertical's own page only the My Workspace row is active", () => {
+  it("at the vertical's own page the embedded row is not active", () => {
     renderSidebar(role, vertical)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    const active = rows.filter((r) => r.getAttribute("data-active") === "true")
-    expect(active.map(destinationOf)).toEqual([vertical])
+    expect(rows).toHaveLength(1)
+    expect(rows[0].getAttribute("data-active")).not.toBe("true")
     expect(keyWarnings()).toEqual([])
   })
 
-  it("the Talent Studio group's children and the sections are rendered once each, in order", () => {
+  it("the Talent Studio group's children are rendered once each, in order, without the Careers and Jobs rows (A1)", () => {
     renderSidebar(role, embedded)
     expandAll()
     const group = screen.getByRole("button", { name: "Talent Studio" }).closest("li") as HTMLElement
     const labels = Array.from(group.querySelectorAll('[data-sidebar="menu-sub-item"]')).map((li) => li.textContent)
-    expect(labels.slice(0, 7)).toEqual(["Overview", LABEL, ...SUB, "Roles"])
+    expect(labels.slice(0, 3)).toEqual(["Overview", "Blueprint a role", "Roles"])
+    for (const moved of [LABEL, ...MOVED]) expect(labels).not.toContain(moved)
     expect(new Set(labels).size).toBe(labels.length)
     expect(keyWarnings()).toEqual([])
   })
@@ -169,30 +176,61 @@ function groupRows() {
   const subs = Array.from(group.querySelectorAll('[data-sidebar="menu-sub-item"] button')) as HTMLElement[]
   return subs
 }
-const activeLabels = () =>
-  groupRows()
+
+/** The workspace section's Careers and Jobs row (A1): the one of the two that has sub rows. */
+function careersGroup(): HTMLElement {
+  const lis = screen
+    .getAllByRole("button", { name: LABEL })
+    .map((b) => b.closest("li") as HTMLElement)
+    .filter((li) => li.querySelector('[data-sidebar="menu-sub-item"]'))
+  expect(lis).toHaveLength(1)
+  return lis[0]
+}
+function careersSubRows(): HTMLElement[] {
+  return Array.from(careersGroup().querySelectorAll('[data-sidebar="menu-sub-item"] button')) as HTMLElement[]
+}
+
+/** Every active sub row anywhere in the sidebar, by label. */
+const activeSubLabels = () =>
+  (Array.from(document.querySelectorAll('[data-sidebar="menu-sub-item"] button')) as HTMLElement[])
     .filter((b) => b.getAttribute("data-active") === "true")
     .map((b) => b.getAttribute("aria-label"))
 
-describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs sub-pages in the real sidebar (FE-TS-CJ-SUB)", (role) => {
+/** The section heading text the careers row sits under. */
+function sectionOf(el: HTMLElement): string | null {
+  // SidebarScaffold draws a plain section's heading as the group's first child,
+  // before its content.
+  const first = el.closest('[data-sidebar="group"]')?.firstElementChild
+  return first && first.getAttribute("data-sidebar") !== "group-content" ? first.textContent : null
+}
+
+describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs in the workspace section (A1)", (role) => {
   const embedded = `/${role}/talent-studio/careers-jobs`
 
-  it("the four rows follow Careers and Jobs, in order, each opening in place under the role's talent-studio prefix", () => {
+  it("the Careers and Jobs row opens the embedded page, sits in the workspace section, and holds Pathway, Fit a JD, Coaching in order", () => {
     renderSidebar(role, `/${role}/talent-studio`)
     expandAll()
-    const rows = groupRows()
-    const labels = rows.map((b) => b.getAttribute("aria-label"))
-    expect(labels.slice(1, 6)).toEqual([LABEL, ...SUB])
-    const dests = rows.slice(1, 6).map(destinationOf)
-    expect(dests).toEqual([embedded, ...SUB_SEG.map((seg) => `${embedded}/${seg}`)])
-    for (const d of dests) expect(d.startsWith(`/${role}/talent-studio/`)).toBe(true)
-    expect(dests.some((d) => d.startsWith("/vertical/"))).toBe(false)
+    const li = careersGroup()
+    expect(sectionOf(li)).toBe(workspaceSectionLabel(role))
+    const parent = li.querySelector(`button[aria-label="${LABEL}"]`) as HTMLElement
+    expect(destinationOf(parent)).toBe(embedded)
+    const rows = careersSubRows()
+    expect(rows.map((b) => b.getAttribute("aria-label"))).toEqual(MOVED)
+    expect(rows.map(destinationOf)).toEqual(MOVED_SEG.map((seg) => `${embedded}/${seg}`))
+    expect(keyWarnings()).toEqual([])
+  })
+
+  it("Blueprint a role is a Talent Studio row on its existing route", () => {
+    renderSidebar(role, `/${role}/talent-studio`)
+    expandAll()
+    const bp = groupRows().find((b) => b.getAttribute("aria-label") === "Blueprint a role") as HTMLElement
+    expect(destinationOf(bp)).toBe(`${embedded}/blueprint`)
   })
 
   it("every row renders once with a distinct destination and no duplicate-key warning", () => {
     renderSidebar(role, `/${role}/talent-studio`)
     expandAll()
-    const rows = groupRows()
+    const rows = [...groupRows(), ...careersSubRows()]
     const dests = rows.map(destinationOf)
     expect(new Set(dests).size).toBe(dests.length)
     const labels = rows.map((b) => b.getAttribute("aria-label"))
@@ -200,40 +238,35 @@ describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs s
     expect(keyWarnings()).toEqual([])
   })
 
-  // (c) the Pathway row on its EXISTING route.
-  it("at <base>/careers-jobs/pathway only the Pathway row is active, not Careers and Jobs", () => {
-    renderSidebar(role, `${embedded}/pathway`)
-    expandAll()
-    expect(activeLabels()).toEqual(["Pathway"])
-    expect(keyWarnings()).toEqual([])
-  })
-
   it.each([
+    ["pathway", "Pathway"],
     ["blueprint", "Blueprint a role"],
     ["target", "Fit a JD"],
     ["coach", "Coaching"],
   ])("at <base>/careers-jobs/%s only the %s row is active", (seg, label) => {
     renderSidebar(role, `${embedded}/${seg}`)
     expandAll()
-    expect(activeLabels()).toEqual([label])
+    expect(activeSubLabels()).toEqual([label])
+    const careers = screen.getAllByRole("button", { name: LABEL })
+    expect(careers.filter((r) => r.getAttribute("data-active") === "true")).toEqual([])
   })
 
-  it("at Careers and Jobs itself, and on a fit under it, only Careers and Jobs is active (no sub row, none dropped)", () => {
+  it("at Careers and Jobs itself, and on a fit under it, only the Careers and Jobs row is active (no sub row)", () => {
     for (const path of [embedded, `${embedded}/fit/abc`]) {
       const { unmount } = renderSidebar(role, path)
       expandAll()
-      expect(activeLabels()).toEqual([LABEL])
-      expect(groupRows().map((b) => b.getAttribute("aria-label"))).toEqual(expect.arrayContaining([LABEL, ...SUB]))
+      expect(activeSubLabels()).toEqual([])
+      const active = screen.getAllByRole("button", { name: LABEL }).filter((r) => r.getAttribute("data-active") === "true")
+      expect(active.map(destinationOf)).toEqual([embedded])
       unmount()
     }
   })
 
-  it("the My Workspace Careers and Jobs shortcut is unchanged and still opens the vertical home; nothing else of the group is active on a sub-page", () => {
+  it("the vertical's own Careers and Jobs row is not in the sidebar while the moved row is", () => {
     renderSidebar(role, `${embedded}/coach`)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })
-    expect(rows).toHaveLength(2)
-    expect(rows.map(destinationOf).sort()).toEqual([embedded, "/vertical/job-fit/home"].sort())
-    expect(rows.filter((r) => r.getAttribute("data-active") === "true")).toEqual([])
+    expect(rows).toHaveLength(1)
+    expect(rows.map(destinationOf)).toEqual([embedded])
   })
 })

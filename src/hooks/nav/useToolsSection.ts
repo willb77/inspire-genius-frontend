@@ -26,6 +26,7 @@ import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
 import { TEAM_FIT_BUILD_ENABLED } from "@/constants/teamFit"
 import { useVerticalAccess } from "@/verticals/core"
 import { EMBED_PANEL_VERTICAL } from "@/components/talent-studio/embed/useTalentStudioEmbedTabs"
+import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT } from "@/components/talent-studio/embed/embedRebase"
 
 /**
  * The ONE "Tools" section — super-admin only (2026-08-12, request).
@@ -378,11 +379,56 @@ export function useTalentStudioStageTabsHere(role: UserRole): TalentStudioStageT
   return useTalentStudioStageTabs(role, pathname)
 }
 
+/**
+ * A1 (2026-12-03) — "Blueprint a role": the one Careers and Jobs sub-page that
+ * stays in Talent Studio when the rest of Careers and Jobs moves to the role's
+ * workspace section. Matched by the embedded route's last two segments, which
+ * every role's row shares (`<base>/careers-jobs/blueprint`).
+ */
+export function isTalentStudioBlueprintARoleRow(row: Pick<NavItemDef, "to">): boolean {
+  return row.to.endsWith(`/${EMBED_SEGMENT.careers}/${CAREERS_SUB_SEGMENT.blueprint}`)
+}
+
+/**
+ * A1 (2026-12-03) — for a role whose Talent Studio sits in its main menu
+ * (manager, practitioner), the Careers and Jobs stage leaves the group:
+ *
+ *   - `children`: the group's rows without Careers and Jobs, Pathway, Fit a JD
+ *     and Coaching, and with "Blueprint a role" as its own row straight after
+ *     Overview. Every other stage keeps its place.
+ *   - `workspace`: a "Careers and Jobs" row for the workspace section, the same
+ *     row (route, lock, active rule) with Pathway, Fit a JD and Coaching as its
+ *     children.
+ *
+ * Menu only: the stages (and so the Overview page and the stage tab strips) are
+ * not touched, every route is unchanged, and the gate is the careers stage's
+ * own (`job_fit_v2` AND the job-fit entitlement): no careers stage, no change.
+ */
+function splitCareersOut(stages: TalentStudioStage[]): { children: NavItemDef[]; workspace: NavItemDef | null } {
+  const careers = stages.find((s) => s.key === "careers")
+  if (!careers) {
+    return { children: stages.flatMap((s) => [talentStudioStageRow(s), ...(s.sub ?? [])]), workspace: null }
+  }
+  const sub = careers.sub ?? []
+  const blueprint = sub.filter(isTalentStudioBlueprintARoleRow)
+  const moved = sub.filter((r) => !isTalentStudioBlueprintARoleRow(r))
+  const rest = stages.filter((s) => s !== careers)
+  const children: NavItemDef[] = []
+  for (const s of rest) {
+    children.push(talentStudioStageRow(s), ...(s.sub ?? []))
+    if (s.key === "overview") children.push(...blueprint)
+  }
+  if (!rest.some((s) => s.key === "overview")) children.unshift(...blueprint)
+  const row = talentStudioStageRow(careers)
+  return { children, workspace: moved.length ? { ...row, children: moved } : row }
+}
+
 function withTalentStudio(
   role: UserRole,
   roleTools: NavItemDef[],
   catalogue: NavItemDef[],
   careersAccess: boolean,
+  splitCareers: boolean,
 ): ToolGrouping {
   // Only reached with `job_fit_v2` on, so the build flags are all that is left.
   const { stages, folded } = talentStudioStages(role, roleTools, catalogue, TEAM_FIT_BUILD_ENABLED, careersAccess)
@@ -390,10 +436,14 @@ function withTalentStudio(
   // section stays as it is (the rule before TS-2, kept). Team fit does not
   // make a group by itself either: it is a stage of one, not a reason for one.
   if (!talentStudioGroupBuilt(stages)) {
-    return { roleTools, catalogue, talentStudio: null }
+    return { roleTools, catalogue, talentStudio: null, careersWorkspace: null }
   }
-  // RM-7: one row per stage; the stage's rows are its tabs.
-  const children = stages.flatMap((s) => [talentStudioStageRow(s), ...(s.sub ?? [])])
+  // RM-7: one row per stage; the stage's rows are its tabs. A1: on the main-menu
+  // path (manager, practitioner) Careers and Jobs leaves the group.
+  const split = splitCareers ? splitCareersOut(stages) : null
+  const children = split
+    ? split.children
+    : stages.flatMap((s) => [talentStudioStageRow(s), ...(s.sub ?? [])])
 
   // Every tab leaves the loose catalogue, not only the rows the menu shows.
   const lifted = new Set(stages.flatMap((s) => s.rows).map((c) => c.to))
@@ -405,12 +455,20 @@ function withTalentStudio(
     roleTools: [...keptTools.slice(0, insertAt), group, ...keptTools.slice(insertAt)],
     catalogue: catalogue.filter((i) => !lifted.has(i.to)),
     talentStudio: group,
+    careersWorkspace: split?.workspace ?? null,
   }
 }
 
 /** The role tools and vertical catalogue for Tools, and the Talent Studio group
- *  inside the role tools when one was built (`null` otherwise). */
-type ToolGrouping = { roleTools: NavItemDef[]; catalogue: NavItemDef[]; talentStudio: NavItemDef | null }
+ *  inside the role tools when one was built (`null` otherwise). `careersWorkspace`
+ *  is A1's Careers and Jobs row, taken out of that group, for the workspace
+ *  section (`null` unless the group was split). */
+type ToolGrouping = {
+  roleTools: NavItemDef[]
+  catalogue: NavItemDef[]
+  talentStudio: NavItemDef | null
+  careersWorkspace: NavItemDef | null
+}
 
 /**
  * TS-2 — the Talent Studio stages for this role: what the Overview page draws.
@@ -464,6 +522,10 @@ export type ToolsParts = {
   /** The Talent Studio group, for a role in {@link TALENT_STUDIO_MAIN_MENU_ROLES}
    *  when `job_fit_v2` built one; otherwise `null` (and Tools is unchanged). */
   talentStudio: NavItemDef | null
+  /** A1 — the Careers and Jobs row (Pathway, Fit a JD and Coaching under it)
+   *  for the role's workspace section, when `talentStudio` was built with a
+   *  careers stage; otherwise `null`. */
+  careersWorkspace: NavItemDef | null
 }
 
 /**
@@ -488,14 +550,17 @@ function useToolsAssembly(role: UserRole, liftTalentStudio: boolean): ToolsParts
   const careersAccess = useVerticalAccess(EMBED_PANEL_VERTICAL.careers).hasAccess
 
   return useMemo(() => {
-    if (!canSeeToolsSection(role)) return { section: null, talentStudio: null }
+    if (!canSeeToolsSection(role)) return { section: null, talentStudio: null, careersWorkspace: null }
 
     const baseTools = TOOL_ITEMS_BY_ROLE[role] ?? []
     const launcherItems = launcherSection?.items ?? []
+    // A1: Careers and Jobs leaves the group only where the group is lifted into
+    // the main menu (manager, practitioner). Super-admin and user never lift.
     const grouping = jobFitV2
-      ? withTalentStudio(role, baseTools, launcherItems, careersAccess)
+      ? withTalentStudio(role, baseTools, launcherItems, careersAccess, liftTalentStudio)
       : withCareerStudio(baseTools, launcherItems)
     const talentStudio = liftTalentStudio ? grouping.talentStudio : null
+    const careersWorkspace = talentStudio ? grouping.careersWorkspace : null
     const roleTools = talentStudio ? grouping.roleTools.filter((i) => i !== talentStudio) : grouping.roleTools
     const { catalogue } = grouping
 
@@ -522,7 +587,7 @@ function useToolsAssembly(role: UserRole, liftTalentStudio: boolean): ToolsParts
 
     const section: NavSectionDef | null =
       items.length === 0 ? null : { label: TOOLS_SECTION_LABEL, items, defaultCollapsed: true }
-    return { section, talentStudio }
+    return { section, talentStudio, careersWorkspace }
   }, [role, launcherSection, broadcastAccess, jobFitV2, careersAccess, liftTalentStudio])
 }
 
@@ -540,7 +605,7 @@ function withCareerStudio(
     const at = roleTools.findIndex((i) => i.label === "Interview Studio")
     roleTools.splice(at === -1 ? roleTools.length : at, 0, careerStudio)
   }
-  return { roleTools, catalogue, talentStudio: null }
+  return { roleTools, catalogue, talentStudio: null, careersWorkspace: null }
 }
 
 export default useToolsSection

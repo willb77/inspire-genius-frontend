@@ -254,11 +254,24 @@ describe("condition 5 — Talent Studio", () => {
       expect(at).toBeGreaterThan(0)
       expect(own.slice(at + 1).map((i) => i.label)).toEqual(["PRISM Exam"])
       expect(labelsOf(section(props, "Tools")!.items)).not.toContain(TALENT_STUDIO_LABEL)
-      // Today's rows: the very group useToolsSection still builds for the role.
+      // Today's rows: the very group useToolsSection still builds for the role,
+      // less what A1 (2026-12-03) moved to the workspace section — Careers and
+      // Jobs, Pathway, Fit a JD, Coaching — with Blueprint a role straight after
+      // Overview. Every row object is otherwise the same.
       const today = renderHook(() => useToolsSection(role)).result.current!.items.find(
         (i) => i.label === TALENT_STUDIO_LABEL,
-      )
-      expect(own[at]).toEqual(today)
+      )!
+      const careersBase = `/${role}/talent-studio/careers-jobs`
+      const moved = new Set([careersBase, ...["pathway", "target", "coach"].map((s) => `${careersBase}/${s}`)])
+      const blueprint = today.children!.find((c) => c.to === `${careersBase}/blueprint`)!
+      const kept = today.children!.filter((c) => !moved.has(c.to) && c !== blueprint)
+      expect(own[at]).toEqual({ ...today, children: [kept[0], blueprint, ...kept.slice(1)] })
+      expect(kept[0].label).toBe("Overview")
+      // …and the moved rows are in the workspace section, once, as one row.
+      const workspace = section(props, workspaceSectionLabel(role))!.items
+      const careers = workspace.filter((i) => i.to === careersBase)
+      expect(careers).toHaveLength(1)
+      expect(careers[0].children!.map((c) => c.to)).toEqual([...moved].slice(1))
     },
   )
 
@@ -301,6 +314,8 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
         // account entitled to job-fit: the My Workspace shortcut (the vertical's
         // own page) and Talent Studio's stage (the embedded page). Different
         // destinations, so the destination check below still holds for both.
+        // Since A1 (2026-12-03) the embedded row sits in the workspace section
+        // too, for manager and practitioner, still at its own destination.
         const embeddedCareers = (r: { to: string }) => r.to.endsWith("/talent-studio/careers-jobs")
         expect(dupes(rows.filter((r) => !embeddedCareers(r)).map((r) => r.label))).toEqual([])
         expect(dupes(rows.map((r) => r.to).filter(Boolean))).toEqual([])

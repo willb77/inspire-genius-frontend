@@ -171,7 +171,20 @@ describe("JF-8 menus — job_fit_v2 on", () => {
   // (JF-13's, built under the same switch) sits in their own list rather than
   // in Tools. Its shape is pinned in jf13-talent-studio.test.tsx and
   // rm4-menu-frame.test.tsx, so it is left out here, as Tools is.
-  const withoutTalentStudio = (lines: string[]) => lines.filter((l) => l !== "Talent Studio -> ")
+  // A1 (2026-12-03): Talent Studio's own Careers and Jobs row (the embedded
+  // page, Pathway / Fit a JD / Coaching under it) moved from that group to the
+  // manager's and practitioner's workspace section, under the same switch. Its
+  // shape is pinned in a1-careers-workspace.test.tsx. While it is there, the
+  // vertical's own "Careers and Jobs" row leaves that section (Bill, 2026-12-04:
+  // "fix the duplicate"), and the moved row takes its place, in front of Role
+  // Play. So here the moved row is read AS the vertical row's line: the rest of
+  // the menu must still be exactly off-with-the-rename, and there is ONE
+  // "Careers and Jobs" in the main menu. Only that one destination per role.
+  const A1_WORKSPACE_ROW = new RegExp(`^${CAREERS_AND_JOBS_LABEL} -> /(?:manager|practitioner)/talent-studio/careers-jobs$`)
+  const withoutTalentStudio = (lines: string[]) =>
+    lines
+      .filter((l) => l !== "Talent Studio -> ")
+      .map((l) => (A1_WORKSPACE_ROW.test(l) ? `${CAREERS_AND_JOBS_LABEL} -> ${CAREERS_AND_JOBS_PATH}` : l))
   const swapMainEntry = (line: string) =>
     line === "Career Fit -> /vertical/job-fit/matches"
       ? `${CAREERS_AND_JOBS_LABEL} -> ${CAREERS_AND_JOBS_PATH}`
