@@ -524,5 +524,22 @@
     "fallbackName": "tú",
     "videoWorkspaceGuide": "Guía de My Workspace",
     "lastVisitWorkHeading": "Tu trabajo de la última visita"
+  },
+  "myRoadmap": {
+    "title": "Empleo y educación",
+    "subtitle": "Tus herramientas de carrera y educación en un solo lugar. Cada una abre su propia página.",
+    "discoveryHeading": "Descubrimiento profesional y educativo",
+    "careersJobsHeading": "Carreras y empleos",
+    "coachingHeading": "Orientación",
+    "checking": "Comprobando el acceso…",
+    "notIncluded": "No incluido en tu plan",
+    "lockedBody": "{{name}} no está incluido en tu plan, por eso estas herramientas aparecen en gris.",
+    "notAvailable": "{{label}}: no disponible",
+    "coachingLocked": "El coaching forma parte de Carreras y empleos, que no está incluido en tu plan.",
+    "openCoachPage": "Abrir la página completa de coaching",
+    "pills": {
+      "degreePlan": "Plan de estudios",
+      "discoveryGoals": "Metas de descubrimiento"
+    }
   }
 }

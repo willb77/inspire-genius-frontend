@@ -528,5 +528,22 @@
     "recentIssuesTodoTranslate": "Nedávné problémy (TODO: translate)",
     "noIssuesFound": "Nebyly nalezeny žádné problémy.",
     "adminComment": "Komentář administrátora"
+  },
+  "myRoadmap": {
+    "title": "Zaměstnání a vzdělávání",
+    "subtitle": "Vaše nástroje pro kariéru a vzdělávání na jednom místě. Každý otevře vlastní stránku.",
+    "discoveryHeading": "Objevování kariéry a vzdělávání",
+    "careersJobsHeading": "Kariéra a práce",
+    "coachingHeading": "Koučink",
+    "checking": "Ověřování přístupu…",
+    "notIncluded": "Není součástí vašeho plánu",
+    "lockedBody": "{{name}} není součástí vašeho plánu, proto jsou tyto nástroje šedé.",
+    "notAvailable": "{{label}} — není k dispozici",
+    "coachingLocked": "Koučink je součástí sekce Kariéra a práce, která není součástí vašeho plánu.",
+    "openCoachPage": "Otevřít celou stránku koučinku",
+    "pills": {
+      "degreePlan": "Studijní plán",
+      "discoveryGoals": "Cíle objevování"
+    }
   }
 }

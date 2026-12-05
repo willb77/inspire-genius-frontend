@@ -524,5 +524,22 @@
   },
   "prismAssessmentV2": {
     "importReplaceReport": "Importer / remplacer le rapport"
+  },
+  "myRoadmap": {
+    "title": "Emploi et formation",
+    "subtitle": "Vos outils de carrière et de formation au même endroit. Chacun ouvre sa propre page.",
+    "discoveryHeading": "Découverte des carrières et des formations",
+    "careersJobsHeading": "Carrières et emplois",
+    "coachingHeading": "Accompagnement",
+    "checking": "Vérification de l'accès…",
+    "notIncluded": "Non inclus dans votre offre",
+    "lockedBody": "{{name}} n'est pas inclus dans votre offre, ces outils sont donc grisés.",
+    "notAvailable": "{{label}} — non disponible",
+    "coachingLocked": "Le coaching fait partie de Carrières et emplois, qui n'est pas inclus dans votre offre.",
+    "openCoachPage": "Ouvrir la page de coaching complète",
+    "pills": {
+      "degreePlan": "Plan d'études",
+      "discoveryGoals": "Objectifs de découverte"
+    }
   }
 }
