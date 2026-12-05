@@ -75,6 +75,7 @@ import { useRoleMenuFrame } from "../useGatedNavItems"
 import { useToolsParts, useToolsSection, TALENT_STUDIO_LABEL } from "../useToolsSection"
 import { ROUTES } from "@/constants/routes"
 import { workspaceSectionLabel } from "@/constants/navigation"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] }
 

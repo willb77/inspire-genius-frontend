@@ -1,6 +1,9 @@
 {
   "nav": {
     "items": {
+      "My_Profile": "Il mio profilo",
+      "My_Goals": "I miei obiettivi",
+      "My_Roadmap": "La mia tabella di marcia",
       "Successor_curriculum": "Percorso formativo per i successori",
       "Surveys": "Sondaggi",
       "Team_Development_Studio": "Team Development Studio",

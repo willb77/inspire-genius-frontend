@@ -81,6 +81,7 @@ import UserLayout from "../UserLayout";
 import SuperAdminLayout from "../SuperAdminLayout";
 import UnifiedLayout from "../UnifiedLayout";
 import { workspaceSectionLabel } from "@/constants/navigation"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] };
 

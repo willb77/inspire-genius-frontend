@@ -15,6 +15,7 @@
 import { renderHook } from "@testing-library/react"
 import { COMPANY_ADMIN_NAV_ITEMS, FOOTER_NAV_ITEMS_BY_ROLE, NAV_ITEMS_BY_ROLE } from "@/constants/navigation"
 import { useGatedNavItems } from "@/hooks/nav/useGatedNavItems"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 // RM-6 B: the practitioner client-roster status reads OFF here; the company
 // admin never asks for it (the switch-on menu is rm6-practitioner-menu).

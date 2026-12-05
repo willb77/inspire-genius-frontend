@@ -229,6 +229,9 @@
   },
   "nav": {
     "items": {
+      "My_Profile": "My Profile",
+      "My_Goals": "My Goals",
+      "My_Roadmap": "My Roadmap",
       "AI_usage_health": "AI usage & health",
       "About_me": "About me",
       "Add_people": "Add people",

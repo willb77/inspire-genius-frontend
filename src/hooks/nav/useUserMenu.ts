@@ -1,0 +1,43 @@
+import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
+import { getUserWorkspaceNavItems } from "@/constants/navigation"
+import { useHomeWorkspaceLayoutStatus } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled"
+
+/**
+ * HOME-6 (Dec 2026 Home Workspace) — which menu the `user` role gets.
+ *
+ * - `classic`: today's menu ({@link getUserNavItems} + workspace verticals).
+ *   Every role other than `user` is always `classic`, and no switch request is
+ *   sent for it (the switch is per caller, not per role, so the role gate has to
+ *   live here).
+ * - `workspace`: `home_workspace_layout` is ON for this user — the three-row
+ *   menu ({@link userWorkspaceMenuItems}) with Settings / Help & Support
+ *   pinned in the footer, and NO workspace-vertical splice.
+ * - `loading`: the switch read has not settled. Callers render an empty rail —
+ *   never the classic menu as a placeholder, so it cannot flash in and out.
+ *
+ * An error or a 404 reads `classic` (fail closed to today's menu).
+ */
+export type UserMenuMode = "classic" | "workspace" | "loading"
+
+export function useUserMenuMode(role: string | null | undefined): UserMenuMode {
+  const isUser = role === "user"
+  const status = useHomeWorkspaceLayoutStatus(isUser)
+  if (!isUser) return "classic"
+  if (status === "loading") return "loading"
+  return status === "on" ? "workspace" : "classic"
+}
+
+let workspaceMenu: NavItemDef[] | null = null
+
+/**
+ * The workspace menu, built once and cached so memo identities stay stable.
+ * Lazy rather than a module constant so nothing runs at import time: it is
+ * only ever read in `workspace` mode.
+ */
+export function userWorkspaceMenuItems(): NavItemDef[] {
+  workspaceMenu ??= getUserWorkspaceNavItems()
+  return workspaceMenu
+}
+
+/** The empty rail shown while the switch is loading (stable identity). */
+export const EMPTY_MENU: NavItemDef[] = []

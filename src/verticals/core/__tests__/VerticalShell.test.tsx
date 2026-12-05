@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import VerticalShell from "../VerticalShell"
 import { __resetRegistry, registerVertical } from "../registry"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 // Gate is exercised on its own in RequireVertical.test; here we force it open so
 // the tests isolate the chrome-selection behaviour (default SidebarScaffold vs

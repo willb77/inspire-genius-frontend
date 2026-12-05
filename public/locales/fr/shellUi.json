@@ -48,6 +48,9 @@
   },
   "nav": {
     "items": {
+      "My_Profile": "Mon profil",
+      "My_Goals": "Mes objectifs",
+      "My_Roadmap": "Ma feuille de route",
       "AI_usage_health": "Utilisation et santé de l'IA",
       "About_me": "À propos de moi",
       "Add_people": "Ajouter des personnes",

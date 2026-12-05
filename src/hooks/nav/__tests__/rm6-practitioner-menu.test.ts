@@ -20,6 +20,7 @@ import { useGatedNavItems } from "../useGatedNavItems"
 import { PRACTITIONER_NAV_ITEMS, practitionerFrontPageMenu, roleNavItems } from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 jest.mock("@/components/layout/useVerticalLauncher", () => ({
   useWorkspaceNavItems: (items: unknown) => items,

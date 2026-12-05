@@ -115,6 +115,10 @@ export function useVerticalPageSections(
     const framed = frameSections({ ...frame, tools: frame.tools ? markActive(frame.tools) : null }, middle)
     if (framed) return framed
 
+    // HOME-6: while the user's menu switch is loading, show neither menu — only
+    // the vertical's own section — so the classic list never flashes.
+    if (frame.userMenu === "loading") return middle
+
     // The user (and any role outside the six): My Workspace, the vertical's
     // menu, then Tools when the role has one.
     const sections: NavSectionDef[] = [

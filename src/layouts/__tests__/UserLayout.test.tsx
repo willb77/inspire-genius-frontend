@@ -118,6 +118,7 @@ jest.mock("@/layouts/UnifiedLayout", () => ({
 }));
 
 import UserLayout from "../UserLayout";
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 describe("UserLayout", () => {
   beforeEach(() => {

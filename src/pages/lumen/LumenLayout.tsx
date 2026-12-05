@@ -60,7 +60,8 @@ export default function LumenLayout() {
 
   if (!hasAccess) {
     const navSections = frameSections(frame) ?? undefined
-    const navItems = navSections ? baseItems : workspaceItems
+    // HOME-6: an empty rail while the user's menu switch is loading.
+    const navItems = navSections ? baseItems : frame.userMenu === "loading" ? [] : workspaceItems
     return (
       <SidebarScaffold navItems={navItems} navSections={navSections}>
         <LumenRequestAccess />

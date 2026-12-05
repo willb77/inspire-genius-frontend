@@ -24,6 +24,9 @@
   },
   "nav": {
     "items": {
+      "My_Profile": "Mi perfil",
+      "My_Goals": "Mis metas",
+      "My_Roadmap": "Mi hoja de ruta",
       "AI_usage_health": "Uso y estado de la IA",
       "About_me": "Sobre mí",
       "Add_people": "Añadir personas",
