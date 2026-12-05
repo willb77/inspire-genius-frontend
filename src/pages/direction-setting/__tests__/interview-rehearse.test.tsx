@@ -39,6 +39,12 @@ jest.mock("@/hooks/job-blueprint/useScorecard", () => ({
   useGenerateInterviewGuide: () => mockGenerate(),
 }))
 
+// DS-1: the role dropdown is behind `goals_compact_layout`; the existing tests are
+// the pills (switch off). roleDropdown.test.tsx covers the dropdown.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 const mockAdvanceMutate = jest.fn()
 jest.mock("@/hooks/direction-setting/useJourney", () => ({
   useAdvanceJourney: () => ({ mutate: mockAdvanceMutate, isPending: false }),
