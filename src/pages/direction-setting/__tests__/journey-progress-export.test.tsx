@@ -188,3 +188,80 @@ describe("JourneyPage — export", () => {
     expect(screen.getByText(/nothing you've done has been lost/i)).toBeInTheDocument()
   })
 })
+
+/* ── DS-COMPACT-1: map first, then one combined action tile ── */
+describe("JourneyPage — compact layout", () => {
+  const stages = Array.from({ length: 13 }, (_, i) => ({
+    id: String(i),
+    name: `Step ${i}`,
+    question: "q",
+    outcome: "o",
+    needs: [],
+    state: i < 2 ? "complete" : "not_started",
+  }))
+
+  beforeEach(() => {
+    mockGetJourney.mockResolvedValue({
+      data: {
+        ...journey().data,
+        stages,
+        nextAction: {
+          id: "2",
+          name: "Portrait",
+          question: "Who am I?",
+          outcome: "o",
+          needs: [],
+          state: "not_started",
+        },
+      },
+    })
+  })
+
+  test("the 13-step map renders before the combined action tile", async () => {
+    renderJourney()
+    const map = await screen.findByTestId("journey-map")
+    const actions = screen.getByTestId("journey-actions")
+    // DOCUMENT_POSITION_FOLLOWING: `actions` comes after `map`.
+    expect(
+      map.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(map.contains(actions)).toBe(false)
+  })
+
+  test("next step and take-it-with-you share one container", async () => {
+    renderJourney()
+    const actions = await screen.findByTestId("journey-actions")
+    const nextStep = screen.getByTestId("journey-next-step")
+    const exportPanel = screen.getByTestId("journey-export")
+    expect(actions.contains(nextStep)).toBe(true)
+    expect(actions.contains(exportPanel)).toBe(true)
+    expect(nextStep).toHaveTextContent(/your next step/i)
+    expect(nextStep).toHaveTextContent("Portrait — Who am I?")
+    expect(
+      nextStep.querySelector("button")?.textContent
+    ).toMatch(/start/i)
+    expect(exportPanel).toHaveTextContent(/take it with you/i)
+    expect(exportPanel).toHaveTextContent(/2 of 13 steps/i)
+    expect(exportPanel.querySelector('[role="radiogroup"]')).not.toBeNull()
+    expect(
+      Array.from(exportPanel.querySelectorAll("button")).some((b) =>
+        /download/i.test(b.textContent ?? "")
+      )
+    ).toBe(true)
+  })
+
+  test("every one of the 13 step tiles still renders as a button, Next marked", async () => {
+    renderJourney()
+    const map = await screen.findByTestId("journey-map")
+    const tiles = map.querySelectorAll("li > button")
+    expect(tiles).toHaveLength(13)
+    for (const s of stages) {
+      expect(screen.getByText(s.name).closest("button")).not.toBeNull()
+    }
+    const current = map.querySelector('[aria-current="step"]')
+    expect(current).toHaveTextContent("Step 2")
+    expect(current).toHaveTextContent(/next/i)
+    expect(screen.getByRole("progressbar")).toBeInTheDocument()
+    expect(screen.getByText(/2 of 13 done/i)).toBeInTheDocument()
+  })
+})
