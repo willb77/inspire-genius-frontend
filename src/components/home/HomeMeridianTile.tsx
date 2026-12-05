@@ -22,6 +22,9 @@
  *   minor gate on `/meridian/chat` still applies to it.
  * - **Documents** — the Document Library.
  * - **Export** — `MeridianExportMenu` in its `self` variant.
+ * - **Open full chat** (HOME-5) — the chat page, through `chatNavItem`: the
+ *   same destination and route state (`autoLoadPrism`) as the menu's "Chat
+ *   with Meridian" row, which HOME-6 takes out of the menu.
  *
  * A person the minor gate holds on chat sees the gate's own notice instead of
  * the chat: the server would refuse the send with a 403 that the transport can
@@ -33,10 +36,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { AlertTriangle, Bot, FileText, History, MessageSquarePlus, Send, Sparkles, User } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, FileText, History, MessageSquarePlus, Send, Sparkles, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
+import { chatNavItem } from "@/constants/navigation"
+import { useAgentEngine } from "@/lib/agentApi"
 import { useAuth } from "@/context/useAuth"
 import { useMeridianChat } from "@/hooks/agents/useMeridianChat"
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation"
@@ -87,6 +92,8 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
   const { user } = useAuth()
   const accessToken = user?.token ?? ""
   const ownName = user?.fullName || user?.name || user?.email || ""
+  // One definition with the menu row, so the link cannot drift from it.
+  const fullChat = chatNavItem(useAgentEngine())
 
   const lumen = useVerticalAccess("lumen")
   const { data: minorStatus } = useMinorConsentStatus()
@@ -284,6 +291,15 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
             {t("homeMeridianTile.caption", { defaultValue: "Chat" })}
           </div>
         </div>
+        <Link
+          to={fullChat.to}
+          state={fullChat.state}
+          className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-[#127A8A] underline-offset-2 hover:underline"
+          data-testid="home-meridian-open-full-chat"
+        >
+          {t("homeMeridianTile.openFullChat", { defaultValue: "Open full chat" })}
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </Link>
       </div>
 
       {chatRefusal ? (

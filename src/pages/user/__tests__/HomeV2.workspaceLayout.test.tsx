@@ -1,16 +1,27 @@
 /**
- * HOME-1 (Dec 2026 Home Workspace) — the profile pills on Home, behind the
- * `home_workspace_layout` switch. Off must be Home exactly as it is today:
- * today's controls present, no pills. On adds the pill row under the greeting
- * and changes nothing else.
+ * HOME-1 → HOME-5 (Dec 2026 Home Workspace) — which Home `/home` renders.
+ *
+ * HOME-1 put the profile pills on today's Home behind `home_workspace_layout`.
+ * HOME-5 moved them, with the whole Workspace layout, behind a stricter gate:
+ * role exactly `user` AND the switch settled on. Everyone else — every other
+ * role whatever the switch says, and a user while the switch is off or still
+ * loading — gets today's Home with today's controls and NO pills. The pill
+ * row's own position and green states are now asserted where it lives, in
+ * `home/__tests__/HomeWorkspace.test.tsx`.
  */
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const mockWorkspaceSwitch = jest.fn(() => false);
+const mockWorkspaceSwitch = jest.fn((): "loading" | "on" | "off" => "off");
 jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({
-  useHomeWorkspaceLayoutEnabled: () => mockWorkspaceSwitch(),
+  useHomeWorkspaceLayoutStatus: () => mockWorkspaceSwitch(),
+  useHomeWorkspaceLayoutEnabled: () => mockWorkspaceSwitch() === "on",
+}));
+// The Workspace layout is its own suite; here only WHETHER it is chosen matters.
+jest.mock("@/pages/user/home/HomeWorkspace", () => ({
+  __esModule: true,
+  default: () => <div data-testid="home-workspace-stub" />,
 }));
 const mockAboutYouSwitch = jest.fn(() => "off");
 jest.mock("@/hooks/switches/useHomeAboutYouPanelEnabled", () => ({
@@ -27,8 +38,9 @@ jest.mock("@/layouts/UserLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+const mockRole: { role?: string } = { role: "user" };
 jest.mock("@/context/useAuth", () => ({
-  useAuth: () => ({ user: { name: "Test Person" } }),
+  useAuth: () => ({ user: { name: "Test Person", role: mockRole.role } }),
 }));
 jest.mock("@/hooks/documents/useLatestPrism", () => ({
   useLatestPrism: () => ({
@@ -92,9 +104,16 @@ const TODAYS_CONTROLS = [
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockWorkspaceSwitch.mockReturnValue(false);
+  mockWorkspaceSwitch.mockReturnValue("off");
   mockAboutYouSwitch.mockReturnValue("off");
+  mockRole.role = "user";
 });
+
+function expectTodaysHome() {
+  for (const id of TODAYS_CONTROLS) expect(screen.getByTestId(id)).toBeInTheDocument();
+  expect(screen.queryByTestId("profile-pills")).toBeNull();
+  expect(screen.queryByTestId("home-workspace-stub")).toBeNull();
+}
 
 describe("HomeV2 — home_workspace_layout switch (HOME-1, Dec 2026)", () => {
   it("off: today's controls render and the pills do not", () => {
@@ -111,20 +130,44 @@ describe("HomeV2 — home_workspace_layout switch (HOME-1, Dec 2026)", () => {
     expect(screen.queryByTestId("profile-pills")).toBeNull();
   });
 
-  it("on: the pill row sits under the greeting, above the tile, and nothing else moves", () => {
-    mockWorkspaceSwitch.mockReturnValue(true);
+  it("on, role user: the Workspace layout replaces today's Home entirely", async () => {
+    mockWorkspaceSwitch.mockReturnValue("on");
     wrap();
-    const pills = screen.getByTestId("profile-pills");
-    const header = screen.getByTestId("homev2-header");
-    const quick = screen.getByTestId("homev2-quick-actions");
-    expect(header.compareDocumentPosition(pills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(pills.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Green from the same reads Home uses: report + scores loaded, résumé on file, no bio.
-    expect(screen.getByTestId("profile-pill-report")).toHaveAttribute("data-state", "present");
-    expect(screen.getByTestId("profile-pill-scores")).toHaveAttribute("data-state", "present");
-    expect(screen.getByTestId("profile-pill-resume")).toHaveAttribute("data-state", "present");
-    expect(screen.getByTestId("profile-pill-bio")).toHaveAttribute("data-state", "absent");
-    // This switch does not take over the About-you panel's job: today's controls stay.
-    for (const id of TODAYS_CONTROLS) expect(screen.getByTestId(id)).toBeInTheDocument();
+    expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
+    for (const id of TODAYS_CONTROLS) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByTestId("home-about-you-panel")).toBeNull();
+  });
+
+  it("on, role user, any casing of the role: still the Workspace layout", async () => {
+    mockWorkspaceSwitch.mockReturnValue("on");
+    mockRole.role = "User";
+    wrap();
+    expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
+  });
+
+  it.each(["super-admin", "manager", "company-admin", "practitioner", "distributor", undefined])(
+    "on, role %s: today's Home, today's controls, and no pills",
+    (role) => {
+      mockWorkspaceSwitch.mockReturnValue("on");
+      mockRole.role = role;
+      wrap();
+      expectTodaysHome();
+    },
+  );
+
+  it("loading, role user: today's Home until the switch settles", () => {
+    mockWorkspaceSwitch.mockReturnValue("loading");
+    wrap();
+    expectTodaysHome();
+  });
+
+  it("on, role super-admin, About-you panel on: the panel as today, no pills", () => {
+    mockWorkspaceSwitch.mockReturnValue("on");
+    mockAboutYouSwitch.mockReturnValue("on");
+    mockRole.role = "super-admin";
+    wrap();
+    expect(screen.getByTestId("home-about-you-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("profile-pills")).toBeNull();
+    expect(screen.queryByTestId("home-workspace-stub")).toBeNull();
   });
 });

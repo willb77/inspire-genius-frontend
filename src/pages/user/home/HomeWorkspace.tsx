@@ -1,0 +1,210 @@
+/**
+ * HOME-5 — the Workspace Home (Dec 2026 Home Workspace; CSA rev. 2, Option B).
+ *
+ * The signed-in `user`'s /home, laid out like the Client Development Studio
+ * member page (`MemberDevelopmentWorkspace audience="practitioner"`): the same
+ * skin frame, the same persistent header, tab groups beside a Meridian rail —
+ * with the person themselves as the subject.
+ *
+ * ## Why it is composed, not the Studio page with `memberId = me`
+ *
+ * The Studio page runs on the member dossier, and growth-service refuses a
+ * plain `user` their own dossier (`assert_member_access` admits super-admin,
+ * org-scoped admins, a practitioner on a live link and a manager with a
+ * relationship — never the member). Its goals, notes, gaps, learning,
+ * milestones and matches routes are the same, and notes are the coach's own
+ * notes about the member, which a self view must never show anyway. So this
+ * page reuses what serves a self subject without any change to access rules:
+ *   - the frame (`DevSkinProvider` / `DevPageFrame`);
+ *   - `BehavioralProfilePanel`, fed from `GET /v1/growth/me/prism`
+ *     (`SelfBehavioralProfile`);
+ *   - the self-scoped sections `/my/development` already composes, each on
+ *     its own `/v1/growth/me/*` route;
+ *   - `HomeMeridianTile` as the rail — self-grounded, where the Studio's
+ *     `MeridianDevelopmentPanel` grounds every reply in the MEMBER's PRISM.
+ *
+ * `src/__tests__/homeWorkspaceSelfScope.test.ts` walks this file's imports and
+ * fails if any member-scoped hook, panel or dossier call becomes reachable.
+ *
+ * ## What is deliberately absent
+ *
+ * - The About-you strip and the Welcome tile (request, 2026-12-04 20:26 EST:
+ *   pills only). Recent conversations stay reachable through the tile's
+ *   History; the guide films through the header's Videos control; the strip's
+ *   "Upload additional info" through the Bio pill's menu.
+ * - The Studio header's coach actions: Back to roster, Refresh / Share /
+ *   Export of a dossier, Recent activity, and "Open Goals and ask Meridian
+ *   about this person". There is no dossier here and no "this person".
+ * - The confidence badge and reconciled headline: they come from the dossier.
+ *   A confidence nobody computed would be worse than none.
+ * - The Career matches, Conversations, Compare and Scenarios groups: no self
+ *   route exists for matches (careers are one pill away, Employment &
+ *   Education), notes are coach-private, interviews ride the dossier, and
+ *   Compare / Scenarios are coach tools. An empty tab for any of them would
+ *   read as "nothing yet" when the truth is "not available to you here".
+ */
+import { useMemo, useState, type JSX, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+import UserLayout from "@/layouts/UserLayout"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { cn } from "@/lib/utils"
+import { useAuth } from "@/context/useAuth"
+import {
+  DevPageFrame,
+  DevSkinProvider,
+  resolveDevV2,
+  useDevSkin,
+} from "@/components/manager/development/skin"
+import { ProfilePills } from "@/components/profile/ProfilePills"
+import { HomeStudioPills } from "@/components/home/HomeStudioPills"
+import { HomeMeridianTile } from "@/components/home/HomeMeridianTile"
+import { HomeVideosMenu } from "@/components/home/HomeVideosMenu"
+import { SelfBehavioralProfile } from "@/components/home/SelfBehavioralProfile"
+import MyGapsSection from "@/components/user/development/MyGapsSection"
+import MyLearningSection from "@/components/user/development/MyLearningSection"
+import MyMilestonesSection from "@/components/user/development/MyMilestonesSection"
+import MyPrismReadingSection from "@/components/user/development/MyPrismReadingSection"
+import MyReviewsSection from "@/components/user/development/MyReviewsSection"
+import { VIDEOS, VIDEO_TITLE_KEYS } from "@/pages/user/home/homeContent"
+
+/** The tab groups a self view has — see the file note for the ones it lacks. */
+type SelfGroup = "profile" | "goals-roadmap" | "gaps-learning"
+
+const SELF_GROUPS: readonly SelfGroup[] = ["profile", "goals-roadmap", "gaps-learning"]
+
+function initials(name: string): string {
+  return name.trim().split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()
+}
+
+export default function HomeWorkspace(): JSX.Element {
+  // Same skin resolution as the Studio page (no explicit variant).
+  const v2 = resolveDevV2()
+  return (
+    <UserLayout>
+      <DevSkinProvider v2={v2}>
+        <DevPageFrame>
+          <HomeWorkspaceBody />
+        </DevPageFrame>
+      </DevSkinProvider>
+    </UserLayout>
+  )
+}
+
+function HomeWorkspaceBody(): JSX.Element {
+  const sk = useDevSkin()
+  const { t } = useTranslation("accountUi")
+  const { t: td } = useTranslation("dashboard")
+  const { t: tu } = useTranslation("userPages")
+  const { t: tm } = useTranslation("managerPages")
+  const { user } = useAuth()
+  const [group, setGroup] = useState<SelfGroup>("profile")
+
+  const name = user?.fullName || user?.name || user?.email || ""
+  const firstName =
+    user?.fullName?.split(" ")[0] ?? user?.name?.split(" ")[0] ?? tu("homeV2.fallbackName", "there")
+
+  const videos = useMemo(
+    () => VIDEOS.map((v) => ({ ...v, title: tu(VIDEO_TITLE_KEYS[v.id], v.title) })),
+    [tu],
+  )
+
+  const groupLabel: Record<SelfGroup, string> = {
+    profile: tm("memberDevelopmentWorkspace.groupProfile", { defaultValue: "Profile" }),
+    "goals-roadmap": tm("memberDevelopmentWorkspace.groupGoalsRoadmap", { defaultValue: "Goals & Roadmap" }),
+    "gaps-learning": tm("memberDevelopmentWorkspace.groupGapsLearning", { defaultValue: "Gaps & Learning" }),
+  }
+
+  // Each group's sections, in render order. Only the open group mounts (Radix
+  // unmounts inactive tab content), so only its `/me/*` reads run.
+  const groupBody: Record<SelfGroup, ReactNode> = {
+    profile: (
+      <>
+        <section aria-labelledby="home-ws-behavioral-heading" data-testid="home-workspace-behavioral">
+          <h2 id="home-ws-behavioral-heading" className={cn("mb-3 text-base font-semibold", sk.heading)}>
+            {t("homeWorkspace.behavioralProfile", { defaultValue: "Behavioral Profile" })}
+          </h2>
+          <SelfBehavioralProfile name={name} />
+        </section>
+        <MyPrismReadingSection />
+      </>
+    ),
+    "goals-roadmap": (
+      <>
+        <MyMilestonesSection />
+        <MyReviewsSection />
+      </>
+    ),
+    "gaps-learning": (
+      <>
+        <MyGapsSection />
+        <MyLearningSection />
+      </>
+    ),
+  }
+
+  return (
+    <div className="space-y-4" data-testid="home-workspace">
+      {/* Persistent header — the Studio header's layout, self content. */}
+      <header data-testid="home-workspace-header" className={cn("border bg-white p-4", sk.radius, sk.border200)}>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex items-start gap-3">
+            <Avatar className="h-12 w-12">
+              <AvatarFallback className={cn("bg-gradient-to-br font-bold text-white", sk.avatarGradient)}>
+                {initials(name || firstName)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <h1 className={cn("text-lg font-semibold", sk.heading)}>
+                {td("homeV2.welcomePrefix", { defaultValue: "Welcome" })} {firstName}
+                {" — "}
+                <span className={sk.text500}>
+                  {td("homeV2.whatToday", { defaultValue: "What are we working on today?" })}
+                </span>
+              </h1>
+              <p className={cn("text-xs", sk.text500)}>
+                {t("homeWorkspace.subtitle", { defaultValue: "Your development workspace" })}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <HomeVideosMenu videos={videos} />
+          </div>
+        </div>
+      </header>
+
+      {/* The five profile pills (HOME-1) — pills only, no strip. */}
+      <ProfilePills />
+
+      {/* Main + assistant, the Studio's grid. */}
+      <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-4">
+          <HomeStudioPills />
+          <Tabs value={group} onValueChange={(v) => setGroup(v as SelfGroup)}>
+            <TabsList className="flex w-full flex-wrap justify-start">
+              {SELF_GROUPS.map((g) => (
+                <TabsTrigger key={g} value={g} data-testid={`home-workspace-tab-${g}`}>
+                  {groupLabel[g]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <div className="mt-4">
+              {SELF_GROUPS.map((g) => (
+                <TabsContent key={g} value={g} className="space-y-6" data-testid={`home-workspace-group-${g}`}>
+                  {groupBody[g]}
+                </TabsContent>
+              ))}
+            </div>
+          </Tabs>
+        </div>
+
+        {/* Self-scoped Meridian rail. Shown at every width; below xl it stacks. */}
+        <aside data-testid="meridian-rail">
+          <div className="h-[560px] xl:sticky xl:top-[calc(var(--spacing-header-h)+1rem)] xl:h-[calc(100vh-var(--spacing-header-h)-2rem)]">
+            <HomeMeridianTile />
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}

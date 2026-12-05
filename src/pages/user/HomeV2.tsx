@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback} from "react";
+import { lazy, Suspense, useMemo, useState, useCallback} from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useNavigate } from "react-router-dom";
@@ -12,8 +12,6 @@ import {
 import {
   CalendarDays,
   MessageSquare,
-  Sparkles,
-  UserRoundSearch,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import UserLayout from "@/layouts/UserLayout";
@@ -42,9 +40,7 @@ import { ReplacePrismDataDialog } from "@/components/prism/ReplacePrismDataButto
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation";
 import { AboutYouPanel } from "@/components/profile/AboutYouPanel";
 import { useHomeAboutYouPanelStatus } from "@/hooks/switches/useHomeAboutYouPanelEnabled";
-import { useHomeWorkspaceLayoutEnabled } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled";
-import { ProfilePills } from "@/components/profile/ProfilePills";
-import type { DashboardVideo } from "@/components/dashboard/v2/WatchVideoCard";
+import { useHomeWorkspaceSelected } from "@/pages/user/home/useHomeWorkspaceSelected";
 import { BehavioralMapDialog } from "@/components/dashboard/v2/BehavioralMapDialog";
 import {
   ProfileDocViewerDialog,
@@ -59,7 +55,7 @@ import {
   useMyPrismReport,
   useMyPrismReportDownloadUrl,
 } from "@/hooks/prism/usePrismReportDownload";
-import { WORKSPACE_GUIDE_VIDEO_URL } from "@/constants/guideVideos";
+import { QUICK_ACTIONS, VIDEOS, VIDEO_TITLE_KEYS } from "@/pages/user/home/homeContent";
 import { withPrism } from "@/lib/withPrism"
 
 /**
@@ -109,104 +105,6 @@ import { withPrism } from "@/lib/withPrism"
  *     viewer modal, as does "View PRISM Report" — previously that button
  *     navigated to the assessment page and never showed the report.
  */
-
-// Video titles are resolved at render (hooks cannot run at module level): id -> translation key.
-const VIDEO_TITLE_KEYS: Record<string, string> = {
-  "workspace-guide": "homeV2.videoWorkspaceGuide",
-  "prism-survey": "homeV2.videoPrismSurvey",
-  "goals-studio": "homeV2.videoGoalsStudio",
-  "interview-studio": "homeV2.videoInterviewStudio",
-  "career-studio": "homeV2.videoCareerStudio",
-  "team-development-studio": "homeV2.videoTeamDevelopmentStudio",
-  "bio-capture-studio": "homeV2.videoBioCaptureStudio",
-  "knowledge-capture-studio": "homeV2.videoKnowledgeCaptureStudio",
-}
-
-/**
- * The Videos dropdown. PRISM Survey — Introduction is kept; the other four were
- * replaced on 2026-10-02 (request) by the studio tours, all durable objects on
- * the public demo bucket. The films they replaced are still in that bucket.
- * Bio Capture Studio and Knowledge Capture Studio were added after them the
- * same day (request).
- */
-const VIDEOS: DashboardVideo[] = [
-  {
-    // Moved here from the app header's "Watch: My Workspace guide" pill
-    // (request); the header no longer shows it on Home.
-    id: "workspace-guide",
-    title: "My Workspace guide",
-    src: WORKSPACE_GUIDE_VIDEO_URL,
-  },
-  {
-    id: "prism-survey",
-    title: "PRISM Survey — Introduction",
-    src: "https://dj7od5nj42063.cloudfront.net/demo/PRISM_Survey_Intro.mp4",
-  },
-  {
-    id: "goals-studio",
-    title: "Goals Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/Goals_studio.mp4",
-  },
-  {
-    id: "interview-studio",
-    title: "Interview Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/IG_Interview_Studio.mp4",
-  },
-  {
-    id: "career-studio",
-    title: "Career Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/IG_Career_Studio.mp4",
-  },
-  {
-    id: "team-development-studio",
-    title: "Team Development Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/IG_Team_Development_Studio.mp4",
-  },
-  {
-    id: "bio-capture-studio",
-    title: "Bio Capture Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/IG_Bio_Capture_Studio.mp4",
-  },
-  {
-    // Titled as requested; the studio's own name is Knowledge Continuity.
-    id: "knowledge-capture-studio",
-    title: "Knowledge Capture Studio",
-    src: "https://ig-demo-public-videos.s3.amazonaws.com/IG_Knowledge_Continuity.mp4",
-  },
-];
-
-// Quick-action links under the completion gauge. Each belongs to an
-// entitlement-gated vertical, so each is resolved against the user's
-// enabled_verticals before it renders as a live link.
-const QUICK_ACTIONS: {
-  key: string;
-  labelKey: string;
-  defaultLabel: string;
-  to: string;
-  /** The entitlement that gates USE. `null` = base product, never locked. */
-  vertical: string | null;
-  icon: WelcomeBackQuickAction["icon"];
-}[] = [
-  {
-    key: "self-portrait",
-    labelKey: "homeV2.quickSelfPortrait",
-    defaultLabel: "Self-Portrait",
-    to: ROUTES.LUMEN.SELF_PORTRAIT,
-    vertical: "lumen",
-    icon: UserRoundSearch,
-  },
-  {
-    key: "moments",
-    labelKey: "homeV2.quickTodaysPrep",
-    defaultLabel: "Prep Me",
-    to: ROUTES.LUMEN.MOMENTS,
-    vertical: "lumen",
-    icon: Sparkles,
-  },
-  // Goals Studio and My development were removed from this row (request,
-  // 2026-11-23). Both stay one click away in the sidebar ("Goals Studio",
-  // "My development"), which is where `getUserNavItems` already lists them.
-];
 
 /**
  * Quick actions switched off for everyone.
@@ -311,7 +209,40 @@ const PERSONAL_INFO_CATALOG: {
   { name: "Additional Info", docKind: "personal", matches: ["personal"] },
 ];
 
+/**
+ * HOME-5 (Dec 2026 Home Workspace): the Workspace layout for a `user` with the
+ * `home_workspace_layout` switch settled on; today's Home for everyone else
+ * and for every unsettled state. See `useHomeWorkspaceSelected`.
+ */
 export default function HomeV2() {
+  return useHomeWorkspaceSelected() ? (
+    <Suspense fallback={<HomeWorkspaceLoading />}>
+      <HomeWorkspace />
+    </Suspense>
+  ) : (
+    <HomeV2Today />
+  );
+}
+
+/**
+ * Its own chunk: everyone on today's Home (every role but `user`, and every
+ * tier with the switch off) never downloads the Workspace layout.
+ */
+const HomeWorkspace = lazy(() => import("@/pages/user/home/HomeWorkspace"));
+
+function HomeWorkspaceLoading() {
+  return (
+    <UserLayout>
+      <div role="status" aria-busy="true" data-testid="home-workspace-loading" className="mx-auto max-w-6xl space-y-4">
+        <div className="h-24 w-full animate-pulse rounded-xl bg-ig-muted" />
+        <div className="h-96 w-full animate-pulse rounded-xl bg-ig-muted" />
+      </div>
+    </UserLayout>
+  );
+}
+
+/** Today's Home — unchanged by HOME-5 apart from the move under this name. */
+function HomeV2Today() {
   const { t } = useTranslation("dashboard");
   const { t: tu } = useTranslation("userPages");
   const { user } = useAuth();
@@ -331,10 +262,6 @@ export default function HomeV2() {
   const panelStatus = useHomeAboutYouPanelStatus();
   const aboutYouOn = panelStatus === "on";
   const legacyControls = panelStatus === "off";
-  // HOME-1 (Dec 2026 Home Workspace): the five profile pills under the
-  // greeting, dark until the `home_workspace_layout` switch row exists. Off,
-  // loading and an error all read as off, and then nothing below changes.
-  const workspaceLayoutOn = useHomeWorkspaceLayoutEnabled();
   const [mapOpen, setMapOpen] = useState(false);
   const [viewDoc, setViewDoc] = useState<ViewableDoc | null>(null);
   const [bioListOpen, setBioListOpen] = useState(false);
@@ -713,10 +640,8 @@ export default function HomeV2() {
             ) : null}
           </header>
 
-          {/* HOME-1 (Dec 2026 Home Workspace, plan §4.2): the profile pill row.
-              Self-contained — it owns its dialogs — so it adds nothing to
-              Home's own wiring and renders nothing while the switch is off. */}
-          {workspaceLayoutOn ? <ProfilePills /> : null}
+          {/* The HOME-1 profile pill row moved into HomeWorkspace (HOME-5), under
+              the role + switch gate above; this Home no longer renders it. */}
 
           {/* HOME-1 (CSA 2026-10-22-home-1, option 1). The same component as
               Direction Setting's Establish stage, with Home's own answers:

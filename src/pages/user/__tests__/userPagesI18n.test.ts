@@ -24,11 +24,19 @@ function leaves(obj: Record<string, unknown>, prefix = ""): Array<[string, strin
   )
 }
 
-const source = fs
-  .readdirSync(pagesDir)
-  .filter((f) => /\.tsx$/.test(f))
-  .map((f) => fs.readFileSync(path.join(pagesDir, f), "utf8"))
-  .join("\n")
+// HOME-5: Home's shared content (film titles, quick actions) and the Workspace
+// layout live in `pages/user/home/`, so their keys are read from there too.
+const homeDir = path.join(pagesDir, "home")
+const source = [
+  ...fs
+    .readdirSync(pagesDir)
+    .filter((f) => /\.tsx$/.test(f))
+    .map((f) => fs.readFileSync(path.join(pagesDir, f), "utf8")),
+  ...fs
+    .readdirSync(homeDir)
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => fs.readFileSync(path.join(homeDir, f), "utf8")),
+].join("\n")
 
 describe("userPages English bundle matches the page defaults", () => {
   const all = leaves(bundle)

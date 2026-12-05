@@ -436,7 +436,8 @@
     "addBio": "Add Bio",
     "notAdded": "Not added",
     "viewBio": "View Bio",
-    "updateBio": "Update Bio"
+    "updateBio": "Update Bio",
+    "uploadAdditionalInfo": "Upload additional info"
   },
   "myProfile": {
     "title": "My Profile",
@@ -463,6 +464,18 @@
     "dismiss": "Dismiss",
     "inputLabel": "Message Meridian",
     "placeholder": "Type a message to Meridian…",
-    "send": "Send"
+    "send": "Send",
+    "openFullChat": "Open full chat"
+  },
+  "homeStudioPills": {
+    "ariaLabel": "Studios",
+    "practiceRole": "Practice a Role/Interview",
+    "checkingAccess": "Checking your access…",
+    "selfPortraitNotEntitled": "Self Portrait is part of Lumen, which isn't on your account."
+  },
+  "homeWorkspace": {
+    "subtitle": "Your development workspace",
+    "behavioralProfile": "Behavioral Profile",
+    "noPrismYet": "No PRISM profile on file yet. Once your PRISM survey is done, your behavioral map appears here."
   }
 }
