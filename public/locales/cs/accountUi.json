@@ -441,5 +441,28 @@
   "myProfile": {
     "title": "Můj profil",
     "materialTitle": "Materiály vašeho profilu"
+  },
+  "homeMeridianTile": {
+    "actions": "Akce Meridian",
+    "newChat": "Nová konverzace",
+    "prepMe": "Připrav mě",
+    "prepMeChecking": "Ověřujeme váš přístup…",
+    "prepMeNotEntitled": "„Připrav mě“ je součástí Lumen, který na vašem účtu není.",
+    "history": "Historie",
+    "documents": "Dokumenty",
+    "historyHeading": "Dřívější konverzace",
+    "historyLoading": "Načítání konverzací…",
+    "historyError": "Konverzace se nepodařilo načíst. Zkuste to prosím později.",
+    "historyEmpty": "Zatím žádné dřívější konverzace.",
+    "untitled": "Konverzace bez názvu",
+    "title": "Meridian",
+    "caption": "Konverzace",
+    "minorFallback": "Chat zatím na vašem účtu není k dispozici. S vaším účtem je vše v pořádku. Máte-li dotazy, obraťte se na kontaktní osobu ve škole.",
+    "emptyPrompt": "Zeptejte se Meridian na cokoli o svých cílech, práci nebo profilu.",
+    "thinking": "Přemýšlím…",
+    "dismiss": "Zavřít",
+    "inputLabel": "Zpráva pro Meridian",
+    "placeholder": "Napište zprávu pro Meridian…",
+    "send": "Odeslat"
   }
 }

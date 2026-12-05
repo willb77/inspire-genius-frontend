@@ -441,5 +441,28 @@
   "myProfile": {
     "title": "Mon profil",
     "materialTitle": "Les éléments de votre profil"
+  },
+  "homeMeridianTile": {
+    "actions": "Actions de Meridian",
+    "newChat": "Nouvelle discussion",
+    "prepMe": "Me préparer",
+    "prepMeChecking": "Vérification de votre accès…",
+    "prepMeNotEntitled": "« Me préparer » fait partie de Lumen, qui n'est pas inclus dans votre compte.",
+    "history": "Historique",
+    "documents": "Mes documents",
+    "historyHeading": "Conversations précédentes",
+    "historyLoading": "Chargement de vos conversations…",
+    "historyError": "Impossible de charger vos conversations. Réessayez plus tard.",
+    "historyEmpty": "Aucune conversation précédente pour le moment.",
+    "untitled": "Conversation sans titre",
+    "title": "Meridian",
+    "caption": "Discussion",
+    "minorFallback": "La discussion n'est pas encore disponible sur votre compte. Votre compte ne présente aucun problème. Pour toute question, adressez-vous à votre contact dans l'établissement.",
+    "emptyPrompt": "Posez à Meridian toutes vos questions sur vos objectifs, votre travail ou votre profil.",
+    "thinking": "Réflexion…",
+    "dismiss": "Fermer",
+    "inputLabel": "Envoyer un message à Meridian",
+    "placeholder": "Écrivez un message à Meridian…",
+    "send": "Envoyer"
   }
 }

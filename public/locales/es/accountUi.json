@@ -441,5 +441,28 @@
   "myProfile": {
     "title": "Mi perfil",
     "materialTitle": "Tu material de perfil"
+  },
+  "homeMeridianTile": {
+    "actions": "Acciones de Meridian",
+    "newChat": "Nuevo chat",
+    "prepMe": "Prepárame",
+    "prepMeChecking": "Comprobando tu acceso…",
+    "prepMeNotEntitled": "Prepárame forma parte de Lumen, que no está en tu cuenta.",
+    "history": "Historial",
+    "documents": "Documentos",
+    "historyHeading": "Conversaciones anteriores",
+    "historyLoading": "Cargando tus conversaciones…",
+    "historyError": "No se pudieron cargar tus conversaciones. Inténtalo más tarde.",
+    "historyEmpty": "Todavía no hay conversaciones anteriores.",
+    "untitled": "Conversación sin título",
+    "title": "Meridian",
+    "caption": "Conversación",
+    "minorFallback": "El chat todavía no está disponible en tu cuenta. No hay ningún problema con tu cuenta. Si tienes preguntas, consulta con el contacto de tu centro educativo.",
+    "emptyPrompt": "Pregunta a Meridian lo que quieras sobre tus objetivos, tu trabajo o tu perfil.",
+    "thinking": "Pensando…",
+    "dismiss": "Descartar",
+    "inputLabel": "Enviar un mensaje a Meridian",
+    "placeholder": "Escribe un mensaje a Meridian…",
+    "send": "Enviar"
   }
 }

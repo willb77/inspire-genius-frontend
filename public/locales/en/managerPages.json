@@ -461,7 +461,24 @@
     "pdf": "PDF",
     "excelXlsx": "Excel (.xlsx)",
     "print": "Print",
-    "emailOpensYourMailApp": "Email (opens your mail app)"
+    "emailOpensYourMailApp": "Email (opens your mail app)",
+    "self": {
+      "notice": "Your own Meridian conversation. It may include details from your profile, so share it only with people you choose.",
+      "title": "Meridian conversation",
+      "nameField": "Name",
+      "exportedField": "Exported",
+      "messagesField": "Messages",
+      "you": "You",
+      "summarySheet": "Summary",
+      "conversationSheet": "Conversation",
+      "fieldHeader": "Field",
+      "valueHeader": "Value",
+      "speakerHeader": "Speaker",
+      "messageHeader": "Message",
+      "mailSubject": "My Meridian conversation",
+      "mailSummary": "A Meridian conversation, exported {{when}} ({{messages}} messages).",
+      "mailAttach": "The conversation has been downloaded as {{file}}. Please attach it to this email before sending."
+    }
   },
   "notesPanel": {
     "noteKind": "Note kind",
