@@ -35,6 +35,87 @@ describe("checkForUpdate", () => {
   })
 })
 
+// BOUNCE-1: the unknown-route fallback and App's boot effect call
+// checkForUpdate on the same page load. These cases load a fresh module with a
+// real build stamp so the fetch branch runs.
+describe("checkForUpdate — single flight (BOUNCE-1)", () => {
+  const realVersion = process.env.VITE_APP_VERSION
+  let fetchMock: jest.Mock
+
+  async function loadWithVersion(version: string) {
+    process.env.VITE_APP_VERSION = version
+    jest.resetModules()
+    const mod = await import("@/lib/buildVersion")
+    const reload = jest.spyOn(mod.pageControl, "reload").mockImplementation(() => undefined)
+    return { mod, reload }
+  }
+
+  function liveVersion(version: string) {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ version }) })
+  }
+
+  beforeEach(() => {
+    sessionStorage.clear()
+    fetchMock = jest.fn()
+    global.fetch = fetchMock as unknown as typeof fetch
+  })
+
+  afterEach(() => {
+    if (realVersion === undefined) delete process.env.VITE_APP_VERSION
+    else process.env.VITE_APP_VERSION = realVersion
+    jest.restoreAllMocks()
+  })
+
+  it("two concurrent calls share ONE fetch and ONE reload", async () => {
+    const { mod, reload } = await loadWithVersion("build-A")
+    liveVersion("build-B")
+
+    const [a, b] = await Promise.all([mod.checkForUpdate(), mod.checkForUpdate()])
+
+    expect([a, b]).toEqual([true, true])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("consumes the loop flag ONCE per page load — the joining caller does not re-fetch", async () => {
+    // Without single flight: call 1 eats the flag, call 2 fetches, sees the
+    // mismatch again and reloads — re-arming the flag forever.
+    const { mod, reload } = await loadWithVersion("build-A")
+    liveVersion("build-B")
+    sessionStorage.setItem(RELOAD_FLAG, "1")
+
+    const [a, b] = await Promise.all([mod.checkForUpdate(), mod.checkForUpdate()])
+
+    expect([a, b]).toEqual([false, false])
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem(RELOAD_FLAG)).toBeNull()
+  })
+
+  it("a call after a settled `false` checks afresh (the post-login check still runs)", async () => {
+    const { mod, reload } = await loadWithVersion("build-A")
+    liveVersion("build-A")
+    await expect(mod.checkForUpdate()).resolves.toBe(false)
+
+    liveVersion("build-B")
+    await expect(mod.checkForUpdate()).resolves.toBe(true)
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("resolves false — never rejects — when sessionStorage throws", async () => {
+    const { mod, reload } = await loadWithVersion("build-A")
+    liveVersion("build-B")
+    jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+
+    await expect(mod.checkForUpdate()).resolves.toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+  })
+})
+
 describe("refreshServiceWorkerOnLogin", () => {
   const realCaches = (globalThis as any).caches
   const realSW = (navigator as any).serviceWorker

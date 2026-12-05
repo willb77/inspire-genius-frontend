@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from "react-router-dom";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { ROUTES } from "@/constants/routes";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { UnknownRouteFallback } from "@/components/routing/UnknownRouteFallback";
 import { isNewHomeEnabled, isNewUserSurfacesEnabled } from "@/lib/surfaceFlags";
 // Eager, not lazy: the shell is the entitlement gate for a vertical route
 // subtree, so it must resolve before the subtree renders rather than after.
@@ -1115,7 +1116,10 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  { path: "*", element: <Navigate to="/login" replace /> },
+  // BOUNCE-1: waits for the stale-bundle check before giving up, so a path
+  // that is new in a deploy reloads at the same URL instead of bouncing to the
+  // role home. Otherwise /login exactly as before, with no state.from.
+  { path: "*", element: <UnknownRouteFallback /> },
 ];
 
 export default routes;
