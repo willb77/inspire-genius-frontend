@@ -92,6 +92,7 @@ const GoalRoadmapPage = React.lazy(() => import("@/pages/summit/GoalRoadmapPage"
 const MyDevelopment = React.lazy(() => import("@/pages/user/MyDevelopment"));
 const MyResume = React.lazy(() => import("@/pages/user/MyResumePage"));
 const MyProfile = React.lazy(() => import("@/pages/user/MyProfilePage"));
+const MyRoadmap = React.lazy(() => import("@/pages/user/MyRoadmapPage"));
 const DiagnosticChat = React.lazy(() => import("@/pages/user/DiagnosticChat"));
 
 // ── Super Admin pages ───────────────────────────────────────────────────────
@@ -575,6 +576,10 @@ export const routes: RouteObject[] = [
       // My Profile (HOME-2) — the five profile pills on their own page. Not
       // /profile (account details, below), which is unchanged.
       { path: "/my/profile", element: withSuspense(<MyProfile />) },
+      // My Roadmap — "Employment and Education" (HOME-3). A pill row only: every
+      // pill links into the existing /vertical/* routes, so VerticalShell, the
+      // Discovery switch and its age gate still decide what each page shows.
+      { path: "/my/roadmap", element: withSuspense(<MyRoadmap />) },
       // /summit/* — the surface's old home — redirected here for one release
       // after Phase 3 (2026-09-04) and was retired the same day the surface
       // became Goals Studio (request: "I will deprecate the Summit interface").
