@@ -476,6 +476,8 @@
   "homeWorkspace": {
     "subtitle": "Váš prostor pro rozvoj",
     "behavioralProfile": "Behaviorální profil",
-    "noPrismYet": "Zatím nemáte profil PRISM. Jakmile dokončíte dotazník PRISM, zobrazí se zde vaše behaviorální mapa."
+    "noPrismYet": "Zatím nemáte profil PRISM. Jakmile dokončíte dotazník PRISM, zobrazí se zde vaše behaviorální mapa.",
+    "resizeWidth": "Změnit velikost panelů profilu a Meridian",
+    "resizeHeight": "Změnit výšku panelů"
   }
 }

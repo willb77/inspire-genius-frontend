@@ -68,11 +68,20 @@ const PILL =
 
 const SELF_PORTRAIT = QUICK_ACTIONS.find((a) => a.key === "self-portrait")
 
+/** HOME-8: "row" lays the pills out as one full-width row at lg and up. */
+export type HomeStudioPillsVariant = "wrap" | "row"
+
+/** Per-pill classes added by the "row" variant: share the width, one line, compact. */
+const ROW_PILL = "lg:min-w-0 lg:flex-1 lg:justify-center lg:gap-1.5 lg:px-2 lg:text-[12px]"
+
 export interface HomeStudioPillsProps {
   className?: string
+  /** Defaults to "wrap" (today's wrapping pill cloud). */
+  variant?: HomeStudioPillsVariant
 }
 
-export function HomeStudioPills({ className }: HomeStudioPillsProps): JSX.Element {
+export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPillsProps): JSX.Element {
+  const row = variant === "row"
   const { t } = useTranslation("accountUi")
   const { t: ts } = useTranslation("shellUi")
   const { t: tu } = useTranslation("userPages")
@@ -152,20 +161,21 @@ export function HomeStudioPills({ className }: HomeStudioPillsProps): JSX.Elemen
     <nav
       data-testid="home-studio-pills"
       aria-label={t("homeStudioPills.ariaLabel", { defaultValue: "Studios" })}
-      className={cn("flex flex-wrap gap-2", className)}
+      data-variant={variant}
+      className={cn("flex flex-wrap gap-2", row && "w-full lg:flex-nowrap", className)}
     >
       {pills.map(({ key, label, to, icon: Icon, lockedReason, state }) =>
         lockedReason ? (
-          <span key={key} className="inline-flex flex-col">
+          <span key={key} className={cn("inline-flex flex-col", row && "lg:min-w-0 lg:flex-1")}>
             <span
               data-testid={`home-studio-pill-${key}`}
               aria-disabled="true"
               title={lockedReason}
               aria-describedby={`home-studio-pill-${key}-reason`}
-              className={cn(PILL, "cursor-not-allowed border-ig-line-soft bg-ig-muted text-ig-faint-2")}
+              className={cn(PILL, "cursor-not-allowed border-ig-line-soft bg-ig-muted text-ig-faint-2", row && ROW_PILL)}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{label}</span>
+              <Icon className={cn("h-4 w-4", row && "shrink-0")} aria-hidden="true" />
+              <span className={cn(row && "lg:truncate")}>{label}</span>
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span id={`home-studio-pill-${key}-reason`} className="sr-only">
@@ -178,10 +188,11 @@ export function HomeStudioPills({ className }: HomeStudioPillsProps): JSX.Elemen
             to={to}
             state={state}
             data-testid={`home-studio-pill-${key}`}
-            className={cn(PILL, "border-ig-line bg-ig-surface text-ig-ink hover:bg-ig-page")}
+            title={row ? label : undefined}
+            className={cn(PILL, "border-ig-line bg-ig-surface text-ig-ink hover:bg-ig-page", row && ROW_PILL)}
           >
-            <Icon className="h-4 w-4 text-ig-accent" aria-hidden="true" />
-            <span>{label}</span>
+            <Icon className={cn("h-4 w-4 text-ig-accent", row && "shrink-0")} aria-hidden="true" />
+            <span className={cn(row && "lg:truncate")}>{label}</span>
           </Link>
         ),
       )}

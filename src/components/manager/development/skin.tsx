@@ -182,13 +182,20 @@ export function useDevSkin(): DevSkin {
 export function DevPageFrame({
   children,
   className,
+  panelClassName,
 }: {
   children: ReactNode;
   className?: string;
+  /** v2 only: classes for the outer cream panel (e.g. tighter padding). Omitted = unchanged. */
+  panelClassName?: string;
 }) {
   const sk = useDevSkin();
   if (sk.v2) {
-    return <V2Panel className={cn("space-y-6", className)}>{children}</V2Panel>;
+    return (
+      <V2Panel className={cn("space-y-6", className)} panelClassName={panelClassName}>
+        {children}
+      </V2Panel>
+    );
   }
   return <div className={cn("space-y-6", className)}>{children}</div>;
 }

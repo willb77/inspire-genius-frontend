@@ -43,7 +43,7 @@
  *   Compare / Scenarios are coach tools. An empty tab for any of them would
  *   read as "nothing yet" when the truth is "not available to you here".
  */
-import { useMemo, useState, type JSX, type ReactNode } from "react"
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import UserLayout from "@/layouts/UserLayout"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -60,6 +60,7 @@ import { ProfilePills } from "@/components/profile/ProfilePills"
 import { HomeStudioPills } from "@/components/home/HomeStudioPills"
 import { HomeMeridianTile } from "@/components/home/HomeMeridianTile"
 import { HomeVideosMenu } from "@/components/home/HomeVideosMenu"
+import { ResizeHandle } from "@/components/home/ResizeHandle"
 import { SelfBehavioralProfile } from "@/components/home/SelfBehavioralProfile"
 import MyGapsSection from "@/components/user/development/MyGapsSection"
 import MyLearningSection from "@/components/user/development/MyLearningSection"
@@ -67,6 +68,13 @@ import MyMilestonesSection from "@/components/user/development/MyMilestonesSecti
 import MyPrismReadingSection from "@/components/user/development/MyPrismReadingSection"
 import MyReviewsSection from "@/components/user/development/MyReviewsSection"
 import { VIDEOS, VIDEO_TITLE_KEYS } from "@/pages/user/home/homeContent"
+import {
+  HEIGHT_MAX,
+  HEIGHT_MIN,
+  SPLIT_MAX,
+  SPLIT_MIN,
+  useWorkspaceTileSizes,
+} from "@/pages/user/home/useWorkspaceTileSizes"
 
 /** The tab groups a self view has — see the file note for the ones it lacks. */
 type SelfGroup = "profile" | "goals-roadmap" | "gaps-learning"
@@ -83,7 +91,7 @@ export default function HomeWorkspace(): JSX.Element {
   return (
     <UserLayout>
       <DevSkinProvider v2={v2}>
-        <DevPageFrame>
+        <DevPageFrame panelClassName="pt-2 md:pt-3">
           <HomeWorkspaceBody />
         </DevPageFrame>
       </DevSkinProvider>
@@ -99,6 +107,14 @@ function HomeWorkspaceBody(): JSX.Element {
   const { t: tm } = useTranslation("managerPages")
   const { user } = useAuth()
   const [group, setGroup] = useState<SelfGroup>("profile")
+  // HOME-8: the two tiles' width split and shared height, viewer-adjustable.
+  const sizes = useWorkspaceTileSizes()
+  const rowRef = useRef<HTMLDivElement>(null)
+  const percentPerPixel = useCallback(() => {
+    const width = rowRef.current?.getBoundingClientRect().width ?? 0
+    return width > 0 ? 100 / width : 0
+  }, [])
+  const pixelPerPixel = useCallback(() => 1, [])
 
   const name = user?.fullName || user?.name || user?.email || ""
   const firstName =
@@ -120,10 +136,8 @@ function HomeWorkspaceBody(): JSX.Element {
   const groupBody: Record<SelfGroup, ReactNode> = {
     profile: (
       <>
+        {/* The heading sits above the tile row (HOME-8 top alignment). */}
         <section aria-labelledby="home-ws-behavioral-heading" data-testid="home-workspace-behavioral">
-          <h2 id="home-ws-behavioral-heading" className={cn("mb-3 text-base font-semibold", sk.heading)}>
-            {t("homeWorkspace.behavioralProfile", { defaultValue: "Behavioral Profile" })}
-          </h2>
           <SelfBehavioralProfile name={name} />
         </section>
         <MyPrismReadingSection />
@@ -144,7 +158,7 @@ function HomeWorkspaceBody(): JSX.Element {
   }
 
   return (
-    <div className="space-y-4" data-testid="home-workspace">
+    <div className="-mt-1 space-y-3 md:-mt-3" data-testid="home-workspace">
       {/* Persistent header — the Studio header's layout, self content. */}
       <header data-testid="home-workspace-header" className={cn("border bg-white p-4", sk.radius, sk.border200)}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -176,35 +190,88 @@ function HomeWorkspaceBody(): JSX.Element {
       {/* The five profile pills (HOME-1) — pills only, no strip. */}
       <ProfilePills />
 
-      {/* Main + assistant, the Studio's grid. */}
-      <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
-        <div className="min-w-0 space-y-4">
-          <HomeStudioPills />
-          <Tabs value={group} onValueChange={(v) => setGroup(v as SelfGroup)}>
-            <TabsList className="flex w-full flex-wrap justify-start">
-              {SELF_GROUPS.map((g) => (
-                <TabsTrigger key={g} value={g} data-testid={`home-workspace-tab-${g}`}>
-                  {groupLabel[g]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <div className="mt-4">
-              {SELF_GROUPS.map((g) => (
-                <TabsContent key={g} value={g} className="space-y-6" data-testid={`home-workspace-group-${g}`}>
-                  {groupBody[g]}
-                </TabsContent>
-              ))}
-            </div>
-          </Tabs>
+      {/* HOME-8: the Studio pills as one full-width row (wraps below lg). */}
+      <HomeStudioPills variant="row" />
+
+      {/* Tabs and the left tile's heading sit ABOVE the tile row, so the
+          left tile and the Meridian tile start on the same line. */}
+      <Tabs value={group} onValueChange={(v) => setGroup(v as SelfGroup)}>
+        <div className="space-y-2" data-testid="home-workspace-tabs-bar">
+          <TabsList className="flex w-full flex-wrap justify-start lg:w-auto lg:inline-flex">
+            {SELF_GROUPS.map((g) => (
+              <TabsTrigger key={g} value={g} data-testid={`home-workspace-tab-${g}`}>
+                {groupLabel[g]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {group === "profile" ? (
+            <h2 id="home-ws-behavioral-heading" className={cn("text-base font-semibold", sk.heading)}>
+              {t("homeWorkspace.behavioralProfile", { defaultValue: "Behavioral Profile" })}
+            </h2>
+          ) : null}
         </div>
 
-        {/* Self-scoped Meridian rail. Shown at every width; below xl it stacks. */}
-        <aside data-testid="meridian-rail">
-          <div className="h-[560px] xl:sticky xl:top-[calc(var(--spacing-header-h)+1rem)] xl:h-[calc(100vh-var(--spacing-header-h)-2rem)]">
-            <HomeMeridianTile />
+        <div
+          ref={rowRef}
+          data-testid="home-workspace-tile-row"
+          className="mt-3 flex flex-col gap-4 lg:flex-row lg:gap-0"
+          style={
+            {
+              "--home-left": `${sizes.split}%`,
+              "--home-tile-h": `${sizes.height}px`,
+            } as CSSProperties
+          }
+        >
+          {/* Left tile: the open tab's content, scrolling inside its box. */}
+          <div
+            data-testid="home-workspace-left-tile"
+            className="min-w-0 lg:h-[var(--home-tile-h)] lg:w-[var(--home-left)] lg:shrink-0 lg:overflow-y-auto lg:pr-1"
+          >
+            {SELF_GROUPS.map((g) => (
+              <TabsContent key={g} value={g} className="mt-0 space-y-6" data-testid={`home-workspace-group-${g}`}>
+                {groupBody[g]}
+              </TabsContent>
+            ))}
           </div>
-        </aside>
-      </div>
+
+          <ResizeHandle
+            orientation="vertical"
+            data-testid="home-workspace-resize-width"
+            className="hidden lg:flex"
+            value={sizes.split}
+            min={SPLIT_MIN}
+            max={SPLIT_MAX}
+            step={2}
+            label={t("homeWorkspace.resizeWidth", {
+              defaultValue: "Resize the profile and Meridian panels",
+            })}
+            onChange={sizes.setSplit}
+            onReset={sizes.resetSplit}
+            valuePerPixel={percentPerPixel}
+          />
+
+          {/* Self-scoped Meridian rail, same top edge as the left tile. */}
+          <aside data-testid="meridian-rail" className="min-w-0 lg:flex-1">
+            <div className="h-[560px] lg:h-[var(--home-tile-h)]">
+              <HomeMeridianTile />
+            </div>
+          </aside>
+        </div>
+
+        <ResizeHandle
+          orientation="horizontal"
+          data-testid="home-workspace-resize-height"
+          className="mt-1 hidden lg:flex"
+          value={sizes.height}
+          min={HEIGHT_MIN}
+          max={HEIGHT_MAX}
+          step={20}
+          label={t("homeWorkspace.resizeHeight", { defaultValue: "Resize the panels' height" })}
+          onChange={sizes.setHeight}
+          onReset={sizes.resetHeight}
+          valuePerPixel={pixelPerPixel}
+        />
+      </Tabs>
     </div>
   )
 }
