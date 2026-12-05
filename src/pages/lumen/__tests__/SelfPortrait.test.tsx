@@ -120,6 +120,42 @@ describe("SelfPortrait", () => {
     ).toBeTruthy()
   })
 
+  test("Brain Map and 'In plain language' share one row, narrative second and wider from lg up", () => {
+    mockPortrait(FULL)
+    render(<SelfPortrait />)
+    const row = screen.getByTestId("portrait-map-row")
+    const cells = Array.from(row.children) as HTMLElement[]
+    // Exactly two tiles in the row: the map first (today's order), the narrative second.
+    expect(cells).toHaveLength(2)
+    expect(within(cells[0]).getByTestId("prism-radial-map")).toBeInTheDocument()
+    expect(within(cells[1]).getByText("In plain language")).toBeInTheDocument()
+    expect(within(cells[1]).getByTestId("assistant-markdown")).toHaveTextContent("You lead with steadiness.")
+    // Stacked below lg; side by side at lg with the narrative the larger column, top-aligned.
+    expect(row).toHaveClass("grid", "grid-cols-1", "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", "lg:items-start")
+    // Neither cell may widen the page.
+    for (const c of cells) expect(c).toHaveClass("min-w-0")
+  })
+
+  test("with the description still loading, both tiles keep their places in the row", () => {
+    mockPortrait(FULL)
+    mockDescribe.mockReturnValue({ data: undefined, isLoading: true, isError: false } as ReturnType<
+      typeof useSelfPortraitDescription
+    >)
+    render(<SelfPortrait />)
+    const cells = Array.from(screen.getByTestId("portrait-map-row").children) as HTMLElement[]
+    expect(within(cells[0]).getByTestId("prism-radial-map")).toBeInTheDocument()
+    expect(within(cells[1]).getByTestId("description-loading")).toBeInTheDocument()
+  })
+
+  test("with no Brain Map the row is one column and the narrative is full width", () => {
+    mockPortrait({ ...FULL, prism: null })
+    render(<SelfPortrait />)
+    const row = screen.getByTestId("portrait-map-row")
+    expect(row.children).toHaveLength(1)
+    expect(within(row).getByText("In plain language")).toBeInTheDocument()
+    expect(row.className).not.toMatch(/lg:grid-cols/)
+  })
+
   test("the score table is visible beside the map and sits before the narrative", () => {
     mockPortrait(FULL)
     render(<SelfPortrait />)
