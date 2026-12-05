@@ -416,3 +416,79 @@ describe("SidebarScaffold — pinned sections (RM-8, O-RM4W-a)", () => {
     expect(screen.queryByTestId("sidebar-pinned-section")).toBeNull();
   });
 });
+
+describe("SidebarScaffold — HOME-9 opt-in description and expandWhenActive", () => {
+  const sub = [{ to: "/my/goals/overview", icon: Wallet, label: "Overview" }];
+  const parent = (extra: Record<string, unknown> = {}) => ({
+    to: "/my/goals",
+    icon: Wallet,
+    label: "My Goals",
+    children: sub,
+    ...extra,
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetUIFlag.mockReturnValue(true);
+    mockPathname = "/my/goals";
+  });
+  afterEach(() => {
+    mockPathname = "/home";
+  });
+
+  it("without expandWhenActive, an active parent with no active child stays closed (unchanged default)", () => {
+    renderScaffold({ navItems: [parent()] });
+    expect(screen.getByRole("button", { name: "My Goals" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Overview" })).toBeNull();
+  });
+
+  it("with expandWhenActive, the group opens while the parent itself is the page", () => {
+    renderScaffold({ navItems: [parent({ expandWhenActive: true })] });
+    expect(screen.getByRole("button", { name: "My Goals" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Overview" })).toBeInTheDocument();
+  });
+
+  it("with expandWhenActive, the group stays closed on an unrelated page", () => {
+    mockPathname = "/home";
+    renderScaffold({ navItems: [parent({ expandWhenActive: true })] });
+    expect(screen.queryByRole("button", { name: "Overview" })).toBeNull();
+  });
+
+  it("the sub-menu is hidden in the collapsed icon rail", () => {
+    renderScaffold({ navItems: [parent({ expandWhenActive: true })] });
+    const list = screen.getByRole("button", { name: "Overview" }).closest("ul");
+    expect(list?.className).toContain("group-data-[collapsible=icon]:hidden");
+  });
+
+  it("a description becomes the hover title and the accessible description, on a group and a plain row", () => {
+    renderScaffold({
+      navItems: [
+        // Labels with no shellUi entry, so the declared English is what paints
+        // (the workspace rows' translated text is pinned in home6UserMenu.test).
+        parent({ label: "Sample Goals", description: "Your goals and who sees them." }),
+        { to: "/sample/profile", icon: Home, label: "Sample Profile", description: "Your profile material." },
+      ],
+    });
+    const group = screen.getByRole("button", { name: "Sample Goals" });
+    expect(group).toHaveAttribute("title", "Your goals and who sees them.");
+    expect(group).toHaveAccessibleDescription("Your goals and who sees them.");
+    const row = screen.getByRole("button", { name: "Sample Profile" });
+    expect(row).toHaveAttribute("title", "Your profile material.");
+    expect(row).toHaveAccessibleDescription("Your profile material.");
+    // Announced from its own element too, not only from the title fallback.
+    for (const [b, text] of [[group, "Your goals and who sees them."], [row, "Your profile material."]] as const) {
+      const id = b.getAttribute("aria-describedby");
+      expect(id).toBeTruthy();
+      expect(document.getElementById(id!)).toHaveTextContent(text);
+    }
+  });
+
+  it("a row without a description renders no title and no description (every existing menu)", () => {
+    renderScaffold({ navItems: [parent(), { to: "/home", icon: Home, label: "Home" }] });
+    for (const name of ["My Goals", "Home"]) {
+      const b = screen.getByRole("button", { name });
+      expect(b).not.toHaveAttribute("title");
+      expect(b).not.toHaveAttribute("aria-describedby");
+    }
+  });
+});

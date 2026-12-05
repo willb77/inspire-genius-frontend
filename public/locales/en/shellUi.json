@@ -231,7 +231,6 @@
     "items": {
       "My_Profile": "My Profile",
       "My_Goals": "My Goals",
-      "My_Roadmap": "My Roadmap",
       "AI_usage_health": "AI usage & health",
       "About_me": "About me",
       "Add_people": "Add people",
@@ -378,7 +377,12 @@
       "Lumen": "Lumen",
       "People": "People",
       "My_Workspace": "My Workspace",
-      "Tools": "Tools"
+      "Tools": "Tools",
+      "My_Journey": "My Journey",
+      "Request_PRISM_Survey": "Request PRISM Survey",
+      "Talk_it_through": "Talk it through",
+      "Discovery": "Discovery",
+      "Who_can_see_them": "Who can see them"
     },
     "sections": {
       "AI_coaches": "AI coaches",
@@ -401,6 +405,11 @@
       "Role_Blueprints": "Role Blueprints",
       "Career_Fit": "Career Fit",
       "Lumen": "Lumen"
+    },
+    "descriptions": {
+      "My_Profile": "Your PRISM results, résumé and bio — the material everything else here reads from.",
+      "My_Goals": "Your goals, the conversation that surfaces them, and who gets to see them.",
+      "My_Journey": "A guided path from “I don't know what I should be doing” to a named role, an honest read of the gap, and a plan to close it."
     }
   },
   "notificationBell": {

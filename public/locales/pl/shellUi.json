@@ -25,7 +25,6 @@
     "items": {
       "My_Profile": "Mój profil",
       "My_Goals": "Moje cele",
-      "My_Roadmap": "Moja ścieżka",
       "My_Self_Portrait": "Mój autoportret",
       "My_Students": "Moi uczniowie",
       "My_development": "Mój rozwój",
@@ -172,7 +171,17 @@
       "Lumen": "Lumen",
       "People": "Ludzie",
       "My_Workspace": "Moja przestrzeń robocza",
-      "Tools": "Narzędzia"
+      "Tools": "Narzędzia",
+      "My_Journey": "Moja droga",
+      "Request_PRISM_Survey": "Poproś o ankietę PRISM",
+      "Talk_it_through": "Omów to",
+      "Discovery": "Odkrywanie",
+      "Who_can_see_them": "Kto może je zobaczyć"
+    },
+    "descriptions": {
+      "My_Profile": "Twoje wyniki PRISM, CV i biografia — materiał, z którego korzysta wszystko inne tutaj.",
+      "My_Goals": "Twoje cele, rozmowa, która je wydobywa, i to, kto może je zobaczyć.",
+      "My_Journey": "Prowadzona ścieżka od „Nie wiem, czym powinienem się zajmować” do konkretnej roli, uczciwej oceny luki i planu jej zamknięcia."
     }
   },
   "notificationBell": {

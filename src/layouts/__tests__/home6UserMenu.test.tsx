@@ -81,8 +81,18 @@ import UnifiedLayout from "../UnifiedLayout"
 import LumenLayout from "@/pages/lumen/LumenLayout"
 import { useVerticalPageSections } from "@/hooks/nav/useVerticalPageSections"
 import { useUserMenuMode } from "@/hooks/nav/useUserMenu"
-import { getUserNavItems, getUserWorkspaceNavItems, USER_WORKSPACE_FOOTER_ITEMS } from "@/constants/navigation"
+import {
+  getUserNavItems,
+  getUserWorkspaceNavItems,
+  MY_PROFILE_SUB_LINKS,
+  USER_WORKSPACE_DESCRIPTIONS,
+  USER_WORKSPACE_FOOTER_ITEMS,
+} from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
+import { DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
+import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
+import fs from "node:fs"
+import path from "node:path"
 
 type Props = { navItems: NavItemDef[]; navSections?: NavSectionDef[] }
 
@@ -113,6 +123,7 @@ function shape(p: Props): unknown {
 }
 
 const labels = (items: NavItemDef[]) => items.map((i) => i.label)
+const WORKSPACE_ROWS = ["Home", "My Profile", "My Goals", "My Journey"]
 const allRows = (p: Props) => [...p.navItems, ...(p.navSections ?? []).flatMap((s) => s.items)]
 
 beforeEach(() => {
@@ -123,14 +134,16 @@ beforeEach(() => {
 })
 
 describe("HOME-6 definitions", () => {
-  it("is exactly Home, My Profile, My Goals, My Roadmap, at the merged routes", () => {
+  it("is exactly Home, My Profile, My Goals, My Journey (HOME-9), at the merged routes", () => {
     expect(getUserWorkspaceNavItems().map((i) => [i.label, i.to])).toEqual([
       ["Home", ROUTES.HOME],
       ["My Profile", ROUTES.MY_PROFILE],
       ["My Goals", ROUTES.MY_GOALS.BASE],
-      ["My Roadmap", ROUTES.MY_ROADMAP],
+      ["My Journey", ROUTES.DIRECTION_SETTING.JOURNEY],
     ])
     expect(ROUTES.MY_PROFILE).toBe("/my/profile")
+    expect(ROUTES.DIRECTION_SETTING.JOURNEY).toBe("/vertical/direction-setting/journey")
+    // My Roadmap left the menu only: its route constant is still there.
     expect(ROUTES.MY_ROADMAP).toBe("/my/roadmap")
     expect(USER_WORKSPACE_FOOTER_ITEMS.map((i) => [i.label, i.to])).toEqual([
       ["Settings", ROUTES.SETTINGS],
@@ -150,7 +163,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
   const expectWorkspace = (p: Props) => {
     const own = p.navSections!.filter((s) => !s.pinned)
     const pinned = p.navSections!.filter((s) => s.pinned)
-    expect(own.flatMap((s) => labels(s.items))).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
+    expect(own.flatMap((s) => labels(s.items))).toEqual(WORKSPACE_ROWS)
     expect(pinned.flatMap((s) => labels(s.items))).toEqual(["Settings", "Help & Support"])
     expect(allRows(p).filter((i) => CAREER_ROUTES.test(i.to))).toEqual([])
   }
@@ -158,7 +171,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
   it("UserLayout (Home, /my/*, Documents, Help …)", () => {
     const p = renderAs("user", "on")
     expectWorkspace(p)
-    expect(labels(p.navItems)).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
+    expect(labels(p.navItems)).toEqual(WORKSPACE_ROWS)
   })
 
   it("UnifiedLayout role=user (Surveys, PRISM Exam)", () => {
@@ -173,7 +186,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
     mockStatus = "on"
     const { result } = renderHook(() => useVerticalPageSections("career-discovery", "user"))
     const sections = result.current
-    expect(labels(sections[0].items)).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
+    expect(labels(sections[0].items)).toEqual(WORKSPACE_ROWS)
     expect(sections.at(-1)!.pinned).toBe(true)
     expect(labels(sections.at(-1)!.items)).toEqual(["Settings", "Help & Support"])
     expect(sections.some((s) => s.label === "My Workspace")).toBe(false)
@@ -235,7 +248,8 @@ describe.each(OTHER_ROLES)("%s — unchanged with the switch ON (populated contr
     expect(shape(on)).toEqual(off)
     // Populated: the role really has a menu here (a vacuous compare proves nothing).
     expect(allRows(on).length).toBeGreaterThan(3)
-    expect(allRows(on).map((i) => i.label)).not.toContain("My Roadmap")
+    expect(allRows(on).map((i) => i.label)).not.toContain("My Journey")
+    expect(allRows(on).some((i) => i.description || i.expandWhenActive)).toBe(false)
     // The framed roles go through the gate (which must pass enabled=false); the
     // super-admin's SuperAdminLayout never reaches it at all.
     if (role !== "super-admin") expect(mockStatusCalls.length).toBeGreaterThan(0)
@@ -277,4 +291,105 @@ describe("the switch request", () => {
     await waitFor(() => expect(result.current.status).toBe("on"))
     expect(agentApi.get).toHaveBeenCalledWith("/v1/agents/switches/home-workspace-layout")
   })
+})
+
+describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", () => {
+  const row = (label: string) => getUserWorkspaceNavItems().find((i) => i.label === label)!
+  const pairs = (items: NavItemDef[] = []) => items.map((i) => [i.label, i.to])
+
+  it("My Journey's sub-links are the Direction Setting pill bar, from the same list the page renders", () => {
+    const journey = row("My Journey")
+    expect(journey.children).toBe(DIRECTION_SETTING_TOOLS)
+    expect(labels(journey.children!)).toEqual([
+      "My journey", "Who I am", "Career areas", "What it pays", "My goals",
+      "Goals vs wiring", "Job matches", "My plan", "Interview prep", "Practise answers",
+    ])
+    // Lit on every Direction Setting page, and opens there.
+    expect(journey.activePrefix).toBe(ROUTES.DIRECTION_SETTING.BASE)
+    expect(journey.expandWhenActive).toBe(true)
+  })
+
+  it("My Goals' sub-links are Goals Studio's pills (the shared list), in order", () => {
+    const goals = row("My Goals")
+    expect(pairs(goals.children)).toEqual(GOALS_STUDIO_HOUSE_PILLS.map((p) => [p.label, p.to]))
+    expect(pairs(goals.children)).toEqual([
+      ["My goals", ROUTES.MY_GOALS.BASE],
+      ["Talk it through", ROUTES.MY_GOALS.INTERVIEW],
+      ["Overview", ROUTES.MY_GOALS.OVERVIEW],
+      ["Discovery", ROUTES.MY_GOALS.DISCOVERY],
+      ["Who can see them", ROUTES.MY_GOALS.SHARING],
+    ])
+    expect(goals.activePrefix).toBe(ROUTES.MY_GOALS.BASE)
+    expect(goals.expandWhenActive).toBe(true)
+  })
+
+  it("My Profile's sub-links are only the pills that navigate: Request PRISM Survey", () => {
+    const profile = row("My Profile")
+    expect(profile.children).toBe(MY_PROFILE_SUB_LINKS)
+    expect(pairs(profile.children)).toEqual([["Request PRISM Survey", ROUTES.PRISM_ASSESSMENT]])
+    expect(profile.expandWhenActive).toBe(true)
+  })
+
+  it("the three rows carry their hover text; My Journey's is the owner's wording, verbatim", () => {
+    expect(row("My Journey").description).toBe(
+      "A guided path from “I don't know what I should be doing” to a named role, an honest read of the gap, and a plan to close it.",
+    )
+    expect(row("My Profile").description).toBe(USER_WORKSPACE_DESCRIPTIONS.profile)
+    expect(row("My Goals").description).toBe(USER_WORKSPACE_DESCRIPTIONS.goals)
+    expect(row("Home").description).toBeUndefined()
+    expect(row("Home").children).toBeUndefined()
+  })
+
+  it("every shellUi locale carries the hover text and the new sub-link labels", () => {
+    const root = path.resolve(__dirname, "../../..")
+    for (const lang of ["en", "es", "fr", "pt", "it", "pl", "cs"]) {
+      const file = JSON.parse(fs.readFileSync(path.join(root, "public/locales", lang, "shellUi.json"), "utf8"))
+      for (const k of ["My_Profile", "My_Goals", "My_Journey"]) expect([lang, typeof file.nav.descriptions[k]]).toEqual([lang, "string"])
+      for (const k of ["My_Journey", "Request_PRISM_Survey", "Talk_it_through", "Discovery", "Who_can_see_them"]) {
+        expect([lang, k, typeof file.nav.items[k]]).toEqual([lang, k, "string"])
+      }
+    }
+    const en = JSON.parse(fs.readFileSync(path.join(root, "public/locales/en/shellUi.json"), "utf8"))
+    expect(en.nav.descriptions).toEqual({
+      My_Profile: USER_WORKSPACE_DESCRIPTIONS.profile,
+      My_Goals: USER_WORKSPACE_DESCRIPTIONS.goals,
+      My_Journey: USER_WORKSPACE_DESCRIPTIONS.journey,
+    })
+  })
+
+  it("workspace mode on a Direction Setting page: the DS links appear once (under My Journey), not twice", () => {
+    mockStatus = "on"
+    const { result } = renderHook(() => useVerticalPageSections("direction-setting", "user"))
+    const sections = result.current
+    expect(labels(sections[0].items)).toEqual(WORKSPACE_ROWS)
+    expect(sections.some((s) => s.label === "Direction Setting")).toBe(false)
+    const dsRoutes = sections
+      .flatMap((s) => s.items.flatMap((i) => [i, ...(i.children ?? [])]))
+      .filter((i) => i.to === ROUTES.DIRECTION_SETTING.PORTRAIT)
+    expect(dsRoutes).toHaveLength(1)
+  })
+
+  it("workspace mode on another vertical keeps that vertical's own section (control)", () => {
+    mockStatus = "on"
+    const { result } = renderHook(() => useVerticalPageSections("career-discovery", "user"))
+    const rows = result.current.flatMap((s) => s.items)
+    expect(rows.some((i) => i.to === ROUTES.CAREER_DISCOVERY.WHO)).toBe(true)
+  })
+
+  it("classic mode on a Direction Setting page keeps the vertical's own section", () => {
+    mockStatus = "off"
+    const { result } = renderHook(() => useVerticalPageSections("direction-setting", "user"))
+    const ds = result.current.find((s) => s.label === "Direction Setting")
+    expect(ds).toBeDefined()
+    expect(ds!.items).toBe(DIRECTION_SETTING_TOOLS)
+  })
+
+  it.each(OTHER_ROLES.filter((r) => r !== "super-admin"))(
+    "%s on a Direction Setting page keeps the vertical's own section with the switch on",
+    (role) => {
+      mockStatus = "on"
+      const { result } = renderHook(() => useVerticalPageSections("direction-setting", role))
+      expect(result.current.some((s) => s.label === "Direction Setting")).toBe(true)
+    },
+  )
 })
