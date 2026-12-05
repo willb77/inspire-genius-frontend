@@ -71,8 +71,20 @@ const SELF_PORTRAIT = QUICK_ACTIONS.find((a) => a.key === "self-portrait")
 /** HOME-8: "row" lays the pills out as one full-width row at lg and up. */
 export type HomeStudioPillsVariant = "wrap" | "row"
 
-/** Per-pill classes added by the "row" variant: share the width, one line, compact. */
-const ROW_PILL = "lg:min-w-0 lg:flex-1 lg:justify-center lg:gap-1.5 lg:px-2 lg:text-[12px]"
+/**
+ * Per-pill classes added by the "row" variant: grow to share the width, never
+ * shrink below the full label, one line, compact.
+ *
+ * HOME-8b: the first cut let pills shrink (`min-w-0`) and truncate, but the
+ * row's min-content (every full label) still flowed up into the layout's
+ * `flex-1` main column and widened the whole page past the viewport. Now the
+ * row is `contain: inline-size` (its labels no longer size the page) and
+ * scrolls sideways when the labels do not fit; when they do, they stretch.
+ */
+const ROW_PILL = "lg:flex-1 lg:shrink-0 lg:justify-center lg:gap-1.5 lg:px-2 lg:text-[12px] lg:whitespace-nowrap"
+
+/** Row container classes (exported for the HOME-8b overflow test). */
+export const ROW_NAV = "w-full lg:flex-nowrap lg:overflow-x-auto lg:[contain:inline-size]"
 
 export interface HomeStudioPillsProps {
   className?: string
@@ -162,11 +174,11 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
       data-testid="home-studio-pills"
       aria-label={t("homeStudioPills.ariaLabel", { defaultValue: "Studios" })}
       data-variant={variant}
-      className={cn("flex flex-wrap gap-2", row && "w-full lg:flex-nowrap", className)}
+      className={cn("flex flex-wrap gap-2", row && ROW_NAV, className)}
     >
       {pills.map(({ key, label, to, icon: Icon, lockedReason, state }) =>
         lockedReason ? (
-          <span key={key} className={cn("inline-flex flex-col", row && "lg:min-w-0 lg:flex-1")}>
+          <span key={key} className={cn("inline-flex flex-col", row && "lg:flex-1 lg:shrink-0")}>
             <span
               data-testid={`home-studio-pill-${key}`}
               aria-disabled="true"
@@ -175,7 +187,7 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
               className={cn(PILL, "cursor-not-allowed border-ig-line-soft bg-ig-muted text-ig-faint-2", row && ROW_PILL)}
             >
               <Icon className={cn("h-4 w-4", row && "shrink-0")} aria-hidden="true" />
-              <span className={cn(row && "lg:truncate")}>{label}</span>
+              <span>{label}</span>
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span id={`home-studio-pill-${key}-reason`} className="sr-only">
@@ -192,7 +204,7 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
             className={cn(PILL, "border-ig-line bg-ig-surface text-ig-ink hover:bg-ig-page", row && ROW_PILL)}
           >
             <Icon className={cn("h-4 w-4 text-ig-accent", row && "shrink-0")} aria-hidden="true" />
-            <span className={cn(row && "lg:truncate")}>{label}</span>
+            <span>{label}</span>
           </Link>
         ),
       )}

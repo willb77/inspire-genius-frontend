@@ -238,6 +238,14 @@ describe("HomeWorkspace — HOME-8 layout", () => {
     const studios = screen.getByTestId("home-studio-pills")
     const row = screen.getByTestId("home-workspace-tile-row")
     expect(studios).toHaveAttribute("data-variant", "row")
+    // HOME-8b: the row's labels must not size the page (contain + scroll), and
+    // no pill may shrink or truncate below its full label.
+    expect(studios.className).toContain("lg:[contain:inline-size]")
+    expect(studios.className).toContain("lg:overflow-x-auto")
+    for (const pill of within(studios).getAllByTestId(/^home-studio-pill-/)) {
+      expect(pill.className).not.toMatch(/min-w-0|truncate/)
+      expect(pill.innerHTML).not.toContain("truncate")
+    }
     expect(row.contains(studios)).toBe(false)
     expect(screen.getByTestId("home-workspace-left-tile").contains(studios)).toBe(false)
     expect(follows(screen.getByTestId("profile-pills"), studios)).toBe(true)
