@@ -241,8 +241,10 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
 
 /**
  * HOME-6 (Dec 2026 Home Workspace): the `user` role's menu while the
- * `home_workspace_layout` server switch is ON for the caller — three rows.
- * Settings and Help & Support move to {@link USER_WORKSPACE_FOOTER_ITEMS}.
+ * `home_workspace_layout` server switch is ON for the caller — Home plus three
+ * rows (the Home row added on the owner's word, 2026-12-05, so Home is not
+ * reachable only through the rail logo). Settings and Help & Support move to
+ * {@link USER_WORKSPACE_FOOTER_ITEMS}.
  *
  * A SEPARATE definition on purpose: {@link getUserNavItems} also builds the My
  * Workspace section of manager, company admin, practitioner
@@ -257,6 +259,7 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
  */
 export function getUserWorkspaceNavItems(): NavItemDef[] {
   return [
+    { to: ROUTES.HOME, icon: Home, label: "Home" },
     { to: ROUTES.MY_PROFILE, icon: IdCard, label: "My Profile" },
     { to: ROUTES.MY_GOALS.BASE, icon: Flag, label: "My Goals" },
     { to: ROUTES.MY_ROADMAP, icon: Compass, label: "My Roadmap" },

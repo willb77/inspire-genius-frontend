@@ -123,8 +123,9 @@ beforeEach(() => {
 })
 
 describe("HOME-6 definitions", () => {
-  it("is exactly My Profile, My Goals, My Roadmap, at the merged routes", () => {
+  it("is exactly Home, My Profile, My Goals, My Roadmap, at the merged routes", () => {
     expect(getUserWorkspaceNavItems().map((i) => [i.label, i.to])).toEqual([
+      ["Home", ROUTES.HOME],
       ["My Profile", ROUTES.MY_PROFILE],
       ["My Goals", ROUTES.MY_GOALS.BASE],
       ["My Roadmap", ROUTES.MY_ROADMAP],
@@ -149,7 +150,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
   const expectWorkspace = (p: Props) => {
     const own = p.navSections!.filter((s) => !s.pinned)
     const pinned = p.navSections!.filter((s) => s.pinned)
-    expect(own.flatMap((s) => labels(s.items))).toEqual(["My Profile", "My Goals", "My Roadmap"])
+    expect(own.flatMap((s) => labels(s.items))).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
     expect(pinned.flatMap((s) => labels(s.items))).toEqual(["Settings", "Help & Support"])
     expect(allRows(p).filter((i) => CAREER_ROUTES.test(i.to))).toEqual([])
   }
@@ -157,7 +158,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
   it("UserLayout (Home, /my/*, Documents, Help …)", () => {
     const p = renderAs("user", "on")
     expectWorkspace(p)
-    expect(labels(p.navItems)).toEqual(["My Profile", "My Goals", "My Roadmap"])
+    expect(labels(p.navItems)).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
   })
 
   it("UnifiedLayout role=user (Surveys, PRISM Exam)", () => {
@@ -172,7 +173,7 @@ describe("user, switch ON — three rows plus the pinned footer, no splice", () 
     mockStatus = "on"
     const { result } = renderHook(() => useVerticalPageSections("career-discovery", "user"))
     const sections = result.current
-    expect(labels(sections[0].items)).toEqual(["My Profile", "My Goals", "My Roadmap"])
+    expect(labels(sections[0].items)).toEqual(["Home", "My Profile", "My Goals", "My Roadmap"])
     expect(sections.at(-1)!.pinned).toBe(true)
     expect(labels(sections.at(-1)!.items)).toEqual(["Settings", "Help & Support"])
     expect(sections.some((s) => s.label === "My Workspace")).toBe(false)
