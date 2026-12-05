@@ -438,6 +438,10 @@
     "viewBio": "Vedi biografia",
     "updateBio": "Aggiorna bio"
   },
+  "myProfile": {
+    "title": "Il mio profilo",
+    "materialTitle": "Il materiale del tuo profilo"
+  },
   "homeMeridianTile": {
     "actions": "Azioni di Meridian",
     "newChat": "Nuova conversazione",

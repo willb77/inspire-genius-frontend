@@ -532,5 +532,22 @@
     "selectedCount": "Wybrano ({{count}})",
     "today": "Dzisiaj",
     "yesterday": "Wczoraj"
+  },
+  "myRoadmap": {
+    "title": "Zatrudnienie i edukacja",
+    "subtitle": "Twoje narzędzia do kariery i edukacji w jednym miejscu. Każde otwiera własną stronę.",
+    "discoveryHeading": "Odkrywanie kariery i edukacji",
+    "careersJobsHeading": "Kariera i praca",
+    "coachingHeading": "Doradztwo",
+    "checking": "Sprawdzanie dostępu…",
+    "notIncluded": "Nie jest objęte Twoim planem",
+    "lockedBody": "{{name}} nie jest objęte Twoim planem, dlatego te narzędzia są wyszarzone.",
+    "notAvailable": "{{label}} — niedostępne",
+    "coachingLocked": "Coaching jest częścią modułu Kariera i praca, który nie jest objęty Twoim planem.",
+    "openCoachPage": "Otwórz pełną stronę coachingu",
+    "pills": {
+      "degreePlan": "Plan studiów",
+      "discoveryGoals": "Cele odkrywania"
+    }
   }
 }

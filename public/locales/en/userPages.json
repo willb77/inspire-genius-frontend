@@ -524,5 +524,22 @@
     "fallbackName": "there",
     "videoWorkspaceGuide": "My Workspace guide",
     "lastVisitWorkHeading": "Here's your last visit work"
+  },
+  "myRoadmap": {
+    "title": "Employment and Education",
+    "subtitle": "Your career and education tools in one place. Each one opens its own page.",
+    "discoveryHeading": "Career & Education Discovery",
+    "careersJobsHeading": "Careers and Jobs",
+    "coachingHeading": "Coaching",
+    "checking": "Checking access…",
+    "notIncluded": "Not included in your plan",
+    "lockedBody": "{{name}} is not included in your plan, so these tools are greyed out.",
+    "notAvailable": "{{label}} — not available",
+    "coachingLocked": "Coaching is part of Careers and Jobs, which is not included in your plan.",
+    "openCoachPage": "Open the full Coaching page",
+    "pills": {
+      "degreePlan": "Degree plan",
+      "discoveryGoals": "Discovery goals"
+    }
   }
 }
