@@ -89,7 +89,6 @@
     "items": {
       "My_Profile": "Můj profil",
       "My_Goals": "Moje cíle",
-      "My_Roadmap": "Můj plán cesty",
       "Schedule": "Plán",
       "Scholarships": "Stipendia",
       "Scorecards": "Výsledkové karty",
@@ -236,7 +235,12 @@
       "Lumen": "Lumen",
       "People": "Lidé",
       "My_Workspace": "Můj pracovní prostor",
-      "Tools": "Nástroje"
+      "Tools": "Nástroje",
+      "My_Journey": "Moje cesta",
+      "Request_PRISM_Survey": "Požádat o dotazník PRISM",
+      "Talk_it_through": "Promluvit si o tom",
+      "Discovery": "Objevování",
+      "Who_can_see_them": "Kdo je může vidět"
     },
     "sections": {
       "AI_coaches": "AI koučové",
@@ -259,6 +263,11 @@
       "Role_Blueprints": "Role Blueprints",
       "Career_Fit": "Kariérní shoda",
       "Lumen": "Lumen"
+    },
+    "descriptions": {
+      "My_Profile": "Vaše výsledky PRISM, životopis a medailonek — podklady, ze kterých vychází vše ostatní zde.",
+      "My_Goals": "Vaše cíle, rozhovor, který je odhalí, a kdo je smí vidět.",
+      "My_Journey": "Vedená cesta od „Nevím, co bych měl dělat“ ke konkrétní roli, poctivému posouzení mezery a plánu, jak ji uzavřít."
     }
   },
   "notificationBell": {

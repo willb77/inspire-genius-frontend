@@ -123,7 +123,6 @@
     "items": {
       "My_Profile": "Meu perfil",
       "My_Goals": "Minhas metas",
-      "My_Roadmap": "Meu roteiro",
       "Explainability": "Explicabilidade",
       "Federal_State": "Federal e estadual",
       "Financial_Profile": "Perfil financeiro",
@@ -270,7 +269,12 @@
       "Lumen": "Lumen",
       "People": "Pessoas",
       "My_Workspace": "Meu espaço de trabalho",
-      "Tools": "Ferramentas"
+      "Tools": "Ferramentas",
+      "My_Journey": "Minha jornada",
+      "Request_PRISM_Survey": "Solicitar questionário PRISM",
+      "Talk_it_through": "Conversar sobre isso",
+      "Discovery": "Descoberta",
+      "Who_can_see_them": "Quem pode vê-los"
     },
     "sections": {
       "AI_coaches": "Coaches de IA",
@@ -293,6 +297,11 @@
       "Role_Blueprints": "Role Blueprints",
       "Career_Fit": "Compatibilidade profissional",
       "Lumen": "Lumen"
+    },
+    "descriptions": {
+      "My_Profile": "Seus resultados PRISM, currículo e biografia — o material de que tudo o mais aqui se alimenta.",
+      "My_Goals": "Seus objetivos, a conversa que os revela e quem pode vê-los.",
+      "My_Journey": "Um caminho guiado de “Não sei o que deveria estar fazendo” até uma função definida, uma leitura honesta da lacuna e um plano para fechá-la."
     }
   },
   "emptyState": {

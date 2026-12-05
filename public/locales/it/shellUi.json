@@ -3,7 +3,6 @@
     "items": {
       "My_Profile": "Il mio profilo",
       "My_Goals": "I miei obiettivi",
-      "My_Roadmap": "La mia tabella di marcia",
       "Successor_curriculum": "Percorso formativo per i successori",
       "Surveys": "Sondaggi",
       "Team_Development_Studio": "Team Development Studio",
@@ -150,7 +149,12 @@
       "Lumen": "Lumen",
       "People": "Persone",
       "My_Workspace": "Il mio spazio di lavoro",
-      "Tools": "Strumenti"
+      "Tools": "Strumenti",
+      "My_Journey": "Il mio percorso",
+      "Request_PRISM_Survey": "Richiedi il questionario PRISM",
+      "Talk_it_through": "Parlane",
+      "Discovery": "Scoperta",
+      "Who_can_see_them": "Chi può vederli"
     },
     "sections": {
       "AI_coaches": "Coach IA",
@@ -173,6 +177,11 @@
       "Role_Blueprints": "Role Blueprints",
       "Career_Fit": "Affinità professionale",
       "Lumen": "Lumen"
+    },
+    "descriptions": {
+      "My_Profile": "I tuoi risultati PRISM, il curriculum e la biografia: il materiale da cui attinge tutto il resto qui.",
+      "My_Goals": "I tuoi obiettivi, la conversazione che li fa emergere e chi può vederli.",
+      "My_Journey": "Un percorso guidato da «Non so cosa dovrei fare» a un ruolo preciso, una lettura onesta del divario e un piano per colmarlo."
     }
   },
   "notificationBell": {

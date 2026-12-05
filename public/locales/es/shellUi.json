@@ -26,7 +26,6 @@
     "items": {
       "My_Profile": "Mi perfil",
       "My_Goals": "Mis metas",
-      "My_Roadmap": "Mi hoja de ruta",
       "AI_usage_health": "Uso y estado de la IA",
       "About_me": "Sobre mí",
       "Add_people": "Añadir personas",
@@ -173,7 +172,12 @@
       "Lumen": "Lumen",
       "People": "Personas",
       "My_Workspace": "Mi espacio de trabajo",
-      "Tools": "Herramientas"
+      "Tools": "Herramientas",
+      "My_Journey": "Mi trayectoria",
+      "Request_PRISM_Survey": "Solicitar encuesta PRISM",
+      "Talk_it_through": "Hablarlo",
+      "Discovery": "Descubrimiento",
+      "Who_can_see_them": "Quién puede verlos"
     },
     "sections": {
       "AI_coaches": "Coaches de IA",
@@ -196,6 +200,11 @@
       "Role_Blueprints": "Role Blueprints",
       "Career_Fit": "Compatibilidad profesional",
       "Lumen": "Lumen"
+    },
+    "descriptions": {
+      "My_Profile": "Tus resultados PRISM, tu currículum y tu biografía: el material del que se nutre todo lo demás aquí.",
+      "My_Goals": "Tus objetivos, la conversación que los hace aflorar y quién puede verlos.",
+      "My_Journey": "Un camino guiado desde «No sé qué debería estar haciendo» hasta un puesto concreto, una lectura honesta de la brecha y un plan para cerrarla."
     }
   },
   "personalData": {

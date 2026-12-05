@@ -112,7 +112,11 @@ export function useVerticalPageSections(
       return superAdminSections.map((s) => (s.label === TOOLS_SECTION_LABEL ? markActive(s) : s))
     }
 
-    const framed = frameSections({ ...frame, tools: frame.tools ? markActive(frame.tools) : null }, middle)
+    // HOME-9: in the user's workspace menu, My Journey already lists Direction
+    // Setting's pages as its sub-links, so the vertical's own section would be
+    // the same links twice. Classic mode and every other role keep it.
+    const ownSection = vertical === "direction-setting" && frame.userMenu === "workspace" ? [] : middle
+    const framed = frameSections({ ...frame, tools: frame.tools ? markActive(frame.tools) : null }, ownSection)
     if (framed) return framed
 
     // HOME-6: while the user's menu switch is loading, show neither menu — only

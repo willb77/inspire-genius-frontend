@@ -27,7 +27,7 @@ import { ChevronDown, ChevronRight, Lock, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import UserTopHeader from "@/components/shared/UserTopHeader";
-import { translateNavLabel } from "@/components/shared/layout/navLabels";
+import { navLabelKey, translateNavLabel } from "@/components/shared/layout/navLabels";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { useAuth } from "@/context/useAuth";
 import IgThemeApplier from "@/components/shared/theme/IgThemeApplier";
@@ -93,6 +93,20 @@ export type NavItemDef = {
    * Children are hidden in the icon rail, like section headers.
    */
   children?: NavItemDef[];
+  /**
+   * HOME-9 (2026-12-05): a one-line description of where the row goes, shown as
+   * its hover title and announced as its accessible description. Painted
+   * through `shellUi` `nav.descriptions.<label key>` with this English as the
+   * default. Optional and unset by default: a row without it renders exactly as
+   * before (no title unless disabled, no description element).
+   */
+  description?: string;
+  /**
+   * HOME-9: for a row with `children`, also open the group while the row ITSELF
+   * is the active page (not only while a child is). Optional and unset by
+   * default: a group without it opens exactly as before.
+   */
+  expandWhenActive?: boolean;
 };
 
 export type NavSectionDef = {
@@ -177,19 +191,36 @@ function NavSubItem({ to, icon: Icon, label: rawLabel, state, disabled, disabled
   );
 }
 
-function NavItem({ to, icon: Icon, label: rawLabel, state, disabled, disabledReason, activePrefix, activePaths, activeExcept, children, expandOnPath }: NavItemDef & { expandOnPath?: string }) {
+function NavItem({ to, icon: Icon, label: rawLabel, state, disabled, disabledReason, activePrefix, activePaths, activeExcept, children, expandOnPath, description: rawDescription, expandWhenActive }: NavItemDef & { expandOnPath?: string }) {
   const { t } = useTranslation("shellUi");
   const label = translateNavLabel(t, "items", rawLabel);
   const navigate = useNavigate();
   const location = useLocation();
   const { open, setOpen } = useSidebar();
+  const descriptionId = React.useId();
+  // HOME-9: only a row that declares a description gets a title / description.
+  // Same miss rule as translateNavLabel: an unresolved key paints the English.
+  const descriptionKey = navLabelKey("descriptions", rawLabel);
+  const translatedDescription = rawDescription ? t(descriptionKey, { defaultValue: rawDescription }) : undefined;
+  const description = rawDescription
+    ? typeof translatedDescription === "string" && translatedDescription && translatedDescription !== descriptionKey
+      ? translatedDescription
+      : rawDescription
+    : undefined;
+  const isActive = isItemActive(location.pathname, { to, activePrefix, activePaths, activeExcept });
   const hasChildren = !!children && children.length > 0;
-  const childActive = hasChildren && children.some((c) => isItemActive(location.pathname, c));
+  const childActive =
+    hasChildren && (children.some((c) => isItemActive(location.pathname, c)) || (!!expandWhenActive && isActive));
   const [groupOpen, setGroupOpen] = React.useState(childActive);
   React.useEffect(() => {
     if (childActive) setGroupOpen(true);
   }, [childActive]);
-  const isActive = isItemActive(location.pathname, { to, activePrefix, activePaths, activeExcept });
+  const describedBy = description ? descriptionId : undefined;
+  const descriptionNode = description ? (
+    <span id={descriptionId} className="sr-only">
+      {description}
+    </span>
+  ) : null;
   const activeClasses = "cursor-pointer !bg-ig-nav-active !text-ig-nav-active-fg [&>svg]:!text-ig-nav-active-fg";
   const inactiveClasses = "cursor-pointer !bg-transparent !text-ig-nav-fg [&>svg]:!text-ig-nav-fg glow-border-hover";
   // Locked (no entitlement): still listed so the catalogue is discoverable, but
@@ -212,11 +243,14 @@ function NavItem({ to, icon: Icon, label: rawLabel, state, disabled, disabledRea
             }
           }}
           aria-label={label}
+          title={description}
+          aria-describedby={describedBy}
           className={cn("py-2.5", isActive ? activeClasses : inactiveClasses)}
         >
           <Icon className="shrink-0 " />
           <span>{label}</span>
         </SidebarMenuButton>
+        {descriptionNode}
         <SidebarMenuAction
           aria-label={groupOpen ? t("sidebar.collapse", { defaultValue: "Collapse {{label}}", label: label }) : t("sidebar.expand", { defaultValue: "Expand {{label}}", label: label })}
           aria-expanded={groupOpen}
@@ -245,7 +279,8 @@ function NavItem({ to, icon: Icon, label: rawLabel, state, disabled, disabledRea
         isActive={!disabled && isActive}
         disabled={disabled}
         aria-disabled={disabled || undefined}
-        title={disabled ? disabledReason ?? t("sidebar.notInPlan", { defaultValue: "{{label}} — not included in your plan", label: label }) : undefined}
+        title={disabled ? disabledReason ?? t("sidebar.notInPlan", { defaultValue: "{{label}} — not included in your plan", label: label }) : description}
+        aria-describedby={describedBy}
         onClick={() => {
           if (disabled) return;
           if (expandOnPath && to === expandOnPath && !open) {
@@ -262,6 +297,7 @@ function NavItem({ to, icon: Icon, label: rawLabel, state, disabled, disabledRea
           <Lock className="ms-auto size-3.5 shrink-0 opacity-60 group-data-[collapsible=icon]:hidden" />
         )}
       </SidebarMenuButton>
+      {descriptionNode}
     </SidebarMenuItem>
   );
 }

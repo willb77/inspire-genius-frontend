@@ -18,7 +18,7 @@
 
 type Translate = (key: string, options: { defaultValue: string }) => unknown
 
-export type NavLabelGroup = "items" | "sections"
+export type NavLabelGroup = "items" | "sections" | "descriptions"
 
 /**
  * Key segment for an English label: every run of non-letter/digit characters

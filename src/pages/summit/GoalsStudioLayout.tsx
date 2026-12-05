@@ -18,7 +18,8 @@
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Compass, Layers, Flag, Mic, Share2, Clock, Target, MessageCircle, Eye } from "lucide-react";
+import { Compass, Layers, Flag, Mic, Share2, Clock, Target } from "lucide-react";
+import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import UserLayout from "@/layouts/UserLayout";
@@ -67,29 +68,30 @@ function sections(explored: number, total: number, goals: number, t: TFunction):
  * rule as above. Display only — the routes all stay registered.
  */
 function houseSections(explored: number, total: number, goals: number, t: TFunction): Section[] {
-  return [
-    {
-      to: ROUTES.MY_GOALS.BASE,
-      label: t("layout.nav.houseMyGoals", { defaultValue: "My goals" }),
-      icon: Flag,
-      end: true,
-      badge: goals > 0 ? String(goals) : undefined,
-    },
-    {
-      to: ROUTES.MY_GOALS.INTERVIEW,
-      label: t("layout.nav.houseTalk", { defaultValue: "Talk it through" }),
-      icon: MessageCircle,
-      badge: total ? `${explored}/${total}` : undefined,
-    },
-    { to: ROUTES.MY_GOALS.OVERVIEW, label: t("layout.nav.overview", { defaultValue: "Overview" }), icon: Compass },
-    {
-      to: ROUTES.MY_GOALS.DISCOVERY,
-      label: t("layout.nav.discovery", { defaultValue: "Discovery" }),
-      icon: Layers,
-      badge: total ? `${explored}/${total}` : undefined,
-    },
-    { to: ROUTES.MY_GOALS.SHARING, label: t("layout.nav.houseWho", { defaultValue: "Who can see them" }), icon: Eye },
-  ];
+  // The pill list itself is shared with the user workspace menu (HOME-9), so the
+  // menu's My Goals sub-links cannot drift from these pills; badges stay here.
+  const progress = total ? `${explored}/${total}` : undefined;
+  const badgeFor: Record<string, string | undefined> = {
+    [ROUTES.MY_GOALS.BASE]: goals > 0 ? String(goals) : undefined,
+    [ROUTES.MY_GOALS.INTERVIEW]: progress,
+    [ROUTES.MY_GOALS.DISCOVERY]: progress,
+  };
+  // Literal keys (summitPagesI18n forbids built ones); the shared list's
+  // English label is the fallback for a route this map does not name.
+  const labelFor: Record<string, string> = {
+    [ROUTES.MY_GOALS.BASE]: t("layout.nav.houseMyGoals", { defaultValue: "My goals" }),
+    [ROUTES.MY_GOALS.INTERVIEW]: t("layout.nav.houseTalk", { defaultValue: "Talk it through" }),
+    [ROUTES.MY_GOALS.OVERVIEW]: t("layout.nav.overview", { defaultValue: "Overview" }),
+    [ROUTES.MY_GOALS.DISCOVERY]: t("layout.nav.discovery", { defaultValue: "Discovery" }),
+    [ROUTES.MY_GOALS.SHARING]: t("layout.nav.houseWho", { defaultValue: "Who can see them" }),
+  };
+  return GOALS_STUDIO_HOUSE_PILLS.map((pill) => ({
+    to: pill.to,
+    label: labelFor[pill.to] ?? pill.label,
+    icon: pill.icon,
+    ...(pill.end ? { end: true } : {}),
+    badge: badgeFor[pill.to],
+  }));
 }
 
 export default function GoalsStudioLayout() {

@@ -1,6 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
-import { CAREERS_AND_JOBS_LABEL, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
+import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_TOOLS, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
+import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
 import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
@@ -256,15 +257,72 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
  * goes to /home, and the Home Studio pills / Meridian tile (HOME-4, HOME-5)
  * carry the rest. Workspace verticals are NOT spliced into this list — Career
  * & Education Discovery and Careers and Jobs live on My Roadmap.
+ *
+ * HOME-9 (owner, 2026-12-05): My Roadmap's row became **My Journey** (the
+ * Direction Setting journey; /my/roadmap stays routed and is still reached from
+ * Home's "Employment and Education" pill). My Profile, My Goals and My Journey
+ * each carry a hover description and, as sub-links, the pills of their own page
+ * — from the SAME lists those pages render (`DIRECTION_SETTING_TOOLS`,
+ * `GOALS_STUDIO_HOUSE_PILLS`, {@link MY_PROFILE_SUB_LINKS}). A row's sub-links
+ * open while it or one of them is the page you are on (`expandWhenActive`).
+ * Direction Setting is entitlement-gated: an un-entitled user who follows My
+ * Journey is redirected to /home by `RequireVertical`.
  */
 export function getUserWorkspaceNavItems(): NavItemDef[] {
   return [
     { to: ROUTES.HOME, icon: Home, label: "Home" },
-    { to: ROUTES.MY_PROFILE, icon: IdCard, label: "My Profile" },
-    { to: ROUTES.MY_GOALS.BASE, icon: Flag, label: "My Goals" },
-    { to: ROUTES.MY_ROADMAP, icon: Compass, label: "My Roadmap" },
+    {
+      to: ROUTES.MY_PROFILE,
+      icon: IdCard,
+      label: "My Profile",
+      description: USER_WORKSPACE_DESCRIPTIONS.profile,
+      expandWhenActive: true,
+      children: MY_PROFILE_SUB_LINKS,
+    },
+    {
+      to: ROUTES.MY_GOALS.BASE,
+      icon: Flag,
+      label: "My Goals",
+      activePrefix: ROUTES.MY_GOALS.BASE,
+      description: USER_WORKSPACE_DESCRIPTIONS.goals,
+      expandWhenActive: true,
+      children: GOALS_STUDIO_HOUSE_PILLS.map(({ to, icon, label }) => ({ to, icon, label })),
+    },
+    {
+      to: ROUTES.DIRECTION_SETTING.JOURNEY,
+      icon: Compass,
+      label: "My Journey",
+      activePrefix: ROUTES.DIRECTION_SETTING.BASE,
+      description: USER_WORKSPACE_DESCRIPTIONS.journey,
+      expandWhenActive: true,
+      children: DIRECTION_SETTING_TOOLS,
+    },
   ]
 }
+
+/**
+ * HOME-9 (owner, 2026-12-05): the hover text on the three workspace rows. The
+ * English is the default; the painted text goes through
+ * `shellUi` `nav.descriptions.<label key>` (see `SidebarScaffold`). The My
+ * Journey line is the owner's wording, verbatim.
+ */
+export const USER_WORKSPACE_DESCRIPTIONS = {
+  profile: "Your PRISM results, résumé and bio — the material everything else here reads from.",
+  goals: "Your goals, the conversation that surfaces them, and who gets to see them.",
+  journey:
+    "A guided path from \u201cI don't know what I should be doing\u201d to a named role, an honest read of the gap, and a plan to close it.",
+} as const
+
+/**
+ * HOME-9: My Profile's sub-links — only the profile-material pills
+ * (`ProfilePills`) that NAVIGATE today. "Request PRISM Survey" goes to the PRISM
+ * assessment page; View PRISM report, View PRISM scores, Upload Resume and Add
+ * Bio each open a dialog, a viewer or a menu on the page, so they have no
+ * address to link to and stay as pills only.
+ */
+export const MY_PROFILE_SUB_LINKS: NavItemDef[] = [
+  { to: ROUTES.PRISM_ASSESSMENT, icon: ClipboardList, label: "Request PRISM Survey" },
+]
 
 /** HOME-6: the pinned footer under {@link getUserWorkspaceNavItems}. */
 export const USER_WORKSPACE_FOOTER_ITEMS: NavItemDef[] = [
