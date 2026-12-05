@@ -2,10 +2,10 @@
  * HOME-1 → HOME-5 (Dec 2026 Home Workspace) — which Home `/home` renders.
  *
  * HOME-1 put the profile pills on today's Home behind `home_workspace_layout`.
- * HOME-5 moved them, with the whole Workspace layout, behind a stricter gate:
- * role exactly `user` AND the switch settled on. Everyone else — every other
- * role whatever the switch says, and a user while the switch is off or still
- * loading — gets today's Home with today's controls and NO pills. The pill
+ * HOME-5 moved them, with the whole Workspace layout, behind role `user` AND the
+ * switch settled on; HOME-7 (2026-12-05) dropped the role half. Anyone while the
+ * switch is off or still loading gets today's Home with today's controls and NO
+ * pills. The pill
  * row's own position and green states are now asserted where it lives, in
  * `home/__tests__/HomeWorkspace.test.tsx`.
  */
@@ -145,15 +145,24 @@ describe("HomeV2 — home_workspace_layout switch (HOME-1, Dec 2026)", () => {
     expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
   });
 
+  // HOME-7 (owner, 2026-12-05): every role that lands on /home gets the
+  // Workspace layout when the switch is on — no longer role `user` only.
   it.each(["super-admin", "manager", "company-admin", "practitioner", "distributor", undefined])(
-    "on, role %s: today's Home, today's controls, and no pills",
-    (role) => {
+    "on, role %s: the Workspace layout",
+    async (role) => {
       mockWorkspaceSwitch.mockReturnValue("on");
       mockRole.role = role;
       wrap();
-      expectTodaysHome();
+      expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
+      for (const id of TODAYS_CONTROLS) expect(screen.queryByTestId(id)).toBeNull();
     },
   );
+
+  it.each(["super-admin", "manager", "practitioner"])("off, role %s: today's Home", (role) => {
+    mockRole.role = role;
+    wrap();
+    expectTodaysHome();
+  });
 
   it("loading, role user: today's Home until the switch settles", () => {
     mockWorkspaceSwitch.mockReturnValue("loading");
@@ -161,8 +170,7 @@ describe("HomeV2 — home_workspace_layout switch (HOME-1, Dec 2026)", () => {
     expectTodaysHome();
   });
 
-  it("on, role super-admin, About-you panel on: the panel as today, no pills", () => {
-    mockWorkspaceSwitch.mockReturnValue("on");
+  it("off, role super-admin, About-you panel on: the panel as today, no pills", () => {
     mockAboutYouSwitch.mockReturnValue("on");
     mockRole.role = "super-admin";
     wrap();
