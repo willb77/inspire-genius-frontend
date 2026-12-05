@@ -3,6 +3,7 @@
  */
 import { renderHook } from "@testing-library/react"
 import { useGatedNavItems } from "../useGatedNavItems"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 jest.mock("@/constants/navigation", () => {
   const NAV_ITEMS_BY_ROLE: Record<string, unknown[]> = {

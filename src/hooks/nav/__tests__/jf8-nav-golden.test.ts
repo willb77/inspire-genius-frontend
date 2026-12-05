@@ -26,6 +26,7 @@ import { ROUTES } from "@/constants/routes"
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole } from "@/types/roles"
 import { useRoleMenuFrame } from "../useGatedNavItems"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 // JF-8 menu wiring: the menus now read `job_fit_v2` (JF-7's status read). Off
 // here, as today; the on state is covered in jf8-menu-wiring.test.tsx.

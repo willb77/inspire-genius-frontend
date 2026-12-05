@@ -11,6 +11,7 @@ import {
   getWorkspaceSectionItems,
   practitionerFrontPageMenu,
   ROLE_PLAY_ITEM,
+  USER_WORKSPACE_FOOTER_ITEMS,
 } from "@/constants/navigation"
 import { usePractitionerClientRosterEnabled } from "@/hooks/switches/usePractitionerClientRosterEnabled"
 import { ROUTES } from "@/constants/routes"
@@ -19,6 +20,7 @@ import { useWorkspaceNavItems, withWorkspaceVerticals } from "@/components/layou
 import { useExamAccess } from "@/hooks/super-admin/usePrismExam"
 import { useAgentEngine } from "@/lib/agentApi"
 import { useToolsParts } from "@/hooks/nav/useToolsSection"
+import { EMPTY_MENU, userWorkspaceMenuItems, useUserMenuMode, type UserMenuMode } from "@/hooks/nav/useUserMenu"
 
 /** Roles a super-admin can grant exam access to — the server's rank gate (manager or above). */
 const EXAM_GRANTABLE_ROLES: ReadonlySet<UserRole> = new Set<UserRole>([
@@ -52,14 +54,14 @@ const EXAM_NAV_ITEM: NavItemDef = { to: ROUTES.PRISM_EXAM, icon: ClipboardCheck,
  * transform in RM-9a (CSA docs/analysis/2026-11-26-rm-9-csa.md, monorepo).
  */
 export function useGatedNavItems(role: UserRole): NavItemDef[] {
-  return useOwnWorkItems(role, null)
+  return useOwnWorkItems(role, null, useUserMenuMode(role))
 }
 
 /**
  * The own-work list, with `talentStudio` (RM-4: the manager's and practitioner's
  * Talent Studio group) placed after the role's own rows and before PRISM Exam.
  */
-function useOwnWorkItems(role: UserRole, talentStudio: NavItemDef | null): NavItemDef[] {
+function useOwnWorkItems(role: UserRole, talentStudio: NavItemDef | null, userMenu: UserMenuMode): NavItemDef[] {
   const examAccess = useExamAccess(EXAM_GRANTABLE_ROLES.has(role))
   const granted = !!examAccess.data?.allowed && !examAccess.data?.super_admin
   // RM-9b (D-2): the user role's list is the toggle-aware one Home shows.
@@ -82,6 +84,12 @@ function useOwnWorkItems(role: UserRole, talentStudio: NavItemDef | null): NavIt
   }, [base, talentStudio, granted])
   // Called for every role so the hook order never depends on the role.
   const spliced = useWorkspaceNavItems(items)
+  // HOME-6: role `user` with `home_workspace_layout` on gets the three-row menu,
+  // unspliced (the career verticals live on My Roadmap); while the switch is
+  // loading, nothing — never the classic list as a placeholder. Every other
+  // role is always `classic`, so this changes nothing for them.
+  if (userMenu === "workspace") return userWorkspaceMenuItems()
+  if (userMenu === "loading") return EMPTY_MENU
   return WORKSPACE_SECTION_ROLES.has(role) ? items : spliced
 }
 
@@ -97,6 +105,8 @@ export type RoleMenuFrame = {
   workspaceLabel?: string
   tools: NavSectionDef | null
   footer: NavItemDef[] | null
+  /** HOME-6: the user role's menu mode; absent means `classic`. */
+  userMenu?: UserMenuMode
 }
 
 /**
@@ -118,7 +128,8 @@ export type RoleMenuFrame = {
  */
 export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
   const { section: tools, talentStudio, careersWorkspace } = useToolsParts(role)
-  const own = useOwnWorkItems(role, talentStudio)
+  const userMenu = useUserMenuMode(role)
+  const own = useOwnWorkItems(role, talentStudio, userMenu)
   // Always the Meridian chat row (/meridian/chat, autoLoadPrism), whatever the
   // legacy `agent_engine_enabled` browser toggle says: it is the practitioner's
   // row today, unconditionally, and RM-4 moves it without changing it. The
@@ -132,9 +143,12 @@ export function useRoleMenuFrame(role: UserRole): RoleMenuFrame {
       workspace: WORKSPACE_SECTION_ROLES.has(role) ? workspace : null,
       workspaceLabel: workspaceSectionLabel(role),
       tools,
-      footer: FOOTER_NAV_ITEMS_BY_ROLE[role] ?? null,
+      // HOME-6: the workspace menu pins Settings / Help & Support in the footer,
+      // which also puts the user on the frame path (frameSections) everywhere.
+      footer: userMenu === "workspace" ? USER_WORKSPACE_FOOTER_ITEMS : (FOOTER_NAV_ITEMS_BY_ROLE[role] ?? null),
+      userMenu,
     }),
-    [role, own, workspace, tools],
+    [role, own, workspace, tools, userMenu],
   )
 }
 

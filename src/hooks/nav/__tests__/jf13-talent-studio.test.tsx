@@ -148,6 +148,7 @@ import {
   TALENT_STUDIO_JOB_DNA_ROWS,
   TALENT_STUDIO_STAGE_ROWS,
 } from "@/constants/navigation"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "distributor", "super-admin"]
 const TOOL_ROLES: UserRole[] = ["super-admin", "manager", "practitioner"]

@@ -62,6 +62,7 @@ import { useGatedNavItems, useRoleMenuFrame, withCareersWorkspaceRow } from "../
 import { TALENT_STUDIO_LABEL, useToolsParts, useToolsSection, isTalentStudioBlueprintARoleRow } from "../useToolsSection"
 import { workspaceSectionLabel, ROLE_PLAY_ITEM } from "@/constants/navigation"
 import { CAREERS_AND_JOBS_LABEL, CAREERS_AND_JOBS_PATH } from "@/constants/vertical-subnav"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const LIFTED: UserRole[] = ["manager", "practitioner"]
 const ALL_ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "distributor", "super-admin"]

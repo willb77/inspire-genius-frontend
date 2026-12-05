@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { ROUTES } from "@/constants/routes";
-import { getUserNavItems } from "@/constants/navigation";
+import { getUserNavItems, USER_WORKSPACE_FOOTER_ITEMS } from "@/constants/navigation";
 import SidebarScaffold from "@/components/shared/layout/SidebarScaffold";
 import UnifiedLayout from "@/layouts/UnifiedLayout";
 import type { NavItemDef, NavSectionDef } from "@/components/shared/layout/SidebarScaffold";
@@ -14,6 +14,7 @@ import { useAgentEngine } from "@/lib/agentApi";
 import { useWorkspaceNavItems } from "@/components/layout/useVerticalLauncher";
 import { useToolsSection } from "@/hooks/nav/useToolsSection";
 import { useSuperAdminSections } from "@/hooks/nav/useSuperAdminSections";
+import { EMPTY_MENU, userWorkspaceMenuItems, useUserMenuMode } from "@/hooks/nav/useUserMenu";
 
 export type UserLayoutProps = {
   children: React.ReactNode;
@@ -94,7 +95,14 @@ function UserChrome({
   const agentEngineOn = useAgentEngine();
   // My Workspace = the user menu plus the workspace verticals (Career Fit),
   // spliced in above Settings/Help — omitted when unentitled.
-  const userNavItems = useWorkspaceNavItems(getUserNavItems(agentEngineOn));
+  const classicNavItems = useWorkspaceNavItems(getUserNavItems(agentEngineOn));
+  // HOME-6: role `user` with `home_workspace_layout` on gets the three-row menu
+  // (no vertical splice) with Settings / Help & Support pinned in the footer;
+  // while the switch is loading, an empty rail. Any other caller of this chrome
+  // (a role string outside the six) is always `classic`.
+  const userMenu = useUserMenuMode(user?.role);
+  const userNavItems =
+    userMenu === "workspace" ? userWorkspaceMenuItems() : userMenu === "loading" ? EMPTY_MENU : classicNavItems;
   // The consolidated Tools section, gated by the SIGNED-IN role. useToolsSection
   // owns the gate and returns null for user, company-admin and distributor.
   const signedInRole = user?.role;
@@ -113,13 +121,20 @@ function UserChrome({
    *  row whose destination Tools already lists is dropped from the workspace
    *  half, so each destination appears once. */
   const userSections: NavSectionDef[] | undefined = useMemo(() => {
+    if (userMenu === "workspace") {
+      return [
+        { label: "", items: userNavItems },
+        { label: "", items: USER_WORKSPACE_FOOTER_ITEMS, pinned: true },
+        ...toolsSections,
+      ];
+    }
     if (!toolsSections.length) return undefined;
     const inTools = new Set(toolsSections.flatMap((s) => destinations(s.items)));
     return [
       { label: "", items: userNavItems.filter((item) => !inTools.has(item.to)) },
       ...toolsSections,
     ];
-  }, [userNavItems, toolsSections]);
+  }, [userMenu, userNavItems, toolsSections]);
 
   return (
     <SidebarScaffold

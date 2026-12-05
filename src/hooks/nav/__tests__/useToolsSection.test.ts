@@ -15,6 +15,7 @@ import {
   canSeeToolsSection,
   TOOLS_SECTION_LABEL,
 } from "../useToolsSection"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const mockLauncher = jest.fn()
 jest.mock("@/components/layout/useVerticalLauncher", () => ({

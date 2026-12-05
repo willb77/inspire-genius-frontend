@@ -206,6 +206,36 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
 }
 
 /**
+ * HOME-6 (Dec 2026 Home Workspace): the `user` role's menu while the
+ * `home_workspace_layout` server switch is ON for the caller — three rows.
+ * Settings and Help & Support move to {@link USER_WORKSPACE_FOOTER_ITEMS}.
+ *
+ * A SEPARATE definition on purpose: {@link getUserNavItems} also builds the My
+ * Workspace section of manager, company admin, practitioner
+ * ({@link getWorkspaceSectionItems}) and super-admin (`useSuperAdminSections`),
+ * so editing it would change four other roles' menus. It stays the switch-off
+ * menu, unchanged. Chosen per role in `useUserMenu` (role `user` only).
+ *
+ * Everything that leaves the menu stays reachable from Home: the rail logo
+ * goes to /home, and the Home Studio pills / Meridian tile (HOME-4, HOME-5)
+ * carry the rest. Workspace verticals are NOT spliced into this list — Career
+ * & Education Discovery and Careers and Jobs live on My Roadmap.
+ */
+export function getUserWorkspaceNavItems(): NavItemDef[] {
+  return [
+    { to: ROUTES.MY_PROFILE, icon: IdCard, label: "My Profile" },
+    { to: ROUTES.MY_GOALS.BASE, icon: Flag, label: "My Goals" },
+    { to: ROUTES.MY_ROADMAP, icon: Compass, label: "My Roadmap" },
+  ]
+}
+
+/** HOME-6: the pinned footer under {@link getUserWorkspaceNavItems}. */
+export const USER_WORKSPACE_FOOTER_ITEMS: NavItemDef[] = [
+  { to: ROUTES.SETTINGS, icon: Settings, label: "Settings" },
+  { to: ROUTES.HELP, icon: HelpCircle, label: "Help & Support" },
+]
+
+/**
  * Routes deliberately absent from the My Workspace menu as of 2026-07-31.
  *
  * Kept as a named constant rather than deleted comments so the decision is

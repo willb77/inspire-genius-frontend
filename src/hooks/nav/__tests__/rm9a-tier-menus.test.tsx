@@ -95,6 +95,7 @@ import RolePracticeChrome from "@/components/interview/house/RolePracticeChrome"
 import LumenLayout from "@/pages/lumen/LumenLayout"
 import { useVerticalPageSections } from "../useVerticalPageSections"
 import { ROUTES } from "@/constants/routes"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "distributor", "super-admin"]
 

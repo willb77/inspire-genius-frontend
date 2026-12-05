@@ -83,6 +83,7 @@ jest.mock("@/verticals/core", () => ({
 }))
 
 import { useVerticalPageSections } from "../useVerticalPageSections"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const LAUNCHER = {
   label: "Tools",

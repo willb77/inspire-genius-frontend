@@ -70,6 +70,7 @@ jest.mock("@/context/useAuth", () => ({
 import { useRoleMenuFrame } from "../useGatedNavItems"
 import { useVerticalPageSections } from "../useVerticalPageSections"
 import FitNav from "@/pages/job-fit/FitNav"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 const ROLES: UserRole[] = ["user", "manager", "company-admin", "practitioner", "distributor", "super-admin"]
 const VERTICALS: VerticalKey[] = [

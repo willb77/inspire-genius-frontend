@@ -13,6 +13,7 @@
 import { renderHook } from "@testing-library/react"
 import { useGatedNavItems } from "../useGatedNavItems"
 import { COMPANY_ADMIN_NAV_ITEMS, NAV_ITEMS_BY_ROLE } from "@/constants/navigation"
+jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 jest.mock("@/components/layout/useVerticalLauncher", () => {
   const actual = jest.requireActual("@/components/layout/useVerticalLauncher")
