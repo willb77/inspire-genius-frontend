@@ -188,3 +188,11 @@ describe("UserTopHeader — Help & Support sits between language and bell (HELP-
     },
   );
 });
+
+describe("UserTopHeader — header help button is sm-and-up (HELP-1, 320px fit)", () => {
+  it("hides below sm and shows from sm, so phones use the floating button", () => {
+    render(<UserTopHeader />);
+    const help = screen.getByTestId("support-agent-launcher");
+    expect(help).toHaveClass("hidden", "sm:flex");
+  });
+});

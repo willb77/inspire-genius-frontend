@@ -33,6 +33,7 @@ import { useAuth } from "@/context/useAuth";
 import IgThemeApplier from "@/components/shared/theme/IgThemeApplier";
 import VoiceDeskWidget from "@/components/shared/VoiceDeskWidget";
 import { SupportAgentProvider } from "@/context/SupportAgentProvider";
+import SupportAgentLauncher from "@/components/support/SupportAgentLauncher";
 import { BroadcastAlertBanner } from "@/components/shared/BroadcastAlertBanner";
 import { useNotificationToasts } from "@/hooks/useNotificationInbox";
 import { isItemActive } from "./navActive";
@@ -414,8 +415,9 @@ export default function SidebarScaffold({ navItems, navSections, children, class
   // Toast on newly-arrived broadcast alerts (mounted once, app-wide).
   useNotificationToasts();
   return (
-    // HELP-1: no floating launcher — UserTopHeader (rendered below, inside this
-    // provider) carries the Help & Support button between language and bell.
+    // HELP-1: UserTopHeader (rendered below, inside this provider) carries the
+    // Help & Support button between language and bell from `sm` up; the
+    // floating button is rendered by hand below, for phones only.
     <SupportAgentProvider userLabel={user?.name || undefined} showLauncher={false}>
     <SidebarProvider defaultOpen={initialSidebarOpen}>
       <Sidebar collapsible="icon" variant="sidebar" side="left" data-tour="nav">
@@ -530,6 +532,9 @@ export default function SidebarScaffold({ navItems, navSections, children, class
         <div className="flex-1 p-4 md:p-6">{children}</div>
         {renderAfterContent}
         <VoiceDeskWidget userId={user?.id} role={user?.role as string | undefined} />
+        {/* HELP-1: phones keep the floating button (the header copy is
+            `hidden sm:flex`, so exactly one shows at any width). */}
+        <SupportAgentLauncher className="sm:hidden" />
         <IgThemeApplier />
       </SidebarInset>
     </SidebarProvider>

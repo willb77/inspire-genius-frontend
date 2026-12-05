@@ -23,13 +23,14 @@ jest.mock("@/hooks/agents/useMeridianJob", () => ({
 
 const speak = jest.fn();
 const toggleRecording = jest.fn();
+const stopSpeaking = jest.fn();
 jest.mock("@/hooks/agents/useAgentSpeech", () => ({
   useAgentSpeech: () => ({
     isRecording: false,
     isSpeaking: false,
     error: null,
     speak,
-    stopSpeaking: jest.fn(),
+    stopSpeaking,
     resetSpokenGuard: jest.fn(),
     startRecording: jest.fn(),
     stopRecording: jest.fn(),
@@ -187,5 +188,30 @@ describe("SupportAgentPopup", () => {
       settleJob?.({ status: "complete", content: "Spoken answer.", metadata: {} });
     });
     await waitFor(() => expect(speak).toHaveBeenCalledWith("Spoken answer."));
+  });
+});
+
+describe("SupportAgentPopup — closing from outside (HELP-1 header toggle)", () => {
+  it("stops speech when `open` flips to false without the close button or Escape", () => {
+    const { rerender } = render(<SupportAgentPopup open onClose={jest.fn()} />);
+    stopSpeaking.mockClear();
+    rerender(<SupportAgentPopup open={false} onClose={jest.fn()} />);
+    expect(stopSpeaking).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not stop speech while it stays open", () => {
+    const { rerender } = render(<SupportAgentPopup open onClose={jest.fn()} />);
+    stopSpeaking.mockClear();
+    rerender(<SupportAgentPopup open onClose={jest.fn()} />);
+    expect(stopSpeaking).not.toHaveBeenCalled();
+  });
+});
+
+describe("SupportAgentPopup — opening leaves speech alone (HELP-1)", () => {
+  it("does not stop speech on a closed → open transition", () => {
+    const { rerender } = render(<SupportAgentPopup open={false} onClose={jest.fn()} />);
+    stopSpeaking.mockClear();
+    rerender(<SupportAgentPopup open onClose={jest.fn()} />);
+    expect(stopSpeaking).not.toHaveBeenCalled();
   });
 });

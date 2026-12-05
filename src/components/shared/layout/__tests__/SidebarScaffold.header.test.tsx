@@ -74,8 +74,12 @@ describe("SidebarScaffold sticky header", () => {
 });
 
 describe("SidebarScaffold Help & Support (HELP-1)", () => {
-  it("mounts no floating launcher — the header carries it (UserTopHeader is stubbed here)", () => {
+  // UserTopHeader is stubbed here, so the only launcher in the DOM is the
+  // scaffold's own floating one.
+  it("keeps the floating launcher for phones only (sm:hidden)", () => {
     stickyHeader();
-    expect(screen.queryByTestId("support-agent-launcher")).not.toBeInTheDocument();
+    const launchers = screen.getAllByTestId("support-agent-launcher");
+    expect(launchers).toHaveLength(1);
+    expect(launchers[0]).toHaveClass("fixed", "sm:hidden");
   });
 });

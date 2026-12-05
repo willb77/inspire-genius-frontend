@@ -128,8 +128,12 @@ export default function UserTopHeader() {
       <div className="flex items-center gap-2">
         {themesOn && <ThemeMenu />}
         <LanguageSwitcher />
-        {/* HELP-1: Help & Support moved here from the bottom-right float. */}
-        <SupportAgentLauncher variant="header" />
+        {/* HELP-1: Help & Support moved here from the bottom-right float.
+            From `sm` up only: at 320px, with the mobile menu trigger and the
+            theme menu showing, a sixth 44px control pushes the profile menu
+            off-screen. Below `sm` SidebarScaffold keeps the floating button,
+            so phones keep exactly what they had. */}
+        <SupportAgentLauncher variant="header" className="hidden sm:flex" />
         <NotificationBell />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
