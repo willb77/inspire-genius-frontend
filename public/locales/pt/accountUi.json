@@ -437,5 +437,9 @@
     "notAdded": "Não adicionada",
     "viewBio": "Ver biografia",
     "updateBio": "Atualizar bio"
+  },
+  "myProfile": {
+    "title": "Meu perfil",
+    "materialTitle": "Seu material de perfil"
   }
 }

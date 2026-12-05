@@ -68,6 +68,12 @@ export const ROUTES = {
   /** Résumé Writer — the person's own résumé (2026-10-19). Same `/my/*` rule as above. */
   MY_RESUME: "/my/resume",
   /**
+   * My Profile (HOME-2, Dec 2026 Home Workspace) — the five profile pills on a
+   * page of their own. Same `/my/*` rule as above. NOT `PROFILE` ("/profile"),
+   * which is the account-details page and is unchanged.
+   */
+  MY_PROFILE: "/my/profile",
+  /**
    * My Roadmap — the "Employment and Education" page (HOME-3, Dec 2026 Home
    * Workspace plan §9). A pill row into Career & Education Discovery and
    * Careers and Jobs, plus the Job Fit coach as a tile. Same `/my/*` rule as

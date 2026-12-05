@@ -91,6 +91,7 @@ const GoalRoadmapPage = React.lazy(() => import("@/pages/summit/GoalRoadmapPage"
 // (TDS-4c). Self-scoped; needs no manager and carries no role prefix.
 const MyDevelopment = React.lazy(() => import("@/pages/user/MyDevelopment"));
 const MyResume = React.lazy(() => import("@/pages/user/MyResumePage"));
+const MyProfile = React.lazy(() => import("@/pages/user/MyProfilePage"));
 const MyRoadmap = React.lazy(() => import("@/pages/user/MyRoadmapPage"));
 const DiagnosticChat = React.lazy(() => import("@/pages/user/DiagnosticChat"));
 
@@ -572,6 +573,9 @@ export const routes: RouteObject[] = [
       // Résumé Writer (2026-10-19) — the person's own résumé, in the same `/my/*`
       // namespace so every role reaches it (ProtectedRoute gates role prefixes only).
       { path: "/my/resume", element: withSuspense(<MyResume />) },
+      // My Profile (HOME-2) — the five profile pills on their own page. Not
+      // /profile (account details, below), which is unchanged.
+      { path: "/my/profile", element: withSuspense(<MyProfile />) },
       // My Roadmap — "Employment and Education" (HOME-3). A pill row only: every
       // pill links into the existing /vertical/* routes, so VerticalShell, the
       // Discovery switch and its age gate still decide what each page shows.

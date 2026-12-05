@@ -437,5 +437,9 @@
     "notAdded": "Nepřidáno",
     "viewBio": "Zobrazit medailonek",
     "updateBio": "Upravit medailonek"
+  },
+  "myProfile": {
+    "title": "Můj profil",
+    "materialTitle": "Materiály vašeho profilu"
   }
 }
