@@ -1,6 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import { getUserWorkspaceNavItems } from "@/constants/navigation"
 import { useHomeWorkspaceLayoutStatus } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled"
+import { useHomeChoice } from "@/pages/user/home/homeChoice"
 
 /**
  * HOME-6 (Dec 2026 Home Workspace) — which menu the `user` role gets.
@@ -22,9 +23,12 @@ export type UserMenuMode = "classic" | "workspace" | "loading"
 export function useUserMenuMode(role: string | null | undefined): UserMenuMode {
   const isUser = role === "user"
   const status = useHomeWorkspaceLayoutStatus(isUser)
+  // HOME-9: choosing today's Home on the page also gives today's menu, so the
+  // page and the sidebar never disagree. Per browser; see `homeChoice.ts`.
+  const choice = useHomeChoice()
   if (!isUser) return "classic"
   if (status === "loading") return "loading"
-  return status === "on" ? "workspace" : "classic"
+  return status === "on" && choice !== "today" ? "workspace" : "classic"
 }
 
 let workspaceMenu: NavItemDef[] | null = null

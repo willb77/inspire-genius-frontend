@@ -443,6 +443,11 @@
     "title": "Il mio profilo",
     "materialTitle": "Il materiale del tuo profilo"
   },
+  "homeVersionToggle": {
+    "ariaLabel": "Scegli quale Home mostrare",
+    "newHome": "Nuova Home",
+    "todayHome": "Home attuale"
+  },
   "homeMeridianTile": {
     "actions": "Azioni di Meridian",
     "newChat": "Nuova conversazione",

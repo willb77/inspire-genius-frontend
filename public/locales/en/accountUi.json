@@ -443,6 +443,11 @@
     "title": "My Profile",
     "materialTitle": "Your profile material"
   },
+  "homeVersionToggle": {
+    "ariaLabel": "Choose which Home to show",
+    "newHome": "New Home",
+    "todayHome": "Today's Home"
+  },
   "homeMeridianTile": {
     "actions": "Meridian actions",
     "newChat": "New Chat",
