@@ -171,3 +171,28 @@ describe("UserTopHeader — Goals Studio shows no guide pill", () => {
     expect(screen.queryByTestId("workspace-guide-video")).not.toBeInTheDocument();
   });
 });
+
+describe("UserTopHeader — Help & Support sits between language and bell (HELP-1)", () => {
+  it.each(["/home", "/dashboard", "/super-admin/dashboard", "/manager/team", "/practitioner/clients", "/vertical/lumen/self-portrait"])(
+    "renders the help button between the language switcher and the bell on %s",
+    (path) => {
+      mockPathname = path;
+      render(<UserTopHeader />);
+      const lang = screen.getByTestId("lang");
+      const help = screen.getByTestId("support-agent-launcher");
+      const bell = screen.getByTestId("bell");
+      // DOCUMENT_POSITION_FOLLOWING (4): the argument comes after the node.
+      expect(lang.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(help.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(help.className).not.toContain("fixed");
+    },
+  );
+});
+
+describe("UserTopHeader — header help button is sm-and-up (HELP-1, 320px fit)", () => {
+  it("hides below sm and shows from sm, so phones use the floating button", () => {
+    render(<UserTopHeader />);
+    const help = screen.getByTestId("support-agent-launcher");
+    expect(help).toHaveClass("hidden", "sm:flex");
+  });
+});

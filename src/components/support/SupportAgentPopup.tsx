@@ -111,6 +111,18 @@ export default function SupportAgentPopup({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose, speech]);
 
+  // Silence speech on ANY open → closed transition, not only the paths above.
+  // The header launcher (HELP-1) closes by toggling `open` from outside, which
+  // bypasses the close button and Escape; the popup stays mounted, so no
+  // unmount cleanup would stop a reply that is still playing.
+  const speechRef = useRef(speech);
+  speechRef.current = speech;
+  const wasOpenRef = useRef(open);
+  useEffect(() => {
+    if (wasOpenRef.current && !open) speechRef.current.stopSpeaking();
+    wasOpenRef.current = open;
+  }, [open]);
+
   const toggleVoice = useCallback(() => {
     setVoiceOn((prev) => {
       const next = !prev;

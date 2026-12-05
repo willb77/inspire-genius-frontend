@@ -72,3 +72,14 @@ describe("SidebarScaffold sticky header", () => {
     expect(header).toHaveClass("sticky", "top-0", "z-20");
   });
 });
+
+describe("SidebarScaffold Help & Support (HELP-1)", () => {
+  // UserTopHeader is stubbed here, so the only launcher in the DOM is the
+  // scaffold's own floating one.
+  it("keeps the floating launcher for phones only (sm:hidden)", () => {
+    stickyHeader();
+    const launchers = screen.getAllByTestId("support-agent-launcher");
+    expect(launchers).toHaveLength(1);
+    expect(launchers[0]).toHaveClass("fixed", "sm:hidden");
+  });
+});
