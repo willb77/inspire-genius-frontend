@@ -1,5 +1,6 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import { getUserWorkspaceNavItems } from "@/constants/navigation"
+import { useGoalsCompactLayoutStatus } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { useHomeWorkspaceLayoutStatus } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled"
 import { useHomeChoice } from "@/pages/user/home/homeChoice"
 
@@ -32,15 +33,33 @@ export function useUserMenuMode(role: string | null | undefined): UserMenuMode {
 }
 
 let workspaceMenu: NavItemDef[] | null = null
+let compactWorkspaceMenu: NavItemDef[] | null = null
 
 /**
  * The workspace menu, built once and cached so memo identities stay stable.
  * Lazy rather than a module constant so nothing runs at import time: it is
  * only ever read in `workspace` mode.
  */
-export function userWorkspaceMenuItems(): NavItemDef[] {
+export function userWorkspaceMenuItems(compactGoals = false): NavItemDef[] {
+  if (compactGoals) {
+    compactWorkspaceMenu ??= getUserWorkspaceNavItems(true)
+    return compactWorkspaceMenu
+  }
   workspaceMenu ??= getUserWorkspaceNavItems()
   return workspaceMenu
+}
+
+/**
+ * GS-1: the workspace menu, with My Goals' sub-links following the
+ * `goals_compact_layout` switch. `active` is false outside `workspace` mode, so
+ * no request is sent for a role that never shows this menu; off, loading, an
+ * error or a 404 all give today's list.
+ */
+export function useUserWorkspaceMenu(active: boolean): NavItemDef[] {
+  const compact = useGoalsCompactLayoutStatus(active) === "on"
+  // Inactive: nothing is built, so a classic-mode render never touches the
+  // workspace menu (it stays lazy, as it was before this hook).
+  return active ? userWorkspaceMenuItems(compact) : EMPTY_MENU
 }
 
 /** The empty rail shown while the switch is loading (stable identity). */

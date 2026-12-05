@@ -1,7 +1,7 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
 import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_TOOLS, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
-import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
+import { GOALS_STUDIO_COMPACT_PILLS, GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
 import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
@@ -268,7 +268,7 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
  * Direction Setting is entitlement-gated: an un-entitled user who follows My
  * Journey is redirected to /home by `RequireVertical`.
  */
-export function getUserWorkspaceNavItems(): NavItemDef[] {
+export function getUserWorkspaceNavItems(compactGoals = false): NavItemDef[] {
   return [
     { to: ROUTES.HOME, icon: Home, label: "Home" },
     {
@@ -286,7 +286,8 @@ export function getUserWorkspaceNavItems(): NavItemDef[] {
       activePrefix: ROUTES.MY_GOALS.BASE,
       description: USER_WORKSPACE_DESCRIPTIONS.goals,
       expandWhenActive: true,
-      children: GOALS_STUDIO_HOUSE_PILLS.map(({ to, icon, label }) => ({ to, icon, label })),
+      // GS-1: the sub-links follow the page's pills (`goals_compact_layout`).
+      children: (compactGoals ? GOALS_STUDIO_COMPACT_PILLS : GOALS_STUDIO_HOUSE_PILLS).map(({ to, icon, label }) => ({ to, icon, label })),
     },
     {
       to: ROUTES.DIRECTION_SETTING.JOURNEY,
