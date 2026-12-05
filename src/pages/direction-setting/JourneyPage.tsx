@@ -12,7 +12,7 @@ import {
   RotateCcw,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -75,15 +75,15 @@ const STAGE_ROUTE: Record<string, string> = {
 
 function StateIcon({ state }: { state: StageState }) {
   if (state === "complete") {
-    return <Check className="h-4 w-4 text-emerald-600" aria-hidden />
+    return <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
   }
   if (state === "in_progress") {
-    return <Loader2 className="h-4 w-4 text-primary" aria-hidden />
+    return <Loader2 className="h-3.5 w-3.5 text-primary" aria-hidden />
   }
   if (state === "skipped") {
-    return <CircleDashed className="h-4 w-4 text-muted-foreground" aria-hidden />
+    return <CircleDashed className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
   }
-  return <CircleDashed className="h-4 w-4 text-muted-foreground/50" aria-hidden />
+  return <CircleDashed className="h-3.5 w-3.5 text-muted-foreground/50" aria-hidden />
 }
 
 /**
@@ -94,8 +94,8 @@ function StateIcon({ state }: { state: StageState }) {
  * thing a map is for.
  *
  * **Why the tile is this terse.** Thirteen stages in two rows fixes the grid at
- * seven columns, and seven columns inside a 1280px container is ~165px per
- * tile. At that width every sentence wraps to four or five lines and the tiles
+ * seven columns, and seven columns inside the max-w-4xl journey body is ~120px
+ * per tile (DS-COMPACT-1 shrank it from ~165px). At that width every sentence wraps to four or five lines and the tiles
  * end up taller than the rows they replaced. So the face carries only what
  * stays on one or two lines — number, name, and the state as a chip — and the
  * prose moves into `title`.
@@ -173,7 +173,7 @@ function StageTile({
         aria-current={isNext ? "step" : undefined}
         title={tooltip || undefined}
         className={cn(
-          "flex h-full w-full flex-col gap-1 rounded-lg border p-2 text-left transition-colors",
+          "flex h-full w-full flex-col gap-0.5 rounded-md border px-1.5 py-1 text-left transition-colors",
           isNext
             ? "border-primary bg-primary/5"
             : "border-border bg-background hover:border-primary/50"
@@ -182,7 +182,7 @@ function StageTile({
         <span className="flex items-center gap-1">
           <span
             className={cn(
-              "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-medium",
+              "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] font-medium",
               done
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                 : isNext
@@ -199,18 +199,18 @@ function StageTile({
           />
         </span>
 
-        <span className="line-clamp-2 block text-xs font-medium leading-tight">
+        <span className="line-clamp-2 block text-[11px] font-medium leading-tight">
           {stage.name}
         </span>
 
-        <span className="mt-auto flex flex-wrap items-center gap-1">
+        <span className="mt-auto flex flex-wrap items-center gap-0.5">
           {isNext && (
-            <span className="rounded bg-primary/10 px-1 py-px text-[10px] font-medium text-primary">
+            <span className="rounded bg-primary/10 px-1 text-[9px] leading-[14px] font-medium text-primary">
               {t("journey.next", "Next")}
             </span>
           )}
           {stage.optional && !done && (
-            <span className="rounded bg-muted px-1 py-px text-[10px] font-medium text-muted-foreground">
+            <span className="rounded bg-muted px-1 text-[9px] leading-[14px] font-medium text-muted-foreground">
               {t("journey.optional", "Optional")}
             </span>
           )}
@@ -219,7 +219,7 @@ function StageTile({
               than nothing, but on a current one a satisfied requirement stops
               being mentioned at all. */}
           {thin && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-muted px-1 py-px text-[10px] font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-0.5 rounded bg-muted px-1 text-[9px] leading-[14px] font-medium text-muted-foreground">
               <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden />
               {t("journey.thinChip", {
                 defaultValue: "Thin: {{needs}}",
@@ -228,7 +228,7 @@ function StageTile({
             </span>
           )}
           {ready && (
-            <span className="rounded bg-emerald-50 px-1 py-px text-[10px] font-medium text-emerald-700">
+            <span className="rounded bg-emerald-50 px-1 text-[9px] leading-[14px] font-medium text-emerald-700">
               {t("journey.ready", "Ready")}
             </span>
           )}
@@ -258,7 +258,7 @@ function StageTile({
  *    fail server-side (502 from the doc engine), and a silent no-op on a button
  *    press is indistinguishable from a dead button.
  */
-function ExportCard({ done, total }: { done: number; total: number }) {
+function ExportPanel({ done, total }: { done: number; total: number }) {
   const { t } = useTranslation("directionPages")
   const [format, setFormat] = useState<ReportFormat>("docx")
   const report = useJourneyReport()
@@ -279,12 +279,14 @@ function ExportCard({ done, total }: { done: number; total: number }) {
     })
   }
 
+  // Rendered inside the combined action tile on the journey page (DS-COMPACT-1),
+  // so it carries no Card of its own — only its heading and controls.
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">{t("journey.takeItWithYou", "Take it with you")}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <div data-testid="journey-export" className="space-y-2">
+      <h2 className="text-base font-semibold leading-none">
+        {t("journey.takeItWithYou", "Take it with you")}
+      </h2>
+      <div className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("journey.everythingYouVeDoneSo", "Everything you've done so far, as one document — your portrait, career areas, goals, target role, gaps and plan. Steps you haven't reached yet are listed as not done rather than left out, so nobody reading it can mistake a short document for a thin person.")}
         </p>
@@ -339,8 +341,8 @@ function ExportCard({ done, total }: { done: number; total: number }) {
             {t("journey.weCouldnTBuildThe", "We couldn't build the document just now. Try again — nothing you've done has been lost.")}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
@@ -401,42 +403,12 @@ export default function JourneyPage() {
         </p>
       </header>
 
-      {/* The one next action. The whole page exists to render this card. */}
-      <Card className="border-primary/30 bg-primary/[0.03]">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">
-            {finished
-              ? t("journey.allTheWayThrough", "You've been all the way through")
-              : t("journey.yourNextStep", "Your next step")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div>
-            <p className="font-medium">
-              {finished
-                ? next.outcome
-                : t("journey.nextNameQuestion", {
-                    defaultValue: "{{name}} — {{question}}",
-                    name: next.name,
-                    question: next.question,
-                  })}
-            </p>
-            {!finished && (
-              <p className="mt-1 text-sm text-muted-foreground">{next.outcome}</p>
-            )}
-          </div>
-          {!finished && next.id && (
-            <Button type="button" onClick={() => open(next.id as string)}>
-              {next.state === "in_progress"
-                ? t("journey.continue", "Continue")
-                : t("journey.start", "Start")}
-              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-            </Button>
-          )}
-        </CardContent>
-      </Card>
-
-      <section aria-labelledby="journey-progress">
+      {/* DS-COMPACT-1 layout: the map first, as compact tiles, then ONE tile
+          holding the next action (left) and the export (right). The map and
+          the action tile share a max width so the tiles stay small rather than
+          stretching across a wide screen. */}
+      <div data-testid="journey-body" className="max-w-4xl space-y-4">
+      <section aria-labelledby="journey-progress" data-testid="journey-map">
         <div className="mb-2 flex items-baseline justify-between">
           <h2 id="journey-progress" className="text-sm font-medium">
             {t("journey.allSteps", {
@@ -453,7 +425,7 @@ export default function JourneyPage() {
           </span>
         </div>
         <div
-          className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-muted"
           role="progressbar"
           aria-valuenow={progress.pct}
           aria-valuemin={0}
@@ -466,10 +438,11 @@ export default function JourneyPage() {
           />
         </div>
 
-        {/* Two rows at desktop width: 13 stages over 7 columns is 7 + 6. The
-            column count steps down on smaller screens rather than forcing a
-            horizontal scroll — a map you have to drag is not a map. */}
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+        {/* Two rows at desktop width: 13 stages over 7 columns is 7 + 6, inside
+            the max-w-4xl body so each tile is ~120px rather than stretching.
+            The column count steps down on smaller screens rather than forcing
+            a horizontal scroll — a map you have to drag is not a map. */}
+        <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
           {journey.stages.map((s) => (
             <StageTile
               key={s.id}
@@ -481,7 +454,46 @@ export default function JourneyPage() {
         </ul>
       </section>
 
-      <ExportCard done={progress.done} total={progress.total} />
+      {/* The one next action, with the export beside it. Next step on the
+          left (the reason the page exists), take-it-with-you on the right;
+          they stack on narrow screens. */}
+      <Card data-testid="journey-actions" className="border-primary/30 bg-primary/[0.03] py-4">
+        <CardContent className="grid gap-4 px-4 md:grid-cols-2 md:gap-6">
+          <div data-testid="journey-next-step" className="space-y-2">
+            <h2 className="text-base font-semibold leading-none">
+              {finished
+                ? t("journey.allTheWayThrough", "You've been all the way through")
+                : t("journey.yourNextStep", "Your next step")}
+            </h2>
+            <div>
+              <p className="font-medium">
+                {finished
+                  ? next.outcome
+                  : t("journey.nextNameQuestion", {
+                      defaultValue: "{{name}} — {{question}}",
+                      name: next.name,
+                      question: next.question,
+                    })}
+              </p>
+              {!finished && (
+                <p className="mt-1 text-sm text-muted-foreground">{next.outcome}</p>
+              )}
+            </div>
+            {!finished && next.id && (
+              <Button type="button" size="sm" onClick={() => open(next.id as string)}>
+                {next.state === "in_progress"
+                  ? t("journey.continue", "Continue")
+                  : t("journey.start", "Start")}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Button>
+            )}
+          </div>
+          <div className="border-t pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <ExportPanel done={progress.done} total={progress.total} />
+          </div>
+        </CardContent>
+      </Card>
+      </div>
 
       {progress.done > 0 && (
         <footer className="border-t pt-4">
