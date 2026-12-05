@@ -13,6 +13,7 @@ import { PrismRadialMap } from "@/components/prism/PrismRadialMap"
 import { BEHAVIOUR_CONFIG } from "@/constants/prism"
 import type { PrismDimension, PrismDimensionId, PrismQuadrantId } from "@/types/development"
 import type { PrismAnchor, PrismDimensionKey } from "@/types/lumen"
+import { cn } from "@/lib/utils"
 import { SelfPortraitNarrative } from "./SelfPortraitNarrative"
 
 const DIMENSION_IDS: Record<PrismDimensionKey, PrismDimensionId> = {
@@ -57,8 +58,9 @@ function toWheelLayer(prism: PrismAnchor): PrismDimension[] {
  * and is unchanged. The two pages now differ in composition as well as in voice
  * and navigation; edit one and you have not edited the other.
  *
- * Composition: header, then the Brain Map (`PrismRadialMap`, the same size as on every
- * other page, with its score table under it), then the narrative. The map is fed from `portrait.prism.dimensions`,
+ * Composition: header, then one row holding the Brain Map (`PrismRadialMap`,
+ * scaled to its column, with its score table under it) and the narrative side
+ * by side from lg up — the narrative the wider (2026-12-05, by request). The map is fed from `portrait.prism.dimensions`,
  * the same data the bar chart used, so map and text cannot disagree. The four
  * quadrant colours are the wheel's own wedges; the eight scores are the
  * wheel's own visible table. `PortraitDimensions`
@@ -107,6 +109,7 @@ export default function SelfPortrait() {
   }
 
   const wheel = portrait.prism ? toWheelLayer(portrait.prism) : []
+  const hasWheel = wheel.length > 0
 
   return (
     <div className="space-y-4 p-6 pt-4">
@@ -118,15 +121,30 @@ export default function SelfPortrait() {
         <ProvenanceNote sources={portrait.sources ?? {}} className="max-w-3xl" />
       </header>
 
-      {wheel.length > 0 && (
-        <div>
-          <PrismRadialMap underlying={wheel} adapted={myPrism.data?.adapted} consistent={myPrism.data?.consistent} />
-        </div>
-      )}
+      {/* Brain Map and "In plain language" side by side from lg up (2fr / 3fr,
+          the narrative the larger), top-aligned; stacked map-first below lg.
+          `minmax(0, …)` columns and `min-w-0` cells so neither can widen the
+          page. With no wheel the row stays one column and the narrative is
+          full width, as before. */}
+      <div
+        data-testid="portrait-map-row"
+        className={cn(
+          "grid grid-cols-1 gap-4",
+          hasWheel && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start",
+        )}
+      >
+        {hasWheel && (
+          <div className="min-w-0" data-testid="portrait-map-cell">
+            <PrismRadialMap underlying={wheel} adapted={myPrism.data?.adapted} consistent={myPrism.data?.consistent} />
+          </div>
+        )}
 
-      {/* Plain-language description + PDF/Word export. `showAsk={false}` drops
-          the question box here only — Establish still carries it. */}
-      <SelfPortraitNarrative portrait={portrait} showAsk={false} />
+        {/* Plain-language description + PDF/Word export. `showAsk={false}` drops
+            the question box here only — Establish still carries it. */}
+        <div className="min-w-0" data-testid="portrait-narrative-cell">
+          <SelfPortraitNarrative portrait={portrait} showAsk={false} />
+        </div>
+      </div>
 
       {!portrait.prism ? (
         <PortraitNoPrism
