@@ -443,6 +443,11 @@
     "title": "Mój profil",
     "materialTitle": "Materiały Twojego profilu"
   },
+  "homeVersionToggle": {
+    "ariaLabel": "Wybierz, którą stronę główną wyświetlić",
+    "newHome": "Nowa strona główna",
+    "todayHome": "Obecna strona główna"
+  },
   "homeMeridianTile": {
     "actions": "Działania Meridian",
     "newChat": "Nowa rozmowa",

@@ -443,6 +443,11 @@
     "title": "Můj profil",
     "materialTitle": "Materiály vašeho profilu"
   },
+  "homeVersionToggle": {
+    "ariaLabel": "Vyberte, kterou domovskou stránku zobrazit",
+    "newHome": "Nová domovská stránka",
+    "todayHome": "Současná domovská stránka"
+  },
   "homeMeridianTile": {
     "actions": "Akce Meridian",
     "newChat": "Nová konverzace",
