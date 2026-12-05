@@ -642,7 +642,24 @@
     "pdf": "PDF",
     "excelXlsx": "Excel (.xlsx)",
     "print": "Imprimir",
-    "emailOpensYourMailApp": "Correo electrónico (abre tu aplicación de correo)"
+    "emailOpensYourMailApp": "Correo electrónico (abre tu aplicación de correo)",
+    "self": {
+      "notice": "Tu propia conversación con Meridian. Puede incluir datos de tu perfil, así que compártela solo con quien tú elijas.",
+      "title": "Conversación con Meridian",
+      "nameField": "Nombre",
+      "exportedField": "Exportada",
+      "messagesField": "Mensajes",
+      "you": "Tú",
+      "summarySheet": "Resumen",
+      "conversationSheet": "Conversación",
+      "fieldHeader": "Campo",
+      "valueHeader": "Valor",
+      "speakerHeader": "Interlocutor",
+      "messageHeader": "Mensaje",
+      "mailSubject": "Mi conversación con Meridian",
+      "mailSummary": "Una conversación con Meridian, exportada el {{when}} ({{messages}} mensajes).",
+      "mailAttach": "La conversación se ha descargado como {{file}}. Adjúntala a este correo antes de enviarlo."
+    }
   },
   "notesPanel": {
     "noteKind": "Tipo de nota",

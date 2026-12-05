@@ -617,7 +617,24 @@
     "pdf": "PDF",
     "excelXlsx": "Excel (.xlsx)",
     "print": "Drukuj",
-    "emailOpensYourMailApp": "E-mail (otwiera aplikację pocztową)"
+    "emailOpensYourMailApp": "E-mail (otwiera aplikację pocztową)",
+    "self": {
+      "notice": "Twoja własna rozmowa z Meridian. Może zawierać dane z Twojego profilu, więc udostępniaj ją tylko wybranym osobom.",
+      "title": "Rozmowa z Meridian",
+      "nameField": "Imię i nazwisko",
+      "exportedField": "Wyeksportowano",
+      "messagesField": "Wiadomości",
+      "you": "Ty",
+      "summarySheet": "Podsumowanie",
+      "conversationSheet": "Rozmowa",
+      "fieldHeader": "Pole",
+      "valueHeader": "Wartość",
+      "speakerHeader": "Rozmówca",
+      "messageHeader": "Wiadomość",
+      "mailSubject": "Moja rozmowa z Meridian",
+      "mailSummary": "Rozmowa z Meridian, wyeksportowana {{when}} (wiadomości: {{messages}}).",
+      "mailAttach": "Rozmowa została pobrana jako {{file}}. Dołącz ją do tego e-maila przed wysłaniem."
+    }
   },
   "studentCareerExercisePage": {
     "careerExplorationExercise": "Ćwiczenie z eksploracji kariery",

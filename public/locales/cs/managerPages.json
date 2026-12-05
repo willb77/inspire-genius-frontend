@@ -124,7 +124,24 @@
     "pdf": "PDF",
     "excelXlsx": "Excel (.xlsx)",
     "print": "Vytisknout",
-    "emailOpensYourMailApp": "E-mail (otevře vaši poštovní aplikaci)"
+    "emailOpensYourMailApp": "E-mail (otevře vaši poštovní aplikaci)",
+    "self": {
+      "notice": "Vaše vlastní konverzace s Meridian. Může obsahovat údaje z vašeho profilu, sdílejte ji proto jen s lidmi, které si vyberete.",
+      "title": "Konverzace s Meridian",
+      "nameField": "Jméno",
+      "exportedField": "Exportováno",
+      "messagesField": "Zprávy",
+      "you": "Vy",
+      "summarySheet": "Souhrn",
+      "conversationSheet": "Konverzace",
+      "fieldHeader": "Pole",
+      "valueHeader": "Hodnota",
+      "speakerHeader": "Mluvčí",
+      "messageHeader": "Zpráva",
+      "mailSubject": "Moje konverzace s Meridian",
+      "mailSummary": "Konverzace s Meridian, exportováno {{when}} (počet zpráv: {{messages}}).",
+      "mailAttach": "Konverzace byla stažena jako {{file}}. Před odesláním ji prosím připojte k tomuto e-mailu."
+    }
   },
   "notesPanel": {
     "noteKind": "Typ poznámky",

@@ -1,0 +1,350 @@
+/**
+ * @jest-environment jsdom
+ *
+ * HOME-4 — the self-scoped Meridian tile. What is pinned here:
+ * - transport is `useMeridianChat` with NO `surface` (self grounding, like the
+ *   user chat page), and a failed turn renders `role="alert"`;
+ * - New Chat moves to a new session key; it is refused mid-turn;
+ * - History keeps loading / error / empty / rows apart, and reopening a row is
+ *   the chat page's existing deep link (`state.conversationId`);
+ * - every answer invalidates the conversation list Home and History read;
+ * - Prep Me is a link when entitled to Lumen and a greyed button WITH its
+ *   reason when not; Documents links to the library;
+ * - Export is the self variant;
+ * - a person the minor gate holds on chat sees the gate's notice, not the chat
+ *   and not the transport error.
+ */
+import { act, fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import type { MeridianChatOptions } from "@/hooks/agents/useMeridianChat"
+
+jest.mock("@/context/useAuth", () => ({
+  useAuth: () => ({ user: { token: "tok", fullName: "Ada L", email: "ada@example.test" } }),
+}))
+
+type ChatState = { isProcessing: boolean; partial: string; error: string | null }
+const chatState: ChatState = { isProcessing: false, partial: "", error: null }
+const mockSend = jest.fn(() => Promise.resolve())
+const mockClearError = jest.fn()
+const chatCalls: MeridianChatOptions[] = []
+jest.mock("@/hooks/agents/useMeridianChat", () => ({
+  useMeridianChat: (opts: MeridianChatOptions) => {
+    chatCalls.push(opts)
+    return { send: mockSend, clearError: mockClearError, isPushConnected: false, ...chatState }
+  },
+}))
+
+type ConvState = { data?: unknown; isLoading: boolean; isError: boolean }
+let convState: ConvState = { data: undefined, isLoading: false, isError: false }
+const convCalls: unknown[][] = []
+jest.mock("@/hooks/agents/useAgentConversation", () => ({
+  useAgentConversation: (...args: unknown[]) => {
+    convCalls.push(args)
+    return convState
+  },
+}))
+
+let minorData: unknown = undefined
+jest.mock("@/hooks/useMinorConsent", () => ({
+  useMinorConsentStatus: () => ({ data: minorData }),
+}))
+
+let lumenAccess = { hasAccess: true, isLoading: false }
+jest.mock("@/verticals/core", () => ({
+  useVerticalAccess: (key: string) => {
+    if (key !== "lumen") throw new Error(`unexpected vertical ${key}`)
+    return lumenAccess
+  },
+}))
+
+const exportProps: Array<Record<string, unknown>> = []
+jest.mock("@/components/manager/development/MeridianExportMenu", () => ({
+  MeridianExportMenu: (props: Record<string, unknown>) => {
+    exportProps.push(props)
+    return <button type="button" data-testid="export-menu">Export</button>
+  },
+}))
+
+jest.mock("@/components/user/chat/AssistantMarkdown", () => ({
+  __esModule: true,
+  default: ({ text }: { text: string }) => <div data-testid="assistant-md">{text}</div>,
+}))
+
+import { HomeMeridianTile } from "../HomeMeridianTile"
+
+function ChatPageProbe() {
+  const location = useLocation()
+  return <div data-testid="chat-page">{JSON.stringify(location.state)}</div>
+}
+
+function renderTile() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const invalidate = jest.spyOn(client, "invalidateQueries")
+  const utils = render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/home"]}>
+        <Routes>
+          <Route path="/home" element={<HomeMeridianTile />} />
+          <Route path="/meridian/chat" element={<ChatPageProbe />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return { ...utils, invalidate }
+}
+
+function lastChat(): MeridianChatOptions {
+  return chatCalls[chatCalls.length - 1]
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  chatCalls.length = 0
+  convCalls.length = 0
+  exportProps.length = 0
+  chatState.isProcessing = false
+  chatState.partial = ""
+  chatState.error = null
+  convState = { data: undefined, isLoading: false, isError: false }
+  minorData = undefined
+  lumenAccess = { hasAccess: true, isLoading: false }
+})
+
+describe("header", () => {
+  it("captions the tile 'Chat' under Meridian", () => {
+    renderTile()
+    expect(screen.getByRole("heading", { name: "Meridian" })).toBeInTheDocument()
+    expect(screen.getByTestId("home-meridian-caption")).toHaveTextContent(/^Chat$/)
+    expect(screen.queryByText(/Ask about this member/i)).not.toBeInTheDocument()
+  })
+})
+
+describe("transport", () => {
+  it("uses useMeridianChat with the caller's token and NO surface", () => {
+    renderTile()
+    const opts = lastChat()
+    expect(opts.accessToken).toBe("tok")
+    expect(opts.sessionKey).toMatch(/^home:/)
+    expect(opts.context).toBeUndefined()
+  })
+
+  it("sends the typed message, shows it, and clears the input", () => {
+    renderTile()
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "  Plan my week  " } })
+    fireEvent.click(screen.getByTestId("home-meridian-send"))
+    expect(mockSend).toHaveBeenCalledWith("Plan my week")
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("Plan my week")).toBeInTheDocument()
+    expect(screen.getByTestId("home-meridian-input")).toHaveValue("")
+  })
+
+  it("does not send a blank message", () => {
+    renderTile()
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "   " } })
+    fireEvent.submit(screen.getByTestId("home-meridian-input").closest("form") as HTMLFormElement)
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it("does not send while a turn is in flight", () => {
+    chatState.isProcessing = true
+    renderTile()
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "again" } })
+    fireEvent.submit(screen.getByTestId("home-meridian-input").closest("form") as HTMLFormElement)
+    expect(mockSend).not.toHaveBeenCalled()
+    expect(screen.getByTestId("home-meridian-thinking")).toHaveTextContent("Thinking…")
+  })
+
+  it("renders partial content while the turn runs", () => {
+    chatState.isProcessing = true
+    chatState.partial = "Half an answer"
+    renderTile()
+    expect(screen.getByTestId("home-meridian-thinking")).toHaveTextContent("Half an answer")
+  })
+
+  it("renders an answer and invalidates the conversation list Home and History read", () => {
+    const { invalidate } = renderTile()
+    act(() => {
+      lastChat().onAssistant?.("Here is a plan.", {} as never)
+    })
+    expect(screen.getByTestId("assistant-md")).toHaveTextContent("Here is a plan.")
+    // The prefix MeridianChat invalidates and HomeV2/HistoryDropdown read.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["agent", "conversation", "meridian"], exact: false })
+  })
+
+  it("says a failed turn failed, with role=alert, and can dismiss it", () => {
+    chatState.error = "Couldn't reach Meridian. Check your connection and try again."
+    renderTile()
+    const alert = screen.getByRole("alert")
+    expect(alert).toHaveTextContent("Couldn't reach Meridian")
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(mockClearError).toHaveBeenCalled()
+  })
+})
+
+describe("New Chat", () => {
+  it("moves to a new session key and clears the transcript", () => {
+    renderTile()
+    const before = lastChat().sessionKey
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "first" } })
+    fireEvent.click(screen.getByTestId("home-meridian-send"))
+    expect(screen.getByText("first")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId("home-meridian-new-chat"))
+    const after = lastChat().sessionKey
+    expect(after).toMatch(/^home:/)
+    expect(after).not.toBe(before)
+    expect(screen.queryByText("first")).not.toBeInTheDocument()
+    expect(mockClearError).toHaveBeenCalled()
+  })
+
+  it("is refused while a turn is in flight", () => {
+    chatState.isProcessing = true
+    renderTile()
+    const before = lastChat().sessionKey
+    const button = screen.getByTestId("home-meridian-new-chat")
+    expect(button).toBeDisabled()
+    fireEvent.click(button)
+    expect(lastChat().sessionKey).toBe(before)
+  })
+})
+
+describe("History", () => {
+  function openHistory() {
+    fireEvent.click(screen.getByTestId("home-meridian-history"))
+  }
+
+  it("reads the caller's Meridian conversations with HomeV2's page/limit (one cache entry)", () => {
+    renderTile()
+    expect(convCalls[0]).toEqual(["meridian", { page: 1, limit: 20 }])
+  })
+
+  it("is closed until asked for, and toggles aria-expanded", () => {
+    renderTile()
+    const button = screen.getByTestId("home-meridian-history")
+    expect(button).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByTestId("home-meridian-history-panel")).not.toBeInTheDocument()
+    openHistory()
+    expect(button).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByTestId("home-meridian-history-panel")).toBeInTheDocument()
+  })
+
+  it("shows loading as loading", () => {
+    convState = { data: undefined, isLoading: true, isError: false }
+    renderTile()
+    openHistory()
+    expect(screen.getByTestId("home-meridian-history-loading")).toBeInTheDocument()
+    expect(screen.queryByTestId("home-meridian-history-empty")).not.toBeInTheDocument()
+  })
+
+  it("shows a failed read as a failure, not as 'none'", () => {
+    convState = { data: undefined, isLoading: false, isError: true }
+    renderTile()
+    openHistory()
+    expect(screen.getByTestId("home-meridian-history-error")).toHaveAttribute("role", "alert")
+    expect(screen.queryByTestId("home-meridian-history-empty")).not.toBeInTheDocument()
+  })
+
+  it("shows an honest empty state", () => {
+    convState = { data: { data: { conversations: [] } }, isLoading: false, isError: false }
+    renderTile()
+    openHistory()
+    expect(screen.getByTestId("home-meridian-history-empty")).toHaveTextContent("No earlier conversations yet.")
+  })
+
+  it("lists conversations and reopens one in the chat page via state.conversationId", () => {
+    convState = {
+      data: {
+        data: {
+          conversations: [
+            { id: "c-1", title: "Monday prep" },
+            { id: "c-2", title: "  " },
+            { id: "", title: "dropped: no id" },
+          ],
+        },
+      },
+      isLoading: false,
+      isError: false,
+    }
+    renderTile()
+    openHistory()
+    const rows = screen.getAllByTestId("home-meridian-history-row")
+    expect(rows.map((r) => r.textContent)).toEqual(["Monday prep", "Untitled conversation"])
+    fireEvent.click(rows[0])
+    expect(screen.getByTestId("chat-page")).toHaveTextContent('{"conversationId":"c-1"}')
+  })
+})
+
+describe("Prep Me and Documents", () => {
+  it("Prep Me links to Lumen Moments when entitled", () => {
+    renderTile()
+    expect(screen.getByTestId("home-meridian-prep-me")).toHaveAttribute("href", "/vertical/lumen/moments")
+  })
+
+  it("Prep Me is greyed WITH its reason when not entitled", () => {
+    lumenAccess = { hasAccess: false, isLoading: false }
+    renderTile()
+    const button = screen.getByTestId("home-meridian-prep-me")
+    expect(button.tagName).toBe("BUTTON")
+    expect(button).toBeDisabled()
+    expect(button).not.toHaveAttribute("href")
+    expect(button).toHaveAttribute("title", "Prep Me is part of Lumen, which isn't on your account.")
+    expect(button).toHaveAccessibleDescription("Prep Me is part of Lumen, which isn't on your account.")
+  })
+
+  it("Prep Me says it is checking while entitlement loads", () => {
+    lumenAccess = { hasAccess: false, isLoading: true }
+    renderTile()
+    expect(screen.getByTestId("home-meridian-prep-me")).toBeDisabled()
+    expect(screen.getByTestId("home-meridian-prep-me-reason")).toHaveTextContent("Checking your access…")
+  })
+
+  it("Documents links to the Document Library", () => {
+    renderTile()
+    expect(screen.getByTestId("home-meridian-documents")).toHaveAttribute("href", "/documents")
+  })
+})
+
+describe("Export", () => {
+  it("is the self variant, named for the caller, over the on-screen turns", () => {
+    renderTile()
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "hello" } })
+    fireEvent.click(screen.getByTestId("home-meridian-send"))
+    const props = exportProps[exportProps.length - 1]
+    expect(props.variant).toBe("self")
+    expect(props.memberName).toBe("Ada L")
+    expect(props.turns).toEqual([{ role: "user", content: "hello" }])
+  })
+})
+
+describe("minor gate", () => {
+  it("a person held on chat sees the gate's notice — no chat, no transport error", () => {
+    minorData = { enabled: true, surfaces: { chat: { allowed: false, message: "Chat is paused for your account." } } }
+    chatState.error = "Couldn't reach Meridian. Check your connection and try again."
+    renderTile()
+    expect(screen.getByTestId("home-meridian-minor-gate")).toHaveTextContent("Chat is paused for your account.")
+    expect(screen.queryByTestId("home-meridian-input")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("home-meridian-error")).not.toBeInTheDocument()
+    expect(screen.queryByText(/Couldn't reach Meridian/)).not.toBeInTheDocument()
+    expect(screen.getByTestId("home-meridian-new-chat")).toBeDisabled()
+  })
+
+  it("uses its own wording when the server gave none", () => {
+    minorData = { enabled: true, surfaces: { chat: { allowed: false, message: null } } }
+    renderTile()
+    expect(screen.getByTestId("home-meridian-minor-gate")).toHaveTextContent("Chat isn't available on your account yet.")
+  })
+
+  it("an allowed person, or the switch off, gets the chat as normal", () => {
+    minorData = { enabled: true, surfaces: { chat: { allowed: true, message: null } } }
+    renderTile()
+    expect(screen.queryByTestId("home-meridian-minor-gate")).not.toBeInTheDocument()
+    expect(screen.getByTestId("home-meridian-input")).toBeInTheDocument()
+  })
+
+  it("the switch off (enabled: false) does not gate even if a surface says refused", () => {
+    minorData = { enabled: false, surfaces: { chat: { allowed: false, message: "x" } } }
+    renderTile()
+    expect(screen.queryByTestId("home-meridian-minor-gate")).not.toBeInTheDocument()
+  })
+})

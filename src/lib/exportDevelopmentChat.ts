@@ -23,11 +23,54 @@ import { markdownToDocxParagraphs } from "@/lib/exportResearch"
 
 export type DevelopmentChatTurn = { role: "user" | "assistant"; content: string }
 
+/**
+ * The words a SELF-scoped export uses in place of the manager/member ones —
+ * the signed-in person exporting their own Meridian conversation (the user
+ * Home tile). Supplied already translated by the caller, so this module stays
+ * free of React and i18n; nothing here is interpolated.
+ */
+export interface SelfChatExportLabels {
+  /** Heads every artefact, in place of `developmentNotice`. */
+  notice: string
+  /** Document title. */
+  title: string
+  /** Metadata row labels. */
+  nameField: string
+  exportedField: string
+  messagesField: string
+  /** Speaker label for the person's own turns when their name is blank. */
+  you: string
+  /** Excel: sheet names and column headers. */
+  summarySheet: string
+  conversationSheet: string
+  fieldHeader: string
+  valueHeader: string
+  speakerHeader: string
+  messageHeader: string
+  /** Email: subject and the two summary lines (already interpolated). */
+  mailSubject: string
+  mailSummary: string
+  mailAttach: string
+}
+
 export interface DevelopmentChatExportPayload {
   memberName: string
   managerName: string
   turns: DevelopmentChatTurn[]
   generatedAt: Date
+  /**
+   * Absent (the Team Development Studio default): a manager's conversation
+   * about a member, and every artefact says so. `self`: the caller's own
+   * conversation — `memberName` is the caller's name and `selfLabels` carries
+   * the wording. The default output does not change when this is absent.
+   */
+  variant?: "self"
+  selfLabels?: SelfChatExportLabels
+}
+
+/** The self variant's labels, or null on the default (development) path. */
+function selfOf(payload: DevelopmentChatExportPayload): SelfChatExportLabels | null {
+  return payload.variant === "self" && payload.selfLabels ? payload.selfLabels : null
 }
 
 /** The data notice every export starts with. */
@@ -36,7 +79,20 @@ export function developmentNotice(memberName: string): string {
   return `Contains ${who}'s development information — share only with people entitled to see it.`
 }
 
-/** `Meridian_Development_ben-b_2026-10-13` — safe on every filesystem. */
+function noticeFor(payload: DevelopmentChatExportPayload): string {
+  const self = selfOf(payload)
+  return self ? self.notice : developmentNotice(payload.memberName)
+}
+
+function titleFor(payload: DevelopmentChatExportPayload): string {
+  const self = selfOf(payload)
+  return self ? self.title : "Meridian conversation"
+}
+
+/**
+ * `Meridian_Development_ben-b_2026-10-13` — safe on every filesystem. The self
+ * variant is `Meridian_Chat_ben-b_2026-10-13`: it is not a development record.
+ */
 export function developmentChatFileStem(payload: DevelopmentChatExportPayload): string {
   const slug = payload.memberName
     .toLowerCase()
@@ -44,14 +100,25 @@ export function developmentChatFileStem(payload: DevelopmentChatExportPayload): 
     .replace(/^-+|-+$/g, "")
     .slice(0, 40)
   const date = payload.generatedAt.toISOString().slice(0, 10)
+  if (selfOf(payload)) return `Meridian_Chat_${slug || "me"}_${date}`
   return `Meridian_Development_${slug || "member"}_${date}`
 }
 
 function speaker(turn: DevelopmentChatTurn, payload: DevelopmentChatExportPayload): string {
+  const self = selfOf(payload)
+  if (self) return turn.role === "assistant" ? "Meridian" : payload.memberName.trim() || self.you
   return turn.role === "assistant" ? "Meridian" : payload.managerName.trim() || "Manager"
 }
 
 function metaRows(payload: DevelopmentChatExportPayload): Array<[string, string]> {
+  const self = selfOf(payload)
+  if (self) {
+    return [
+      [self.nameField, payload.memberName.trim() || "—"],
+      [self.exportedField, payload.generatedAt.toLocaleString()],
+      [self.messagesField, String(payload.turns.length)],
+    ]
+  }
   return [
     ["Member", payload.memberName.trim() || "—"],
     ["Manager", payload.managerName.trim() || "—"],
@@ -95,9 +162,9 @@ export function buildDevelopmentChatHtml(payload: DevelopmentChatExportPayload):
     .join("")
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BRAND_CSS}</style></head><body>
     <p style="border:1px solid #c88b1b;padding:8px 10px;font-size:12px;font-weight:600">${escapeHtml(
-      developmentNotice(payload.memberName),
+      noticeFor(payload),
     )}</p>
-    <h1>Meridian conversation</h1>
+    <h1>${escapeHtml(titleFor(payload))}</h1>
     <table style="border-collapse:collapse;margin-bottom:20px;font-size:12px">${rows}</table>
     <hr />
     ${turns}
@@ -142,10 +209,10 @@ export async function exportDevelopmentChatWord(payload: DevelopmentChatExportPa
       {
         children: [
           new Paragraph({
-            children: [new TextRun({ text: developmentNotice(payload.memberName), bold: true })],
+            children: [new TextRun({ text: noticeFor(payload), bold: true })],
             spacing: { after: 200 },
           }),
-          new Paragraph({ text: "Meridian conversation", heading: HeadingLevel.TITLE }),
+          new Paragraph({ text: titleFor(payload), heading: HeadingLevel.TITLE }),
           ...meta,
           new Paragraph({ text: "" }),
           ...body,
@@ -163,25 +230,27 @@ export async function exportDevelopmentChatWord(payload: DevelopmentChatExportPa
 export async function exportDevelopmentChatExcel(payload: DevelopmentChatExportPayload): Promise<void> {
   assertHasTurns(payload)
   const XLSX = await import("xlsx")
+  const self = selfOf(payload)
 
   const summary = XLSX.utils.aoa_to_sheet([
-    [developmentNotice(payload.memberName)],
+    [noticeFor(payload)],
     [],
-    ["Field", "Value"],
+    self ? [self.fieldHeader, self.valueHeader] : ["Field", "Value"],
     ...metaRows(payload),
   ])
   summary["!cols"] = [{ wch: 18 }, { wch: 100 }]
 
   const conversation = XLSX.utils.aoa_to_sheet([
-    [developmentNotice(payload.memberName)],
-    ["#", "Speaker", "Message"],
+    [noticeFor(payload)],
+    self ? ["#", self.speakerHeader, self.messageHeader] : ["#", "Speaker", "Message"],
     ...payload.turns.map((t, i) => [i + 1, speaker(t, payload), t.content]),
   ])
   conversation["!cols"] = [{ wch: 6 }, { wch: 18 }, { wch: 120 }]
 
   const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, summary, "Summary")
-  XLSX.utils.book_append_sheet(wb, conversation, "Conversation")
+  // Excel caps sheet names at 31 characters; a translated label could exceed it.
+  XLSX.utils.book_append_sheet(wb, summary, self ? self.summarySheet.slice(0, 31) : "Summary")
+  XLSX.utils.book_append_sheet(wb, conversation, self ? self.conversationSheet.slice(0, 31) : "Conversation")
 
   const array = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer
   downloadBlob(
@@ -197,6 +266,11 @@ export async function exportDevelopmentChatExcel(payload: DevelopmentChatExportP
 /** The `mailto:` URL: a short summary and an instruction to attach the file.
  *  The conversation itself is never put in the mail body. */
 export function buildDevelopmentChatMailto(payload: DevelopmentChatExportPayload): string {
+  const self = selfOf(payload)
+  if (self) {
+    const selfBody = [self.notice, "", self.mailSummary, "", self.mailAttach].join("\n")
+    return `mailto:?subject=${encodeURIComponent(self.mailSubject)}&body=${encodeURIComponent(selfBody)}`
+  }
   const who = payload.memberName.trim() || "a team member"
   const subject = `Meridian development conversation — ${who}`
   const body = [

@@ -437,5 +437,28 @@
     "notAdded": "Nie dodano",
     "viewBio": "Zobacz biogram",
     "updateBio": "Zaktualizuj bio"
+  },
+  "homeMeridianTile": {
+    "actions": "Działania Meridian",
+    "newChat": "Nowa rozmowa",
+    "prepMe": "Przygotuj mnie",
+    "prepMeChecking": "Sprawdzanie dostępu…",
+    "prepMeNotEntitled": "„Przygotuj mnie” jest częścią Lumen, którego nie ma na Twoim koncie.",
+    "history": "Historia",
+    "documents": "Dokumenty",
+    "historyHeading": "Wcześniejsze rozmowy",
+    "historyLoading": "Wczytywanie rozmów…",
+    "historyError": "Nie udało się wczytać rozmów. Spróbuj ponownie później.",
+    "historyEmpty": "Nie ma jeszcze wcześniejszych rozmów.",
+    "untitled": "Rozmowa bez tytułu",
+    "title": "Meridian",
+    "caption": "Czat",
+    "minorFallback": "Czat nie jest jeszcze dostępny na Twoim koncie. Z Twoim kontem wszystko jest w porządku. Jeśli masz pytania, zapytaj osobę kontaktową w szkole.",
+    "emptyPrompt": "Zapytaj Meridian o cokolwiek dotyczącego Twoich celów, pracy lub profilu.",
+    "thinking": "Myślę…",
+    "dismiss": "Odrzuć",
+    "inputLabel": "Wiadomość do Meridian",
+    "placeholder": "Napisz wiadomość do Meridian…",
+    "send": "Wyślij"
   }
 }

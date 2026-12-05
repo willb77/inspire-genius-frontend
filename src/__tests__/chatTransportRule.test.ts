@@ -107,4 +107,18 @@ describe("chat transport rule", () => {
       expect(src).toContain('role="alert"')
     }
   })
+
+  // HOME-4: the user Home Meridian tile is a chat surface born under this rule.
+  it("the Home Meridian tile sends over useMeridianChat and renders its failure", () => {
+    const file = path.join(SRC, "components", "home", "HomeMeridianTile.tsx")
+    const src = fs.readFileSync(file, "utf8")
+    expect(src).toContain("useMeridianChat")
+    expect(src).not.toContain("useMeridianWebSocket")
+    expect(src).not.toContain("useMeridianJob")
+    // The error must be taken off the hook AND put on the screen.
+    expect(src).toMatch(/(^|[\s{,])error\s*(,|:|\})/m)
+    // On the transport error itself — the tile has another alert (History's
+    // failed read), so a bare `role="alert"` anywhere would not prove this.
+    expect(src).toMatch(/\{error\s*\?\s*\(\s*<[A-Za-z]+\s+role="alert"/)
+  })
 })

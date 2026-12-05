@@ -437,5 +437,28 @@
     "notAdded": "Not added",
     "viewBio": "View Bio",
     "updateBio": "Update Bio"
+  },
+  "homeMeridianTile": {
+    "actions": "Meridian actions",
+    "newChat": "New Chat",
+    "prepMe": "Prep Me",
+    "prepMeChecking": "Checking your access…",
+    "prepMeNotEntitled": "Prep Me is part of Lumen, which isn't on your account.",
+    "history": "History",
+    "documents": "Documents",
+    "historyHeading": "Earlier conversations",
+    "historyLoading": "Loading your conversations…",
+    "historyError": "Couldn't load your conversations. Try again later.",
+    "historyEmpty": "No earlier conversations yet.",
+    "untitled": "Untitled conversation",
+    "title": "Meridian",
+    "caption": "Chat",
+    "minorFallback": "Chat isn't available on your account yet. Nothing is wrong with your account. If you have questions, ask your school contact.",
+    "emptyPrompt": "Ask Meridian anything about your goals, your work or your profile.",
+    "thinking": "Thinking…",
+    "dismiss": "Dismiss",
+    "inputLabel": "Message Meridian",
+    "placeholder": "Type a message to Meridian…",
+    "send": "Send"
   }
 }

@@ -437,5 +437,28 @@
     "notAdded": "Non aggiunta",
     "viewBio": "Vedi biografia",
     "updateBio": "Aggiorna bio"
+  },
+  "homeMeridianTile": {
+    "actions": "Azioni di Meridian",
+    "newChat": "Nuova conversazione",
+    "prepMe": "Preparami",
+    "prepMeChecking": "Verifica del tuo accesso…",
+    "prepMeNotEntitled": "Preparami fa parte di Lumen, che non è incluso nel tuo account.",
+    "history": "Cronologia",
+    "documents": "Documenti",
+    "historyHeading": "Conversazioni precedenti",
+    "historyLoading": "Caricamento delle tue conversazioni…",
+    "historyError": "Impossibile caricare le tue conversazioni. Riprova più tardi.",
+    "historyEmpty": "Ancora nessuna conversazione precedente.",
+    "untitled": "Conversazione senza titolo",
+    "title": "Meridian",
+    "caption": "Conversazione",
+    "minorFallback": "La chat non è ancora disponibile sul tuo account. Il tuo account non ha alcun problema. Per domande, rivolgiti al referente della tua scuola.",
+    "emptyPrompt": "Chiedi a Meridian qualsiasi cosa sui tuoi obiettivi, sul tuo lavoro o sul tuo profilo.",
+    "thinking": "Sto pensando…",
+    "dismiss": "Chiudi",
+    "inputLabel": "Scrivi a Meridian",
+    "placeholder": "Scrivi un messaggio a Meridian…",
+    "send": "Invia"
   }
 }
