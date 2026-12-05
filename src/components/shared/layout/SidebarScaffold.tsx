@@ -414,7 +414,9 @@ export default function SidebarScaffold({ navItems, navSections, children, class
   // Toast on newly-arrived broadcast alerts (mounted once, app-wide).
   useNotificationToasts();
   return (
-    <SupportAgentProvider userLabel={user?.name || undefined}>
+    // HELP-1: no floating launcher — UserTopHeader (rendered below, inside this
+    // provider) carries the Help & Support button between language and bell.
+    <SupportAgentProvider userLabel={user?.name || undefined} showLauncher={false}>
     <SidebarProvider defaultOpen={initialSidebarOpen}>
       <Sidebar collapsible="icon" variant="sidebar" side="left" data-tour="nav">
         <SidebarOpenObserver skipFirstWrite={collapseOnMount} />

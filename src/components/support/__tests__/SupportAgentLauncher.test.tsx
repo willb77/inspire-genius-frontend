@@ -65,3 +65,47 @@ describe("SupportAgentLauncher", () => {
     expect(cls).not.toContain("right-6");
   });
 });
+
+describe("SupportAgentLauncher — header variant (HELP-1)", () => {
+  function renderHeader(isOpen: boolean, toggle = jest.fn()) {
+    render(
+      <SupportAgentContext.Provider
+        value={{ isOpen, open: jest.fn(), close: jest.fn(), toggle }}
+      >
+        <SupportAgentLauncher variant="header" />
+      </SupportAgentContext.Provider>,
+    );
+    return toggle;
+  }
+
+  it("sits in the header flow, not fixed to a corner", () => {
+    renderHeader(false);
+    const cls = screen.getByTestId("support-agent-launcher").className;
+    expect(cls).not.toContain("fixed");
+    expect(cls).not.toContain("bottom-6");
+  });
+
+  it("matches the notification bell's hit area", () => {
+    renderHeader(false);
+    expect(screen.getByTestId("support-agent-launcher")).toHaveClass("h-11", "w-11", "md:h-9", "md:w-9");
+  });
+
+  it("stays visible while the popup is open and reports it", () => {
+    renderHeader(true);
+    const btn = screen.getByTestId("support-agent-launcher");
+    expect(btn).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("toggles the assistant on click", () => {
+    const toggle = renderHeader(false);
+    fireEvent.click(screen.getByRole("button", { name: /help & support/i }));
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the blue information glyph", () => {
+    renderHeader(false);
+    const btn = screen.getByTestId("support-agent-launcher");
+    expect(btn.querySelector("svg")?.getAttribute("class")).toContain("lucide-info");
+    expect(btn.querySelector(".bg-blue-600")).not.toBeNull();
+  });
+});

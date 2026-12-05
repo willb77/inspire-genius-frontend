@@ -14,6 +14,7 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROLES, ROUTES } from "@/constants/routes";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SupportAgentLauncher from "@/components/support/SupportAgentLauncher";
 import ThemeMenu from "@/components/shared/theme/ThemeMenu";
 import { useThemesAllowed } from "@/hooks/useIgTheme";
 
@@ -127,6 +128,8 @@ export default function UserTopHeader() {
       <div className="flex items-center gap-2">
         {themesOn && <ThemeMenu />}
         <LanguageSwitcher />
+        {/* HELP-1: Help & Support moved here from the bottom-right float. */}
+        <SupportAgentLauncher variant="header" />
         <NotificationBell />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -72,3 +72,10 @@ describe("SidebarScaffold sticky header", () => {
     expect(header).toHaveClass("sticky", "top-0", "z-20");
   });
 });
+
+describe("SidebarScaffold Help & Support (HELP-1)", () => {
+  it("mounts no floating launcher — the header carries it (UserTopHeader is stubbed here)", () => {
+    stickyHeader();
+    expect(screen.queryByTestId("support-agent-launcher")).not.toBeInTheDocument();
+  });
+});
