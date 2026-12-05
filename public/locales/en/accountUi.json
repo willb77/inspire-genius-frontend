@@ -476,6 +476,8 @@
   "homeWorkspace": {
     "subtitle": "Your development workspace",
     "behavioralProfile": "Behavioral Profile",
-    "noPrismYet": "No PRISM profile on file yet. Once your PRISM survey is done, your behavioral map appears here."
+    "noPrismYet": "No PRISM profile on file yet. Once your PRISM survey is done, your behavioral map appears here.",
+    "resizeWidth": "Resize the profile and Meridian panels",
+    "resizeHeight": "Resize the panels' height"
   }
 }

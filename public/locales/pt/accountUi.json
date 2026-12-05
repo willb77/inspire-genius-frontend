@@ -476,6 +476,8 @@
   "homeWorkspace": {
     "subtitle": "Seu espaço de desenvolvimento",
     "behavioralProfile": "Perfil comportamental",
-    "noPrismYet": "Ainda não há um perfil PRISM registrado. Depois que você concluir a pesquisa PRISM, seu mapa comportamental aparecerá aqui."
+    "noPrismYet": "Ainda não há um perfil PRISM registrado. Depois que você concluir a pesquisa PRISM, seu mapa comportamental aparecerá aqui.",
+    "resizeWidth": "Redimensionar os painéis de perfil e do Meridian",
+    "resizeHeight": "Redimensionar a altura dos painéis"
   }
 }

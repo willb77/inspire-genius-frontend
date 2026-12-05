@@ -476,6 +476,8 @@
   "homeWorkspace": {
     "subtitle": "Twoja przestrzeń rozwoju",
     "behavioralProfile": "Profil behawioralny",
-    "noPrismYet": "Nie masz jeszcze profilu PRISM. Gdy ukończysz ankietę PRISM, Twoja mapa behawioralna pojawi się tutaj."
+    "noPrismYet": "Nie masz jeszcze profilu PRISM. Gdy ukończysz ankietę PRISM, Twoja mapa behawioralna pojawi się tutaj.",
+    "resizeWidth": "Zmień rozmiar paneli profilu i Meridian",
+    "resizeHeight": "Zmień wysokość paneli"
   }
 }

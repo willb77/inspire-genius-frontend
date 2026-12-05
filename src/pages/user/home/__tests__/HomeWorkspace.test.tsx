@@ -224,3 +224,146 @@ describe("HomeWorkspace — every tab reads /me/* only", () => {
     expect(screen.getByTestId("home-studio-pills")).toBeInTheDocument()
   })
 })
+
+describe("HomeWorkspace — HOME-8 layout", () => {
+  const follows = (a: Element, b: Element) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("Studio pills are one full-width row outside the tile row, before the tabs", async () => {
+    renderPage()
+    const studios = screen.getByTestId("home-studio-pills")
+    const row = screen.getByTestId("home-workspace-tile-row")
+    expect(studios).toHaveAttribute("data-variant", "row")
+    expect(row.contains(studios)).toBe(false)
+    expect(screen.getByTestId("home-workspace-left-tile").contains(studios)).toBe(false)
+    expect(follows(screen.getByTestId("profile-pills"), studios)).toBe(true)
+    expect(follows(studios, screen.getByRole("tablist"))).toBe(true)
+    expect(follows(studios, row)).toBe(true)
+    await screen.findByTestId("self-behavioral-profile")
+  })
+
+  it("tabs and the Behavioral Profile heading sit above the row; both tiles share the row", async () => {
+    renderPage()
+    const row = screen.getByTestId("home-workspace-tile-row")
+    const tablist = screen.getByRole("tablist")
+    const heading = screen.getByRole("heading", { name: "Behavioral Profile" })
+    expect(row.contains(tablist)).toBe(false)
+    expect(row.contains(heading)).toBe(false)
+    expect(follows(tablist, row)).toBe(true)
+    expect(follows(heading, row)).toBe(true)
+    const left = screen.getByTestId("home-workspace-left-tile")
+    const rail = screen.getByTestId("meridian-rail")
+    expect(left.parentElement).toBe(row)
+    expect(rail.parentElement).toBe(row)
+    const panel = await screen.findByTestId("self-behavioral-profile")
+    expect(left.contains(panel)).toBe(true)
+    // The section stays labelled by the heading that moved out of it.
+    expect(screen.getByTestId("home-workspace-behavioral")).toHaveAttribute(
+      "aria-labelledby",
+      heading.getAttribute("id"),
+    )
+  })
+
+  it("other tabs render into the same left tile", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    await user.click(screen.getByTestId("home-workspace-tab-gaps-learning"))
+    const group = await screen.findByTestId("home-workspace-group-gaps-learning")
+    expect(screen.getByTestId("home-workspace-left-tile").contains(group)).toBe(true)
+    expect(screen.queryByRole("heading", { name: "Behavioral Profile" })).toBeNull()
+  })
+
+  it("the separators carry their aria and resize within bounds from the keyboard", async () => {
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    const width = screen.getByRole("separator", { name: "Resize the profile and Meridian panels" })
+    const height = screen.getByRole("separator", { name: "Resize the panels' height" })
+    expect(width).toHaveAttribute("aria-orientation", "vertical")
+    expect(height).toHaveAttribute("aria-orientation", "horizontal")
+    expect(width).toHaveAttribute("tabindex", "0")
+    expect(width).toHaveAttribute("aria-valuemin", "30")
+    expect(width).toHaveAttribute("aria-valuemax", "70")
+    expect(width).toHaveAttribute("aria-valuenow", "45")
+    expect(height).toHaveAttribute("aria-valuemin", "420")
+    expect(height).toHaveAttribute("aria-valuemax", "1100")
+    expect(height).toHaveAttribute("aria-valuenow", "620")
+
+    const now = (el: Element) => Number(el.getAttribute("aria-valuenow"))
+    fireEvent.keyDown(width, { key: "ArrowRight" })
+    expect(now(width)).toBe(47)
+    fireEvent.keyDown(width, { key: "ArrowLeft" })
+    fireEvent.keyDown(width, { key: "ArrowLeft" })
+    expect(now(width)).toBe(43)
+    fireEvent.keyDown(width, { key: "ArrowUp" })
+    expect(now(width)).toBe(41)
+    fireEvent.keyDown(width, { key: "ArrowDown" })
+    expect(now(width)).toBe(43)
+    fireEvent.keyDown(width, { key: "End" })
+    expect(now(width)).toBe(70)
+    fireEvent.keyDown(width, { key: "ArrowRight" })
+    expect(now(width)).toBe(70) // clamped at max
+    fireEvent.keyDown(width, { key: "Home" })
+    expect(now(width)).toBe(30)
+    fireEvent.keyDown(width, { key: "ArrowLeft" })
+    expect(now(width)).toBe(30) // clamped at min
+    fireEvent.keyDown(width, { key: "Enter" })
+    expect(now(width)).toBe(45)
+
+    fireEvent.keyDown(height, { key: "ArrowDown" })
+    expect(now(height)).toBe(640)
+    fireEvent.keyDown(height, { key: "ArrowUp" })
+    fireEvent.keyDown(height, { key: "ArrowUp" })
+    expect(now(height)).toBe(600)
+    fireEvent.keyDown(height, { key: "End" })
+    expect(now(height)).toBe(1100)
+    fireEvent.keyDown(height, { key: "Home" })
+    expect(now(height)).toBe(420)
+    fireEvent.keyDown(height, { key: "ArrowUp" })
+    expect(now(height)).toBe(420)
+    fireEvent.doubleClick(height)
+    expect(now(height)).toBe(620)
+
+    // The sizes drive the row's CSS variables.
+    fireEvent.keyDown(width, { key: "End" })
+    const row = screen.getByTestId("home-workspace-tile-row")
+    expect(row.style.getPropertyValue("--home-left")).toBe("70%")
+    expect(row.style.getPropertyValue("--home-tile-h")).toBe("620px")
+  })
+
+  it("remembers the sizes per viewer and restores them", async () => {
+    const first = renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    fireEvent.keyDown(screen.getByTestId("home-workspace-resize-width"), { key: "End" })
+    fireEvent.keyDown(screen.getByTestId("home-workspace-resize-height"), { key: "Home" })
+    first.unmount()
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    expect(screen.getByTestId("home-workspace-resize-width")).toHaveAttribute("aria-valuenow", "70")
+    expect(screen.getByTestId("home-workspace-resize-height")).toHaveAttribute("aria-valuenow", "420")
+  })
+
+  it("throwing storage falls back to the defaults and still resizes", async () => {
+    const get = jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    const set = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    try {
+      renderPage()
+      await screen.findByTestId("self-behavioral-profile")
+      const width = screen.getByTestId("home-workspace-resize-width")
+      expect(width).toHaveAttribute("aria-valuenow", "45")
+      fireEvent.keyDown(width, { key: "ArrowRight" })
+      expect(width).toHaveAttribute("aria-valuenow", "47")
+    } finally {
+      get.mockRestore()
+      set.mockRestore()
+    }
+  })
+})
