@@ -102,6 +102,49 @@ export const RESUME_WRITER_ITEM: NavItemDef = {
 }
 
 /**
+ * The chat row of the user menu (HOME-5, Dec 2026 Home Workspace): Meridian
+ * when the Agent Engine toggle is on (the default), "Chat with Coaches" when it
+ * is off. Exported so the Home Meridian tile's "Open full chat" link carries
+ * exactly what this row carries — destination AND route state — and keeps doing
+ * so once HOME-6 takes the row out of the menu. {@link getUserNavItems} calls
+ * this, so the menu cannot drift from the link.
+ */
+export function chatNavItem(agentEngineEnabled: boolean): NavItemDef {
+  return agentEngineEnabled
+    ? {
+        to: ROUTES.MERIDIAN_CHAT,
+        icon: Sparkles,
+        label: "Chat with Meridian",
+        // T2 — auto-attach the user's most recent PRISM CSV when they
+        // enter via the sidebar nav.
+        state: { autoLoadPrism: true },
+      }
+    : { to: ROUTES.DASHBOARD, icon: Bot, label: "Chat with Coaches" }
+}
+
+/**
+ * My development (TDS-4c) — the member's own development rows at
+ * /my/development. Hoisted out of {@link getUserNavItems} (HOME-5) so the Home
+ * Studio pill row reads the same definition the menu does; the menu's output is
+ * unchanged (asserted in navigation.test.ts).
+ */
+export const MY_DEVELOPMENT_ITEM: NavItemDef = {
+  to: ROUTES.MY_DEVELOPMENT,
+  icon: HeartPulse,
+  label: "My development",
+}
+
+/**
+ * Document Library — ROUTES.DOCUMENTS. Hoisted for the same reason as
+ * {@link MY_DEVELOPMENT_ITEM}.
+ */
+export const DOCUMENT_LIBRARY_ITEM: NavItemDef = {
+  to: ROUTES.DOCUMENTS,
+  icon: FileText,
+  label: "Document Library",
+}
+
+/**
  * The user role's menu — the only definition (RM-9b, 2026-11-26: the static
  * `USER_NAV_ITEMS` copy, whose chat row still read "Chat with Coaches" →
  * /dashboard on Surveys, PRISM exam, vertical pages and Lumen's no-access page,
@@ -167,16 +210,7 @@ export const RESUME_WRITER_ITEM: NavItemDef = {
 export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
   return [
     { to: ROUTES.HOME, icon: Home, label: "Home" },
-    agentEngineEnabled
-      ? {
-          to: ROUTES.MERIDIAN_CHAT,
-          icon: Sparkles,
-          label: "Chat with Meridian",
-          // T2 — auto-attach the user's most recent PRISM CSV when they
-          // enter via the sidebar nav.
-          state: { autoLoadPrism: true },
-        }
-      : { to: ROUTES.DASHBOARD, icon: Bot, label: "Chat with Coaches" },
+    chatNavItem(agentEngineEnabled),
     // The person's own goals — set in the Summit interview, shared per person
     // by consent (Goals offering, Phase 3). Ungated: every role reaches it.
     { to: ROUTES.MY_GOALS.BASE, icon: Flag, label: "Goals Studio" },
@@ -194,12 +228,12 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
     // Deliberately NOT between Document Library and Settings: the adjacency of
     // those two is asserted as exactly one apart (navigation.test.ts), which is
     // what caught the workspace-vertical splice landing in that gap.
-    { to: ROUTES.MY_DEVELOPMENT, icon: HeartPulse, label: "My development" },
+    MY_DEVELOPMENT_ITEM,
     RESUME_WRITER_ITEM,
     // Document Library sits directly above Settings (2026-08-06 request). It is
     // a reference surface you go to occasionally, not a daily shortcut, so it
     // sits with the Settings/Help tail rather than among the primary actions.
-    { to: ROUTES.DOCUMENTS, icon: FileText, label: "Document Library" },
+    DOCUMENT_LIBRARY_ITEM,
     { to: ROUTES.SETTINGS, icon: Settings, label: "Settings" },
     { to: ROUTES.HELP, icon: HelpCircle, label: "Help & Support" },
   ]
@@ -264,8 +298,11 @@ const TEAM_DEVELOPMENT_ITEM: NavItemDef = {
  * same path for everyone, so unlike the studios below there is no
  * role-prefixed variant to point at. It feeds Team Development Studio today
  * (the Goals tab reads what a member has shared) and is listed right after it.
+ *
+ * Exported (HOME-5) so the Workspace Home's Studio pill row reads this
+ * definition; it equals the user menu's own Goals Studio row (asserted).
  */
-const GOALS_STUDIO_ITEM: NavItemDef = {
+export const GOALS_STUDIO_ITEM: NavItemDef = {
   to: ROUTES.MY_GOALS.BASE,
   icon: Flag,
   label: "Goals Studio",

@@ -67,6 +67,8 @@ import { prismCaps, withPrism } from "@/lib/withPrism"
 export type ProfilePillState = "loading" | "unknown" | "absent" | "present"
 
 type PillAction = { label: string; onClick: () => void }
+/** A chevron-menu action beyond replace; `id` names its test id. */
+type PillExtra = PillAction & { id: string }
 
 type PillProps = {
   id: string
@@ -78,10 +80,21 @@ type PillProps = {
   onClick: () => void
   /** Present only: the chevron menu's replace action. */
   replace?: PillAction
+  /**
+   * Further chevron-menu actions, offered whatever the pill's settled state
+   * (absent or present; never while loading or unknown). HOME-5: the bio
+   * pill's "Upload additional info", which the About-you strip carried.
+   */
+  extras?: PillExtra[]
 }
 
-function Pill({ id, state, label, status, onClick, replace }: PillProps): JSX.Element {
+function Pill({ id, state, label, status, onClick, replace, extras = [] }: PillProps): JSX.Element {
   const present = state === "present"
+  const settled = state === "present" || state === "absent"
+  const menuItems: { key: string; action: PillAction }[] = [
+    ...(present && replace ? [{ key: "replace", action: replace }] : []),
+    ...(settled ? extras.map((action) => ({ key: action.id, action })) : []),
+  ]
   const icon =
     state === "loading" ? (
       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
@@ -128,29 +141,33 @@ function Pill({ id, state, label, status, onClick, replace }: PillProps): JSX.El
           {withPrism(status)}
         </small>
       </button>
-      {present && replace ? (
+      {menuItems.length > 0 ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={prismCaps(replace.label)}
-              title={prismCaps(replace.label)}
+              aria-label={prismCaps(menuItems[0].action.label)}
+              title={prismCaps(menuItems[0].action.label)}
               data-testid={`profile-pill-${id}-menu`}
               className={cn(
-                "flex items-center border-l border-ig-ok/40 px-2",
-                "hover:bg-ig-ok/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ig-accent",
+                "flex items-center border-l px-2",
+                present ? "border-ig-ok/40 hover:bg-ig-ok/15" : "border-ig-line hover:bg-ig-page",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ig-accent",
               )}
             >
               <ChevronDown className="h-3.5 w-3.5" aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              data-testid={`profile-pill-${id}-replace`}
-              onSelect={() => replace.onClick()}
-            >
-              {withPrism(replace.label)}
-            </DropdownMenuItem>
+            {menuItems.map(({ key, action }) => (
+              <DropdownMenuItem
+                key={key}
+                data-testid={`profile-pill-${id}-${key}`}
+                onSelect={() => action.onClick()}
+              >
+                {withPrism(action.label)}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
@@ -252,6 +269,11 @@ export function ProfilePills({ className }: ProfilePillsProps): JSX.Element {
     setPersonalTarget({ name: t("aboutYouPanel.resume", { defaultValue: "Résumé" }), docKind: "resume" })
   const openBioUpload = (): void =>
     setPersonalTarget({ name: t("aboutYouPanel.bio", { defaultValue: "Bio" }), docKind: "bio" })
+  // HOME-5: the About-you strip's "Upload additional info" (AboutYouPanel,
+  // home variant) — the same modal, name and doc_kind, so the file is tagged
+  // exactly as it was when the strip filed it.
+  const openAdditionalInfoUpload = (): void =>
+    setPersonalTarget({ name: "Additional Info", docKind: "personal" })
   const retryPrism = (): void => void refetchPrism()
   const retryProfile = (): void => void refetchProfile()
 
@@ -279,6 +301,7 @@ export function ProfilePills({ className }: ProfilePillsProps): JSX.Element {
       view?: PillAction
       replace: PillAction
       retry: () => void
+      extras?: PillExtra[]
     },
   ): PillProps => {
     if (state === "loading") {
@@ -288,11 +311,11 @@ export function ProfilePills({ className }: ProfilePillsProps): JSX.Element {
       return { id, state, label: o.neutral, status: couldntCheck, onClick: o.retry }
     }
     if (state === "absent") {
-      return { id, state, label: o.absentLabel, status: o.absentStatus, onClick: o.replace.onClick }
+      return { id, state, label: o.absentLabel, status: o.absentStatus, onClick: o.replace.onClick, extras: o.extras }
     }
     return o.view
-      ? { id, state, label: o.view.label, status: o.presentStatus, onClick: o.view.onClick, replace: o.replace }
-      : { id, state, label: o.replace.label, status: o.presentStatus, onClick: o.replace.onClick }
+      ? { id, state, label: o.view.label, status: o.presentStatus, onClick: o.view.onClick, replace: o.replace, extras: o.extras }
+      : { id, state, label: o.replace.label, status: o.presentStatus, onClick: o.replace.onClick, extras: o.extras }
   }
 
   const surveyState = prismState(hasScores)
@@ -360,6 +383,9 @@ export function ProfilePills({ className }: ProfilePillsProps): JSX.Element {
           : undefined,
       replace: { label: p("updateBio", "Update Bio"), onClick: openBioUpload },
       retry: retryProfile,
+      extras: [
+        { id: "additional-info", label: p("uploadAdditionalInfo", "Upload additional info"), onClick: openAdditionalInfoUpload },
+      ],
     }),
   ]
 

@@ -96,8 +96,19 @@ describe("the Home quick action's locale key", () => {
     const home = read(path.join("pages", "user", "HomeV2.tsx"))
     expect(home).not.toContain('labelKey: "homeV2.quickMyDevelopment"')
     expect(home).not.toContain('key: "my-development"')
+    // HOME-5 moved Home's quick-action list, verbatim, into homeContent.ts.
+    // The same two absences hold there.
+    const homeContent = read(path.join("pages", "user", "home", "homeContent.ts"))
+    expect(homeContent).toContain("export const QUICK_ACTIONS")
+    expect(homeContent).not.toContain('labelKey: "homeV2.quickMyDevelopment"')
+    expect(homeContent).not.toContain('key: "my-development"')
+    // HOME-5 hoisted the row into MY_DEVELOPMENT_ITEM; the user menu lists it.
     const nav = read(path.join("constants", "navigation.ts"))
-    expect(nav).toContain('{ to: ROUTES.MY_DEVELOPMENT, icon: HeartPulse, label: "My development" }')
+    expect(nav).toMatch(
+      /export const MY_DEVELOPMENT_ITEM: NavItemDef = \{\s*to: ROUTES\.MY_DEVELOPMENT,\s*icon: HeartPulse,\s*label: "My development",\s*\}/,
+    )
+    const userMenu = nav.slice(nav.indexOf("export function getUserNavItems"))
+    expect(userMenu.slice(0, userMenu.indexOf("\n}\n"))).toContain("    MY_DEVELOPMENT_ITEM,")
   })
 })
 

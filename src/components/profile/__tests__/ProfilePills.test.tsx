@@ -313,3 +313,41 @@ describe("ProfilePills — each pill calls what Home calls today", () => {
     expect(within(region).getByRole("button", { name: "Replace PRISM report" })).toBeInTheDocument()
   })
 })
+
+describe("ProfilePills — Upload additional info (HOME-5)", () => {
+  // The Workspace Home has no About-you strip, which was the Home path for
+  // "Upload additional info". It now rides the bio pill's chevron menu and
+  // must file through the SAME modal with the same doc_kind.
+  it("a present bio offers it beside Update, and it opens the tagged upload for 'personal'", () => {
+    renderPills()
+    expect(screen.getByTestId("profile-pill-bio-replace")).toHaveTextContent("Update Bio")
+    fireEvent.click(screen.getByTestId("profile-pill-bio-additional-info"))
+    expect(screen.getByTestId("personal-modal")).toHaveTextContent("personal")
+  })
+
+  it("an absent bio still offers it — the chevron is not only for replace", () => {
+    mockMyProfile.mockReturnValue(profile([]))
+    mockMaterial.mockReturnValue({ data: [], isLoading: false })
+    renderPills()
+    expect(screen.queryByTestId("profile-pill-bio-replace")).toBeNull()
+    fireEvent.click(screen.getByTestId("profile-pill-bio-additional-info"))
+    expect(screen.getByTestId("personal-modal")).toHaveTextContent("personal")
+  })
+
+  it("is not offered while the bio state is loading or unknown", () => {
+    mockMyProfile.mockReturnValue(profile(undefined, { isError: true }))
+    const { unmount } = renderPills()
+    expect(screen.queryByTestId("profile-pill-bio-additional-info")).toBeNull()
+    unmount()
+    mockMyProfile.mockReturnValue(profile(undefined, { isLoading: true }))
+    renderPills()
+    expect(screen.queryByTestId("profile-pill-bio-additional-info")).toBeNull()
+  })
+
+  it("no other pill grows the action", () => {
+    renderPills()
+    for (const id of ["survey", "report", "scores", "resume"]) {
+      expect(screen.queryByTestId(`profile-pill-${id}-additional-info`)).toBeNull()
+    }
+  })
+})

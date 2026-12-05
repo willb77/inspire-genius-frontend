@@ -87,6 +87,7 @@ function renderTile() {
         <Routes>
           <Route path="/home" element={<HomeMeridianTile />} />
           <Route path="/meridian/chat" element={<ChatPageProbe />} />
+          <Route path="/dashboard" element={<div data-testid="coaches-page" />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -346,5 +347,35 @@ describe("minor gate", () => {
     minorData = { enabled: false, surfaces: { chat: { allowed: false, message: "x" } } }
     renderTile()
     expect(screen.queryByTestId("home-meridian-minor-gate")).not.toBeInTheDocument()
+  })
+})
+
+describe("Open full chat (HOME-5)", () => {
+  // jest.setup mocks @/lib/agentApi globally; drive the Agent Engine toggle there.
+  const engine = jest.requireMock("@/lib/agentApi").useAgentEngine as jest.Mock
+
+  it("opens the chat page carrying the menu row's state — autoLoadPrism included", () => {
+    engine.mockReturnValue(true)
+    renderTile()
+    const link = screen.getByTestId("home-meridian-open-full-chat")
+    expect(link).toHaveAttribute("href", "/meridian/chat")
+    fireEvent.click(link)
+    expect(screen.getByTestId("chat-page")).toHaveTextContent('{"autoLoadPrism":true}')
+  })
+
+  it("with the Agent Engine off, follows the menu row to Chat with Coaches", () => {
+    engine.mockReturnValue(false)
+    renderTile()
+    const link = screen.getByTestId("home-meridian-open-full-chat")
+    expect(link).toHaveAttribute("href", "/dashboard")
+    fireEvent.click(link)
+    expect(screen.getByTestId("coaches-page")).toBeInTheDocument()
+  })
+
+  it("is offered even to a person the minor gate holds on chat — the route's own gate decides there", () => {
+    engine.mockReturnValue(true)
+    minorData = { enabled: true, surfaces: { chat: { allowed: false, message: "Held." } } }
+    renderTile()
+    expect(screen.getByTestId("home-meridian-open-full-chat")).toHaveAttribute("href", "/meridian/chat")
   })
 })

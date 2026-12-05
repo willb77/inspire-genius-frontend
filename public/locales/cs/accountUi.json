@@ -436,7 +436,8 @@
     "addBio": "Přidat medailonek",
     "notAdded": "Nepřidáno",
     "viewBio": "Zobrazit medailonek",
-    "updateBio": "Upravit medailonek"
+    "updateBio": "Upravit medailonek",
+    "uploadAdditionalInfo": "Nahrát další informace"
   },
   "myProfile": {
     "title": "Můj profil",
@@ -463,6 +464,18 @@
     "dismiss": "Zavřít",
     "inputLabel": "Zpráva pro Meridian",
     "placeholder": "Napište zprávu pro Meridian…",
-    "send": "Odeslat"
+    "send": "Odeslat",
+    "openFullChat": "Otevřít celý chat"
+  },
+  "homeStudioPills": {
+    "ariaLabel": "Studia",
+    "practiceRole": "Procvičit roli/pohovor",
+    "checkingAccess": "Ověřujeme váš přístup…",
+    "selfPortraitNotEntitled": "Autoportrét je součástí Lumen, který na vašem účtu není."
+  },
+  "homeWorkspace": {
+    "subtitle": "Váš prostor pro rozvoj",
+    "behavioralProfile": "Behaviorální profil",
+    "noPrismYet": "Zatím nemáte profil PRISM. Jakmile dokončíte dotazník PRISM, zobrazí se zde vaše behaviorální mapa."
   }
 }

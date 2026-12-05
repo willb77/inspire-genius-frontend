@@ -1,0 +1,226 @@
+/**
+ * HOME-5 — the Workspace Home, rendered for real against a recording API.
+ *
+ * Pinned:
+ * - what is there: the five profile pills (with HOME-1's green states, moved
+ *   here from the HomeV2 suite), the Studio pill row ABOVE the tabs, the
+ *   Behavioral Profile from the Studio's own `BehavioralProfilePanel`, and the
+ *   self-scoped Meridian tile as the rail;
+ * - what is not: the About-you strip, the Welcome tile and its "last visit"
+ *   list, and the Studio header's coach actions ("Open Goals and ask Meridian
+ *   about this person", Back to roster, Share, Refresh);
+ * - every growth-service request the three tabs make is a `/v1/growth/me/*`
+ *   route (or the between-session-tasks switch read) — never `/members/…`.
+ */
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { MemoryRouter } from "react-router-dom"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+
+// ── A recording API in place of agentApi / getApi ──────────────────────────
+const requests: string[] = []
+const PRISM = {
+  hasData: true,
+  dimensions: [
+    { key: "innovating", label: "Innovating", score: 70 },
+    { key: "analysing", label: "Analysing", score: 55 },
+  ],
+}
+function respond(url: string) {
+  if (url.endsWith("/me/prism")) return PRISM
+  return null
+}
+const fakeApi = {
+  get: jest.fn((url: string) => {
+    requests.push(`GET ${url}`)
+    return Promise.resolve({ data: { data: respond(url) } })
+  }),
+  post: jest.fn((url: string) => {
+    requests.push(`POST ${url}`)
+    return Promise.resolve({ data: { data: null } })
+  }),
+  patch: jest.fn((url: string) => {
+    requests.push(`PATCH ${url}`)
+    return Promise.resolve({ data: { data: null } })
+  }),
+}
+jest.mock("@/lib/agentApi", () => ({
+  getApi: () => fakeApi,
+  agentApi: fakeApi,
+  useAgentEngine: () => true,
+}))
+
+jest.mock("@/layouts/UserLayout", () => ({
+  __esModule: true,
+  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}))
+jest.mock("@/context/useAuth", () => ({
+  useAuth: () => ({ user: { fullName: "Ada Lovelace", role: "user", token: "tok" } }),
+}))
+
+// ── ProfilePills' reads (as the HOME-1 suite stubbed them) ─────────────────
+jest.mock("@/hooks/documents/useLatestPrism", () => ({
+  useLatestPrism: () => ({
+    data: { file_name: "prism.csv", has_scores: true },
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: jest.fn(),
+  }),
+}))
+jest.mock("@/hooks/profile/useProfile", () => ({
+  useMyProfile: () => ({ data: { personal_docs: ["resume"] }, isLoading: false, isError: false, refetch: jest.fn() }),
+  profileKeys: { me: () => ["profile", "me"] },
+}))
+jest.mock("@/hooks/prism/usePrismReportDownload", () => ({
+  useMyPrismReport: () => ({ data: undefined }),
+  useMyPrismReportDownloadUrl: () => ({ mutateAsync: jest.fn() }),
+}))
+jest.mock("@/hooks/documents/useProfileMaterial", () => ({
+  useProfileMaterial: () => ({ data: [], isLoading: false }),
+}))
+jest.mock("@/components/prism/ReplacePrismDataButton", () => ({ ReplacePrismDataDialog: () => null }))
+
+// ── The tile's transport and gates ─────────────────────────────────────────
+jest.mock("@/hooks/agents/useMeridianChat", () => ({
+  useMeridianChat: () => ({ send: jest.fn(), clearError: jest.fn(), isProcessing: false, partial: "", error: null }),
+}))
+jest.mock("@/hooks/agents/useAgentConversation", () => ({
+  useAgentConversation: () => ({ data: undefined, isLoading: false, isError: false }),
+}))
+jest.mock("@/components/user/chat/AssistantMarkdown", () => ({
+  __esModule: true,
+  default: ({ text }: { text: string }) => <div>{text}</div>,
+}))
+jest.mock("@/hooks/useMinorConsent", () => ({ useMinorConsentStatus: () => ({ data: undefined }) }))
+jest.mock("@/verticals/core", () => ({
+  useVerticalAccess: () => ({ hasAccess: true, isLoading: false }),
+  useEnabledVerticals: () => ({ data: ["lumen"], isLoading: false }),
+  getVertical: () => undefined,
+}))
+jest.mock("@/components/layout/useVerticalLauncher", () => ({
+  isVerticalForceDisabled: () => false,
+  useWorkspaceVerticalItems: () => [],
+}))
+
+import HomeWorkspace from "@/pages/user/home/HomeWorkspace"
+
+function renderPage() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>
+        <HomeWorkspace />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  requests.length = 0
+  jest.clearAllMocks()
+})
+
+describe("HomeWorkspace — what is on the page", () => {
+  it("header → pills → [Studio pills above the tabs | Meridian rail]", async () => {
+    renderPage()
+    const header = screen.getByTestId("home-workspace-header")
+    const pills = screen.getByTestId("profile-pills")
+    const studios = screen.getByTestId("home-studio-pills")
+    const tabs = screen.getByRole("tablist")
+    const rail = screen.getByTestId("meridian-rail")
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(follows(header, pills)).toBe(true)
+    expect(follows(pills, studios)).toBe(true)
+    expect(follows(studios, tabs)).toBe(true)
+    expect(within(rail).getByTestId("home-meridian-tile")).toBeInTheDocument()
+    expect(header).toHaveTextContent("Welcome Ada")
+    // Videos survive the Welcome tile's removal.
+    expect(within(header).getByTestId("home-workspace-videos")).toBeInTheDocument()
+    await screen.findByTestId("self-behavioral-profile")
+  })
+
+  it("the profile pills keep HOME-1's green states, from the same reads", async () => {
+    renderPage()
+    expect(screen.getByTestId("profile-pill-report")).toHaveAttribute("data-state", "present")
+    expect(screen.getByTestId("profile-pill-scores")).toHaveAttribute("data-state", "present")
+    expect(screen.getByTestId("profile-pill-resume")).toHaveAttribute("data-state", "present")
+    expect(screen.getByTestId("profile-pill-bio")).toHaveAttribute("data-state", "absent")
+    await screen.findByTestId("self-behavioral-profile")
+  })
+
+  it("the Behavioral Profile is the Studio's BehavioralProfilePanel, drawn from /me/prism", async () => {
+    renderPage()
+    const panel = await screen.findByTestId("self-behavioral-profile")
+    expect(within(panel).getByTestId("prism-radar")).toBeInTheDocument()
+    expect(requests).toContain("GET /v1/growth/me/prism")
+  })
+
+  it("has no About-you strip, no Welcome tile, and none of the Studio's coach actions", async () => {
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    expect(screen.queryByTestId("home-about-you-panel")).toBeNull()
+    expect(screen.queryByText("Here's what's in your profile")).toBeNull()
+    expect(screen.queryByText("Here's your last visit work")).toBeNull()
+    expect(screen.queryByTestId("homev2-last-actions")).toBeNull()
+    expect(screen.queryByTestId("homev2-quick-actions")).toBeNull()
+    expect(screen.queryByText("Open Goals and ask Meridian about this person")).toBeNull()
+    expect(screen.queryByText("Back to roster")).toBeNull()
+    expect(screen.queryByRole("button", { name: /share/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: /refresh/i })).toBeNull()
+  })
+
+  it("offers exactly the three self groups", () => {
+    renderPage()
+    const names = within(screen.getByRole("tablist"))
+      .getAllByRole("tab")
+      .map((t) => t.textContent)
+    expect(names).toEqual(["Profile", "Goals & Roadmap", "Gaps & Learning"])
+  })
+})
+
+describe("HomeWorkspace — every tab reads /me/* only", () => {
+  it("opening each group requests nothing member-scoped", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    await user.click(screen.getByTestId("home-workspace-tab-goals-roadmap"))
+    await screen.findByTestId("home-workspace-group-goals-roadmap")
+    await act(async () => {
+      await Promise.resolve()
+    })
+    await user.click(screen.getByTestId("home-workspace-tab-gaps-learning"))
+    await screen.findByTestId("home-workspace-group-gaps-learning")
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    const growth = requests.filter((r) => r.includes("/v1/growth/"))
+    // Positive control: each group's own reads actually happened.
+    for (const want of [
+      "GET /v1/growth/me/prism",
+      "GET /v1/growth/me/profile",
+      "GET /v1/growth/me/milestones",
+      "GET /v1/growth/me/goal-reviews",
+      "GET /v1/growth/me/gaps",
+      "GET /v1/growth/me/learning-items",
+    ]) {
+      expect(growth).toContain(want)
+    }
+    const offenders = growth.filter(
+      (r) => !/ \/v1\/growth\/me\//.test(r) && !r.endsWith("/v1/growth/switches/between-session-tasks"),
+    )
+    expect(offenders).toEqual([])
+    expect(requests.some((r) => r.includes("/members/") || r.includes("/dossier"))).toBe(false)
+  })
+
+  it("a tab switch does not unmount the rail or the pills", async () => {
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    fireEvent.mouseDown(screen.getByTestId("home-workspace-tab-gaps-learning"))
+    expect(screen.getByTestId("home-meridian-tile")).toBeInTheDocument()
+    expect(screen.getByTestId("profile-pills")).toBeInTheDocument()
+    expect(screen.getByTestId("home-studio-pills")).toBeInTheDocument()
+  })
+})
