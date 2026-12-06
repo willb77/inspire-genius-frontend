@@ -799,6 +799,13 @@ function CompactReportView({
   // tension. A report with no goals, only unscored goals (no PRISM) or only
   // unplaced goals means nothing was evaluated, which is not the same result.
   const anyEvaluated = report.supported.length > 0 || mixed.length > 0
+  const anyScored = anyEvaluated || report.tensions.length > 0
+  // Goals are on file and the profile is fine, but the matcher placed none of them
+  // against a role family: nothing was scored. Two section headings with nothing
+  // under them, or "Nothing here yet — the goals and the profile haven't both been
+  // done", would both say the wrong thing, so one plain line stands in for them.
+  // (Not when the profile is the problem: the "Not scored yet" notice says that.)
+  const noneScored = !anyScored && unplaced.length > 0 && !report.unscored
 
   return (
     <div className="space-y-6">
@@ -806,41 +813,50 @@ function CompactReportView({
 
       {report.unscored && <UnscoredNotice item={report.unscored} onEstablish={onEstablish} />}
 
-      <section aria-labelledby="alignment-supported">
-        <h2 id="alignment-supported" className="mb-2 text-sm font-medium">
-          {t("alignment.goalsYourWiringIsBehind", "Goals your wiring is behind")}
-        </h2>
-        {report.supported.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t("alignment.nothingHereYetThatUsually", "Nothing here yet — that usually means the goals and the profile haven't both been done, not that none of your goals fit.")}
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {report.supported.map((item) => (
-              <CompactSupportedRow key={item.goal} item={item} />
-            ))}
-          </ul>
-        )}
-      </section>
+      {noneScored && (
+        <p className="text-sm text-muted-foreground" data-testid="alignment-none-scored">
+          {t("alignment.compact.noneScored", "None of your goals could be scored yet. They are listed below, and they still count.")}
+        </p>
+      )}
 
-      <section aria-labelledby="alignment-tensions">
-        <h2 id="alignment-tensions" className="mb-2 text-sm font-medium">
-          {t("alignment.goalsThatWillCostYou", "Goals that will cost you something")}
-        </h2>
-        {report.tensions.length === 0 ? (
-          anyEvaluated && (
+      {!noneScored && (
+        <section aria-labelledby="alignment-supported">
+          <h2 id="alignment-supported" className="mb-2 text-sm font-medium">
+            {t("alignment.goalsYourWiringIsBehind", "Goals your wiring is behind")}
+          </h2>
+          {report.supported.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.nothingHereYetThatUsually", "Nothing here yet — that usually means the goals and the profile haven't both been done, not that none of your goals fit.")}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {report.supported.map((item) => (
+                <CompactSupportedRow key={item.goal} item={item} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Only when something was scored: a heading with nothing under it reads as a broken page. */}
+      {anyScored && (
+        <section aria-labelledby="alignment-tensions">
+          <h2 id="alignment-tensions" className="mb-2 text-sm font-medium">
+            {t("alignment.goalsThatWillCostYou", "Goals that will cost you something")}
+          </h2>
+          {report.tensions.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t("alignment.noneFoundThatSA", "None found. That's a real result, not a blank.")}
             </p>
-          )
-        ) : (
-          <ul className="space-y-2">
-            {report.tensions.map((item) => (
-              <CompactTensionRow key={item.goal} item={item} />
-            ))}
-          </ul>
-        )}
-      </section>
+          ) : (
+            <ul className="space-y-2">
+              {report.tensions.map((item) => (
+                <CompactTensionRow key={item.goal} item={item} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {mixed.length > 0 && (
         <section aria-labelledby="alignment-mixed">

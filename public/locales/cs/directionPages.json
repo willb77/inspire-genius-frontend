@@ -5,7 +5,8 @@
       "idle": "Počítá se na požádání: přečte vaše cíle a profil a řekne, co mu chybělo, místo aby předstíralo.",
       "unplaced": "Jsou vaše a stále se počítají — jde o limit našeho párování, ne o soud nad cílem.",
       "again": "Vyplatí se zopakovat po změně cílů nebo nové diagnostice.",
-      "detail": "Jak to bylo vypočítáno"
+      "detail": "Jak to bylo vypočítáno",
+      "noneScored": "Žádný z Vašich cílů se zatím nepodařilo ohodnotit. Jsou uvedeny níže a stále se počítají."
     },
     "dimensionNothingOnFile": "{{dimension}} (zatím k tomu nic nemáme)",
     "dimensionYouVersusRole": "{{dimension}} (Vy {{yours}}, tento typ práce obvykle vyžaduje {{needs}})",

@@ -441,6 +441,128 @@ describe("empty and no-goals reports", () => {
     expect(await screen.findByText(NONE_FOUND)).toBeInTheDocument()
   })
 
+  // The owner's report on stable (2026-12-06): five goals, none placed against a role
+  // family, and the page showed "Goals that will cost you something" with nothing under
+  // it and "Nothing here yet — the goals and the profile haven't both been done".
+  const WIRING = /goals your wiring is behind/i
+  const COST = /goals that will cost you something/i
+  const NOTHING_YET = /nothing here yet/i
+  const NONE_SCORED = "None of your goals could be scored yet. They are listed below, and they still count."
+  const UNPLACED_ONLY = () =>
+    complete(
+      base({
+        unmapped: [
+          { title: "Build a credible foundation for a career in financial markets", statement: "We could not place this." },
+          { title: "Address background disclosure requirements proactively", statement: "We could not place this." },
+        ],
+        summary: { total: 2 },
+      }),
+    )
+
+  it("ON: when no goal could be placed, one plain line replaces the two empty headings, and every goal is still listed", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(UNPLACED_ONLY())
+    renderPage()
+    await settled(true)
+    expect(await screen.findByText(NONE_SCORED)).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: WIRING })).toBeNull()
+    expect(screen.queryByRole("heading", { name: COST })).toBeNull()
+    expect(screen.queryByText(NOTHING_YET)).toBeNull() // "the goals and profile haven't both been done" is not true here
+    expect(screen.queryByText(NONE_FOUND)).toBeNull()
+    expect(screen.getByRole("heading", { name: /goals we couldn.t place/i })).toBeInTheDocument()
+    expect(screen.getByText("Build a credible foundation for a career in financial markets")).toBeInTheDocument()
+    expect(screen.getByText("Address background disclosure requirements proactively")).toBeInTheDocument()
+  })
+
+  it("OFF: the same report is today's page, headings and all", async () => {
+    mockGet.mockResolvedValue(UNPLACED_ONLY())
+    renderPage()
+    await settled(false)
+    expect(await screen.findByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: COST })).toBeInTheDocument()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+  })
+
+  it("ON: a no-goals report keeps its explanation but no longer leaves a bare tensions heading", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(complete(NO_GOALS))
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByText(NOTHING_YET)).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: COST })).toBeNull()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+  })
+
+  it("ON: a no-PRISM report keeps its notice and no longer leaves a bare tensions heading", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(
+      complete(base({ goals: [FULL.goals[3]], summary: { total: 1 }, scored: false, prismNeeded: true } as never)),
+    )
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: /not scored yet/i })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: COST })).toBeNull()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull() // the profile is the reason here, and the notice says so
+  })
+
+  it("ON: a scored report keeps both headings, with 'None found' when there is no tension", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(complete(GOALS_NO_TENSION))
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: COST })).toBeInTheDocument()
+    expect(screen.getByText(NONE_FOUND)).toBeInTheDocument()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+  })
+
+  it("ON: a goal scored and another unplaced: both headings, the scored goal, the unplaced one, and no 'none scored' line", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(
+      complete(base({ goals: [FULL.goals[0]], unmapped: [{ title: "Be happier at work", statement: "x" }], summary: { total: 2 } })),
+    )
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: COST })).toBeInTheDocument()
+    expect(screen.getByText("Be happier at work")).toBeInTheDocument()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+    expect(screen.queryByText(NOTHING_YET)).toBeNull() // something WAS scored
+  })
+
+  it("ON: no PRISM and an unplaced goal: the profile is the reason, so no 'none scored' line and the usual explanation stays", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(
+      complete(
+        base({
+          goals: [FULL.goals[3]],
+          unmapped: [{ title: "Be happier at work", statement: "x" }],
+          summary: { total: 2 },
+          scored: false,
+          prismNeeded: true,
+        } as never),
+      ),
+    )
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: /not scored yet/i })).toBeInTheDocument()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+    expect(screen.getByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByText(NOTHING_YET)).toBeInTheDocument()
+    expect(screen.getByText("Be happier at work")).toBeInTheDocument()
+  })
+
+  it("ON: a report with every kind of goal (scored, unscored, unplaced) shows both headings and no 'none scored' line", async () => {
+    mockSwitch.mockResolvedValue(true)
+    mockGet.mockResolvedValue(complete(FULL))
+    renderPage()
+    await settled(true)
+    expect(await screen.findByRole("heading", { name: WIRING })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: COST })).toBeInTheDocument()
+    expect(screen.queryByText(NONE_SCORED)).toBeNull()
+  })
+
   it("ON: a failed read never shows the empty-report text", async () => {
     mockSwitch.mockResolvedValue(true)
     mockGet.mockResolvedValue(

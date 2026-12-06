@@ -402,7 +402,8 @@
       "idle": "Calculado sob pedido: lê as suas metas e o seu perfil e diz o que lhe faltava, em vez de fingir.",
       "unplaced": "São suas e continuam a contar — um limite do nosso comparador, não um julgamento sobre a meta.",
       "again": "Vale a pena repetir depois de mudar as suas metas ou de fazer uma nova avaliação.",
-      "detail": "Como isto foi calculado"
+      "detail": "Como isto foi calculado",
+      "noneScored": "Nenhuma das suas metas pôde ser pontuada ainda. Elas aparecem abaixo e continuam valendo."
     },
     "dimensionNothingOnFile": "{{dimension}} (ainda não há nada registrado para esta)",
     "dimensionYouVersusRole": "{{dimension}} (você {{yours}}, esse tipo de trabalho costuma pedir {{needs}})",
