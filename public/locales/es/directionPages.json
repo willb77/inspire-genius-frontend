@@ -351,7 +351,10 @@
       "button": "Añade tu PRISM",
       "note": "No ha salido nada mal y no se ha perdido nada de lo que has hecho. Cuando añadas tu PRISM, tus coincidencias aparecerán aquí.",
       "title": "Para emparejar primero hace falta tu PRISM"
-    }
+    },
+    "compactSub": "Puestos que te encajan y a qué distancia estás de cada uno.",
+    "compactEmpty": "La comparación se hace con perfiles de puesto publicados — los de un empleador o los de la biblioteca compartida — y todavía no hay ninguno disponible para ti.",
+    "compactPaused": "Hemos pausado este paso mientras se revisa la comparación. Es una pausa deliberada, no un fallo por tu parte; volverá sola, y el resto de tu recorrido no se ve afectado."
   },
   "salary": {
     "compact": {

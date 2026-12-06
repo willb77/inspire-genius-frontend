@@ -370,7 +370,11 @@
       "whatToSayOutLoud": "Co k tomuto říct nahlas",
       "theseAreThePlacesYou": "V těchto oblastech už požadavkům role odpovídáte nebo je překonáváte. Jsou Vaše – stojí za to mít je připravené před pohovorem.",
       "strengthsYouTurnUpHigh": "Silné stránky, které zesilujete",
-      "theseAreStrengthsNotFaults": "Jsou to silné stránky, ne chyby. Projevujete je silněji, než tato role obvykle vyžaduje – což se často ukáže pod tlakem. Nic z toho není třeba napravovat; jen je užitečné vědět, po kterém ovladači sáhnete jako po prvním."
+      "theseAreStrengthsNotFaults": "Jsou to silné stránky, ne chyby. Projevujete je silněji, než tato role obvykle vyžaduje – což se často ukáže pod tlakem. Nic z toho není třeba napravovat; jen je užitečné vědět, po kterém ovladači sáhnete jako po prvním.",
+      "compactSayIntro": "To jsou místa, kde už splňujete nebo převyšujete to, co role žádá.",
+      "compactOverdoneFirst": "Jsou to silné stránky, ne chyby.",
+      "compactOverdoneRest": "Projevujete je silněji, než tato role obvykle vyžaduje – což se často ukáže pod tlakem. Nic z toho není třeba napravovat; jen je užitečné vědět, po kterém ovladači sáhnete jako po prvním.",
+      "compactWhatThisMeans": "Co to znamená"
     },
     "fitScoreHeadline": {
       "overallFit": "Celková shoda {{v1}} %"

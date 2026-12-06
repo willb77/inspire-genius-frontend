@@ -21,8 +21,9 @@ import type { MatchesResult } from "@/hooks/direction-setting/useMatches"
 /* ── Hook mocks ── */
 const mockUseMatches = jest.fn()
 const mockUseFitDetail = jest.fn()
-// DS-2.plan: the page reads the compact-layout switch. Every test here is the
-// switch-OFF page (today's); the ON twin lives in ds2-plan.test.tsx.
+// DS-2.matches and DS-2.plan: both pages read the compact-layout switch. Every
+// test here is the switch-OFF page (today's); the ON twins live in
+// ds2-matches.test.tsx and ds2-plan.test.tsx.
 jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
   useGoalsCompactLayoutEnabled: () => false,
 }))

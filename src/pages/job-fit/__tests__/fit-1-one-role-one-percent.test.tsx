@@ -24,6 +24,12 @@ const mockUseMatches = jest.fn()
 const mockUseFitSnapshot = jest.fn()
 const mockGetMatches = jest.fn()
 
+// DS-2.matches: the page reads the compact-layout switch. Every test here is the
+// switch-OFF page (today's); the ON twin lives in ds2-matches.test.tsx.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 jest.mock("@/hooks/job-fit/useFitMatches", () => {
   const actual = jest.requireActual("@/hooks/job-fit/useFitMatches")
   return {

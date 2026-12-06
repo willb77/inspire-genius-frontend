@@ -436,7 +436,11 @@
       "whatToSayOutLoud": "Co warto powiedzieć na głos o tej ofercie",
       "theseAreThePlacesYou": "To obszary, w których już spełniasz lub przewyższasz wymagania roli. Są Twoje — warto mieć je w pogotowiu przed rozmową kwalifikacyjną.",
       "strengthsYouTurnUpHigh": "Mocne strony, które wyraźnie uwydatniasz",
-      "theseAreStrengthsNotFaults": "To mocne strony, a nie wady. Wyrażasz je silniej, niż zwykle wymaga ta rola — co często widać pod presją. Nic tu nie wymaga naprawy; warto po prostu wiedzieć, po które pokrętło sięgasz najpierw."
+      "theseAreStrengthsNotFaults": "To mocne strony, a nie wady. Wyrażasz je silniej, niż zwykle wymaga ta rola — co często widać pod presją. Nic tu nie wymaga naprawy; warto po prostu wiedzieć, po które pokrętło sięgasz najpierw.",
+      "compactSayIntro": "To miejsca, w których już dorównujesz wymaganiom roli lub je przewyższasz.",
+      "compactOverdoneFirst": "To mocne strony, nie wady.",
+      "compactOverdoneRest": "Wyrażasz je silniej, niż zwykle wymaga ta rola, co często widać pod presją. Nic tu nie wymaga naprawy; warto tylko wiedzieć, po który suwak sięgasz najpierw.",
+      "compactWhatThisMeans": "Co to oznacza"
     },
     "fitScoreHeadline": {
       "overallFit": "Dopasowanie ogólne {{v1}}%"

@@ -85,6 +85,12 @@ function answer<T>(a: Answer<T>, wrap: (v: T) => unknown = (v) => v): Promise<un
 }
 const envelope = (v: unknown) => ({ data: { data: v } })
 
+// DS-2.matches: the page reads the compact-layout switch. Every test here is the
+// switch-OFF page (today's); the ON twin lives in ds2-matches.test.tsx.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 jest.mock("@/services/job-fit/fit.service", () => ({
   fitService: {
     getMatches: (method?: string) => {

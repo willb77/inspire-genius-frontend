@@ -140,7 +140,10 @@
       "button": "Aggiungi il tuo PRISM",
       "note": "Non è andato storto nulla e nulla di ciò che hai fatto è andato perso. Quando avrai aggiunto il tuo PRISM, le tue corrispondenze compariranno qui.",
       "title": "L'abbinamento ha prima bisogno del tuo PRISM"
-    }
+    },
+    "compactSub": "I ruoli adatti a te e quanto sei distante da ciascuno.",
+    "compactEmpty": "L'abbinamento confronta il tuo profilo con profili di ruolo pubblicati — quelli di un datore di lavoro o della libreria condivisa — e per ora non ce n'è nessuno disponibile per te.",
+    "compactPaused": "Abbiamo messo in pausa questo passaggio mentre l'abbinamento viene verificato. È una pausa deliberata, non un problema da parte tua; tornerà da solo, e il resto del tuo percorso non è interessato."
   },
   "plan": {
     "compact": {

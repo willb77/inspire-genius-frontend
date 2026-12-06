@@ -72,7 +72,10 @@
       "button": "Ajoutez votre PRISM",
       "note": "Rien n'a mal tourné et rien de ce que vous avez fait n'est perdu. Une fois votre PRISM ajouté, vos correspondances apparaîtront ici.",
       "title": "La mise en correspondance a d'abord besoin de votre PRISM"
-    }
+    },
+    "compactSub": "Les postes qui vous conviennent, et votre distance à chacun.",
+    "compactEmpty": "La mise en correspondance compare votre profil à des référentiels de poste publiés — ceux d'un employeur ou ceux de la bibliothèque partagée — et aucun n'est encore disponible pour vous.",
+    "compactPaused": "Nous avons mis cette étape en pause le temps de vérifier la mise en correspondance. C'est une pause délibérée, pas un défaut de votre côté ; elle reviendra d'elle-même, et le reste de votre parcours n'est pas affecté."
   },
   "plan": {
     "compact": {

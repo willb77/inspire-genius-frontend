@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
-import { AlertTriangle, Info, Layers, MessagesSquare, Sprout, Target } from "lucide-react"
+import { useId, useState, type ReactNode } from "react"
+import { AlertTriangle, ChevronDown, Info, Layers, MessagesSquare, Sprout, Target } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import type { FitDetail } from "@/types/job-fit"
@@ -98,7 +98,19 @@ export function FitStatTiles({
 export type FitResultProps =
   | { variant: "target"; data: FitDetail; breakdown: ReactNode; shared?: boolean }
   | { variant: "recorded"; data: FitDetail; breakdown: ReactNode; shared?: boolean }
-  | { variant: "ds"; data: FitDetail; overall?: JobOverall["overall"] }
+  | {
+      variant: "ds"
+      data: FitDetail
+      overall?: JobOverall["overall"]
+      /**
+       * DS-2.matches — the compact layout (`goals_compact_layout`), passed by the
+       * page. Absent = off = today's markup exactly (jf14b-ds-default-golden).
+       * Compact shortens the self-advocacy intro and moves the two gap hints and
+       * the over-use paragraph behind a closed "What this means", wording
+       * unchanged; every line, number and the notes below stay visible.
+       */
+      compact?: boolean
+    }
 
 export function FitResult(props: FitResultProps) {
   const { t } = useTranslation("studioUi")
@@ -154,13 +166,14 @@ export function FitResult(props: FitResultProps) {
           </Card>
 
           {/* Strengths first — see the note on SelfAdvocacyCard. */}
-          <SelfAdvocacyCard lines={data.interviewSelfAdvocacy} />
+          <SelfAdvocacyCard lines={data.interviewSelfAdvocacy} compact={props.compact} />
 
           <GapList
             title={t("fit.fitResult.worthPuttingFirst", { defaultValue: "Worth putting first" })}
             hint="The furthest from what this role leans on. Closing one of these moves your fit more than anything else you could do."
             gaps={data.criticalGaps}
             tone="red"
+            compact={props.compact}
           />
 
           <GapList
@@ -168,9 +181,10 @@ export function FitResult(props: FitResultProps) {
             hint="Smaller distances. Steady practice closes these — no leap required."
             gaps={data.coachingGaps}
             tone="amber"
+            compact={props.compact}
           />
 
-          <OverdoneCard flags={data.overdoneFlags} />
+          <OverdoneCard flags={data.overdoneFlags} compact={props.compact} />
 
           {data.gated && (
             <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
@@ -215,7 +229,7 @@ function ReservedOverallSlot() {
  * in the breakdown: a gap list is useful, but it is not what someone job-hunting
  * needs to read first.
  */
-function SelfAdvocacyCard({ lines }: { lines: string[] }) {
+function SelfAdvocacyCard({ lines, compact }: { lines: string[]; compact?: boolean }) {
   const { t } = useTranslation("studioUi")
   if (lines.length === 0) return null
   return (
@@ -228,7 +242,9 @@ function SelfAdvocacyCard({ lines }: { lines: string[] }) {
       </CardHeader>
       <CardContent>
         <p className="mb-3 text-sm text-muted-foreground">
-          {t("fit.fitResult.theseAreThePlacesYou", { defaultValue: "These are the places you already match or beat what the role asks for. They're yours to claim — worth having ready before an interview." })}
+          {compact
+            ? t("fit.fitResult.compactSayIntro", { defaultValue: "These are the places you already match or beat what the role asks for." })
+            : t("fit.fitResult.theseAreThePlacesYou", { defaultValue: "These are the places you already match or beat what the role asks for. They're yours to claim — worth having ready before an interview." })}
         </p>
         <ul className="space-y-2.5">
           {lines.map((line, i) => (
@@ -252,11 +268,13 @@ function GapList({
   hint,
   gaps,
   tone,
+  compact,
 }: {
   title: string
   hint: string
   gaps: { dimensionName: string; gap: number }[]
   tone: Tone
+  compact?: boolean
 }) {
   if (gaps.length === 0) return null
   return (
@@ -272,7 +290,13 @@ function GapList({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="mb-3 text-sm text-muted-foreground">{hint}</p>
+        {compact ? (
+          <CollapsedNote>
+            <p className="text-sm text-muted-foreground">{hint}</p>
+          </CollapsedNote>
+        ) : (
+          <p className="mb-3 text-sm text-muted-foreground">{hint}</p>
+        )}
         <ul className="space-y-2">
           {gaps.map((g) => (
             <li
@@ -297,7 +321,13 @@ function GapList({
  * someone behaves under pressure. Knowing it is useful. Being told off for it is
  * not, so the copy says so explicitly.
  */
-function OverdoneCard({ flags }: { flags: { dimensionName: string; candidateScore: number }[] }) {
+function OverdoneCard({
+  flags,
+  compact,
+}: {
+  flags: { dimensionName: string; candidateScore: number }[]
+  compact?: boolean
+}) {
   const { t } = useTranslation("studioUi")
   if (flags.length === 0) return null
   return (
@@ -309,9 +339,22 @@ function OverdoneCard({ flags }: { flags: { dimensionName: string; candidateScor
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="mb-3 text-sm text-muted-foreground">
-          {t("fit.fitResult.theseAreStrengthsNotFaults", { defaultValue: "These are strengths, not faults. You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first." })}
-        </p>
+        {compact ? (
+          <>
+            <p className="mb-1 text-sm text-muted-foreground">
+              {t("fit.fitResult.compactOverdoneFirst", { defaultValue: "These are strengths, not faults." })}
+            </p>
+            <CollapsedNote>
+              <p className="text-sm text-muted-foreground">
+                {t("fit.fitResult.compactOverdoneRest", { defaultValue: "You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first." })}
+              </p>
+            </CollapsedNote>
+          </>
+        ) : (
+          <p className="mb-3 text-sm text-muted-foreground">
+            {t("fit.fitResult.theseAreStrengthsNotFaults", { defaultValue: "These are strengths, not faults. You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first." })}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           {flags.map((f) => (
             <span
@@ -324,5 +367,32 @@ function OverdoneCard({ flags }: { flags: { dimensionName: string; candidateScor
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+/**
+ * DS-2.matches — a closed "What this means" holding wording that is kept, not
+ * rewritten. Compact layout only.
+ */
+function CollapsedNote({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("studioUi")
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  return (
+    <div className="mb-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("fit.fitResult.compactWhatThisMeans", { defaultValue: "What this means" })}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!open} className="mt-1 space-y-1">
+        {children}
+      </div>
+    </div>
   )
 }

@@ -294,7 +294,10 @@
       "button": "Add your PRISM",
       "note": "Nothing has gone wrong and nothing you've done has been lost. Once your PRISM is added, your matches will appear here.",
       "title": "Matching needs your PRISM first"
-    }
+    },
+    "compactSub": "Roles that suit you, and how far you are from each.",
+    "compactEmpty": "Matching compares you with published role benchmarks — an employer's own, or the shared library — and none are available to you yet.",
+    "compactPaused": "We've paused this step while the matching is checked over. It's a deliberate hold, not a fault at your end — it'll come back on without you doing anything, and everything else in your journey is unaffected."
   },
   "plan": {
     "compact": {

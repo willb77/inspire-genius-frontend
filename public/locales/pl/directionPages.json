@@ -122,7 +122,10 @@
       "button": "Dodaj swój PRISM",
       "note": "Nic nie poszło źle i nic z tego, co zrobiłeś(-aś), nie przepadło. Gdy dodasz swój PRISM, Twoje dopasowania pojawią się tutaj.",
       "title": "Dopasowanie wymaga najpierw Twojego PRISM"
-    }
+    },
+    "compactSub": "Role, które do Ciebie pasują, i jak daleko jesteś od każdej z nich.",
+    "compactEmpty": "Dopasowanie porównuje Cię z opublikowanymi wzorcami ról — pracodawcy lub wspólnej biblioteki — a żaden nie jest jeszcze dla Ciebie dostępny.",
+    "compactPaused": "Wstrzymaliśmy ten krok na czas sprawdzania dopasowania. To celowa przerwa, nie błąd po Twojej stronie; wróci sama, a reszta Twojej ścieżki nie jest dotknięta."
   },
   "salary": {
     "compact": {
