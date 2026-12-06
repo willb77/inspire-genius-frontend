@@ -265,7 +265,7 @@
     "goalsDrafted_other": "{{count}} metas rascunhadas · veja Minhas metas"
   },
   "sharingCompact": {
-    "sub": "Você compartilha com cada pessoa individualmente, por um ano, e pode retirar o acesso a qualquer momento."
+    "sub": "Você compartilha com cada pessoa individualmente, por um ano, e pode retirar o acesso a qualquer momento. Uma meta que você marca como privada continua oculta, até para essa pessoa."
   },
   "discovery": {
     "ladder": {

@@ -238,7 +238,7 @@
     "eyebrow": "À vous : privés tant que vous ne les partagez pas"
   },
   "sharingCompact": {
-    "sub": "Vous partagez avec chaque personne individuellement, pour un an, et vous pouvez reprendre l'accès à tout moment."
+    "sub": "Vous partagez avec chaque personne individuellement, pour un an, et vous pouvez reprendre l'accès à tout moment. Un objectif que vous marquez comme privé reste masqué, même pour elle."
   },
   "discovery": {
     "ladder": {

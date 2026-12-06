@@ -120,7 +120,7 @@
     "goalsDrafted_other": "{{count}} metas en borrador · consulta Mis metas"
   },
   "sharingCompact": {
-    "sub": "Compartes con cada persona de forma individual, durante un año, y puedes retirarlo en cualquier momento."
+    "sub": "Compartes con cada persona de forma individual, durante un año, y puedes retirarlo en cualquier momento. Un objetivo que marques como privado sigue oculto incluso para esa persona."
   },
   "discovery": {
     "ladder": {

@@ -201,7 +201,7 @@
     "goalsDrafted_other": "{{count}} celu w szkicu · zobacz Moje cele"
   },
   "sharingCompact": {
-    "sub": "Udostępniasz każdej osobie osobno, na rok, i w każdej chwili możesz to cofnąć."
+    "sub": "Udostępniasz każdej osobie osobno, na rok, i w każdej chwili możesz to cofnąć. Cel oznaczony jako prywatny pozostaje ukryty nawet przed tą osobą."
   },
   "discovery": {
     "goalsSurfaced_few": "Wyłoniono {{count}} cele",

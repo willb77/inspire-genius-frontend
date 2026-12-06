@@ -310,8 +310,21 @@ describe("Sharing — page copy only", () => {
     renderPage(<SummitSharing />);
     expect(await screen.findByText(SUB_NEW)).toBeInTheDocument();
     expect(screen.queryByText(SUB_OLD)).toBeNull();
+    // The owner kept the private-goal sentence on the compact page (12-06).
+    expect(screen.getByText(/A goal you mark private stays hidden even from them\./i)).toBeInTheDocument();
     await screen.findByTestId("coach-goal-card");
     expect(screen.queryByTestId(NOTE)).toBeNull();
+  });
+
+  it("every locale's compact sub ends with that locale's own private-goal sentence", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest reads the locale files from disk
+    const fs = require("fs") as typeof import("fs");
+    for (const l of ["en", "es", "fr", "pt", "it", "pl", "cs"]) {
+      const d = JSON.parse(fs.readFileSync(`public/locales/${l}/summitPages.json`, "utf8"));
+      const last = (d.sharing.sub as string).split(/(?<=[.!?])\s+/).pop() as string;
+      expect(last.length).toBeGreaterThan(10);
+      expect((d.sharingCompact.sub as string).endsWith(last)).toBe(true);
+    }
   });
 
   it("everything except the page head and the preview note is byte-identical ON vs OFF", async () => {
