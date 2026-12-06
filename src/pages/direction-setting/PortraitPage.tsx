@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ROUTES } from "@/constants/routes"
 import { useRecordStageComplete } from "@/hooks/direction-setting/useJourney"
-import { useSelfPortrait } from "@/hooks/lumen/useSelfPortrait"
+import { useDirectionPortrait } from "@/hooks/direction-setting/usePortrait"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
+import { DIRECTION_NARRATIVE_SOURCE } from "@/hooks/lumen/portraitNarrativeSource"
 import {
   PortraitAnchorNote,
   PortraitCorroborating,
@@ -13,6 +15,7 @@ import {
   PortraitSkeleton,
 } from "@/components/lumen/portrait"
 import { SelfPortraitNarrative } from "@/pages/lumen/SelfPortraitNarrative"
+import { SelfPortraitView } from "@/pages/lumen/SelfPortraitView"
 import { ProvenanceNote } from "@/components/shared/ProvenanceNote"
 import { withPrism } from "@/lib/withPrism"
 
@@ -43,6 +46,18 @@ import { withPrism } from "@/lib/withPrism"
  * source-coverage card is its "add what's missing" door back to Establish. That
  * is navigation, not a section, so it moves into the header rather than being
  * deleted — this page's job is to route onward, and Lumen's isn't.
+ *
+ * **Routes (GS-4, Dec 2026).** The portrait and its narrative are read from the
+ * journey's own `direction-setting` routes, not Lumen's: those are gated on
+ * `lumen`, which most accounts do not have, so this page used to error and
+ * stage 2 never completed for them. Same composer on the server, same shape
+ * here, so nothing below changed except where the data comes from. This is
+ * ungated — it fixes a broken page.
+ *
+ * **Composition behind `goals_compact_layout`.** With the switch ON the body is
+ * the shared `SelfPortraitView` — Brain Map beside the narrative, exactly what
+ * Lumen's page and Career Discovery's "Who I am" show. With it OFF (or loading,
+ * errored, or a 404) the composition above is untouched.
  *
  * There is no error page for "no PRISM yet". That is the normal state of a new
  * arrival, not a fault, and it gets an explanation and a door back to Establish.
@@ -80,7 +95,8 @@ function NothingYet() {
 
 export default function PortraitPage() {
   const { t } = useTranslation("directionPages")
-  const { data: portrait, isLoading, isError } = useSelfPortrait()
+  const { data: portrait, isLoading, isError } = useDirectionPortrait()
+  const compact = useGoalsCompactLayoutEnabled()
 
   // Stage 2 is done when there is a portrait to read. `NothingYet` below is the
   // no-PRISM case — a correct render of nothing, which is not an outcome.
@@ -110,6 +126,14 @@ export default function PortraitPage() {
 
   if (!portrait) return <NothingYet />
 
+  const noPrismAction = (
+    <Button asChild variant="outline" size="sm">
+      <Link to={ROUTES.DIRECTION_SETTING.ESTABLISH}>
+        {withPrism(t("portrait.requestOrUploadPrism", "Request or upload PRISM"))}
+      </Link>
+    </Button>
+  )
+
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-2">
@@ -127,29 +151,37 @@ export default function PortraitPage() {
       {/* Provenance, shown ALWAYS — see ProvenanceNote. */}
       <ProvenanceNote sources={portrait.sources ?? {}} className="max-w-3xl" />
 
-      <SelfPortraitNarrative portrait={portrait} showAsk={false} />
-
-      {!portrait.prism ? (
-        <PortraitNoPrism title={t("portrait.whatThisIsBuiltOn", "What this is built on so far")} headline={portrait.headline}>
-          <Button asChild variant="outline" size="sm">
-            <Link to={ROUTES.DIRECTION_SETTING.ESTABLISH}>
-              {withPrism(t("portrait.requestOrUploadPrism", "Request or upload PRISM"))}
-            </Link>
-          </Button>
-        </PortraitNoPrism>
-      ) : (
-        <PortraitDimensions
-          prism={portrait.prism}
-          title={t("portrait.whatSitsUnderneathThat", "What sits underneath that")}
+      {compact ? (
+        <SelfPortraitView
+          portrait={portrait}
+          source={DIRECTION_NARRATIVE_SOURCE}
+          noPrismTitle={t("portrait.whatThisIsBuiltOn", "What this is built on so far")}
+          noPrismAction={noPrismAction}
+          corroboratingTitle={t("portrait.theOtherInstrumentsWeRead", "The other instruments we read")}
         />
+      ) : (
+        <>
+          <SelfPortraitNarrative portrait={portrait} showAsk={false} source={DIRECTION_NARRATIVE_SOURCE} />
+
+          {!portrait.prism ? (
+            <PortraitNoPrism title={t("portrait.whatThisIsBuiltOn", "What this is built on so far")} headline={portrait.headline}>
+              {noPrismAction}
+            </PortraitNoPrism>
+          ) : (
+            <PortraitDimensions
+              prism={portrait.prism}
+              title={t("portrait.whatSitsUnderneathThat", "What sits underneath that")}
+            />
+          )}
+
+          <PortraitCorroborating
+            instruments={portrait.corroborating}
+            title={t("portrait.theOtherInstrumentsWeRead", "The other instruments we read")}
+          />
+
+          <PortraitAnchorNote />
+        </>
       )}
-
-      <PortraitCorroborating
-        instruments={portrait.corroborating}
-        title={t("portrait.theOtherInstrumentsWeRead", "The other instruments we read")}
-      />
-
-      <PortraitAnchorNote />
     </div>
   )
 }

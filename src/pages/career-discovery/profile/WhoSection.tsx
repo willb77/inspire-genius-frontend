@@ -10,6 +10,9 @@ import {
   PortraitNoPrism,
 } from "@/components/lumen/portrait"
 import { ProvenanceNote } from "@/components/shared/ProvenanceNote"
+import { SelfPortraitView } from "@/pages/lumen/SelfPortraitView"
+import { DIRECTION_NARRATIVE_SOURCE } from "@/hooks/lumen/portraitNarrativeSource"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import {
   discoveryErrorMessage,
   useAdvanceDiscovery,
@@ -27,6 +30,15 @@ import { withPrism } from "@/lib/withPrism"
  * same content as a section of the one profile page: a second-level heading,
  * and a loading or failure state that stays inside the section. Either way the
  * "who" stage records itself exactly as before once PRISM is on file.
+ *
+ * **Behind `goals_compact_layout` (GS-4, Dec 2026):** with the switch ON the body
+ * is the shared `SelfPortraitView` — the same Brain Map beside the narrative
+ * that Self-Portrait and the journey's "Who I am" show — instead of the bar
+ * chart. The portrait itself still comes from Discovery's own `/portrait`, so
+ * the page needs no Lumen entitlement; only the narrative card reads the
+ * `direction-setting` routes (Career Discovery has none), and if those refuse
+ * the card says so softly while the portrait stands. Switch OFF, loading, error
+ * or 404: the page is exactly as it was.
  */
 export function WhoSection({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation("careerDiscoveryPages")
@@ -36,6 +48,7 @@ export function WhoSection({ embedded = false }: { embedded?: boolean }) {
     "How you tend to work, from what's on file. A mirror to think with, not a verdict on you."
   )
   const { journey } = useDiscoveryContext()
+  const compact = useGoalsCompactLayoutEnabled()
   const { data: portrait, isLoading, isError, error } = useDiscoveryPortrait(journey.mayProceed)
   const advance = useAdvanceDiscovery()
   const { mutate } = advance
@@ -74,21 +87,36 @@ export function WhoSection({ embedded = false }: { embedded?: boolean }) {
       <DiscoveryError message={discoveryErrorMessage(error)} />
     )
   }
+  const noPrismAction = (
+    <Button asChild variant="outline" size="sm">
+      <Link to={ROUTES.PRISM_ASSESSMENT}>{withPrism(t("aboutPrismLink", "Take or check PRISM"))}</Link>
+    </Button>
+  )
   const body = (
     <>
       {header}
       <ProvenanceNote sources={portrait.sources ?? {}} className="max-w-3xl" />
-      {!portrait.prism ? (
-        <PortraitNoPrism title={t("whoBuiltOn", "What this is built on so far")} headline={portrait.headline}>
-          <Button asChild variant="outline" size="sm">
-            <Link to={ROUTES.PRISM_ASSESSMENT}>{withPrism(t("aboutPrismLink", "Take or check PRISM"))}</Link>
-          </Button>
-        </PortraitNoPrism>
+      {compact ? (
+        <SelfPortraitView
+          portrait={portrait}
+          source={DIRECTION_NARRATIVE_SOURCE}
+          noPrismTitle={t("whoBuiltOn", "What this is built on so far")}
+          noPrismAction={noPrismAction}
+          corroboratingTitle={t("whoOtherInstruments", "The other instruments we read")}
+        />
       ) : (
-        <PortraitDimensions prism={portrait.prism} title={t("whoUnderneath", "What sits underneath that")} />
+        <>
+          {!portrait.prism ? (
+            <PortraitNoPrism title={t("whoBuiltOn", "What this is built on so far")} headline={portrait.headline}>
+              {noPrismAction}
+            </PortraitNoPrism>
+          ) : (
+            <PortraitDimensions prism={portrait.prism} title={t("whoUnderneath", "What sits underneath that")} />
+          )}
+          <PortraitCorroborating instruments={portrait.corroborating} title={t("whoOtherInstruments", "The other instruments we read")} />
+          <PortraitAnchorNote />
+        </>
       )}
-      <PortraitCorroborating instruments={portrait.corroborating} title={t("whoOtherInstruments", "The other instruments we read")} />
-      <PortraitAnchorNote />
     </>
   )
   return embedded ? (

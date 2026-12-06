@@ -16,10 +16,10 @@ import { useAdvanceJourney, useCareerAreas } from "@/hooks/direction-setting/use
 import { useLoadedFrameworks, useMyProfile } from "@/hooks/profile/useProfile"
 import { useLatestPrismStatus } from "@/hooks/prism/usePrismRequest"
 import {
-  useSelfPortrait,
-  useSelfPortraitDescription,
-  useAskSelfPortrait,
-} from "@/hooks/lumen/useSelfPortrait"
+  useDirectionPortrait,
+  useDirectionPortraitDescription,
+  useAskDirectionPortrait,
+} from "@/hooks/direction-setting/usePortrait"
 import type { CareerAreas } from "@/types/direction-setting"
 import type { SelfPortrait as Portrait } from "@/types/lumen"
 
@@ -36,7 +36,13 @@ import type { SelfPortrait as Portrait } from "@/types/lumen"
 jest.mock("@/hooks/direction-setting/useJourney")
 jest.mock("@/hooks/profile/useProfile")
 jest.mock("@/hooks/prism/usePrismRequest")
-jest.mock("@/hooks/lumen/useSelfPortrait")
+jest.mock("@/hooks/direction-setting/usePortrait")
+// GS-4: the page reads the `goals_compact_layout` switch. These tests are the
+// classic composition, so it reads off (gs4-portrait.test.tsx covers ON).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 
 // The dashboard upload modals are reused wholesale; stand them in so the test
 // can assert *which* target the page opened and fire their success callback.
@@ -98,11 +104,11 @@ const mockProfile = useMyProfile as jest.MockedFunction<typeof useMyProfile>
 const mockPrismStatus = useLatestPrismStatus as jest.MockedFunction<
   typeof useLatestPrismStatus
 >
-const mockPortrait = useSelfPortrait as jest.MockedFunction<typeof useSelfPortrait>
-const mockDescribe = useSelfPortraitDescription as jest.MockedFunction<
-  typeof useSelfPortraitDescription
+const mockPortrait = useDirectionPortrait as jest.MockedFunction<typeof useDirectionPortrait>
+const mockDescribe = useDirectionPortraitDescription as jest.MockedFunction<
+  typeof useDirectionPortraitDescription
 >
-const mockAsk = useAskSelfPortrait as jest.MockedFunction<typeof useAskSelfPortrait>
+const mockAsk = useAskDirectionPortrait as jest.MockedFunction<typeof useAskDirectionPortrait>
 
 const renderPage = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
@@ -276,7 +282,7 @@ function setPortrait(data: Portrait | undefined, extra: Record<string, unknown> 
     isLoading: false,
     isError: false,
     ...extra,
-  } as ReturnType<typeof useSelfPortrait>)
+  } as ReturnType<typeof useDirectionPortrait>)
   mockDescribe.mockReturnValue({
     data: {
       answer: "You lead with steadiness.",
@@ -285,12 +291,12 @@ function setPortrait(data: Portrait | undefined, extra: Record<string, unknown> 
     },
     isLoading: false,
     isError: false,
-  } as ReturnType<typeof useSelfPortraitDescription>)
+  } as ReturnType<typeof useDirectionPortraitDescription>)
   mockAsk.mockReturnValue({
     mutateAsync: jest.fn(),
     isPending: false,
     data: undefined,
-  } as unknown as ReturnType<typeof useAskSelfPortrait>)
+  } as unknown as ReturnType<typeof useAskDirectionPortrait>)
 }
 
 describe("PortraitPage", () => {
