@@ -295,6 +295,13 @@
     }
   },
   "plan": {
+    "compact": {
+      "sub": "Reduza a distância até uma função que você quer, na ordem que mais a reduz, e veja se a mudança compensa.",
+      "noCheckpoints": "Sem marcos com data; cada passo traz, em vez disso, um horizonte de revisão.",
+      "incomeNote": "Usado apenas neste cálculo e em mais nada.",
+      "whyOrder": "Por que esta ordem",
+      "detail": "Por quê, esforço e custo"
+    },
     "severity": {
       "critical": "Mais impacta sua aderência",
       "coaching": "Evolução constante"

@@ -1,5 +1,12 @@
 {
   "plan": {
+    "compact": {
+      "sub": "Acorta la distancia a un puesto que quieres, en el orden que más la reduce, y comprueba si el cambio compensa.",
+      "noCheckpoints": "Sin hitos con fecha; cada paso lleva en su lugar un horizonte de revisión.",
+      "incomeNote": "Se usa solo para este cálculo y para nada más.",
+      "whyOrder": "Por qué este orden",
+      "detail": "Por qué, esfuerzo y coste"
+    },
     "refusalsOne": "Se rechazó {{total}} dato",
     "refusalsMany": "Se rechazaron {{total}} datos",
     "howYouLlKnowIt": "Cómo sabrás que está funcionando",

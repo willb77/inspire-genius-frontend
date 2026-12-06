@@ -297,6 +297,13 @@
     }
   },
   "plan": {
+    "compact": {
+      "sub": "Close the distance to a role you want, in the order that moves it — and see whether the move pays off.",
+      "noCheckpoints": "No dated checkpoints; each step carries a review horizon instead.",
+      "incomeNote": "Used for this calculation and nothing else.",
+      "whyOrder": "Why this order",
+      "detail": "Why, effort and cost"
+    },
     "severity": {
       "critical": "Moves your fit most",
       "coaching": "Steady build"

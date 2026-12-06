@@ -145,6 +145,13 @@
     }
   },
   "plan": {
+    "compact": {
+      "sub": "Zkraťte vzdálenost k roli, kterou chcete, v pořadí, které ji zkracuje nejvíc, a zjistěte, zda se změna vyplatí.",
+      "noCheckpoints": "Žádné datované milníky; každý krok má místo toho horizont revize.",
+      "incomeNote": "Použije se jen pro tento výpočet a k ničemu jinému.",
+      "whyOrder": "Proč toto pořadí",
+      "detail": "Proč, úsilí a náklady"
+    },
     "severity": {
       "critical": "Nejvíce zlepší Vaši shodu",
       "coaching": "Postupné budování"
