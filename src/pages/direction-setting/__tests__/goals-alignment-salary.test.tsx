@@ -26,6 +26,13 @@ import type {
   MarketSalaries,
 } from "@/types/direction-setting"
 
+// DS-2: SalaryPage reads the `goals_compact_layout` switch. These are the classic
+// page, so it reads off (ds2-salary.test.tsx covers ON).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 /* ── Router ──────────────────────────────────────────────────────────────────
  * All three pages navigate imperatively (no <Link>), so a `useNavigate` stub is
  * the whole router surface they touch — cheaper and more precise than wrapping

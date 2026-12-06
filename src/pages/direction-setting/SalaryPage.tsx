@@ -1,5 +1,7 @@
+import { useId, useState } from "react"
 import {
   ArrowRight,
+  ChevronDown,
   CircleDashed,
   Info,
   Loader2,
@@ -13,6 +15,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ROUTES } from "@/constants/routes"
+import { cn } from "@/lib/utils"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { useRecordStageComplete } from "@/hooks/direction-setting/useJourney"
 import { useMarketSalaries } from "@/hooks/direction-setting/useMarket"
 import type {
@@ -469,10 +473,266 @@ export function CareerAreaCard({
 
 /* ──────────────────────────────────────────────────────────────────────────── */
 
+/**
+ * DS-2 (Goals/Direction consolidation): the compact page, rendered ONLY when the
+ * `goals_compact_layout` server switch is on. Everything below is an addition —
+ * today's page, below it, is not edited.
+ *
+ * Rules this keeps (the CSA, docs/analysis/2026-12-06-ds2-salary-csa.md):
+ *  - a range is only ever drawn by the unchanged `SalaryRangeCard`; no summary,
+ *    chip or collapsed line shows a bare number;
+ *  - the area-level range is never folded — only the occupation list behind it —
+ *    and the closed button says how many occupations there are and how many have
+ *    wage data, so a gap is never hidden by the fold;
+ *  - an area with no range keeps its spoken gap in the open, and never `$0`;
+ *  - the occupations are today's `OccupationRow`, unchanged, when opened.
+ */
+function CompactAreaCard({
+  area,
+  areasByOccupation,
+}: {
+  area: MarketArea
+  areasByOccupation: Map<string, string[]>
+}) {
+  const { t } = useTranslation("directionPages")
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const pricedOccupations = area.occupations.filter((o) => o.salary).length
+
+  return (
+    <section className="space-y-3" aria-label={area.family}>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-medium">{area.family}</h3>
+        {area.affinity !== null && (
+          <Badge variant="outline">
+            {t("salary.affinityFit", {
+              defaultValue: "{{score}} / 100 fit",
+              score: Math.round(area.affinity),
+            })}
+          </Badge>
+        )}
+        {area.pivotDifficulty && (
+          <Badge variant="outline">
+            {t("salary.pivotBadge", {
+              defaultValue: "{{difficulty}} pivot",
+              difficulty: area.pivotDifficulty,
+            })}
+          </Badge>
+        )}
+      </div>
+
+      {area.range ? (
+        <SalaryRangeCard role={area.family} range={area.range} />
+      ) : (
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground">
+              {area.note ?? t("salary.noWageDataAreaYet", "No wage data on file for this career area yet.")}{" "}
+              {t("salary.compact.noFigureShort", "A gap in our data, not a statement about pay.")}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {area.occupations.length > 0 && (
+        <div>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((o) => !o)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("salary.compact.occupations", {
+              defaultValue: "Occupations in this area ({{total}}) · {{priced}} with wage data",
+              total: area.occupations.length,
+              priced: pricedOccupations,
+            })}
+            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+          </button>
+          <ul id={panelId} hidden={!open} className="mt-2 space-y-2">
+            {area.occupations.map((occupation) => (
+              <OccupationRow
+                key={occupation.code}
+                occupation={occupation}
+                alsoIn={(areasByOccupation.get(occupation.code) ?? []).filter(
+                  (family) => family !== area.family
+                )}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function CompactSalary({
+  data,
+  areas,
+  priced,
+  distinctOccupations,
+  areasByOccupation,
+  isLoading,
+  isError,
+  isFetching,
+  refetch,
+}: {
+  data: ReturnType<typeof useMarketSalaries>["data"]
+  areas: MarketArea[]
+  priced: number
+  distinctOccupations: number
+  areasByOccupation: Map<string, string[]>
+  isLoading: boolean
+  isError: boolean
+  isFetching: boolean
+  refetch: () => unknown
+}) {
+  const { t } = useTranslation("directionPages")
+  const navigate = useNavigate()
+
+  return (
+    <div className="space-y-6 p-6" data-testid="salary-compact">
+      <header>
+        <h1 className="text-2xl font-semibold">{t("salary.whatDoesThatPay", "What does that pay?")}</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          {t("salary.compact.sub", "Reference pay ranges for your career areas, with source and date.")}
+        </p>
+      </header>
+
+      {isLoading && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          {t("salary.lookingUpWhatTheseAreas", "Looking up what these areas pay…")}
+        </div>
+      )}
+
+      {isError && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">
+              {t("salary.weCouldnTLoadThe", "We couldn't load the pay data")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {t("salary.thatSAFaultOn", "That's a fault on our side, not a sign there's nothing to show. Nothing you've done has been lost, and trying again is safe.")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />
+              {t("salary.tryAgain", "Try again")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {data && areas.length > 0 && (
+        <section aria-labelledby="salary-ranges" className="space-y-6">
+          <div>
+            <h2 id="salary-ranges" className="text-sm font-medium">
+              {data.ranked
+                ? t("salary.yourCareerAreas", "Your career areas")
+                : t("salary.everyCareerArea", "Every career area")}
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("salary.figuresFrom", "Figures from")}{" "}
+              <span className="font-medium">{data.provider}</span>
+              {t("salary.vintage", {
+                defaultValue: ", vintage {{asOf}}.",
+                asOf: formatAsOf(data.asOf, t),
+              })}{" "}
+              {t("salary.pricedOfAreas", {
+                defaultValue:
+                  "{{priced}} of {{total}} career areas have wage data on file. Occupations listed: {{occupations}}.",
+                priced,
+                total: areas.length,
+                occupations: distinctOccupations,
+              })}
+            </p>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              {data.ranked
+                ? data.note
+                : t(
+                    "salary.unrankedDisclaimer",
+                    "Wage figures are reference ranges — entry, median and experienced — not offers, and not a prediction of what any individual will be paid. Every range carries the source and the year it describes."
+                  )}
+            </p>
+          </div>
+
+          {!data.ranked && (
+            <Card>
+              <CardContent className="space-y-3 p-4">
+                <p className="text-sm text-muted-foreground">
+                  {t("salary.theseArenTRankedFor", "These aren't ranked for you yet — that needs a behavioural profile on file. They're still worth reading: this is what the work pays, whoever is looking.")}
+                </p>
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate(ROUTES.DIRECTION_SETTING.ESTABLISH)}
+                  >
+                    {t("salary.startWithWhoIAm", "Start with who I am")}
+                    <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {areas.map((area) => (
+            <CompactAreaCard
+              key={area.family}
+              area={area}
+              areasByOccupation={areasByOccupation}
+            />
+          ))}
+        </section>
+      )}
+
+      {data && areas.length === 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CircleDashed
+                className="h-4 w-4 text-muted-foreground"
+                aria-hidden
+              />
+              {t("salary.thereSNothingToPrice", "There's nothing to price yet")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">{data.note}</p>
+            <div className="pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate(ROUTES.DIRECTION_SETTING.CAREERS)}
+              >
+                {t("salary.lookAtCareerAreas", "Look at career areas")}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────────────────────── */
+
 export default function SalaryPage() {
   const { t } = useTranslation("directionPages")
   const navigate = useNavigate()
   const { data, isLoading, isError, isFetching, refetch } = useMarketSalaries()
+  // DS-2: the compact layout, ONLY when the `goals_compact_layout` server switch is on
+  // (fails closed: loading, error and 404 read as off). Read here, with the other hooks.
+  const compact = useGoalsCompactLayoutEnabled()
 
   const areas = data?.areas ?? []
   const priced = areas.filter((area) => area.range).length
@@ -499,6 +759,22 @@ export default function SalaryPage() {
   // can come back with `range: null` when there is genuinely no wage data —
   // that is the route being honest, not the stage being done.
   useRecordStageComplete("4", priced > 0)
+
+  if (compact) {
+    return (
+      <CompactSalary
+        data={data}
+        areas={areas}
+        priced={priced}
+        distinctOccupations={distinctOccupations}
+        areasByOccupation={areasByOccupation}
+        isLoading={isLoading}
+        isError={isError}
+        isFetching={isFetching}
+        refetch={refetch}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6 p-6">
