@@ -165,7 +165,8 @@
       "idle": "Se calcula a petición: lee tus metas y tu perfil, y te dice qué le faltaba en lugar de fingir.",
       "unplaced": "Son tuyas y cuentan igual: es un límite de nuestro comparador, no un juicio sobre la meta.",
       "again": "Conviene repetirlo después de cambiar tus metas o de hacer una nueva evaluación.",
-      "detail": "Cómo se ha calculado"
+      "detail": "Cómo se ha calculado",
+      "noneScored": "Ninguna de tus metas se pudo puntuar todavía. Aparecen más abajo y siguen contando."
     },
     "dimensionNothingOnFile": "{{dimension}} (aún no hay nada registrado para este)",
     "dimensionYouVersusRole": "{{dimension}} (tú {{yours}}, este tipo de trabajo suele pedir {{needs}})",
