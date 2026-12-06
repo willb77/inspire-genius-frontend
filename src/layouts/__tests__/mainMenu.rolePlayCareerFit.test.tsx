@@ -28,6 +28,12 @@ import "@/verticals";
 const mockSidebarScaffold = jest.fn();
 // JF-8 menu wiring: the menus now read `job_fit_v2` (JF-7's status read). Off
 // here, as today; the on state is covered in jf8-menu-wiring.test.tsx.
+// GS-1: the menu hooks now read the `goals_compact_layout` switch; these suites test the
+// classic menu, so the switch reads off (no QueryClient needed).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 jest.mock("@/hooks/job-fit/useSavedJobs", () => ({
   ...jest.requireActual("@/hooks/job-fit/useSavedJobs"),
   useSavedJobsEnabled: () => false,

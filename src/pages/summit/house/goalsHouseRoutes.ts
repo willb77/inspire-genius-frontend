@@ -22,3 +22,21 @@ export function houseGoalsRedirectFor(pathname: string): string | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return HOUSE_GOALS_REDIRECTS[path] ?? null;
 }
+
+/**
+ * GS-1: where the compact layout (`goals_compact_layout` ON) sends the folded
+ * sections. Overview lands on My goals; Discovery on Talk it through, where its
+ * progress now lives. Coaches and Coming soon go as in house style. Consulted
+ * ONLY with the switch on: switch off (or a tier without the route) means no
+ * redirect from Overview or Discovery, as today.
+ */
+export const COMPACT_GOALS_REDIRECTS: Readonly<Record<string, string>> = {
+  ...HOUSE_GOALS_REDIRECTS,
+  [ROUTES.MY_GOALS.OVERVIEW]: ROUTES.MY_GOALS.BASE,
+  [ROUTES.MY_GOALS.DISCOVERY]: ROUTES.MY_GOALS.INTERVIEW,
+};
+
+export function compactGoalsRedirectFor(pathname: string): string | null {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return COMPACT_GOALS_REDIRECTS[path] ?? null;
+}

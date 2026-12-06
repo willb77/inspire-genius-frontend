@@ -19,13 +19,14 @@ import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Compass, Layers, Flag, Mic, Share2, Clock, Target } from "lucide-react";
-import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav";
+import { GOALS_STUDIO_COMPACT_PILLS, GOALS_STUDIO_HOUSE_PILLS, type GoalsStudioPill } from "@/constants/goals-studio-nav";
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import UserLayout from "@/layouts/UserLayout";
 import { useGoalSession, useSummitCategories } from "@/hooks/summit/useGoalSession";
 import { isHouseStyleOn } from "@/lib/house/areaSwitch";
-import { houseGoalsRedirectFor } from "@/pages/summit/house/goalsHouseRoutes";
+import { compactGoalsRedirectFor, houseGoalsRedirectFor } from "@/pages/summit/house/goalsHouseRoutes";
 import JourneyLink from "@/pages/summit/components/JourneyLink";
 
 type Section = { to: string; label: string; icon: typeof Compass; badge?: string; end?: boolean };
@@ -67,7 +68,13 @@ function sections(explored: number, total: number, goals: number, t: TFunction):
  * soon go; Overview and Discovery stay (restored 2026-11-27). Badges keep the same live-session
  * rule as above. Display only — the routes all stay registered.
  */
-function houseSections(explored: number, total: number, goals: number, t: TFunction): Section[] {
+function houseSections(
+  explored: number,
+  total: number,
+  goals: number,
+  t: TFunction,
+  pills: readonly GoalsStudioPill[] = GOALS_STUDIO_HOUSE_PILLS,
+): Section[] {
   // The pill list itself is shared with the user workspace menu (HOME-9), so the
   // menu's My Goals sub-links cannot drift from these pills; badges stay here.
   const progress = total ? `${explored}/${total}` : undefined;
@@ -85,7 +92,7 @@ function houseSections(explored: number, total: number, goals: number, t: TFunct
     [ROUTES.MY_GOALS.DISCOVERY]: t("layout.nav.discovery", { defaultValue: "Discovery" }),
     [ROUTES.MY_GOALS.SHARING]: t("layout.nav.houseWho", { defaultValue: "Who can see them" }),
   };
-  return GOALS_STUDIO_HOUSE_PILLS.map((pill) => ({
+  return pills.map((pill) => ({
     to: pill.to,
     label: labelFor[pill.to] ?? pill.label,
     icon: pill.icon,
@@ -105,9 +112,15 @@ export default function GoalsStudioLayout() {
   // House style (goals, S2b), read at render time. OFF: today's seven pills
   // and every section renders where it is.
   const house = isHouseStyleOn("goals");
-  const SECTIONS = (house ? houseSections : sections)(explored, categories.length, session?.goals?.length ?? 0, t);
+  // GS-1: the compact layout, ONLY when the `goals_compact_layout` server switch
+  // says on for this caller. Loading, an error, a 404 (a tier whose engine lacks
+  // the route) and off all read false, so everything below is today's shell.
+  const compact = useGoalsCompactLayoutEnabled();
+  const SECTIONS = compact
+    ? houseSections(explored, categories.length, session?.goals?.length ?? 0, t, GOALS_STUDIO_COMPACT_PILLS)
+    : (house ? houseSections : sections)(explored, categories.length, session?.goals?.length ?? 0, t);
 
-  const redirectTo = house ? houseGoalsRedirectFor(pathname) : null;
+  const redirectTo = compact ? compactGoalsRedirectFor(pathname) : house ? houseGoalsRedirectFor(pathname) : null;
   if (redirectTo) return <Navigate to={redirectTo} replace />;
 
   return (
@@ -127,8 +140,10 @@ export default function GoalsStudioLayout() {
               {t("layout.sub", { defaultValue: "Your goals, the conversation that surfaces them, and who gets to see them." })}
             </p>
           </div>
-          {/* Direction Setting merge (B1): shown only to people who hold the journey. */}
-          <JourneyLink />
+          {/* Direction Setting merge (B1): shown only to people who hold the journey.
+              GS-1: gone from Goals Studio under the compact layout (My journey stays in
+              the left menu and on Home). */}
+          {!compact && <JourneyLink />}
         </header>
 
         <nav aria-label={t("layout.navLabel", { defaultValue: "Goals Studio sections" })} className="mb-6 flex flex-wrap gap-1.5">

@@ -20,7 +20,7 @@ import { useWorkspaceNavItems, withWorkspaceVerticals } from "@/components/layou
 import { useExamAccess } from "@/hooks/super-admin/usePrismExam"
 import { useAgentEngine } from "@/lib/agentApi"
 import { useToolsParts } from "@/hooks/nav/useToolsSection"
-import { EMPTY_MENU, userWorkspaceMenuItems, useUserMenuMode, type UserMenuMode } from "@/hooks/nav/useUserMenu"
+import { EMPTY_MENU, useUserMenuMode, useUserWorkspaceMenu, type UserMenuMode } from "@/hooks/nav/useUserMenu"
 
 /** Roles a super-admin can grant exam access to — the server's rank gate (manager or above). */
 const EXAM_GRANTABLE_ROLES: ReadonlySet<UserRole> = new Set<UserRole>([
@@ -84,11 +84,12 @@ function useOwnWorkItems(role: UserRole, talentStudio: NavItemDef | null, userMe
   }, [base, talentStudio, granted])
   // Called for every role so the hook order never depends on the role.
   const spliced = useWorkspaceNavItems(items)
+  const workspaceMenuItems = useUserWorkspaceMenu(userMenu === "workspace")
   // HOME-6: role `user` with `home_workspace_layout` on gets the three-row menu,
   // unspliced (the career verticals live on My Roadmap); while the switch is
   // loading, nothing — never the classic list as a placeholder. Every other
   // role is always `classic`, so this changes nothing for them.
-  if (userMenu === "workspace") return userWorkspaceMenuItems()
+  if (userMenu === "workspace") return workspaceMenuItems
   if (userMenu === "loading") return EMPTY_MENU
   return WORKSPACE_SECTION_ROLES.has(role) ? items : spliced
 }

@@ -20,6 +20,12 @@ import { useGatedNavItems } from "../useGatedNavItems"
 import { PRACTITIONER_NAV_ITEMS, practitionerFrontPageMenu, roleNavItems } from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
+// GS-1: the menu hooks now read the `goals_compact_layout` switch; these suites test the
+// classic menu, so the switch reads off (no QueryClient needed).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 jest.mock("@/components/layout/useVerticalLauncher", () => ({

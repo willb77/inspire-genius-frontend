@@ -26,6 +26,12 @@ import { ROUTES } from "@/constants/routes"
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole } from "@/types/roles"
 import { useRoleMenuFrame } from "../useGatedNavItems"
+// GS-1: the menu hooks now read the `goals_compact_layout` switch; these suites test the
+// classic menu, so the switch reads off (no QueryClient needed).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 // JF-8 menu wiring: the menus now read `job_fit_v2` (JF-7's status read). Off

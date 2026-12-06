@@ -36,12 +36,20 @@ jest.mock("@/hooks/summit/useGoalSession", () => ({
   useSummitCategories: () => mockCategories,
 }));
 
+let mockEntitled = false;
 // The header's "My journey" door reads the entitlement through React Query. These
 // tests are about the pills and the chrome, so they run as a person without the
 // journey (the link renders nothing); goalsJourneyLink.test.tsx covers the link.
 jest.mock("@/verticals/core", () => ({
   ...jest.requireActual("@/verticals/core"),
-  useVerticalAccess: () => ({ hasAccess: false, isLoading: false, enabledVerticals: [] }),
+  useVerticalAccess: () => ({ hasAccess: mockEntitled, isLoading: false, enabledVerticals: [] }),
+}));
+
+// GS-1: the compact layout is read from the `goals_compact_layout` server switch.
+let mockCompact = false;
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => mockCompact,
+  useGoalsCompactLayoutStatus: () => (mockCompact ? "on" : "off"),
 }));
 
 import GoalsStudioLayout from "@/pages/summit/GoalsStudioLayout";
@@ -53,6 +61,9 @@ function renderAt(path = "/my/goals") {
         <Route path="/my/goals" element={<GoalsStudioLayout />}>
           <Route index element={<div data-testid="page">index</div>} />
           <Route path="sharing" element={<div data-testid="page">sharing</div>} />
+          <Route path="interview" element={<div data-testid="page">interview</div>} />
+          <Route path="overview" element={<div data-testid="page">overview</div>} />
+          <Route path="discovery" element={<div data-testid="page">discovery</div>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -63,6 +74,8 @@ beforeEach(() => {
   mockUser.role = "user";
   mockSession.goals = [];
   mockCategories = [];
+  mockCompact = false;
+  mockEntitled = false;
 });
 
 describe("GoalsStudioLayout", () => {
@@ -110,5 +123,61 @@ describe("GoalsStudioLayout", () => {
     const fresh = navs[navs.length - 1];
     expect(within(fresh).getByRole("link", { name: /My Goals/ })).toHaveTextContent("2");
     expect(within(fresh).getByRole("link", { name: /Discovery/ })).toHaveTextContent("1/3");
+  });
+});
+
+// GS-1 — the compact shell, behind the `goals_compact_layout` server switch.
+// Every "absent" below has its control in the same block: the entitled person
+// with the switch OFF DOES see My journey, and Overview/Discovery DO render.
+describe("GoalsStudioLayout — compact layout (GS-1)", () => {
+  const pills = () =>
+    within(screen.getByRole("navigation", { name: "Goals Studio sections" }))
+      .getAllByRole("link")
+      .map((a) => a.textContent?.trim());
+
+  it("switch ON: three pills — My goals, Talk it through, Who can see them", () => {
+    mockCompact = true;
+    renderAt();
+    expect(pills()).toEqual(["My goals", "Talk it through", "Who can see them"]);
+  });
+
+  it("switch ON: no My journey link, even for a person who holds the journey", () => {
+    mockCompact = true;
+    mockEntitled = true;
+    renderAt();
+    expect(screen.queryByTestId("goals-journey-link")).not.toBeInTheDocument();
+  });
+
+  it("control — switch OFF: the same entitled person still sees My journey and six pills", () => {
+    mockCompact = false;
+    mockEntitled = true;
+    renderAt();
+    expect(screen.getByTestId("goals-journey-link")).toBeInTheDocument();
+    expect(pills()).toHaveLength(6);
+  });
+
+  it("switch ON: Overview lands on My goals and Discovery on Talk it through", () => {
+    mockCompact = true;
+    renderAt("/my/goals/overview");
+    expect(screen.getByTestId("page")).toHaveTextContent("index");
+    renderAt("/my/goals/discovery");
+    const pages = screen.getAllByTestId("page");
+    expect(pages[pages.length - 1]).toHaveTextContent("interview");
+  });
+
+  it("control — switch OFF: Overview and Discovery render where they are, no redirect", () => {
+    mockCompact = false;
+    renderAt("/my/goals/overview");
+    expect(screen.getByTestId("page")).toHaveTextContent("overview");
+    renderAt("/my/goals/discovery");
+    const pages = screen.getAllByTestId("page");
+    expect(pages[pages.length - 1]).toHaveTextContent("discovery");
+  });
+
+  it("switch ON: the Talk it through pill still carries the progress badge", () => {
+    mockCompact = true;
+    mockCategories = [{ status: "explored" }, { status: "todo" }];
+    renderAt();
+    expect(pills()[1]).toBe("Talk it through1/2");
   });
 });

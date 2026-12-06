@@ -42,6 +42,12 @@ jest.mock("@/verticals/core", () => {
   return { ...actual, useVerticalAccess: (key: string) => mockAccess(key) }
 })
 
+// GS-1: this suite tests the classic shell; the compact switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}))
+
 import GoalsStudioLayout from "@/pages/summit/GoalsStudioLayout"
 
 function renderLayout() {

@@ -14,7 +14,7 @@ import { useAgentEngine } from "@/lib/agentApi";
 import { useWorkspaceNavItems } from "@/components/layout/useVerticalLauncher";
 import { useToolsSection } from "@/hooks/nav/useToolsSection";
 import { useSuperAdminSections } from "@/hooks/nav/useSuperAdminSections";
-import { EMPTY_MENU, userWorkspaceMenuItems, useUserMenuMode } from "@/hooks/nav/useUserMenu";
+import { EMPTY_MENU, useUserMenuMode, useUserWorkspaceMenu } from "@/hooks/nav/useUserMenu";
 
 export type UserLayoutProps = {
   children: React.ReactNode;
@@ -101,8 +101,9 @@ function UserChrome({
   // while the switch is loading, an empty rail. Any other caller of this chrome
   // (a role string outside the six) is always `classic`.
   const userMenu = useUserMenuMode(user?.role);
+  const workspaceMenuItems = useUserWorkspaceMenu(userMenu === "workspace");
   const userNavItems =
-    userMenu === "workspace" ? userWorkspaceMenuItems() : userMenu === "loading" ? EMPTY_MENU : classicNavItems;
+    userMenu === "workspace" ? workspaceMenuItems : userMenu === "loading" ? EMPTY_MENU : classicNavItems;
   // The consolidated Tools section, gated by the SIGNED-IN role. useToolsSection
   // owns the gate and returns null for user, company-admin and distributor.
   const signedInRole = user?.role;

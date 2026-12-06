@@ -15,6 +15,12 @@
 import { renderHook } from "@testing-library/react"
 import { COMPANY_ADMIN_NAV_ITEMS, FOOTER_NAV_ITEMS_BY_ROLE, NAV_ITEMS_BY_ROLE } from "@/constants/navigation"
 import { useGatedNavItems } from "@/hooks/nav/useGatedNavItems"
+// GS-1: the menu hooks now read the `goals_compact_layout` switch; these suites test the
+// classic menu, so the switch reads off (no QueryClient needed).
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 jest.mock("@/hooks/switches/useHomeWorkspaceLayoutEnabled", () => ({ useHomeWorkspaceLayoutStatus: () => "off", useHomeWorkspaceLayoutEnabled: () => false })) // HOME-6: switch off = today's menu
 
 // RM-6 B: the practitioner client-roster status reads OFF here; the company
