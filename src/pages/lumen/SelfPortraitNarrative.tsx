@@ -24,9 +24,9 @@ import {
   type PortraitQA,
 } from "@/lib/lumen/portraitReport"
 import {
-  useSelfPortraitDescription,
-  useAskSelfPortrait,
-} from "@/hooks/lumen/useSelfPortrait"
+  LUMEN_NARRATIVE_SOURCE,
+  type PortraitNarrativeSource,
+} from "@/hooks/lumen/portraitNarrativeSource"
 import type { SelfPortrait } from "@/types/lumen"
 
 /** Starter prompts — concrete, non-clinical, grounded in what a portrait holds. */
@@ -55,13 +55,16 @@ const suggestions = (t: TFunction) => [
 export function SelfPortraitNarrative({
   portrait,
   showAsk = true,
+  source = LUMEN_NARRATIVE_SOURCE,
 }: {
   portrait: SelfPortrait
   showAsk?: boolean
+  /** Which routes the card reads. Lumen's by default; the journey passes its own. */
+  source?: PortraitNarrativeSource
 }) {
   const { t } = useTranslation("lumenPages")
-  const describe = useSelfPortraitDescription()
-  const ask = useAskSelfPortrait()
+  const describe = source.useDescription()
+  const ask = source.useAsk()
   const [question, setQuestion] = useState("")
   const [history, setHistory] = useState<PortraitQA[]>([])
   const [busy, setBusy] = useState<null | "pdf" | "doc">(null)

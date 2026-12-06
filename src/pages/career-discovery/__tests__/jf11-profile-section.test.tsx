@@ -31,6 +31,14 @@ jest.mock("@/components/lumen/portrait", () => ({
   PortraitDimensions: () => <div>dimensions</div>,
   PortraitNoPrism: ({ children }: { children: React.ReactNode }) => <div>no prism {children}</div>,
 }))
+// GS-4: WhoSection now imports the shared portrait view, whose narrative card pulls in
+// react-markdown (ESM, which jest cannot transform). Stand the renderer in.
+jest.mock("@/components/user/chat/AssistantMarkdown", () => ({ __esModule: true, default: () => null }))
+// GS-4: WhoSection reads the `goals_compact_layout` switch; these are the classic page.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: () => "off",
+  useGoalsCompactLayoutEnabled: () => false,
+}))
 jest.mock("@/components/shared/ProvenanceNote", () => ({ ProvenanceNote: () => <div>provenance</div> }))
 
 const m = svc as jest.Mocked<typeof svc>
