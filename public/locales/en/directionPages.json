@@ -449,6 +449,11 @@
     "backToTheJourney": "Back to the journey"
   },
   "salary": {
+    "compact": {
+      "sub": "Reference pay ranges for your career areas, with source and date.",
+      "noFigureShort": "A gap in our data, not a statement about pay.",
+      "occupations": "Occupations in this area ({{total}}) · {{priced}} with wage data"
+    },
     "months": {
       "january": "January",
       "february": "February",

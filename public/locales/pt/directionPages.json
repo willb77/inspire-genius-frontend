@@ -152,6 +152,11 @@
     "nextNameQuestion": "{{name}} — {{question}}"
   },
   "salary": {
+    "compact": {
+      "sub": "Faixas salariais de referência para as suas áreas de carreira, com fonte e data.",
+      "noFigureShort": "Uma lacuna nos nossos dados, não uma afirmação sobre o salário.",
+      "occupations": "Ocupações nesta área ({{total}}) · {{priced}} com dados salariais"
+    },
     "wedRatherShowNothing": "Preferimos não mostrar nada a mostrar um número que você não pode conferir.",
     "payRangeAria": "Faixa salarial para {{role}}: de {{low}} a {{high}}, ponto médio {{median}}",
     "lowerEnd": "Extremo inferior",

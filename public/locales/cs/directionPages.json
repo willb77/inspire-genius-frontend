@@ -356,6 +356,11 @@
     "thisStepIsOptional": "Tento krok je nepovinný."
   },
   "salary": {
+    "compact": {
+      "sub": "Orientační mzdová rozpětí pro vaše profesní oblasti, se zdrojem a datem.",
+      "noFigureShort": "Mezera v našich datech, nikoli tvrzení o výši platu.",
+      "occupations": "Povolání v této oblasti ({{total}}) · {{priced}} s údaji o mzdách"
+    },
     "months": {
       "january": "leden",
       "february": "únor",

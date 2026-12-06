@@ -1,5 +1,10 @@
 {
   "salary": {
+    "compact": {
+      "sub": "Fasce retributive di riferimento per le tue aree professionali, con fonte e data.",
+      "noFigureShort": "Una lacuna nei nostri dati, non un'affermazione sulla retribuzione.",
+      "occupations": "Professioni in quest'area ({{total}}) · {{priced}} con dati retributivi"
+    },
     "upperEnd": "Fascia alta",
     "sourceAsOf": "Fonte: {{source}} · aggiornata al {{asOf}}",
     "employment": "Occupazione",

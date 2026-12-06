@@ -347,6 +347,11 @@
     }
   },
   "salary": {
+    "compact": {
+      "sub": "Rangos salariales de referencia para tus áreas profesionales, con fuente y fecha.",
+      "noFigureShort": "Una laguna en nuestros datos, no una afirmación sobre el salario.",
+      "occupations": "Ocupaciones en esta área ({{total}}) · {{priced}} con datos salariales"
+    },
     "months": {
       "january": "enero",
       "february": "febrero",

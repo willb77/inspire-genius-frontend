@@ -327,6 +327,11 @@
     "worthDoingAfterYouChange": "À faire après avoir modifié vos objectifs ou passé une nouvelle évaluation. Rien d'autre ne change dans la lecture."
   },
   "salary": {
+    "compact": {
+      "sub": "Fourchettes de rémunération de référence pour vos domaines professionnels, avec source et date.",
+      "noFigureShort": "Une lacune dans nos données, pas une affirmation sur la rémunération.",
+      "occupations": "Métiers de ce domaine ({{total}}) · {{priced}} avec données salariales"
+    },
     "months": {
       "may": "mai",
       "june": "juin",
