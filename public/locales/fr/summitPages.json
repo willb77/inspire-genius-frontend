@@ -383,6 +383,10 @@
     "pulling": "va à l'encontre : {{list}}",
     "carried": "soutenu par {{list}}"
   },
+  "goalsCompact": {
+    "sub": "Confirmez un brouillon pour le publier, puis choisissez qui peut le voir.",
+    "brainLine": "Chaque objectif ici est aligné sur votre carte cérébrale, et tout dépassement est limité dans le temps."
+  },
   "progress": {
     "status": {
       "explored": "Terminé",

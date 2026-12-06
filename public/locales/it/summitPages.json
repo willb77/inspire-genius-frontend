@@ -345,6 +345,10 @@
     "pulling": "in contrasto: {{list}}",
     "carried": "sostenuto da {{list}}"
   },
+  "goalsCompact": {
+    "sub": "Conferma una bozza per pubblicarla, poi scegli chi può vederla.",
+    "brainLine": "Ogni obiettivo qui è allineato alla tua mappa del cervello, e ogni sfida è a tempo."
+  },
   "progress": {
     "status": {
       "explored": "Completato",
