@@ -70,6 +70,13 @@ jest.mock("@/components/ui/dialog", () => ({
   DialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
 }));
 
+// GS-3: this page reads the `goals_compact_layout` switch; these tests are about
+// the layout-off page, so the switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}));
+
 import SummitSharing from "@/pages/summit/SummitSharing";
 
 const IN_A_YEAR = new Date(Date.now() + 300 * 86400000).toISOString();

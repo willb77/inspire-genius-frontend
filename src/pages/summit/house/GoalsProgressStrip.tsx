@@ -26,7 +26,11 @@ function statusWord(status: "explored" | "active" | "todo", t: TFunction): strin
   return t("progress.status.todo", { defaultValue: "Not started" });
 }
 
-export default function GoalsProgressStrip() {
+/**
+ * `detail` (GS-3, compact layout only) adds each area's goals-surfaced and
+ * questions-answered counts, which Discovery showed. Absent: today's strip.
+ */
+export default function GoalsProgressStrip({ detail = false }: { detail?: boolean } = {}) {
   const { t } = useTranslation("summitPages");
   const { data: session, isLoading, isError, refetch } = useGoalSession();
   const categories = useSummitCategories(session);
@@ -92,6 +96,14 @@ export default function GoalsProgressStrip() {
               <Icon className="h-3.5 w-3.5" aria-hidden />
               {c.label}
               <span className="sr-only">: {statusWord(c.status, t)}</span>
+              {detail && (
+                <span className="text-muted-foreground" data-testid="goals-strip-counts">
+                  {" · "}
+                  {(c.goalCount === 1 ? t("discovery.goalsSurfaced_one", { count: c.goalCount, defaultValue: "{{count}} goal surfaced" }) : t("discovery.goalsSurfaced_other", { count: c.goalCount, defaultValue: "{{count}} goals surfaced" }))}
+                  {" · "}
+                  {(c.answers.length === 1 ? t("discovery.questionsAnswered_one", { count: c.answers.length, defaultValue: "{{count}} question answered" }) : t("discovery.questionsAnswered_other", { count: c.answers.length, defaultValue: "{{count}} questions answered" }))}
+                </span>
+              )}
             </li>
           );
         })}

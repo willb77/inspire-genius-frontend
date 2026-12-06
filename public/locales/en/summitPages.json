@@ -115,6 +115,9 @@
     "goalsDrafted_one": "{{count}} goal drafted · see My goals",
     "goalsDrafted_other": "{{count}} goals drafted · see My goals"
   },
+  "sharingCompact": {
+    "sub": "You share with each person individually, for a year, and can take it back at any time."
+  },
   "discovery": {
     "ladder": {
       "role": {

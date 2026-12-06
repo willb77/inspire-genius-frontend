@@ -213,6 +213,9 @@
     "otherReaders": "Letture da persone non elencate sopra",
     "otherReadersBody": "Amministratori della piattaforma o persone il cui accesso è stato rimosso."
   },
+  "sharingCompact": {
+    "sub": "Condividi con ogni persona singolarmente, per un anno, e puoi revocare l'accesso in qualsiasi momento."
+  },
   "discovery": {
     "goalsSurfaced_one": "{{count}} obiettivo emerso",
     "goalsSurfaced_other": "{{count}} obiettivi emersi",
