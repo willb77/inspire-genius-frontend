@@ -12,6 +12,8 @@ import {
   useCareerAreas,
   useRecordStageComplete,
 } from "@/hooks/direction-setting/useJourney"
+import { useMarketSalaries } from "@/hooks/direction-setting/useMarket"
+import { SalaryRangeCard } from "@/pages/direction-setting/SalaryPage"
 import type { CareerSkillLadder, RoleFamilyAffinity } from "@/types/direction-setting"
 import { withPrism } from "@/lib/withPrism"
 import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
@@ -153,14 +155,80 @@ function NoDataYet({ note, compact = false }: { note: ReactNode; compact?: boole
  *
  *  - one-line sub and footer instead of two long explainers;
  *  - each row's "scored across N dimensions, at a distance of D" sentence is behind
- *    a per-row disclosure, collapsed by default (still one click away);
- *  - the separate ladder grid is merged into the disclosure of the family it
+ *    a per-row "Score Method" pill, closed by default (still one click away);
+ *  - the separate ladder grid is merged into that pill's panel for the family it
  *    belongs to (the server only returns ladders for families it also ranked);
+ *  - each row has a "Salary" pill that opens the area's pay (the Salary page's
+ *    range card, compacted), and the rows sit at most three to a line;
  *  - the no-PRISM card keeps its note and its way out, and drops the paragraph
  *    that restated the note.
  * The stage-3 writer (`useRecordStageComplete("3", …)`) is called by `CareersPage`
  * above this branch, on the same value, so it fires exactly as it does today.
  */
+/** One pill that opens a panel under the row (`aria-expanded` / `aria-controls`). */
+function RowPill({
+  label,
+  open,
+  controls,
+  onToggle,
+}: {
+  label: string
+  open: boolean
+  controls: string
+  onToggle: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        open ? "border-primary bg-primary/10 text-primary" : "bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground",
+      )}
+    >
+      {label}
+      <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} aria-hidden />
+    </button>
+  )
+}
+
+/**
+ * The career area's pay, in the Salary page's own range card, compacted. Mounted
+ * only once the Salary pill has been opened, so the pay request is made on the
+ * first click and not on page load; it is the Salary page's own query, so the
+ * two share one cache entry. An area with no wage data says so and never `$0`.
+ */
+function AreaSalary({ family }: { family: string }) {
+  const { t } = useTranslation("directionPages")
+  const { data, isLoading, isError } = useMarketSalaries()
+  if (isLoading) {
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        {t("careers.compact.salaryLoading", "Loading pay data…")}
+      </p>
+    )
+  }
+  if (isError) {
+    return (
+      <p role="alert" className="text-xs text-muted-foreground">
+        {t("careers.compact.salaryError", "We couldn't load pay data. Try again in a moment.")}
+      </p>
+    )
+  }
+  const area = data?.areas.find((a) => a.family === family)
+  if (!area?.range) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {area?.note ?? t("salary.noWageDataAreaYet", "No wage data on file for this career area yet.")}{" "}
+        {t("salary.compact.noFigureShort", "A gap in our data, not a statement about pay.")}
+      </p>
+    )
+  }
+  return <SalaryRangeCard role={family} range={area.range} compact />
+}
+
 function CompactFamilyRow({
   family,
   rank,
@@ -171,8 +239,10 @@ function CompactFamilyRow({
   ladder?: CareerSkillLadder
 }) {
   const { t } = useTranslation("directionPages")
-  const [open, setOpen] = useState(false)
-  const panelId = useId()
+  const [scoreOpen, setScoreOpen] = useState(false)
+  const [salaryOpen, setSalaryOpen] = useState(false)
+  const scorePanelId = useId()
+  const salaryPanelId = useId()
   const key = bandKey(family.pivotDifficulty)
   const pivotMeanings: Record<string, string> = {
     close: t("careers.pivotMeaning.close", "close to how you already work"),
@@ -180,19 +250,21 @@ function CompactFamilyRow({
     gear: t("careers.pivotMeaning.gear", "a deliberate change of gear"),
   }
   return (
-    <li className="rounded-lg border p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-medium text-muted-foreground">
+    <li className="rounded-lg border p-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-muted text-[11px] font-medium text-muted-foreground">
           {rank}
         </span>
-        <span className="font-medium">{family.family}</span>
-        <Badge className={cn("border", PIVOT_CLASS[key])}>
+        <span className="text-sm font-medium">{family.family}</span>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <Badge className={cn("border px-1.5 py-0 text-[11px]", PIVOT_CLASS[key])}>
           {t("careers.pivotBadge", {
             defaultValue: "{{difficulty}} pivot",
             difficulty: family.pivotDifficulty,
           })}
         </Badge>
-        <span className="ml-auto text-sm text-muted-foreground">
+        <span className="ml-auto text-xs text-muted-foreground">
           {t("careers.affinityOutOf100", {
             defaultValue: "{{score}} / 100",
             score: Math.round(family.affinity),
@@ -201,7 +273,7 @@ function CompactFamilyRow({
       </div>
 
       <Progress
-        className="mt-3"
+        className="mt-2 h-1.5"
         value={family.affinity}
         aria-label={t("careers.familyAffinityAria", {
           defaultValue: "{{family}} affinity",
@@ -209,20 +281,26 @@ function CompactFamilyRow({
         })}
       />
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {ladder
-          ? t("careers.compact.howScoredAndLadder", "How this was scored, and how you'd get there")
-          : t("careers.compact.howScored", "How this was scored")}
-        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
-      </button>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <RowPill
+          label={t("careers.compact.salary", "Salary")}
+          open={salaryOpen}
+          controls={salaryPanelId}
+          onToggle={() => setSalaryOpen((o) => !o)}
+        />
+        <RowPill
+          label={t("careers.compact.scoreMethod", "Score Method")}
+          open={scoreOpen}
+          controls={scorePanelId}
+          onToggle={() => setScoreOpen((o) => !o)}
+        />
+      </div>
 
-      <div id={panelId} hidden={!open} className="mt-2 space-y-3">
+      <div id={salaryPanelId} hidden={!salaryOpen} className="mt-2" data-testid="career-salary">
+        {salaryOpen && <AreaSalary family={family.family} />}
+      </div>
+
+      <div id={scorePanelId} hidden={!scoreOpen} className="mt-2 space-y-3">
         <p className="text-sm text-muted-foreground">
           {t("careers.familyScoreDetail", {
             defaultValue:
@@ -290,7 +368,7 @@ function CompactCareers({
             <Compass className="h-4 w-4 text-muted-foreground" aria-hidden />
             {t("careers.roleFamiliesBestMatchFirst", "Role families, best match first")}
           </h2>
-          <ul className="space-y-3">
+          <ul className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {families.map((family, i) => (
               <CompactFamilyRow
                 key={family.family}

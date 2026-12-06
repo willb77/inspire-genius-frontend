@@ -189,7 +189,7 @@ function medianOffset(range: SalaryRange): number {
  * incoherent. Refusing is the correct behaviour: an unsourced number here is
  * worse than a gap, because a gap doesn't get acted on.
  */
-export function SalaryRangeCard({ role, range }: RoleSalary) {
+export function SalaryRangeCard({ role, range, compact = false }: RoleSalary & { compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   const currency = range.currency ?? "USD"
   const unsourced = !range.source.trim() || !range.asOf.trim()
@@ -217,14 +217,17 @@ export function SalaryRangeCard({ role, range }: RoleSalary) {
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-3 p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-medium">{role}</p>
-          {range.region && (
-            <span className="text-xs text-muted-foreground">{range.region}</span>
-          )}
-        </div>
+    <Card className={cn(compact && "shadow-none")}>
+      <CardContent className={cn(compact ? "space-y-2 p-3" : "space-y-3 p-4")}>
+        {/* Compact (DS-2.careers-salary): the area is named by the row it sits in, so only the region shows. */}
+        {(!compact || range.region) && (
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            {!compact && <p className="font-medium">{role}</p>}
+            {range.region && (
+              <span className="text-xs text-muted-foreground">{range.region}</span>
+            )}
+          </div>
+        )}
 
         <div>
           <div

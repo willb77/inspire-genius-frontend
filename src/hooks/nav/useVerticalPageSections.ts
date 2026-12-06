@@ -2,7 +2,8 @@ import { useMemo } from "react"
 import type { NavSectionDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole } from "@/types/roles"
 import { roleNavItems } from "@/constants/navigation"
-import { CAREERS_AND_JOBS_LABEL, jobFitToolsFor, verticalSubNavItems } from "@/constants/vertical-subnav"
+import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_COMPACT_TOOLS, jobFitToolsFor, verticalSubNavItems } from "@/constants/vertical-subnav"
+import { useGoalsCompactLayoutStatus } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
 import { useAgentEngine } from "@/lib/agentApi"
 import { useWorkspaceNavItems } from "@/components/layout/useVerticalLauncher"
@@ -58,15 +59,21 @@ export function useVerticalPageSections(
   // `job_fit_v2` on, "Careers and Jobs" replaces "My fit" and "Growth areas".
   // Off (loading, error, false) the section is `verticalSubNavItems`, untouched.
   const jobFitV2 = useSavedJobsEnabled()
+  // DS-2.careers-salary: Direction Setting's section follows the pill row while `goals_compact_layout` is ON.
+  // Only asked on a Direction Setting page; off (loading, error, 404, any other vertical) it is untouched.
+  const compactDs = useGoalsCompactLayoutStatus(vertical === "direction-setting") === "on"
   const subNav = useMemo(() => {
     const raw = verticalSubNavItems(vertical, role)
+    if (vertical === "direction-setting" && raw && compactDs) {
+      return { ...raw, items: DIRECTION_SETTING_COMPACT_TOOLS }
+    }
     if (vertical === "job-fit" && raw && jobFitV2) {
       return { ...raw, items: jobFitToolsFor(role, true) }
     }
     return vertical === "career-discovery" && raw && discoveryMerged
       ? { ...raw, items: discoveryMenu(raw.items, true) }
       : raw
-  }, [vertical, role, discoveryMerged, jobFitV2])
+  }, [vertical, role, discoveryMerged, jobFitV2, compactDs])
   const definition = getVertical(vertical)
 
   // The vertical's own menu, opened on arrival.

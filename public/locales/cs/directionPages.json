@@ -247,8 +247,10 @@
     "compact": {
       "sub": "Užší výběr k prozkoumání, ne strop.",
       "footer": "Stejný profil, stejné pořadí – žádný model, žádná náhoda.",
-      "howScored": "Jak bylo skóre vypočítáno",
-      "howScoredAndLadder": "Jak bylo skóre vypočítáno a jak se tam dostat"
+      "salary": "Plat",
+      "scoreMethod": "Metoda hodnocení",
+      "salaryLoading": "Načítání údajů o platech…",
+      "salaryError": "Údaje o platech se nepodařilo načíst. Zkuste to za chvíli znovu."
     },
     "pivotMeaning": {
       "close": "blízko tomu, jak už pracujete",
