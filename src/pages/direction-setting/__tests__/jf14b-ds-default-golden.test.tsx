@@ -30,6 +30,12 @@ const mockUseFitDetail = jest.fn()
 const mockShared = jest.fn(() => false)
 const mockUseFitMatches = jest.fn()
 const mockAdvance = jest.fn()
+// DS-2.matches: the page reads the compact-layout switch. Every test here is the
+// switch-OFF page (today's); the ON twin lives in ds2-matches.test.tsx.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 jest.mock("@/hooks/direction-setting/useMatches", () => ({
   useMatches: (...args: unknown[]) => mockUseMatches(...args),
 }))

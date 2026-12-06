@@ -378,7 +378,11 @@
       "whatToSayOutLoud": "Qué decir en voz alta sobre este puesto",
       "theseAreThePlacesYou": "Estos son los aspectos en los que ya igualas o superas lo que pide el puesto. Son tuyos para reivindicarlos; conviene tenerlos listos antes de una entrevista.",
       "strengthsYouTurnUpHigh": "Fortalezas que subes al máximo",
-      "theseAreStrengthsNotFaults": "Son fortalezas, no defectos. Las expresas con más intensidad de lo que suele pedir este puesto, algo que a menudo se nota bajo presión. Aquí no hay nada que corregir; solo es útil saber a qué mando recurres primero."
+      "theseAreStrengthsNotFaults": "Son fortalezas, no defectos. Las expresas con más intensidad de lo que suele pedir este puesto, algo que a menudo se nota bajo presión. Aquí no hay nada que corregir; solo es útil saber a qué mando recurres primero.",
+      "compactSayIntro": "Estos son los puntos en los que ya igualas o superas lo que pide el puesto.",
+      "compactOverdoneFirst": "Son fortalezas, no defectos.",
+      "compactOverdoneRest": "Las expresas con más fuerza de lo que suele pedir este puesto, lo que a menudo se nota bajo presión. Nada de esto necesita corregirse; solo es útil saber qué mando tocas primero.",
+      "compactWhatThisMeans": "Qué significa esto"
     },
     "fitScoreHeadline": {
       "overallFit": "Ajuste general {{v1}}%"

@@ -40,6 +40,12 @@ function switchPromise(a: SwitchAnswer): Promise<boolean> {
 }
 const envelope = (v: unknown) => ({ data: { data: v } })
 
+// DS-2.matches: the page reads the compact-layout switch. Every test here is the
+// switch-OFF page (today's); the ON twin lives in ds2-matches.test.tsx.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 jest.mock("@/services/switches/fitSharedDisplay.service", () => ({
   getFitSharedDisplayEnabled: () => {
     log("switch.fitSharedDisplay()")

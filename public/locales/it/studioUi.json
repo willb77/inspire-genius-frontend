@@ -256,7 +256,11 @@
       "whatToSayOutLoud": "Cosa dire a voce su questo ruolo",
       "theseAreThePlacesYou": "Questi sono gli ambiti in cui corrispondi già a ciò che il ruolo richiede, o lo superi. Sono tuoi da far valere: meglio averli pronti prima di un colloquio.",
       "strengthsYouTurnUpHigh": "Punti di forza che porti al massimo",
-      "theseAreStrengthsNotFaults": "Questi sono punti di forza, non difetti. Li esprimi con più intensità di quanto questo ruolo richieda di solito, cosa che spesso emerge sotto pressione. Non c'è nulla da correggere: è solo utile sapere quale leva usi per prima."
+      "theseAreStrengthsNotFaults": "Questi sono punti di forza, non difetti. Li esprimi con più intensità di quanto questo ruolo richieda di solito, cosa che spesso emerge sotto pressione. Non c'è nulla da correggere: è solo utile sapere quale leva usi per prima.",
+      "compactSayIntro": "Sono i punti in cui già eguagli o superi ciò che il ruolo richiede.",
+      "compactOverdoneFirst": "Sono punti di forza, non difetti.",
+      "compactOverdoneRest": "Li esprimi con più intensità di quanto questo ruolo richieda di solito, cosa che spesso emerge sotto pressione. Nulla qui va corretto; è solo utile sapere quale manopola usi per prima.",
+      "compactWhatThisMeans": "Cosa significa"
     },
     "fitScoreHeadline": {
       "overallFit": "Compatibilità complessiva {{v1}}%"

@@ -64,7 +64,11 @@
       "whatToSayOutLoud": "What to say out loud about this one",
       "theseAreThePlacesYou": "These are the places you already match or beat what the role asks for. They're yours to claim — worth having ready before an interview.",
       "strengthsYouTurnUpHigh": "Strengths you turn up high",
-      "theseAreStrengthsNotFaults": "These are strengths, not faults. You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first."
+      "theseAreStrengthsNotFaults": "These are strengths, not faults. You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first.",
+      "compactSayIntro": "These are the places you already match or beat what the role asks for.",
+      "compactOverdoneFirst": "These are strengths, not faults.",
+      "compactOverdoneRest": "You express them more strongly than this role typically calls for — which often shows up under pressure. Nothing here needs fixing; it's just useful to know which dial you reach for first.",
+      "compactWhatThisMeans": "What this means"
     },
     "fitScoreHeadline": {
       "overallFit": "Overall fit {{v1}}%"

@@ -142,7 +142,10 @@
       "button": "Přidejte své PRISM",
       "note": "Nic se nepokazilo a nic z toho, co jste udělali, se neztratilo. Jakmile přidáte své PRISM, vaše shody se zobrazí zde.",
       "title": "Párování nejdřív potřebuje vaše PRISM"
-    }
+    },
+    "compactSub": "Role, které se k vám hodí, a jak daleko jste od každé z nich.",
+    "compactEmpty": "Párování porovnává váš profil s publikovanými vzory rolí – zaměstnavatele nebo sdílené knihovny – a žádný zatím není k dispozici.",
+    "compactPaused": "Tento krok jsme pozastavili, než se párování zkontroluje. Je to záměrná pauza, ne chyba na vaší straně; vrátí se samo a zbytek vaší cesty to neovlivní."
   },
   "plan": {
     "severity": {
