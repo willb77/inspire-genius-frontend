@@ -384,6 +384,13 @@
     "backToYourJourney": "Voltar à sua jornada"
   },
   "alignment": {
+    "compact": {
+      "sub": "Uma tensão é informação sobre uma troca, não um julgamento sobre você.",
+      "idle": "Calculado sob pedido: lê as suas metas e o seu perfil e diz o que lhe faltava, em vez de fingir.",
+      "unplaced": "São suas e continuam a contar — um limite do nosso comparador, não um julgamento sobre a meta.",
+      "again": "Vale a pena repetir depois de mudar as suas metas ou de fazer uma nova avaliação.",
+      "detail": "Como isto foi calculado"
+    },
     "dimensionNothingOnFile": "{{dimension}} (ainda não há nada registrado para esta)",
     "dimensionYouVersusRole": "{{dimension}} (você {{yours}}, esse tipo de trabalho costuma pedir {{needs}})",
     "familyWork": "Trabalho de {{family}}",
