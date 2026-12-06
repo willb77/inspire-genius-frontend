@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { ArrowRight, Compass, Loader2, ListOrdered, Scale } from "lucide-react"
+import { ArrowRight, ChevronDown, Compass, Loader2, ListOrdered, Scale } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,8 +12,9 @@ import {
   useCareerAreas,
   useRecordStageComplete,
 } from "@/hooks/direction-setting/useJourney"
-import type { RoleFamilyAffinity } from "@/types/direction-setting"
+import type { CareerSkillLadder, RoleFamilyAffinity } from "@/types/direction-setting"
 import { withPrism } from "@/lib/withPrism"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 
 /**
  * Stage 3 — "what kind of work suits me?"
@@ -122,7 +123,7 @@ function FamilyRow({ family, rank }: { family: RoleFamilyAffinity; rank: number 
 }
 
 /** No PRISM on file. The backend explains why; we add the way out. */
-function NoDataYet({ note }: { note: ReactNode }) {
+function NoDataYet({ note, compact = false }: { note: ReactNode; compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   return (
     <Card className="border-dashed">
@@ -131,9 +132,9 @@ function NoDataYet({ note }: { note: ReactNode }) {
       </CardHeader>
       <CardContent className="space-y-3 text-sm text-muted-foreground">
         <p>{note}</p>
-        <p>
+        {!compact && <p>
           {t("careers.thisStageWorksByComparing", "This stage works by comparing how you prefer to work against what each kind of role tends to ask for — so it needs your side of that comparison before it can say anything worth reading. Nothing here is lost in the meantime.")}
-        </p>
+        </p>}
         <Button asChild>
           <Link to={ROUTES.DIRECTION_SETTING.ESTABLISH}>
             {withPrism(t("careers.addYourPrism", "Add your PRISM"))}
@@ -145,9 +146,179 @@ function NoDataYet({ note }: { note: ReactNode }) {
   )
 }
 
+/**
+ * DS-2 (Goals/Direction consolidation): the Career areas page under the compact
+ * layout (`goals_compact_layout` ON). Same query, same families, same order, the
+ * same numbers: nothing is removed, the repeats are folded.
+ *
+ *  - one-line sub and footer instead of two long explainers;
+ *  - each row's "scored across N dimensions, at a distance of D" sentence is behind
+ *    a per-row disclosure, collapsed by default (still one click away);
+ *  - the separate ladder grid is merged into the disclosure of the family it
+ *    belongs to (the server only returns ladders for families it also ranked);
+ *  - the no-PRISM card keeps its note and its way out, and drops the paragraph
+ *    that restated the note.
+ * The stage-3 writer (`useRecordStageComplete("3", …)`) is called by `CareersPage`
+ * above this branch, on the same value, so it fires exactly as it does today.
+ */
+function CompactFamilyRow({
+  family,
+  rank,
+  ladder,
+}: {
+  family: RoleFamilyAffinity
+  rank: number
+  ladder?: CareerSkillLadder
+}) {
+  const { t } = useTranslation("directionPages")
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const key = bandKey(family.pivotDifficulty)
+  const pivotMeanings: Record<string, string> = {
+    close: t("careers.pivotMeaning.close", "close to how you already work"),
+    stretch: t("careers.pivotMeaning.stretch", "a real but ordinary stretch"),
+    gear: t("careers.pivotMeaning.gear", "a deliberate change of gear"),
+  }
+  return (
+    <li className="rounded-lg border p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-medium text-muted-foreground">
+          {rank}
+        </span>
+        <span className="font-medium">{family.family}</span>
+        <Badge className={cn("border", PIVOT_CLASS[key])}>
+          {t("careers.pivotBadge", {
+            defaultValue: "{{difficulty}} pivot",
+            difficulty: family.pivotDifficulty,
+          })}
+        </Badge>
+        <span className="ml-auto text-sm text-muted-foreground">
+          {t("careers.affinityOutOf100", {
+            defaultValue: "{{score}} / 100",
+            score: Math.round(family.affinity),
+          })}
+        </span>
+      </div>
+
+      <Progress
+        className="mt-3"
+        value={family.affinity}
+        aria-label={t("careers.familyAffinityAria", {
+          defaultValue: "{{family}} affinity",
+          family: family.family,
+        })}
+      />
+
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {ladder
+          ? t("careers.compact.howScoredAndLadder", "How this was scored, and how you'd get there")
+          : t("careers.compact.howScored", "How this was scored")}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+
+      <div id={panelId} hidden={!open} className="mt-2 space-y-3">
+        <p className="text-sm text-muted-foreground">
+          {t("careers.familyScoreDetail", {
+            defaultValue:
+              "{{meaning}} — scored across {{dimensions}} of your behavioural dimensions, at a distance of {{distance}} from the family's profile.",
+            meaning:
+              pivotMeanings[PIVOT_MEANING_KEY[key]] ??
+              t("careers.pivotMeaning.default", "moving into this asks for some adaptation"),
+            dimensions: family.dimensionsConsidered,
+            distance: family.distance.toFixed(2),
+          })}
+        </p>
+        {ladder && (
+          <div data-testid="career-ladder">
+            <h3 className="flex items-center gap-1.5 text-sm font-medium">
+              <ListOrdered className="h-4 w-4 text-muted-foreground" aria-hidden />
+              {t("careers.howYouDActuallyGet", "How you'd actually get there")}
+            </h3>
+            <ol className="mt-2 space-y-2">
+              {ladder.steps.map((step, i) => (
+                <li key={step} className="flex gap-2 text-sm">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border bg-muted text-[11px] text-muted-foreground">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function CompactCareers({
+  families,
+  ladders,
+}: {
+  families: RoleFamilyAffinity[]
+  ladders: CareerSkillLadder[]
+}) {
+  const { t } = useTranslation("directionPages")
+  return (
+    <div className="space-y-6 p-6" data-testid="careers-compact">
+      <header>
+        <h1 className="text-2xl font-semibold">{t("careers.whatKindOfWorkSuits", "What kind of work suits you")}</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          {t("careers.compact.sub", "A shortlist to explore, not a ceiling.")}
+        </p>
+      </header>
+
+      {families.length === 0 ? (
+        <NoDataYet
+          compact
+          note={withPrism(
+            t(
+              "careers.noPrismNote",
+              "Add or complete your PRISM assessment and your career areas will appear here."
+            )
+          )}
+        />
+      ) : (
+        <section aria-labelledby="career-families">
+          <h2 id="career-families" className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+            <Compass className="h-4 w-4 text-muted-foreground" aria-hidden />
+            {t("careers.roleFamiliesBestMatchFirst", "Role families, best match first")}
+          </h2>
+          <ul className="space-y-3">
+            {families.map((family, i) => (
+              <CompactFamilyRow
+                key={family.family}
+                family={family}
+                rank={i + 1}
+                ladder={ladders.find((l) => l.family === family.family)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <footer className="border-t pt-4">
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
+          <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          {t("careers.compact.footer", "Same profile, same order — no model, no randomness.")}
+        </p>
+      </footer>
+    </div>
+  )
+}
+
 export default function CareersPage() {
   const { t } = useTranslation("directionPages")
   const { data, isLoading, isError } = useCareerAreas()
+  // DS-2: the compact layout, ONLY when the `goals_compact_layout` server switch is on
+  // (fails closed: loading, error and 404 read as off). Read here, with the other hooks.
+  const compact = useGoalsCompactLayoutEnabled()
 
   // Ranked families, not a page view. With no PRISM on file the route returns
   // `families: []` plus a note explaining why — the page working correctly, but
@@ -177,6 +348,10 @@ export default function CareersPage() {
         </Card>
       </div>
     )
+  }
+
+  if (compact) {
+    return <CompactCareers families={data.families ?? []} ladders={data.skillLadders ?? []} />
   }
 
   const families = data.families ?? []

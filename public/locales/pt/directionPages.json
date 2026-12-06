@@ -1,5 +1,11 @@
 {
   "careers": {
+    "compact": {
+      "sub": "Uma lista curta para explorar, não um teto.",
+      "footer": "Mesmo perfil, mesma ordem: sem modelo nem acaso.",
+      "howScored": "Como isto foi pontuado",
+      "howScoredAndLadder": "Como isto foi pontuado e como você chegaria lá"
+    },
     "roleFamiliesBestMatchFirst": "Famílias de cargos, da melhor compatibilidade para a menor",
     "dimensionsEvaluated": "{{dimensions}} dimensões avaliadas",
     "howYouDActuallyGet": "Como você realmente chegaria lá",

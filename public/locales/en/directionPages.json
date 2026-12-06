@@ -63,6 +63,12 @@
     "worthDoingAfterYouChange": "Worth doing after you change your goals or take a new assessment. Nothing else about this reads differently."
   },
   "careers": {
+    "compact": {
+      "sub": "A shortlist to explore, not a ceiling.",
+      "footer": "Same profile, same order — no model, no randomness.",
+      "howScored": "How this was scored",
+      "howScoredAndLadder": "How this was scored, and how you'd get there"
+    },
     "pivotMeaning": {
       "close": "close to how you already work",
       "stretch": "a real but ordinary stretch",

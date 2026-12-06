@@ -79,6 +79,13 @@ jest.mock("@/pages/job-fit/FitNav", () => ({ __esModule: true, default: () => nu
 import { useCareerAreas } from "@/hooks/direction-setting/useJourney"
 import { useDiscoveryCareers, useDiscoveryJourney, useDiscoveryStatus } from "@/hooks/career-discovery/useCareerDiscovery"
 import DiscoveryCareersPage from "../CareersPage"
+// DS-2: Career areas reads the `goals_compact_layout` switch; these tests are about
+// the layout-off page, so the switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}))
+
 import DirectionCareersPage from "@/pages/direction-setting/CareersPage"
 import JobFitHome from "@/pages/job-fit/JobFitHome"
 

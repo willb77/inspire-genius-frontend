@@ -474,6 +474,12 @@
     "goToRehearsal": "Vai alla simulazione"
   },
   "careers": {
+    "compact": {
+      "sub": "Una selezione da esplorare, non un tetto.",
+      "footer": "Stesso profilo, stesso ordine: nessun modello, nessun caso.",
+      "howScored": "Come è stato calcolato il punteggio",
+      "howScoredAndLadder": "Come è stato calcolato il punteggio e come arrivarci"
+    },
     "pivotMeaning": {
       "close": "vicino a come lavori già",
       "stretch": "uno sforzo reale ma ordinario",
