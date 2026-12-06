@@ -227,6 +227,12 @@
     "backToYourJourney": "Zpět na Vaši cestu"
   },
   "careers": {
+    "compact": {
+      "sub": "Užší výběr k prozkoumání, ne strop.",
+      "footer": "Stejný profil, stejné pořadí – žádný model, žádná náhoda.",
+      "howScored": "Jak bylo skóre vypočítáno",
+      "howScoredAndLadder": "Jak bylo skóre vypočítáno a jak se tam dostat"
+    },
     "pivotMeaning": {
       "close": "blízko tomu, jak už pracujete",
       "stretch": "skutečný, ale běžný krok z komfortní zóny",

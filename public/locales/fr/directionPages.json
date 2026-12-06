@@ -432,6 +432,12 @@
     "backToTheJourney": "Retour au parcours"
   },
   "careers": {
+    "compact": {
+      "sub": "Une présélection à explorer, pas un plafond.",
+      "footer": "Même profil, même ordre : pas de modèle, pas de hasard.",
+      "howScored": "Comment cela a été noté",
+      "howScoredAndLadder": "Comment cela a été noté, et comment vous y arriveriez"
+    },
     "pivotMeaning": {
       "close": "proche de votre façon de travailler actuelle",
       "stretch": "un effort réel mais ordinaire",

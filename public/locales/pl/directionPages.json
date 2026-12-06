@@ -251,6 +251,12 @@
     "howItReads": "Jak to wygląda:"
   },
   "careers": {
+    "compact": {
+      "sub": "Krótka lista do zbadania, a nie pułap.",
+      "footer": "Ten sam profil, ta sama kolejność — bez modelu i bez losowości.",
+      "howScored": "Jak obliczono ten wynik",
+      "howScoredAndLadder": "Jak obliczono ten wynik i jak można tam dojść"
+    },
     "pivotMeaning": {
       "close": "blisko tego, jak już pracujesz",
       "stretch": "realne, ale zwykłe wyzwanie",

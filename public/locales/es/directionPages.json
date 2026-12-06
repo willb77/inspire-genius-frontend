@@ -403,6 +403,12 @@
     "asOfMonthYear": "{{month}} {{year}}"
   },
   "careers": {
+    "compact": {
+      "sub": "Una lista corta para explorar, no un techo.",
+      "footer": "Mismo perfil, mismo orden: sin modelo ni azar.",
+      "howScored": "Cómo se puntuó esto",
+      "howScoredAndLadder": "Cómo se puntuó esto y cómo llegarías allí"
+    },
     "pivotMeaning": {
       "close": "cercano a cómo ya trabajas",
       "stretch": "un esfuerzo real pero normal",
