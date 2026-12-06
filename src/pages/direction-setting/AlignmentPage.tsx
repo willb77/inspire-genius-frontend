@@ -1,6 +1,8 @@
+import { useId, useState, type ReactNode } from "react"
 import {
   AlertTriangle,
   ArrowRight,
+  ChevronDown,
   CircleDashed,
   FileQuestion,
   Loader2,
@@ -14,6 +16,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useNavigate } from "react-router-dom"
 import { ROUTES } from "@/constants/routes"
+import { cn } from "@/lib/utils"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { useAlignment } from "@/hooks/direction-setting/useAlignment"
 import type {
   AlignmentDimension,
@@ -669,6 +673,378 @@ export function AlignmentWaiting() {
   )
 }
 
+/* ────────────────────────────────────────────────────────────────────────────
+ * DS-2 (Goals/Direction consolidation): the compact page, rendered ONLY when the
+ * `goals_compact_layout` server switch is on. Everything in this block is an
+ * addition — today's page and its exported pieces are not edited.
+ * CSA: docs/analysis/2026-12-06-ds2-alignment-csa.md
+ *
+ * Rules this keeps:
+ *  - purely presentational: every state, the job and the report live in
+ *    `AlignmentPage` and arrive by props, so the switch settling after first
+ *    render swaps layout without remounting the hook or ordering a compute;
+ *  - every state keeps its own card (waiting, failed, lost, idle, ready); failure
+ *    is never rendered as emptiness and emptiness never as failure;
+ *  - each run control exists once, disabled while a start is in flight;
+ *  - every goal is still on screen, in the server's order; a cost is never shown
+ *    without its "what helps", and every score sentence is one click away.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/** A native, collapsed-by-default disclosure for the detail of one row. */
+function RowDetail({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("directionPages")
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("alignment.compact.detail", "How this was worked out")}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!open} className="mt-1 space-y-1">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function CompactSupportedRow({ item }: { item: SupportedGoal }) {
+  const { t } = useTranslation("directionPages")
+  return (
+    <li className="flex gap-3 rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-3">
+      <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium">{item.goal}</p>
+        <p className="text-sm text-muted-foreground">
+          <span className="text-foreground/70">{t("alignment.supportedBy", "Supported by:")}</span>{" "}
+          {item.supportedBy}
+        </p>
+        {item.note && (
+          <RowDetail>
+            <p className="text-xs text-muted-foreground">{item.note}</p>
+          </RowDetail>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function CompactTensionRow({ item }: { item: GoalTension }) {
+  const { t } = useTranslation("directionPages")
+  return (
+    <li className="flex gap-3 rounded-lg border border-amber-200/80 bg-amber-50/40 p-3">
+      <Scale className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium">{item.goal}</p>
+        <p className="text-sm text-muted-foreground">
+          <span className="text-foreground/70">{t("alignment.runsAgainst", "Runs against:")}</span>{" "}
+          {item.runsAgainst}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          <span className="text-foreground/70">{t("alignment.whatHelps", "What helps:")}</span>{" "}
+          {item.whatHelps}
+        </p>
+        <p className="text-xs text-muted-foreground/90">
+          {t("alignment.thisDoesnTMeanDon", "This doesn't mean don't. It means go in knowing the price.")}
+        </p>
+        <RowDetail>
+          <p className="text-sm text-muted-foreground">
+            <span className="text-foreground/70">{t("alignment.whatThatCosts", "What that costs:")}</span>{" "}
+            {item.cost}
+          </p>
+        </RowDetail>
+      </div>
+    </li>
+  )
+}
+
+function CompactMixedRow({ item }: { item: MixedGoal }) {
+  const { t } = useTranslation("directionPages")
+  return (
+    <li className="flex gap-3 rounded-lg border border-sky-200/70 bg-sky-50/40 p-3">
+      <Waves className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden />
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium">{item.goal}</p>
+        <p className="text-sm text-muted-foreground">
+          <span className="text-foreground/70">{t("alignment.howItReads", "How it reads:")}</span>{" "}
+          {item.readsAs}
+        </p>
+        {item.whatItCosts && (
+          <RowDetail>
+            <p className="text-sm text-muted-foreground">{item.whatItCosts}</p>
+          </RowDetail>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function CompactReportView({
+  report,
+  onEstablish,
+}: {
+  report: AlignmentReport
+  onEstablish?: () => void
+}) {
+  const { t } = useTranslation("directionPages")
+  const mixed = report.mixed ?? []
+  const unplaced = report.unplaced ?? []
+  // "None found" is only true when goals were actually SCORED and none sat at
+  // tension. A report with no goals, only unscored goals (no PRISM) or only
+  // unplaced goals means nothing was evaluated, which is not the same result.
+  const anyEvaluated = report.supported.length > 0 || mixed.length > 0
+
+  return (
+    <div className="space-y-6">
+      {report.note && <p className="text-sm text-muted-foreground">{report.note}</p>}
+
+      {report.unscored && <UnscoredNotice item={report.unscored} onEstablish={onEstablish} />}
+
+      <section aria-labelledby="alignment-supported">
+        <h2 id="alignment-supported" className="mb-2 text-sm font-medium">
+          {t("alignment.goalsYourWiringIsBehind", "Goals your wiring is behind")}
+        </h2>
+        {report.supported.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t("alignment.nothingHereYetThatUsually", "Nothing here yet — that usually means the goals and the profile haven't both been done, not that none of your goals fit.")}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {report.supported.map((item) => (
+              <CompactSupportedRow key={item.goal} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="alignment-tensions">
+        <h2 id="alignment-tensions" className="mb-2 text-sm font-medium">
+          {t("alignment.goalsThatWillCostYou", "Goals that will cost you something")}
+        </h2>
+        {report.tensions.length === 0 ? (
+          anyEvaluated && (
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.noneFoundThatSA", "None found. That's a real result, not a blank.")}
+            </p>
+          )
+        ) : (
+          <ul className="space-y-2">
+            {report.tensions.map((item) => (
+              <CompactTensionRow key={item.goal} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {mixed.length > 0 && (
+        <section aria-labelledby="alignment-mixed">
+          <h2 id="alignment-mixed" className="mb-2 text-sm font-medium">
+            {t("alignment.goalsThatCouldGoEither", "Goals that could go either way")}
+          </h2>
+          <ul className="space-y-2">
+            {mixed.map((item, index) => (
+              <CompactMixedRow key={`${item.goal}-${index}`} item={item} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {unplaced.length > 0 && (
+        <section aria-labelledby="alignment-unplaced">
+          <h2 id="alignment-unplaced" className="mb-2 text-sm font-medium">
+            {t("alignment.goalsWeCouldnTPlace", "Goals we couldn't place")}
+          </h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            {t("alignment.compact.unplaced", "Yours, and they still count — a limit of our matcher, not a judgement on the goal.")}
+          </p>
+          <ul className="space-y-2">
+            {unplaced.map((item, index) => (
+              <UnplacedGoalRow key={`${item.goal}-${index}`} item={item} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {report.conflicts.length > 0 && (
+        <section aria-labelledby="alignment-conflicts" className="space-y-2">
+          <h2 id="alignment-conflicts" className="text-sm font-medium">
+            {t("alignment.twoThingsYouWantThat", "Two things you want that pull apart")}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t("alignment.weReNamingTheseRather", "We're naming these rather than quietly averaging them. Which way you go is yours to decide.")}
+          </p>
+          {report.conflicts.map((item) => (
+            <ConflictCallout key={item.goals.join("|")} item={item} />
+          ))}
+        </section>
+      )}
+    </div>
+  )
+}
+
+function CompactAlignment({
+  phase,
+  view,
+  jobError,
+  isStarting,
+  start,
+  storedFailed,
+  goEstablish,
+}: {
+  phase: ReturnType<typeof useAlignment>["phase"]
+  view: AlignmentReport | null
+  jobError: string | null | undefined
+  isStarting: boolean
+  start: () => void
+  storedFailed: boolean | undefined
+  goEstablish: () => void
+}) {
+  const { t } = useTranslation("directionPages")
+  const navigate = useNavigate()
+
+  return (
+    <div className="space-y-6 p-6" data-testid="alignment-compact">
+      <header>
+        <h1 className="text-2xl font-semibold">
+          {t("alignment.doMyGoalsAndMy", "Do my goals and my wiring agree?")}
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          {t("alignment.compact.sub", "A tension is information about a trade-off, not a judgement about you.")}
+        </p>
+      </header>
+
+      {phase === "loading" && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          {t("alignment.checkingWhatWeAlreadyHave", "Checking what we already have…")}
+        </div>
+      )}
+
+      {phase === "waiting" && <AlignmentWaiting />}
+
+      {phase === "failed" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">
+              {t("alignment.thatRunDidnTFinish", "That run didn't finish")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.somethingBrokeOnOurSide", "Something broke on our side part-way through. Nothing you've entered was lost, and running it again is safe.")}
+            </p>
+            {jobError && (
+              <p className="rounded border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
+                {jobError}
+              </p>
+            )}
+            <Button type="button" onClick={start} disabled={isStarting}>
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />
+              {t("alignment.tryAgain", "Try again")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {phase === "lost" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">
+              {t("alignment.weVeLostTrackOf", "We've lost track of that run")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.thatJobIsnTThere", "That job isn't there any more. Starting a fresh one costs you nothing but the wait.")}
+            </p>
+            <Button type="button" onClick={start} disabled={isStarting}>
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />
+              {t("alignment.startANewOne", "Start a new one")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {phase === "idle" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CircleDashed className="h-4 w-4 text-muted-foreground" aria-hidden />
+              {t("alignment.nothingHasBeenRunYet", "Nothing has been run yet")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {storedFailed && (
+              <p className="text-sm text-muted-foreground">
+                {t("alignment.weCouldnTCheckWhether", "We couldn't check whether you've already run this — that's a fault on our side, not a sign there's nothing here. Running it again is safe either way.")}
+              </p>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.compact.idle", "Computed on request: it reads your goals and your profile, and tells you what it was missing rather than pretending.")}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button type="button" onClick={start} disabled={isStarting}>
+                {t("alignment.runTheAlignment", "Run the alignment")}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate(ROUTES.DIRECTION_SETTING.GOALS)}
+              >
+                {t("alignment.setMyGoals", "Set my goals")}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate(ROUTES.DIRECTION_SETTING.PORTRAIT)}
+              >
+                {t("alignment.seeWhoIAm", "See who I am")}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {view && phase !== "loading" && (
+        <div className="space-y-4">
+          {phase !== "ready" && (
+            <p className="text-sm text-muted-foreground">
+              {t("alignment.belowIsYourMostRecent", "Below is your most recent completed run.")}
+            </p>
+          )}
+          <CompactReportView report={view} onEstablish={goEstablish} />
+          {phase === "ready" && (
+            <div className="border-t pt-4">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={start}
+                disabled={isStarting}
+              >
+                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />
+                {t("alignment.runItAgain", "Run it again")}
+              </Button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("alignment.compact.again", "Worth doing after you change your goals or take a new assessment.")}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /* ──────────────────────────────────────────────────────────────────────────── */
 
 export default function AlignmentPage() {
@@ -676,11 +1052,29 @@ export default function AlignmentPage() {
   const navigate = useNavigate()
   const { phase, report, jobError, isStarting, start, storedFailed } =
     useAlignment()
+  // DS-2: the compact layout, ONLY when the `goals_compact_layout` server switch is on
+  // (fails closed: loading, error and 404 read as off). Read here, beside useAlignment();
+  // all state stays in this component and reaches the compact body by props.
+  const compact = useGoalsCompactLayoutEnabled()
 
   const view = report
     ? toReportView(report, (key, options) => String(t(key, options)))
     : null
   const goEstablish = () => navigate(ROUTES.DIRECTION_SETTING.ESTABLISH)
+
+  if (compact) {
+    return (
+      <CompactAlignment
+        phase={phase}
+        view={view}
+        jobError={jobError}
+        isStarting={isStarting}
+        start={start}
+        storedFailed={storedFailed}
+        goEstablish={goEstablish}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6 p-6">

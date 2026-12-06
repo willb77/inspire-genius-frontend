@@ -340,6 +340,13 @@
     "theOtherInstrumentsWeRead": "Gli altri strumenti che leggiamo"
   },
   "alignment": {
+    "compact": {
+      "sub": "Una tensione è un'informazione su un compromesso, non un giudizio su di te.",
+      "idle": "Calcolato su richiesta: legge i tuoi obiettivi e il tuo profilo e ti dice cosa mancava, senza far finta di niente.",
+      "unplaced": "Sono tuoi e contano comunque — un limite del nostro sistema di abbinamento, non un giudizio sull'obiettivo.",
+      "again": "Vale la pena rifarlo dopo aver cambiato i tuoi obiettivi o fatto una nuova valutazione.",
+      "detail": "Come è stato calcolato"
+    },
     "dimensionNothingOnFile": "{{dimension}} (ancora nulla in archivio per questa)",
     "dimensionYouVersusRole": "{{dimension}} (tu {{yours}}, questo tipo di lavoro di solito richiede {{needs}})",
     "familyWork": "lavoro di tipo {{family}}",

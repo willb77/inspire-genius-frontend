@@ -188,6 +188,13 @@
     "asOfMonthYear": "{{month}} {{year}}"
   },
   "alignment": {
+    "compact": {
+      "sub": "Napięcie to informacja o kompromisie, a nie ocena Ciebie.",
+      "idle": "Obliczane na żądanie: odczytuje Twoje cele i profil i mówi, czego mu brakowało, zamiast udawać.",
+      "unplaced": "To Twoje cele i nadal się liczą — to ograniczenie naszego dopasowania, a nie ocena celu.",
+      "again": "Warto powtórzyć po zmianie celów lub nowej ocenie.",
+      "detail": "Jak to obliczono"
+    },
     "notScoredYetWeNeed": "Jeszcze bez oceny — najpierw potrzebujemy Twojego PRISM",
     "unscoredExplanation": "{{why}} Nic poniżej nie jest niskim wynikiem; te cele po prostu nie zostały jeszcze do niczego porównane, a wolimy to powiedzieć, niż pokazać liczbę, którą sami zmyśliliśmy.",
     "takeThePrismAssessment": "Wykonaj ocenę PRISM",

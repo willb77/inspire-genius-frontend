@@ -1,5 +1,12 @@
 {
   "alignment": {
+    "compact": {
+      "sub": "A tension is information about a trade-off, not a judgement about you.",
+      "idle": "Computed on request: it reads your goals and your profile, and tells you what it was missing rather than pretending.",
+      "unplaced": "Yours, and they still count — a limit of our matcher, not a judgement on the goal.",
+      "again": "Worth doing after you change your goals or take a new assessment.",
+      "detail": "How this was worked out"
+    },
     "dimensionNothingOnFile": "{{dimension}} (nothing on file for this one yet)",
     "dimensionYouVersusRole": "{{dimension}} (you {{yours}}, this kind of work usually asks {{needs}})",
     "familyWork": "{{family}} work",
