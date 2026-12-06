@@ -803,5 +803,10 @@
     "noParticularGoal": "No particular goal",
     "dueDate": "Due date",
     "adding": "Adding…"
+  },
+  "selfCard": {
+    "you": "You",
+    "openMyDevelopment": "Open my development",
+    "yourOwnDevelopment": "Your own development"
   }
 }

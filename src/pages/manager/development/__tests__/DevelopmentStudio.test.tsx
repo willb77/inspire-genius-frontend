@@ -527,6 +527,19 @@ describe("DevelopmentStudio — where the page sends you", () => {
     expect(screen.queryByRole("button", { name: /invite to complete/i })).not.toBeInTheDocument()
   })
 
+  it("the manager studio carries the signed-in person's own card, linking to My development", () => {
+    rosterState = { data: [member()], isLoading: false, isError: false }
+    renderStudio()
+    expect(screen.getByTestId("studio-self-card")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /open my development/i })).toHaveAttribute("href", "/my/development")
+  })
+
+  it("the practitioner studio carries it too, even with an empty roster", () => {
+    rosterState = { data: [], isLoading: false, isError: false }
+    renderPractitionerStudio()
+    expect(screen.getByTestId("studio-self-card")).toBeInTheDocument()
+  })
+
   it("a practitioner gets the practitioner chrome around the same roster", () => {
     rosterState = { data: [member()], isLoading: false, isError: false }
     renderPractitionerStudio()
