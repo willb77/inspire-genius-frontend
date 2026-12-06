@@ -244,6 +244,10 @@
     "pulling": "indo contra: {{list}}",
     "carried": "sustentada por {{list}}"
   },
+  "goalsCompact": {
+    "sub": "Confirme um rascunho para publicá-lo e depois escolha quem pode vê-lo.",
+    "brainLine": "Cada meta aqui está alinhada ao seu mapa cerebral, e qualquer desafio tem prazo definido."
+  },
   "progress": {
     "status": {
       "explored": "Concluída",

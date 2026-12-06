@@ -178,6 +178,10 @@
     "drafted_other": "{{count}} celu przygotowanego na podstawie tej rozmowy.",
     "reviewLink": "Przejrzyj i opublikuj"
   },
+  "goalsCompact": {
+    "sub": "Zatwierdź szkic, aby go opublikować, a potem wybierz, kto może go zobaczyć.",
+    "brainLine": "Każdy cel tutaj jest dopasowany do Twojej mapy mózgu, a każde wyzwanie jest ograniczone w czasie."
+  },
   "progress": {
     "goalsDrafted_few": "{{count}} cele w wersji roboczej · zobacz Moje cele",
     "goalsDrafted_many": "{{count}} celów w wersji roboczej · zobacz Moje cele",
