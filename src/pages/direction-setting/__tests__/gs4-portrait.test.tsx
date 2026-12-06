@@ -150,6 +150,74 @@ describe("the routes (ungated)", () => {
   })
 })
 
+describe("the service falls back to Lumen's route on a 404 only", () => {
+  const LUMEN_GET = "/v1/agents/lumen/self-portrait/me"
+  const LUMEN_ASK = "/v1/agents/lumen/self-portrait/me/ask"
+  const refusal = (status?: number) =>
+    status === undefined
+      ? Object.assign(new Error("Network Error"), { isAxiosError: true })
+      : Object.assign(new Error(`status ${status}`), { isAxiosError: true, response: { status } })
+
+  function api(over: { get?: jest.Mock; post?: jest.Mock }) {
+    const get = over.get ?? jest.fn()
+    const post = over.post ?? jest.fn()
+    ;(getApi as jest.Mock).mockReturnValue({ get, post })
+    return { get, post }
+  }
+
+  test("GET: 404 (route absent, e.g. stable before the promote) calls today's Lumen route", async () => {
+    const get = jest.fn().mockRejectedValueOnce(refusal(404)).mockResolvedValueOnce({ data: { data: PORTRAIT } })
+    api({ get })
+    const res = await getDirectionPortrait()
+    expect(res.data).toEqual(PORTRAIT)
+    expect(get.mock.calls.map((c) => c[0])).toEqual(["/v1/agents/direction-setting/portrait", LUMEN_GET])
+  })
+
+  test("ASK: 404 calls Lumen's ask route with the same question (and null for the description)", async () => {
+    const post = jest
+      .fn()
+      .mockRejectedValueOnce(refusal(404))
+      .mockResolvedValueOnce({ data: { data: DESCRIPTION } })
+      .mockRejectedValueOnce(refusal(404))
+      .mockResolvedValueOnce({ data: { data: DESCRIPTION } })
+    api({ post })
+    await askDirectionPortrait()
+    await askDirectionPortrait("Where are my blind spots?")
+    expect(post.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      ["/v1/agents/direction-setting/portrait/ask", { question: null }],
+      [LUMEN_ASK, { question: null }],
+      ["/v1/agents/direction-setting/portrait/ask", { question: "Where are my blind spots?" }],
+      [LUMEN_ASK, { question: "Where are my blind spots?" }],
+    ])
+  })
+
+  test.each([401, 403, 422, 500, 502, undefined])(
+    "a %s from the new route is an error: no second request, nothing hidden",
+    async (status) => {
+      const get = jest.fn().mockRejectedValue(refusal(status))
+      const post = jest.fn().mockRejectedValue(refusal(status))
+      api({ get, post })
+      await expect(getDirectionPortrait()).rejects.toMatchObject({ message: expect.any(String) })
+      await expect(askDirectionPortrait("q")).rejects.toMatchObject({ message: expect.any(String) })
+      expect(get).toHaveBeenCalledTimes(1)
+      expect(post).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  test("the fallback's own refusal surfaces: an account without lumen still errors, as it does today", async () => {
+    const get = jest.fn().mockRejectedValueOnce(refusal(404)).mockRejectedValueOnce(refusal(403))
+    api({ get })
+    await expect(getDirectionPortrait()).rejects.toMatchObject({ response: { status: 403 } })
+  })
+
+  test("a non-axios error is not mistaken for a missing route", async () => {
+    const get = jest.fn().mockRejectedValue(new Error("boom"))
+    api({ get })
+    await expect(getDirectionPortrait()).rejects.toThrow("boom")
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe("PortraitPage composition (gated)", () => {
   test("switch ON: the Brain Map sits beside the narrative", () => {
     mSwitch.mockReturnValue(true)
