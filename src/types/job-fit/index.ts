@@ -150,7 +150,15 @@ export type PerDimensionFit = {
 export type CoachingGap = {
   dimensionName: string
   category: DimensionCategory
+  /**
+   * Signed (candidate − benchmark) on a coaching gap. On a CRITICAL gap the
+   * scoring package stores the absolute distance, so the sign is lost — read
+   * `candidateScore − benchmarkScore` instead when both are present.
+   */
   gap: number
+  /** Present on blueprint-service payloads; absent on older fixtures. */
+  candidateScore?: number | null
+  benchmarkScore?: number | null
 }
 
 /** A dimension the user over-expresses relative to the role — watch for overuse. */

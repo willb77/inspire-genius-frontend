@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import type { FitDetail } from "@/types/job-fit"
 import type { JobOverall } from "@/types/job-fit/components"
-import { formatGap, type Tone } from "./fit"
+import { dsGapLists, formatGap, type Tone } from "./fit"
 import { DS_TONE_TEXT } from "./palette"
 import {
   FitCard,
@@ -154,9 +154,11 @@ export function FitResult(props: FitResultProps) {
           {props.breakdown}
         </>
       )
-    case "ds":
+    case "ds": {
       // FIT-1: the detail is fetched under the list's method, so read it the
       // same way the row does — closeness under the closeness read.
+      // DS-FIX: one dimension, one list, the right sign (see dsGapLists).
+      const gaps = dsGapLists(data.criticalGaps, data.coachingGaps)
       return (
         <div className="space-y-4">
           <Card>
@@ -171,7 +173,7 @@ export function FitResult(props: FitResultProps) {
           <GapList
             title={t("fit.fitResult.worthPuttingFirst", { defaultValue: "Worth putting first" })}
             hint="The furthest from what this role leans on. Closing one of these moves your fit more than anything else you could do."
-            gaps={data.criticalGaps}
+            gaps={gaps.critical}
             tone="red"
             compact={props.compact}
           />
@@ -179,7 +181,7 @@ export function FitResult(props: FitResultProps) {
           <GapList
             title={t("fit.fitResult.worthBuildingOverTime", { defaultValue: "Worth building over time" })}
             hint="Smaller distances. Steady practice closes these — no leap required."
-            gaps={data.coachingGaps}
+            gaps={gaps.coaching}
             tone="amber"
             compact={props.compact}
           />
@@ -198,6 +200,7 @@ export function FitResult(props: FitResultProps) {
           </p>
         </div>
       )
+    }
   }
 }
 

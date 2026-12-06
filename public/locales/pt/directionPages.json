@@ -309,7 +309,8 @@
     },
     "severity": {
       "critical": "Mais impacta sua aderência",
-      "coaching": "Evolução constante"
+      "coaching": "Evolução constante",
+      "minor": "Ajuste leve"
     },
     "missing": {
       "targetRole": "Ainda não há um cargo-alvo",

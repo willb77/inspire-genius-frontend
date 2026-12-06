@@ -155,7 +155,8 @@
     },
     "severity": {
       "critical": "Incide di più sulla tua corrispondenza",
-      "coaching": "Crescita graduale"
+      "coaching": "Crescita graduale",
+      "minor": "Piccolo ritocco"
     },
     "missing": {
       "targetRole": "Ancora nessun ruolo a cui puntare",

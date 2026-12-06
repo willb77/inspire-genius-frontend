@@ -311,7 +311,8 @@
     },
     "severity": {
       "critical": "Moves your fit most",
-      "coaching": "Steady build"
+      "coaching": "Steady build",
+      "minor": "Light touch"
     },
     "missing": {
       "targetRole": "No role to aim at yet",

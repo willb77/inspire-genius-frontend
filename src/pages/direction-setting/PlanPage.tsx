@@ -76,8 +76,19 @@ import type {
 
 type TFn = ReturnType<typeof useTranslation>["t"]
 
-/** An unrecognised severity renders plainly rather than disappearing. */
+/**
+ * An unrecognised severity renders plainly rather than disappearing.
+ *
+ * The backend's vocabulary is `critical | moderate | minor` (plan.py
+ * `SEVERITIES`). `moderate` is a coaching gap the plan carried over, so it
+ * reads with the coaching label; `coaching` stays mapped for older payloads.
+ */
 function severityCopy(severity: string, t: TFn) {
+  const steadyBuild = {
+    label: t("plan.severity.coaching", "Steady build"),
+    className: "text-amber-600",
+    critical: false,
+  }
   const SEVERITY_COPY: Record<
     string,
     { label: string; className: string; critical: boolean }
@@ -87,9 +98,11 @@ function severityCopy(severity: string, t: TFn) {
       className: "text-rose-600",
       critical: true,
     },
-    coaching: {
-      label: t("plan.severity.coaching", "Steady build"),
-      className: "text-amber-600",
+    moderate: steadyBuild,
+    coaching: steadyBuild,
+    minor: {
+      label: t("plan.severity.minor", "Light touch"),
+      className: "text-muted-foreground",
       critical: false,
     },
   }
