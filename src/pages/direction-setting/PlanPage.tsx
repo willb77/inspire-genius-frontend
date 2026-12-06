@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import {
   AlertTriangle,
   ArrowRight,
+  ChevronDown,
   ClipboardList,
   Coins,
   Compass,
@@ -21,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import { usePlan, useRoi } from "@/hooks/direction-setting/usePlan"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import type {
   PlanItem,
   PlanResultPayload,
@@ -266,6 +268,130 @@ export function PlanItemCard({ item }: { item: PlanItem }) {
 }
 
 /**
+ * DS-2.plan — a closed disclosure for the compact layout. Holds wording that is
+ * kept (the server's text, the cost line), never rewritten.
+ */
+function Disclosure({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  return (
+    <div className="mt-1.5">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {label}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!open} className="mt-1 space-y-1">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * DS-2.plan — one step, compact. Rank, title, severity and an effort headline
+ * stay on the row; why, the effort statement and review horizon, and the cost
+ * line sit behind the disclosure. The headline is never blank and never zero:
+ * unknown effort says "We don't know how long this takes." with the row closed.
+ * Cost presence is still read by key, so a behavioural step still says it isn't
+ * something you buy.
+ */
+function CompactPlanItem({ item }: { item: PlanItem }) {
+  const { t } = useTranslation("directionPages")
+  const severity = severityCopy(item.severity, t)
+  const effort = item.effort
+  const purchasable = "cost" in item && item.cost !== undefined
+  const cost = item.cost
+  const known = effort.known && effort.hours !== null
+  return (
+    <li className="rounded-lg border border-border bg-background p-3">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-xs font-medium">
+          {item.rank}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{item.title || item.competency}</span>
+            <span className={cn("inline-flex items-center gap-1 text-xs", severity.className)}>
+              {severity.critical ? (
+                <AlertTriangle className="h-3 w-3" aria-hidden />
+              ) : (
+                <Sprout className="h-3 w-3" aria-hidden />
+              )}
+              {severity.label}
+            </span>
+          </div>
+
+          {known ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("plan.effort", { defaultValue: "Effort: {{hours}}", hours: formatHours(effort.hours as number, t) })}
+            </p>
+          ) : (
+            <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+              <TimerOff className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+              <span className="font-medium">{t("plan.weDonTKnowHow", "We don't know how long this takes.")}</span>
+            </p>
+          )}
+
+          <Disclosure label={t("plan.compact.detail", "Why, effort and cost")}>
+            <p className="text-sm text-muted-foreground">{item.why}</p>
+            {known ? (
+              effort.horizon && (
+                <p className="text-xs text-muted-foreground">
+                  {t("plan.effortWithReview", {
+                    defaultValue: "Effort: {{hours}} · review {{horizon}}",
+                    hours: formatHours(effort.hours as number, t),
+                    horizon: effort.horizon,
+                  })}
+                </p>
+              )
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {effort.statement}
+                {effort.horizon && (
+                  <>
+                    {" "}
+                    {t("plan.lookAgain", {
+                      defaultValue: "We'd look at it again {{horizon}}.",
+                      horizon: effort.horizon,
+                    })}
+                  </>
+                )}
+              </p>
+            )}
+            {purchasable ? (
+              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                <HandCoins className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                <span>
+                  {cost?.known && cost.amount !== null && cost.amount !== undefined
+                    ? t("plan.costKnown", {
+                        defaultValue: "Cost: {{amount}}",
+                        amount: formatMoney(cost.amount, cost.currency ?? "USD"),
+                      })
+                    : t("plan.costUnknown", {
+                        defaultValue: "Cost: not known. {{statement}}",
+                        statement: cost?.statement ?? "",
+                      })}
+                </span>
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {t("plan.notSomethingYouBuyThis", "Not something you buy — this one is coached, practised and reviewed.")}
+              </p>
+            )}
+          </Disclosure>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/**
  * Stage 9 — the sequenced plan.
  *
  * Renders `plan.sequence` **in the order it arrived**. The ordering rule lives
@@ -273,7 +399,7 @@ export function PlanItemCard({ item }: { item: PlanItem }) {
  * sees; `plan.sequenceBasis` is the backend's own explanation of it and is
  * printed rather than paraphrased.
  */
-export function PlanSequence({ plan }: { plan: PlanResultPayload | null }) {
+export function PlanSequence({ plan, compact = false }: { plan: PlanResultPayload | null; compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   const items = plan?.sequence ?? []
 
@@ -311,14 +437,25 @@ export function PlanSequence({ plan }: { plan: PlanResultPayload | null }) {
               </p>
             )}
 
-            <p className="text-sm text-muted-foreground">
-              {plan?.sequenceBasis}
-            </p>
+            {compact ? (
+              // DS-2.plan — the server's ordering rule, printed verbatim, one click away.
+              <Disclosure label={t("plan.compact.whyOrder", "Why this order")}>
+                <p className="text-sm text-muted-foreground">{plan?.sequenceBasis}</p>
+              </Disclosure>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {plan?.sequenceBasis}
+              </p>
+            )}
 
             <ol className="space-y-2">
-              {items.map((item) => (
-                <PlanItemCard key={item.itemId} item={item} />
-              ))}
+              {items.map((item) =>
+                compact ? (
+                  <CompactPlanItem key={item.itemId} item={item} />
+                ) : (
+                  <PlanItemCard key={item.itemId} item={item} />
+                )
+              )}
             </ol>
 
             {/* The two totals, each allowed to say it cannot be totalled. */}
@@ -889,11 +1026,13 @@ function CurrentIncomeField({
   notEarning,
   onValue,
   onNotEarning,
+  compact = false,
 }: {
   value: string
   notEarning: boolean
   onValue: (next: string) => void
   onNotEarning: (next: boolean) => void
+  compact?: boolean
 }) {
   const { t } = useTranslation("directionPages")
   return (
@@ -906,7 +1045,9 @@ function CurrentIncomeField({
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          {t("plan.workingOutWhetherAMove", "Working out whether a move pays off needs the side of the sum only you know. It is used for this calculation and nothing else.")}
+          {compact
+            ? t("plan.compact.incomeNote", "Used for this calculation and nothing else.")
+            : t("plan.workingOutWhetherAMove", "Working out whether a move pays off needs the side of the sum only you know. It is used for this calculation and nothing else.")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <label
@@ -946,6 +1087,12 @@ export default function PlanPage() {
   const { t } = useTranslation("directionPages")
   const plan = usePlan()
   const roi = useRoi()
+  // DS-2.plan — the compact layout (`goals_compact_layout`). Read once, here with
+  // the other hooks. It changes wording and what is collapsed; the state, the
+  // auto-start effect, `statedIncome`, both `start` calls and both `JobStates`
+  // below run unchanged on every path. Fails closed: loading, error and 404 read
+  // as off, and off is today's page byte for byte.
+  const compact = useGoalsCompactLayoutEnabled()
 
   const [income, setIncome] = useState("")
   const [notEarning, setNotEarning] = useState(false)
@@ -996,7 +1143,9 @@ export default function PlanPage() {
       <header>
         <h1 className="text-2xl font-semibold">{t("plan.myPlan", "My plan")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t("plan.howYouDCloseThe2", "How you'd close the distance to a role you want, in the order that actually moves it — and an honest read on whether the move pays off.")}
+          {compact
+            ? t("plan.compact.sub", "Close the distance to a role you want, in the order that moves it — and see whether the move pays off.")
+            : t("plan.howYouDCloseThe2", "How you'd close the distance to a role you want, in the order that actually moves it — and an honest read on whether the move pays off.")}
         </p>
       </header>
 
@@ -1014,8 +1163,15 @@ export default function PlanPage() {
             lost job id shouldn't take the last good answer off the screen. */}
         {plan.result && plan.phase !== "loading" && (
           <>
-            <PlanSequence plan={plan.result} />
-            <MilestoneList milestones={[]} />
+            <PlanSequence plan={plan.result} compact={compact} />
+            {compact ? (
+              // The card is live content (P1): its one non-claim survives as a line.
+              <p className="text-xs text-muted-foreground">
+                {t("plan.compact.noCheckpoints", "No dated checkpoints; each step carries a review horizon instead.")}
+              </p>
+            ) : (
+              <MilestoneList milestones={[]} />
+            )}
             {plan.phase === "ready" && (
               <div>
                 <Button
@@ -1043,6 +1199,7 @@ export default function PlanPage() {
           notEarning={notEarning}
           onValue={setIncome}
           onNotEarning={setNotEarning}
+          compact={compact}
         />
         <JobStates
           what={t("plan.whatWhetherItPaysOff", "whether it pays off")}

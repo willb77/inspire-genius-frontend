@@ -146,6 +146,13 @@
     "compactPaused": "Abbiamo messo in pausa questo passaggio mentre l'abbinamento viene verificato. È una pausa deliberata, non un problema da parte tua; tornerà da solo, e il resto del tuo percorso non è interessato."
   },
   "plan": {
+    "compact": {
+      "sub": "Riduci la distanza da un ruolo che vuoi, nell'ordine che la riduce di più, e vedi se il passaggio conviene.",
+      "noCheckpoints": "Nessuna scadenza datata; ogni passo ha invece un orizzonte di revisione.",
+      "incomeNote": "Usato solo per questo calcolo e per nient'altro.",
+      "whyOrder": "Perché questo ordine",
+      "detail": "Perché, impegno e costo"
+    },
     "severity": {
       "critical": "Incide di più sulla tua corrispondenza",
       "coaching": "Crescita graduale"

@@ -78,6 +78,13 @@
     "compactPaused": "Nous avons mis cette étape en pause le temps de vérifier la mise en correspondance. C'est une pause délibérée, pas un défaut de votre côté ; elle reviendra d'elle-même, et le reste de votre parcours n'est pas affecté."
   },
   "plan": {
+    "compact": {
+      "sub": "Réduisez la distance vers un poste que vous visez, dans l'ordre qui la réduit le plus, et voyez si le changement vaut le coup.",
+      "noCheckpoints": "Pas de jalons datés ; chaque étape porte à la place un horizon de révision.",
+      "incomeNote": "Utilisé pour ce calcul uniquement.",
+      "whyOrder": "Pourquoi cet ordre",
+      "detail": "Pourquoi, effort et coût"
+    },
     "severity": {
       "critical": "Fait le plus progresser votre adéquation",
       "coaching": "Progression régulière"

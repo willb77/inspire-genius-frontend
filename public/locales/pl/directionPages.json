@@ -354,6 +354,13 @@
     "onThatAnswer": "O tej odpowiedzi"
   },
   "plan": {
+    "compact": {
+      "sub": "Zmniejsz dystans do wymarzonej roli, w kolejności, która robi to najskuteczniej, i sprawdź, czy ta zmiana się opłaca.",
+      "noCheckpoints": "Bez terminów kamieni milowych; każdy krok ma zamiast tego horyzont przeglądu.",
+      "incomeNote": "Używane tylko do tego obliczenia i do niczego więcej.",
+      "whyOrder": "Dlaczego ta kolejność",
+      "detail": "Dlaczego, wysiłek i koszt"
+    },
     "confidence": "Pewność: {{band}}",
     "nearerTarget": "Może istnieć bliższy cel",
     "worthKnowingBeforeCommit": "Warto wiedzieć, zanim się zdecydujesz",
