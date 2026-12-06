@@ -436,7 +436,11 @@
       "whatToSayOutLoud": "Ce qu'il faut dire à voix haute à ce sujet",
       "theseAreThePlacesYou": "Voici les domaines où vous répondez déjà aux attentes du poste, ou les dépassez. Ils vous appartiennent : mieux vaut les avoir bien en tête avant un entretien.",
       "strengthsYouTurnUpHigh": "Forces que vous poussez très haut",
-      "theseAreStrengthsNotFaults": "Ce sont des forces, pas des défauts. Vous les exprimez plus fortement que ce que ce poste demande habituellement, ce qui apparaît souvent sous pression. Rien ici n'a besoin d'être corrigé ; il est simplement utile de savoir sur quel curseur vous agissez en premier."
+      "theseAreStrengthsNotFaults": "Ce sont des forces, pas des défauts. Vous les exprimez plus fortement que ce que ce poste demande habituellement, ce qui apparaît souvent sous pression. Rien ici n'a besoin d'être corrigé ; il est simplement utile de savoir sur quel curseur vous agissez en premier.",
+      "compactSayIntro": "Ce sont les points où vous égalez ou dépassez déjà ce que le poste demande.",
+      "compactOverdoneFirst": "Ce sont des forces, pas des défauts.",
+      "compactOverdoneRest": "Vous les exprimez plus fortement que ce que ce poste demande habituellement, ce qui apparaît souvent sous pression. Rien ici n'a besoin d'être corrigé ; il est simplement utile de savoir sur quel curseur vous agissez en premier.",
+      "compactWhatThisMeans": "Ce que cela signifie"
     },
     "fitScoreHeadline": {
       "overallFit": "Adéquation globale {{v1}} %"

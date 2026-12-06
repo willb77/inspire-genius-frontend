@@ -292,7 +292,10 @@
       "button": "Adicione o seu PRISM",
       "note": "Nada correu mal e nada do que fez se perdeu. Quando adicionar o seu PRISM, as suas correspondências aparecerão aqui.",
       "title": "O cruzamento precisa primeiro do seu PRISM"
-    }
+    },
+    "compactSub": "Funções que combinam com você e a distância até cada uma.",
+    "compactEmpty": "A comparação usa perfis de função publicados — os de um empregador ou os da biblioteca compartilhada — e ainda não há nenhum disponível para você.",
+    "compactPaused": "Pausamos esta etapa enquanto a comparação é verificada. É uma pausa deliberada, não uma falha do seu lado; ela volta sozinha, e o restante da sua jornada não é afetado."
   },
   "plan": {
     "severity": {

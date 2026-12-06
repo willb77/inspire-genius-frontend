@@ -452,7 +452,11 @@
       "whatToSayOutLoud": "O que dizer em voz alta sobre esta vaga",
       "theseAreThePlacesYou": "Estes são os pontos em que você já atende ou supera o que a função pede. São seus para reivindicar — vale tê-los prontos antes de uma entrevista.",
       "strengthsYouTurnUpHigh": "Pontos fortes que você coloca no máximo",
-      "theseAreStrengthsNotFaults": "Estes são pontos fortes, não defeitos. Você os expressa com mais intensidade do que esta função costuma pedir — o que muitas vezes aparece sob pressão. Nada aqui precisa ser corrigido; só é útil saber qual botão você aciona primeiro."
+      "theseAreStrengthsNotFaults": "Estes são pontos fortes, não defeitos. Você os expressa com mais intensidade do que esta função costuma pedir — o que muitas vezes aparece sob pressão. Nada aqui precisa ser corrigido; só é útil saber qual botão você aciona primeiro.",
+      "compactSayIntro": "Estes são os pontos em que você já iguala ou supera o que a função pede.",
+      "compactOverdoneFirst": "São pontos fortes, não defeitos.",
+      "compactOverdoneRest": "Você os expressa com mais força do que esta função costuma pedir, o que muitas vezes aparece sob pressão. Nada aqui precisa de correção; é só útil saber qual botão você aciona primeiro.",
+      "compactWhatThisMeans": "O que isto significa"
     },
     "fitScoreHeadline": {
       "overallFit": "Aderência geral {{v1}}%"

@@ -19,6 +19,12 @@ let mockShared = false
 let mockDs: { matches: unknown[]; gated: boolean; emptyReason: Reason } | undefined
 let mockFit: { data?: unknown[]; gated: boolean; emptyReason: Reason }
 
+// DS-2.matches: the page reads the compact-layout switch. Every test here is the
+// switch-OFF page (today's); the ON twin lives in ds2-matches.test.tsx.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+}))
+
 jest.mock("@/hooks/switches/useFitSharedDisplayEnabled", () => ({
   useFitSharedDisplayEnabled: () => mockShared,
 }))

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Trans, useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
-import { ArrowRight, ListOrdered, Loader2, MapPin, Pause, SearchX, Target, type LucideIcon } from "lucide-react"
+import { ArrowRight, ChevronDown, ListOrdered, Loader2, MapPin, Pause, SearchX, Target, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
@@ -13,6 +13,7 @@ import { FIT_MATCHES_STALE_MS, useFitMatches } from "@/hooks/job-fit/useFitMatch
 import { useFitComponents } from "@/hooks/job-fit/useFitComponents"
 import { useFitSharedDisplayEnabled } from "@/hooks/switches/useFitSharedDisplayEnabled"
 import { useJobFitComponentsEnabled } from "@/hooks/switches/useJobFitComponentsEnabled"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { displayFitPercent } from "@/components/fit/fit"
 import { asOverall } from "@/components/fit/components"
 import { hasLocalJobSet } from "@/lib/job-fit/matches"
@@ -147,7 +148,7 @@ const elsewhereFor = (t: TFn, withoutCareers = false): { to: string; label: stri
  * stages that do work today. No invented sample roles: a fake match here would
  * be the single most damaging thing this page could do.
  */
-function NothingToMatchYet() {
+function NothingToMatchYet({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   return (
     <Card>
@@ -159,16 +160,26 @@ function NothingToMatchYet() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-3 text-sm text-muted-foreground">
-          <p>
-            <Trans i18nKey="matches.stepLinesUpAgainst" ns="directionPages">
-              {"This step lines your profile up against "}
-              <em>{"published role benchmarks"}</em>
-              {" — the detailed profiles of what a role actually asks for. Those come from two places: an employer's own library, and a shared library that's open to everyone."}
-            </Trans>
-          </p>
-          <p>
-            {t("matches.ifYouReNotAttached", "If you're not attached to an employer here, the shared library is all there is — and it's still being built. Every benchmark in it is read and checked by a person before it's published, and that work isn't finished, so right now there's nothing on the other side of the comparison.")}
-          </p>
+          {compact ? (
+            // DS-2.matches — the two explanatory paragraphs as one sentence. It
+            // makes no claim about how far the shared library has got (M15).
+            <p>
+              {t("matches.compactEmpty", "Matching compares you with published role benchmarks — an employer's own, or the shared library — and none are available to you yet.")}
+            </p>
+          ) : (
+            <>
+              <p>
+                <Trans i18nKey="matches.stepLinesUpAgainst" ns="directionPages">
+                  {"This step lines your profile up against "}
+                  <em>{"published role benchmarks"}</em>
+                  {" — the detailed profiles of what a role actually asks for. Those come from two places: an employer's own library, and a shared library that's open to everyone."}
+                </Trans>
+              </p>
+              <p>
+                {t("matches.ifYouReNotAttached", "If you're not attached to an employer here, the shared library is all there is — and it's still being built. Every benchmark in it is read and checked by a person before it's published, and that work isn't finished, so right now there's nothing on the other side of the comparison.")}
+              </p>
+            </>
+          )}
           <p className="font-medium text-foreground">
             {t("matches.nothingIsMissingFromYour", "Nothing is missing from your profile, and nothing has gone wrong. When the first benchmarks are published, your matches will appear here on their own — you won't have to redo anything.")}
           </p>
@@ -212,7 +223,7 @@ function NothingToMatchYet() {
  * missing and sends the person to Establish, Direction Setting's own door to
  * PRISM. Career areas is left out of "these do work": it needs PRISM too.
  */
-function NoPrismToMatchYet() {
+function NoPrismToMatchYet({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   return (
     <Card>
@@ -224,9 +235,12 @@ function NoPrismToMatchYet() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-3 text-sm text-muted-foreground">
-          <p>
-            {withPrism(t("matches.noPrism.body", "This step lines your profile up against published role benchmarks, and your PRISM is your side of that comparison. Until it is on file there is nothing to compare."))}
-          </p>
+          {/* DS-2.matches: the body restates the title, so compact drops it. */}
+          {!compact && (
+            <p>
+              {withPrism(t("matches.noPrism.body", "This step lines your profile up against published role benchmarks, and your PRISM is your side of that comparison. Until it is on file there is nothing to compare."))}
+            </p>
+          )}
           <p>
             {withPrism(t("matches.noPrism.note", "Nothing has gone wrong and nothing you've done has been lost. Once your PRISM is added, your matches will appear here."))}
           </p>
@@ -262,6 +276,44 @@ function NoPrismToMatchYet() {
 }
 
 /**
+ * The paused card's operator note. Today it is always open. Under the compact
+ * layout (DS-2.matches, K4) the same box sits behind a closed "Turning it on"
+ * disclosure — kept, not deleted, because it is the only place the action is
+ * written. Its wording, the flag names and the runbook path are the children,
+ * untouched.
+ */
+function OperatorNote({ compact, children }: { compact: boolean; children: ReactNode }) {
+  const { t } = useTranslation("directionPages")
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  if (!compact) {
+    return (
+      <div className="rounded-md border border-dashed bg-muted/40 p-3 text-xs">
+        <p className="font-medium text-foreground">{t("matches.turningItOn", "Turning it on")}</p>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <div className="rounded-md border border-dashed bg-muted/40 p-3 text-xs">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("matches.turningItOn", "Turning it on")}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!open}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
  * Matching switched off platform-side.
  *
  * Distinct from "nothing to match against", and worth its own words: an empty
@@ -269,7 +321,7 @@ function NoPrismToMatchYet() {
  * back. Telling someone "no results" when the truth is "we haven't turned it on"
  * would be a small lie with a long tail.
  */
-function MatchingPaused() {
+function MatchingPaused({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation("directionPages")
   return (
     <Card>
@@ -280,19 +332,26 @@ function MatchingPaused() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm text-muted-foreground">
-        <p>
-          {t("matches.weVePausedThisStep", "We've paused this step while the matching is checked over. It's a deliberate hold, not a fault at your end and nothing to do with your profile — it'll come back on without you doing anything.")}
-        </p>
-        <p>
-          {t("matches.everythingElseInYourJourney", "Everything else in your journey is unaffected, and anything you finish now feeds straight into your matches the moment they're back.")}
-        </p>
+        {compact ? (
+          <p>
+            {t("matches.compactPaused", "We've paused this step while the matching is checked over. It's a deliberate hold, not a fault at your end — it'll come back on without you doing anything, and everything else in your journey is unaffected.")}
+          </p>
+        ) : (
+          <>
+            <p>
+              {t("matches.weVePausedThisStep", "We've paused this step while the matching is checked over. It's a deliberate hold, not a fault at your end and nothing to do with your profile — it'll come back on without you doing anything.")}
+            </p>
+            <p>
+              {t("matches.everythingElseInYourJourney", "Everything else in your journey is unaffected, and anything you finish now feeds straight into your matches the moment they're back.")}
+            </p>
+          </>
+        )}
         {/* The operator note. Someone seeing this card is usually one env var
             away from matches working, and previously the page gave them nothing
             to act on — so the most common response was to go looking for a fault
             in the user's profile, where there isn't one. Plain text rather than
             a link: this is a deploy-time change, not something to click. */}
-        <div className="rounded-md border border-dashed bg-muted/40 p-3 text-xs">
-          <p className="font-medium text-foreground">{t("matches.turningItOn", "Turning it on")}</p>
+        <OperatorNote compact={compact}>
           <p className="mt-1">
             <Trans i18nKey="matches.turningItOnNote" ns="directionPages">
               {"Matching is always computed — this flag only controls who can see it. Set "}
@@ -307,7 +366,7 @@ function MatchingPaused() {
           <p className="mt-1">
             {t("matches.thisGatesJobMatchesAnd", "This gates Job Matches, and Job Matches gates My Plan and Interview Prep — so all three come back together.")}
           </p>
-        </div>
+        </OperatorNote>
         <Button asChild variant="outline" size="sm">
           <Link to={ROUTES.DIRECTION_SETTING.JOURNEY}>
             {t("matches.backToYourJourney", "Back to your journey")}
@@ -334,6 +393,12 @@ export default function MatchesPage() {
   // FIT-5b — the shared fit display. Fails closed: off, loading or unreadable
   // all read as off, and off is FIT-5a's page exactly.
   const shared = useFitSharedDisplayEnabled()
+  // DS-2.matches — the compact layout (`goals_compact_layout`). Read once here
+  // with the other hooks. It changes wording and what is collapsed, nothing
+  // else: the same rows, toggles, hooks, arguments and the writer effect below
+  // run on every path. Fails closed: loading, error and 404 read as off, and
+  // off is today's page byte for byte.
+  const compact = useGoalsCompactLayoutEnabled()
   // Off: exactly FIT-5a's call — `useMatches(method)`, its own key and its
   // 60 s cache. On: idle, and the page reads Career Fit's key instead (one
   // matches hook, one cache, 5 minutes — decision 9), so moving between Career
@@ -519,7 +584,9 @@ export default function MatchesPage() {
       <header>
         <h1 className="text-2xl font-semibold">{t("matches.jobMatches", "Job matches")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t("matches.whichRolesSuitTheWay", "Which roles suit the way you're actually wired, and how far you are from each one. Pick a role to see where you already match it and where there's ground to make up.")}
+          {compact
+            ? t("matches.compactSub", "Roles that suit you, and how far you are from each.")
+            : t("matches.whichRolesSuitTheWay", "Which roles suit the way you're actually wired, and how far you are from each one. Pick a role to see where you already match it and where there's ground to make up.")}
         </p>
       </header>
       <FitMatchList
@@ -545,8 +612,8 @@ export default function MatchesPage() {
               </CardContent>
             </Card>
           ),
-          gated: <MatchingPaused />,
-          empty: emptyReason === "no_prism" ? <NoPrismToMatchYet /> : <NothingToMatchYet />,
+          gated: <MatchingPaused compact={compact} />,
+          empty: emptyReason === "no_prism" ? <NoPrismToMatchYet compact={compact} /> : <NothingToMatchYet compact={compact} />,
           wrapList: (list) => (
             <>
               <section aria-labelledby="ds-matches-heading">
@@ -647,7 +714,7 @@ export default function MatchesPage() {
                     {t("matches.workingOutWhereYouStand", "Working out where you stand against this role…")}
                   </div>
                 )}
-                {!detailLoading && detail && selected && <FitResult variant="ds" data={detail} overall={selectedOverall} />}
+                {!detailLoading && detail && selected && <FitResult variant="ds" data={detail} overall={selectedOverall} compact={compact || undefined} />}
                 {!detailLoading && !detail && (
                   <Card>
                     <CardContent className="p-6">
