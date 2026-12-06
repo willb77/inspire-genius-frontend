@@ -73,8 +73,10 @@
     "compact": {
       "sub": "A shortlist to explore, not a ceiling.",
       "footer": "Same profile, same order — no model, no randomness.",
-      "howScored": "How this was scored",
-      "howScoredAndLadder": "How this was scored, and how you'd get there"
+      "salary": "Salary",
+      "scoreMethod": "Score Method",
+      "salaryLoading": "Loading pay data…",
+      "salaryError": "We couldn't load pay data. Try again in a moment."
     },
     "pivotMeaning": {
       "close": "close to how you already work",

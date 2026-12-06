@@ -1,6 +1,6 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
-import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_TOOLS, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
+import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_COMPACT_TOOLS, DIRECTION_SETTING_TOOLS, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
 import { GOALS_STUDIO_COMPACT_PILLS, GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
 import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
@@ -298,7 +298,8 @@ export function getUserWorkspaceNavItems(compactGoals = false): NavItemDef[] {
       activePrefix: ROUTES.DIRECTION_SETTING.BASE,
       description: USER_WORKSPACE_DESCRIPTIONS.journey,
       expandWhenActive: true,
-      children: DIRECTION_SETTING_TOOLS,
+      // DS-2.careers-salary: the sub-links follow the page's pills (`goals_compact_layout`).
+      children: compactGoals ? DIRECTION_SETTING_COMPACT_TOOLS : DIRECTION_SETTING_TOOLS,
     },
   ]
 }

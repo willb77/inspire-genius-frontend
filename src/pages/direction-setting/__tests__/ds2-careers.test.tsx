@@ -27,7 +27,15 @@ jest.mock("@/hooks/direction-setting/useJourney", () => ({
   useRecordStageComplete: jest.fn(),
 }))
 
+// DS-2.careers-salary: the pay query is the Salary page's own hook; mocked so the test
+// controls loading / error / data and can see WHEN it is first asked.
+const mockSalaries = jest.fn()
+jest.mock("@/hooks/direction-setting/useMarket", () => ({
+  useMarketSalaries: (...args: unknown[]) => mockSalaries(...args),
+}))
+
 import CareersPage from "../CareersPage"
+import { SalaryRangeCard } from "../SalaryPage"
 import { useCareerAreas, useRecordStageComplete } from "@/hooks/direction-setting/useJourney"
 import type { CareerAreas } from "@/types/direction-setting"
 
@@ -73,10 +81,36 @@ async function settled(on: boolean) {
   }
 }
 
+const WAGE = {
+  low: 48100,
+  median: 105650,
+  high: 214670,
+  source: "U.S. BLS Occupational Employment and Wage Statistics (OEWS)",
+  asOf: "2025-05",
+  currency: "USD",
+  region: "United States",
+  lowOccupation: { soc: "15-1254", title: "Web Developers" },
+  highOccupation: { soc: "15-1252", title: "Software Developers" },
+}
+const SALARIES = {
+  areas: [
+    { family: "Operations", affinity: 82, pivotDifficulty: "low", range: WAGE, occupations: [], note: null },
+    { family: "Sales", affinity: 61, pivotDifficulty: "moderate", range: null, occupations: [], note: null },
+  ],
+  ranked: true,
+  provider: "static-reference",
+  asOf: "2025-05",
+  note: "",
+}
+function setSalaries(state: Record<string, unknown>) {
+  mockSalaries.mockReturnValue({ data: undefined, isLoading: false, isError: false, ...state })
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   mockSwitch.mockResolvedValue(false)
   setCareers(FULL)
+  setSalaries({ data: SALARIES })
 })
 
 describe("the gate", () => {
@@ -91,6 +125,9 @@ describe("the gate", () => {
     expect(screen.getByText(/distance of 0\.18/)).toBeVisible()
     expect(screen.queryByTestId("careers-compact")).toBeNull()
     expect(screen.queryByRole("button", { name: /how this was scored/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: /^salary$/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: /^score method$/i })).toBeNull()
+    expect(mockSalaries).not.toHaveBeenCalled() // today's page asks for no pay data
   })
 
   it("a 404 from an engine without the route reads as OFF", async () => {
@@ -137,10 +174,18 @@ describe("compact rows lose nothing", () => {
     expect(screen.getByRole("progressbar", { name: /operations affinity/i })).toBeInTheDocument()
   })
 
-  it("the scoring detail is collapsed by default and opens to the same numbers", async () => {
+  it("each row has a Salary pill and a Score Method pill; the old long disclosure label is gone", async () => {
     renderPage()
     await settled(true)
-    const sales = screen.getByRole("button", { name: /^how this was scored$/i })
+    expect(screen.getAllByRole("button", { name: /^salary$/i })).toHaveLength(2)
+    expect(screen.getAllByRole("button", { name: /^score method$/i })).toHaveLength(2)
+    expect(screen.queryByRole("button", { name: /how this was scored/i })).toBeNull()
+  })
+
+  it("Score Method is closed by default and opens to the same numbers", async () => {
+    renderPage()
+    await settled(true)
+    const sales = screen.getAllByRole("button", { name: /^score method$/i })[1] // Sales, second row
     expect(sales).toHaveAttribute("aria-expanded", "false")
     const panel = document.getElementById(sales.getAttribute("aria-controls") as string) as HTMLElement
     expect(panel).not.toBeVisible()
@@ -151,10 +196,10 @@ describe("compact rows lose nothing", () => {
     expect(within(panel).queryByTestId("career-ladder")).toBeNull() // Sales has no ladder
   })
 
-  it("a family with a ladder says so on its button and shows the steps inside its own disclosure", async () => {
+  it("a family with a ladder shows the steps inside its own Score Method panel", async () => {
     renderPage()
     await settled(true)
-    const ops = screen.getByRole("button", { name: /how this was scored, and how you.d get there/i })
+    const ops = screen.getAllByRole("button", { name: /^score method$/i })[0]
     const panel = document.getElementById(ops.getAttribute("aria-controls") as string) as HTMLElement
     expect(within(panel).getByText("Head of ops")).not.toBeVisible()
     fireEvent.click(ops)
@@ -162,6 +207,16 @@ describe("compact rows lose nothing", () => {
     expect(within(panel).getByText("Head of ops")).toBeVisible()
     expect(within(panel).getByText(/distance of 0\.18/)).toBeVisible()
     expect(screen.getAllByTestId("career-ladder")).toHaveLength(1)
+  })
+
+  it("the rows sit at most three to a line (three columns wide, fewer narrower)", async () => {
+    renderPage()
+    await settled(true)
+    const list = screen.getByRole("list")
+    expect(list.className).toContain("lg:grid-cols-3")
+    expect(list.className).toContain("sm:grid-cols-2")
+    expect(list.className).not.toMatch(/grid-cols-[4-9]/)
+    expect(within(list).getAllByRole("listitem").length).toBeGreaterThanOrEqual(2)
   })
 
   it("a ladder for a family that was not ranked is never rendered", async () => {
@@ -256,5 +311,128 @@ describe("the stage-3 writer is untouched", () => {
     renderPage()
     await screen.findByTestId("careers-compact")
     expect(mockRecord).toHaveBeenCalledWith("3", true)
+  })
+})
+
+describe("the Salary pill (DS-2.careers-salary)", () => {
+  beforeEach(() => mockSwitch.mockResolvedValue(true))
+
+  const salaryPill = (i: number) => screen.getAllByRole("button", { name: /^salary$/i })[i]
+  const panelOf = (btn: HTMLElement) => document.getElementById(btn.getAttribute("aria-controls") as string) as HTMLElement
+
+  it("asks for no pay data on load, and asks on the first click", async () => {
+    renderPage()
+    await settled(true)
+    expect(mockSalaries).not.toHaveBeenCalled()
+    fireEvent.click(salaryPill(0))
+    expect(mockSalaries).toHaveBeenCalled()
+  })
+
+  it("opens the area's pay in the Salary page's own range card: low, midpoint, high, who sets the ends, source", async () => {
+    renderPage()
+    await settled(true)
+    const btn = salaryPill(0)
+    expect(btn).toHaveAttribute("aria-expanded", "false")
+    expect(panelOf(btn)).not.toBeVisible()
+    fireEvent.click(btn)
+    expect(btn).toHaveAttribute("aria-expanded", "true")
+    const panel = panelOf(btn)
+    expect(panel).toBeVisible()
+    for (const text of ["$48,100", "$105,650", "$214,670", "Lower end", "Midpoint", "Upper end"]) {
+      expect(within(panel).getByText(text)).toBeInTheDocument()
+    }
+    expect(within(panel).getByRole("img", { name: /pay range for operations: \$48,100 to \$214,670, midpoint \$105,650/i })).toBeInTheDocument()
+    expect(within(panel).getByText("Lower end set by Web Developers; upper end set by Software Developers.")).toBeInTheDocument()
+    expect(within(panel).getByText(/Source: U\.S\. BLS Occupational Employment and Wage Statistics \(OEWS\) · as of May 2025/)).toBeInTheDocument()
+    expect(within(panel).getByText("United States")).toBeInTheDocument()
+  })
+
+  it("does not repeat the area name inside the tile (the row already names it)", async () => {
+    renderPage()
+    await settled(true)
+    fireEvent.click(salaryPill(0))
+    expect(screen.getAllByText("Operations")).toHaveLength(1)
+  })
+
+  it("an area with no wage data says so, never $0, and shows no range card", async () => {
+    renderPage()
+    await settled(true)
+    fireEvent.click(salaryPill(1)) // Sales: range null
+    const panel = panelOf(salaryPill(1))
+    expect(within(panel).getByText(/No wage data on file for this career area yet\./)).toBeVisible()
+    expect(within(panel).getByText(/A gap in our data, not a statement about pay\./)).toBeInTheDocument()
+    expect(panel.textContent).not.toMatch(/\$0/)
+    expect(within(panel).queryByText("Lower end")).toBeNull()
+  })
+
+  it("loading and failure are said plainly, in the tile", async () => {
+    setSalaries({ isLoading: true })
+    const view = renderPage()
+    await settled(true)
+    fireEvent.click(salaryPill(0))
+    expect(within(panelOf(salaryPill(0))).getByRole("status")).toHaveTextContent("Loading pay data…")
+    view.unmount()
+
+    setSalaries({ isError: true })
+    renderPage()
+    await settled(true)
+    fireEvent.click(salaryPill(0))
+    expect(within(panelOf(salaryPill(0))).getByRole("alert")).toHaveTextContent("We couldn't load pay data. Try again in a moment.")
+  })
+
+  it("an area the pay table does not list is the same honest gap", async () => {
+    setSalaries({ data: { ...SALARIES, areas: [] } })
+    renderPage()
+    await settled(true)
+    fireEvent.click(salaryPill(0))
+    expect(within(panelOf(salaryPill(0))).getByText(/No wage data on file/)).toBeVisible()
+  })
+
+  it("the two pills are independent and toggle closed again", async () => {
+    renderPage()
+    await settled(true)
+    const sal = salaryPill(0)
+    const score = screen.getAllByRole("button", { name: /^score method$/i })[0]
+    fireEvent.click(sal)
+    expect(score).toHaveAttribute("aria-expanded", "false")
+    fireEvent.click(score)
+    expect(sal).toHaveAttribute("aria-expanded", "true")
+    fireEvent.click(sal)
+    expect(sal).toHaveAttribute("aria-expanded", "false")
+    expect(panelOf(sal)).not.toBeVisible()
+    expect(score).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("the stage-3 writer is unaffected by opening a pill", async () => {
+    renderPage()
+    await settled(true)
+    mockRecord.mockClear()
+    fireEvent.click(salaryPill(0))
+    for (const c of mockRecord.mock.calls) expect(c).toEqual(["3", true])
+  })
+})
+
+describe("SalaryRangeCard keeps today's card unless told to compact", () => {
+  it("default: the area name is on the card (the Salary page, switch OFF or ON, is unchanged)", () => {
+    render(<SalaryRangeCard role="Operations" range={WAGE} />)
+    expect(screen.getByText("Operations")).toBeInTheDocument()
+    expect(screen.getByText("United States")).toBeInTheDocument()
+    expect(screen.getByText("$105,650")).toBeInTheDocument()
+  })
+
+  it("compact: no name (the row names it), the same numbers, the source still shown", () => {
+    render(<SalaryRangeCard role="Operations" range={WAGE} compact />)
+    expect(screen.queryByText("Operations")).toBeNull()
+    expect(screen.getByText("$105,650")).toBeInTheDocument()
+    expect(screen.getByText(/Source: /)).toBeInTheDocument()
+  })
+
+  it("an unsourced range is refused in both, never shown as a number", () => {
+    for (const compact of [false, true]) {
+      const { unmount } = render(<SalaryRangeCard role="Operations" range={{ ...WAGE, source: "" }} compact={compact} />)
+      expect(screen.getByText(/We'd rather show you nothing than a number you can't check/)).toBeInTheDocument()
+      expect(screen.queryByText("$105,650")).toBeNull()
+      unmount()
+    }
   })
 })

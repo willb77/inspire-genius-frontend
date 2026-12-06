@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom"
 import { cn } from "@/lib/utils"
-import { DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
+import { DIRECTION_SETTING_COMPACT_TOOLS, DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 
 /**
  * In-vertical navigation for Direction Setting.
@@ -22,12 +23,14 @@ import { DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
 const TOOLS = DIRECTION_SETTING_TOOLS
 
 export function DirectionSettingNav() {
+  // DS-2.careers-salary: the compact list only while `goals_compact_layout` is ON (fails closed).
+  const compact = useGoalsCompactLayoutEnabled()
   return (
     <nav
       aria-label="Direction Setting"
       className="mb-6 flex flex-wrap gap-1.5"
     >
-      {TOOLS.map(({ to, icon: Icon, label }) => (
+      {(compact ? DIRECTION_SETTING_COMPACT_TOOLS : TOOLS).map(({ to, icon: Icon, label }) => (
         <NavLink
           key={to}
           to={to}

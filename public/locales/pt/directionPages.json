@@ -3,8 +3,10 @@
     "compact": {
       "sub": "Uma lista curta para explorar, não um teto.",
       "footer": "Mesmo perfil, mesma ordem: sem modelo nem acaso.",
-      "howScored": "Como isto foi pontuado",
-      "howScoredAndLadder": "Como isto foi pontuado e como você chegaria lá"
+      "salary": "Salário",
+      "scoreMethod": "Método de pontuação",
+      "salaryLoading": "Carregando dados salariais…",
+      "salaryError": "Não foi possível carregar os dados salariais. Tente novamente em instantes."
     },
     "roleFamiliesBestMatchFirst": "Famílias de cargos, da melhor compatibilidade para a menor",
     "dimensionsEvaluated": "{{dimensions}} dimensões avaliadas",

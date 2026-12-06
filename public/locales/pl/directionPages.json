@@ -269,8 +269,10 @@
     "compact": {
       "sub": "Krótka lista do zbadania, a nie pułap.",
       "footer": "Ten sam profil, ta sama kolejność — bez modelu i bez losowości.",
-      "howScored": "Jak obliczono ten wynik",
-      "howScoredAndLadder": "Jak obliczono ten wynik i jak można tam dojść"
+      "salary": "Wynagrodzenie",
+      "scoreMethod": "Metoda oceny",
+      "salaryLoading": "Wczytywanie danych o wynagrodzeniach…",
+      "salaryError": "Nie udało się wczytać danych o wynagrodzeniach. Spróbuj ponownie za chwilę."
     },
     "pivotMeaning": {
       "close": "blisko tego, jak już pracujesz",

@@ -500,8 +500,10 @@
     "compact": {
       "sub": "Una selezione da esplorare, non un tetto.",
       "footer": "Stesso profilo, stesso ordine: nessun modello, nessun caso.",
-      "howScored": "Come è stato calcolato il punteggio",
-      "howScoredAndLadder": "Come è stato calcolato il punteggio e come arrivarci"
+      "salary": "Stipendio",
+      "scoreMethod": "Metodo di punteggio",
+      "salaryLoading": "Caricamento dei dati salariali…",
+      "salaryError": "Non siamo riusciti a caricare i dati salariali. Riprova tra un momento."
     },
     "pivotMeaning": {
       "close": "vicino a come lavori già",

@@ -43,6 +43,17 @@ jest.mock("@/hooks/nav/useSuperAdminSections", () => ({
 const mockSubNav = jest.fn()
 jest.mock("@/constants/vertical-subnav", () => ({
   verticalSubNavItems: (v: string, r: string) => mockSubNav(v, r),
+  DIRECTION_SETTING_COMPACT_TOOLS: [{ to: "/vertical/direction-setting/careers", label: "Career Areas and Salary" }],
+}))
+
+// DS-2.careers-salary: the switch hook, asked only on a Direction Setting page.
+let mockDsStatus: "on" | "off" = "off"
+const mockDsAsked: boolean[] = []
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutStatus: (enabled: boolean) => {
+    mockDsAsked.push(enabled)
+    return enabled ? mockDsStatus : "off"
+  },
 }))
 
 const mockLauncher = jest.fn()
@@ -232,6 +243,41 @@ describe("useVerticalPageSections", () => {
       mockMerged.mockReturnValue(true)
       const { result } = renderHook(() => useVerticalPageSections("direction-setting" as never, "user"))
       expect(result.current.find((s) => s.label === "direction-setting")?.items).toHaveLength(2)
+    })
+  })
+
+  describe("DS-2.careers-salary: Direction Setting's section follows the compact pill row", () => {
+    const RAW = {
+      items: [
+        { to: "/vertical/direction-setting/careers", label: "Career areas" },
+        { to: "/vertical/direction-setting/salary", label: "What it pays" },
+      ],
+    }
+    const labels = (r: ReturnType<typeof useVerticalPageSections>, section: string) =>
+      r.find((s) => s.label === section)?.items.map((i) => i.label)
+    beforeEach(() => {
+      mockDsStatus = "off"
+      mockDsAsked.length = 0
+      mockSubNav.mockReturnValue(RAW)
+    })
+
+    it("switch OFF: today's section, entry for entry", () => {
+      const { result } = renderHook(() => useVerticalPageSections("direction-setting" as never, "user"))
+      expect(labels(result.current, "direction-setting")).toEqual(["Career areas", "What it pays"])
+    })
+
+    it("switch ON: the compact list (one Career Areas and Salary entry, no What it pays)", () => {
+      mockDsStatus = "on"
+      const { result } = renderHook(() => useVerticalPageSections("direction-setting" as never, "user"))
+      expect(labels(result.current, "direction-setting")).toEqual(["Career Areas and Salary"])
+    })
+
+    it("switch ON on another vertical's page: untouched, and the switch is not even asked", () => {
+      mockDsStatus = "on"
+      mockSubNav.mockReturnValue({ items: [{ to: "/vertical/lumen/x", label: "Lumen thing" }] })
+      const { result } = renderHook(() => useVerticalPageSections("lumen" as never, "user"))
+      expect(result.current.flatMap((sec) => sec.items.map((i) => i.label))).toContain("Lumen thing")
+      expect(mockDsAsked.every((asked) => asked === false)).toBe(true)
     })
   })
 

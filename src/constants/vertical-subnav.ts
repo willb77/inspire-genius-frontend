@@ -176,6 +176,19 @@ export const DIRECTION_SETTING_TOOLS: NavItemDef[] = [
 ]
 
 /**
+ * DS-2.careers-salary (owner, 2026-12-06): the pill row and menu sub-links while the
+ * `goals_compact_layout` switch is ON. "Career areas" becomes "Career Areas and
+ * Salary" and "What it pays" is not listed: each career area's pay is now one click
+ * away on its own row. The Salary route and page are unchanged (the journey's stage 4
+ * link, the Salary page's own links and a typed URL still reach it). Derived from
+ * {@link DIRECTION_SETTING_TOOLS} so the two lists cannot drift; switch OFF uses
+ * {@link DIRECTION_SETTING_TOOLS} exactly as before.
+ */
+export const DIRECTION_SETTING_COMPACT_TOOLS: NavItemDef[] = DIRECTION_SETTING_TOOLS
+  .filter((item) => item.to !== ROUTES.DIRECTION_SETTING.SALARY)
+  .map((item) => (item.to === ROUTES.DIRECTION_SETTING.CAREERS ? { ...item, label: "Career Areas and Salary" } : item))
+
+/**
  * Career & Education Discovery (DISC-1) — also its in-page pill row. Journey
  * order. Education paths and Cost and payback are listed honestly as "coming
  * next" stages (DISC-2, DISC-3); their pages say so and show no data.

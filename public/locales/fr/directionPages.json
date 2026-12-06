@@ -458,8 +458,10 @@
     "compact": {
       "sub": "Une présélection à explorer, pas un plafond.",
       "footer": "Même profil, même ordre : pas de modèle, pas de hasard.",
-      "howScored": "Comment cela a été noté",
-      "howScoredAndLadder": "Comment cela a été noté, et comment vous y arriveriez"
+      "salary": "Salaire",
+      "scoreMethod": "Méthode de calcul du score",
+      "salaryLoading": "Chargement des données salariales…",
+      "salaryError": "Nous n'avons pas pu charger les données salariales. Réessayez dans un instant."
     },
     "pivotMeaning": {
       "close": "proche de votre façon de travailler actuelle",
