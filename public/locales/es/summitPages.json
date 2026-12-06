@@ -119,6 +119,9 @@
     "goalsDrafted_one": "{{count}} meta en borrador · consulta Mis metas",
     "goalsDrafted_other": "{{count}} metas en borrador · consulta Mis metas"
   },
+  "sharingCompact": {
+    "sub": "Compartes con cada persona de forma individual, durante un año, y puedes retirarlo en cualquier momento."
+  },
   "discovery": {
     "ladder": {
       "role": {

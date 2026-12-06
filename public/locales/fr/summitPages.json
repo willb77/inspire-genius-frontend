@@ -237,6 +237,9 @@
     "backJourney": "Retour à votre parcours (étape 5)",
     "eyebrow": "À vous : privés tant que vous ne les partagez pas"
   },
+  "sharingCompact": {
+    "sub": "Vous partagez avec chaque personne individuellement, pour un an, et vous pouvez reprendre l'accès à tout moment."
+  },
   "discovery": {
     "ladder": {
       "rung2": "Pourquoi cela vous semble-t-il important en ce moment ?",

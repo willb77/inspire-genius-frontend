@@ -43,6 +43,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { CoachGoalCard } from "@/components/manager/development/tabs/GoalsPanel";
 import { useMyGoals } from "@/hooks/summit/useMyGoals";
 import { isHouseStyleOn } from "@/lib/house/areaSwitch";
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled";
 import { MemberLinkRequestCard } from "@/components/sharing/MemberLinkRequestCard";
 import {
   useAccessLogPage,
@@ -903,13 +904,16 @@ export default function SummitSharing() {
   // fieldset turns its one control (Co-ratify, which did nothing here) off and
   // the class hides it. OFF: the preview renders as today.
   const house = isHouseStyleOn("goals");
+  // GS-3: the compact layout trims this PAGE's own copy only (the sub and the preview
+  // note). `SharingCore` is shared with Settings > Privacy and is not touched.
+  const compact = useGoalsCompactLayoutEnabled();
 
   return (
     <div className="flex flex-col gap-[18px]">
       <PageHead
         eyebrow={t("sharing.eyebrow", { defaultValue: "Your choice, person by person" })}
         title={withPrism(t("sharing.title", { defaultValue: "Who can see my goals and PRISM profile" }))}
-        sub={withPrism(t("sharing.sub", { defaultValue: "Nobody sees your goals or your PRISM profile by rank. You share each with a specific person for a year, can renew, and can take it back at any time. Turning a switch on renews the term for a year. A goal you mark private stays hidden even from them." }))}
+        sub={compact ? t("sharingCompact.sub", { defaultValue: "You share with each person individually, for a year, and can take it back at any time." }) : withPrism(t("sharing.sub", { defaultValue: "Nobody sees your goals or your PRISM profile by rank. You share each with a specific person for a year, can renew, and can take it back at any time. Turning a switch on renews the term for a year. A goal you mark private stays hidden even from them." }))}
       />
 
       <SharingCore />
@@ -920,9 +924,9 @@ export default function SummitSharing() {
         </h2>
         {preview && house ? (
           <div data-testid="sharing-preview">
-            <p className="mb-2 text-[12.5px] text-[#13294B]/75" data-testid="sharing-preview-note">
+            {!compact && <p className="mb-2 text-[12.5px] text-[#13294B]/75" data-testid="sharing-preview-note">
               {t("sharing.previewNote", { defaultValue: "A preview of their view. Nothing on it can be clicked here." })}
-            </p>
+            </p>}
             <fieldset
               disabled
               aria-label={t("sharing.previewAria", { defaultValue: "Preview of what they see" })}

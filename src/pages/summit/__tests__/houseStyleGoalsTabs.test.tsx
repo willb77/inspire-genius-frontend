@@ -55,6 +55,13 @@ jest.mock("@/components/direction-setting/GoalInterviewPanel", () => {
 });
 
 import GoalsStudioLayout from "@/pages/summit/GoalsStudioLayout";
+// GS-3: this page reads the `goals_compact_layout` switch; these tests are about
+// the layout-off page, so the switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}));
+
 import SummitInterview from "@/pages/summit/SummitInterview";
 import SummitDiscovery from "@/pages/summit/SummitDiscovery";
 
