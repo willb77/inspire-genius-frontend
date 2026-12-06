@@ -229,7 +229,6 @@
   },
   "nav": {
     "items": {
-      "My_Profile": "My Profile",
       "My_Goals": "My Goals",
       "AI_usage_health": "AI usage & health",
       "About_me": "About me",
@@ -382,7 +381,8 @@
       "Request_PRISM_Survey": "Request PRISM Survey",
       "Talk_it_through": "Talk it through",
       "Discovery": "Discovery",
-      "Who_can_see_them": "Who can see them"
+      "Who_can_see_them": "Who can see them",
+      "My_Profile_Home": "My Profile/Home"
     },
     "sections": {
       "AI_coaches": "AI coaches",

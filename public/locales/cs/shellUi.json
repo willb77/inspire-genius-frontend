@@ -87,7 +87,6 @@
   },
   "nav": {
     "items": {
-      "My_Profile": "Můj profil",
       "My_Goals": "Moje cíle",
       "Schedule": "Plán",
       "Scholarships": "Stipendia",
@@ -240,7 +239,8 @@
       "Request_PRISM_Survey": "Požádat o dotazník PRISM",
       "Talk_it_through": "Promluvit si o tom",
       "Discovery": "Objevování",
-      "Who_can_see_them": "Kdo je může vidět"
+      "Who_can_see_them": "Kdo je může vidět",
+      "My_Profile_Home": "Můj profil/Domů"
     },
     "sections": {
       "AI_coaches": "AI koučové",

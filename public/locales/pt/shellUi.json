@@ -121,7 +121,6 @@
   },
   "nav": {
     "items": {
-      "My_Profile": "Meu perfil",
       "My_Goals": "Minhas metas",
       "Explainability": "Explicabilidade",
       "Federal_State": "Federal e estadual",
@@ -274,7 +273,8 @@
       "Request_PRISM_Survey": "Solicitar questionário PRISM",
       "Talk_it_through": "Conversar sobre isso",
       "Discovery": "Descoberta",
-      "Who_can_see_them": "Quem pode vê-los"
+      "Who_can_see_them": "Quem pode vê-los",
+      "My_Profile_Home": "Meu perfil/Início"
     },
     "sections": {
       "AI_coaches": "Coaches de IA",

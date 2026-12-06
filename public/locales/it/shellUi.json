@@ -1,7 +1,6 @@
 {
   "nav": {
     "items": {
-      "My_Profile": "Il mio profilo",
       "My_Goals": "I miei obiettivi",
       "Successor_curriculum": "Percorso formativo per i successori",
       "Surveys": "Sondaggi",
@@ -154,7 +153,8 @@
       "Request_PRISM_Survey": "Richiedi il questionario PRISM",
       "Talk_it_through": "Parlane",
       "Discovery": "Scoperta",
-      "Who_can_see_them": "Chi può vederli"
+      "Who_can_see_them": "Chi può vederli",
+      "My_Profile_Home": "Il mio profilo/Home"
     },
     "sections": {
       "AI_coaches": "Coach IA",
