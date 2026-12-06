@@ -120,7 +120,7 @@
     "goalsDrafted_other": "{{count}} goals drafted · see My goals"
   },
   "sharingCompact": {
-    "sub": "You share with each person individually, for a year, and can take it back at any time."
+    "sub": "You share with each person individually, for a year, and can take it back at any time. A goal you mark private stays hidden even from them."
   },
   "discovery": {
     "ladder": {

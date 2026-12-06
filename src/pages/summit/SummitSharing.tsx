@@ -913,7 +913,7 @@ export default function SummitSharing() {
       <PageHead
         eyebrow={t("sharing.eyebrow", { defaultValue: "Your choice, person by person" })}
         title={withPrism(t("sharing.title", { defaultValue: "Who can see my goals and PRISM profile" }))}
-        sub={compact ? t("sharingCompact.sub", { defaultValue: "You share with each person individually, for a year, and can take it back at any time." }) : withPrism(t("sharing.sub", { defaultValue: "Nobody sees your goals or your PRISM profile by rank. You share each with a specific person for a year, can renew, and can take it back at any time. Turning a switch on renews the term for a year. A goal you mark private stays hidden even from them." }))}
+        sub={compact ? t("sharingCompact.sub", { defaultValue: "You share with each person individually, for a year, and can take it back at any time. A goal you mark private stays hidden even from them." }) : withPrism(t("sharing.sub", { defaultValue: "Nobody sees your goals or your PRISM profile by rank. You share each with a specific person for a year, can renew, and can take it back at any time. Turning a switch on renews the term for a year. A goal you mark private stays hidden even from them." }))}
       />
 
       <SharingCore />

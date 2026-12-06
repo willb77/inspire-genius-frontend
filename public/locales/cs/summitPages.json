@@ -197,7 +197,7 @@
     "goalsDrafted_other": "Navrženo cílů: {{count}} · viz Moje cíle"
   },
   "sharingCompact": {
-    "sub": "Sdílíte s každou osobou zvlášť, na jeden rok, a kdykoli to můžete vzít zpět."
+    "sub": "Sdílíte s každou osobou zvlášť, na jeden rok, a kdykoli to můžete vzít zpět. Cíl, který označíte jako soukromý, zůstane skrytý i před nimi."
   },
   "discovery": {
     "goalsSurfaced_few": "Nalezeny {{count}} cíle",

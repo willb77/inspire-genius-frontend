@@ -214,7 +214,7 @@
     "otherReadersBody": "Amministratori della piattaforma o persone il cui accesso è stato rimosso."
   },
   "sharingCompact": {
-    "sub": "Condividi con ogni persona singolarmente, per un anno, e puoi revocare l'accesso in qualsiasi momento."
+    "sub": "Condividi con ogni persona singolarmente, per un anno, e puoi revocare l'accesso in qualsiasi momento. Un obiettivo che segni come privato resta nascosto anche a loro."
   },
   "discovery": {
     "goalsSurfaced_one": "{{count}} obiettivo emerso",
