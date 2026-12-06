@@ -175,6 +175,10 @@
     "drafted_other": "Z tohoto rozhovoru bylo navrženo {{count}} cílů.",
     "reviewLink": "Zkontrolujte je a publikujte"
   },
+  "goalsCompact": {
+    "sub": "Potvrďte návrh, abyste ho zveřejnili, a pak vyberte, kdo ho může vidět.",
+    "brainLine": "Každý cíl zde odpovídá Vaší mapě mozku a jakýkoli přesah je časově omezený."
+  },
   "progress": {
     "goalsDrafted_few": "Navrženo {{count}} cíle · viz Moje cíle",
     "status": {

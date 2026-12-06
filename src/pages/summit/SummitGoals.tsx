@@ -54,6 +54,9 @@ import {
   styleLabel,
 } from "@/pages/summit/_summit";
 import { isHouseStyleOn } from "@/lib/house/areaSwitch";
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled";
+import { GoalsCompactProgress, GoalsBrainLine } from "@/pages/summit/house/GoalsCompactParts";
+import { GoalsWiringCard } from "@/pages/summit/components/GoalsWiringCard";
 
 /** A message from a failed mutation, as a person can read it. */
 function errorText(err: unknown, t: TFunction): string {
@@ -383,7 +386,7 @@ function DraftCard({ goal }: { goal: SummitGoal }) {
 }
 
 /** Title + category → a session goal, then published in the same action. */
-function QuickAdd({ onPublished }: { onPublished: () => void }) {
+function QuickAdd({ onPublished, compact = false }: { onPublished: () => void; compact?: boolean }) {
   const { t } = useTranslation("summitPages");
   const create = useCreateGoal();
   const publish = usePublishGoal();
@@ -415,9 +418,9 @@ function QuickAdd({ onPublished }: { onPublished: () => void }) {
   return (
     <Card className="!p-[19px]">
       <div className="text-[15px] font-bold text-[#0B1B33]">{t("goals.addGoal", { defaultValue: "Add a goal" })}</div>
-      <p className="mt-1 text-[13px] text-[#13294B]/75">
+      {!compact && <p className="mt-1 text-[13px] text-[#13294B]/75">
         {t("goals.addGoalBody", { defaultValue: "The interview writes better goals than a form does, but a goal you already know belongs here too. It is published as soon as it is saved." })}
-      </p>
+      </p>}
       <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
         <Input
           value={title}
@@ -516,6 +519,9 @@ export default function SummitGoals() {
   const sharedPanelId = useId();
   const draftsPanelId = useId();
   const [draftsOpen, setDraftsOpen] = useState(false);
+  // GS-2: the compact layout, ONLY when the `goals_compact_layout` server switch
+  // is on. Fails closed (loading, error, 404 read as off): every page renders as before.
+  const compact = useGoalsCompactLayoutEnabled();
   const session = useGoalSession();
   const mine = useMyGoals();
   const myReviews = useMyGoalReviews();
@@ -530,7 +536,9 @@ export default function SummitGoals() {
   const loading = session.isLoading || mine.isLoading;
   // House style (goals, S2a), display only: explain "Requires stretch" only
   // when a goal on this page actually carries that label. OFF: always shown.
-  const showStretchCallout = isHouseStyleOn("goals")
+  const showStretchCallout = compact
+    ? false
+    : isHouseStyleOn("goals")
     ? !loading && !session.isError && drafts.some((g) => alignKind(g.prism_alignment) === "stretch")
     : true;
   const showShared = !loading && !mine.isError && shared.length > 0;
@@ -551,7 +559,9 @@ export default function SummitGoals() {
       <PageHead
         eyebrow={t("goals.eyebrow", { defaultValue: "Yours — private until you share them" })}
         title={t("goals.title", { defaultValue: "Your goals" })}
-        sub={t("goals.sub", { defaultValue: "Goals come out of the interview with the reason underneath them. Confirm a draft to publish it; then choose, person by person, who can see it." })}
+        sub={compact
+          ? t("goalsCompact.sub", { defaultValue: "Confirm a draft to publish it, then choose who can see it." })
+          : t("goals.sub", { defaultValue: "Goals come out of the interview with the reason underneath them. Confirm a draft to publish it; then choose, person by person, who can see it." })}
       />
       <div className="flex flex-wrap gap-2">
         <Button asChild size="sm">
@@ -565,6 +575,7 @@ export default function SummitGoals() {
           </Link>
         </Button>
       </div>
+      {compact && <GoalsCompactProgress />}
       {showStretchCallout && (
       <Callout tone="info" icon={<Info className="h-4 w-4 text-[#1D3A66]" />}>
         <Trans i18nKey="goals.stretchCallout" ns="summitPages" components={{ strong: <strong /> }}>
@@ -591,9 +602,9 @@ export default function SummitGoals() {
       {nothingAnywhere && (
         <Card className="!p-5">
           <div className="text-[15px] font-bold text-[#0B1B33]">{t("goals.noGoals", { defaultValue: "No goals yet" })}</div>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-[#13294B]/80">
+          {!compact && <p className="mt-1.5 text-[14px] leading-relaxed text-[#13294B]/80">
             {t("goals.noGoalsBody", { defaultValue: "Goals here are written out of the discovery conversation rather than typed into a form. Start the interview and they'll appear, each with the reason underneath it — or add one you already know below." })}
-          </p>
+          </p>}
         </Card>
       )}
 
@@ -644,7 +655,14 @@ export default function SummitGoals() {
         </GoalPanel>
       )}
 
-      {!loading && <QuickAdd onPublished={() => setListOpen(true)} />}
+      {compact && (
+        <>
+          <GoalsWiringCard />
+          <GoalsBrainLine />
+        </>
+      )}
+
+      {!loading && <QuickAdd onPublished={() => setListOpen(true)} compact={compact} />}
     </div>
   );
 }

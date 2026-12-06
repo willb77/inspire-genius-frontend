@@ -99,6 +99,10 @@
     "pulling": "en contra: {{list}}",
     "carried": "respaldadas por {{list}}"
   },
+  "goalsCompact": {
+    "sub": "Confirma un borrador para publicarlo y luego elige quién puede verlo.",
+    "brainLine": "Cada objetivo de aquí está alineado con tu mapa cerebral, y cualquier reto tiene un límite de tiempo."
+  },
   "progress": {
     "status": {
       "explored": "Hecho",
