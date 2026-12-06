@@ -99,6 +99,10 @@
     "pulling": "pulling against it: {{list}}",
     "carried": "carried by {{list}}"
   },
+  "goalsCompact": {
+    "sub": "Confirm a draft to publish it, then choose who can see it.",
+    "brainLine": "Every goal here is aligned to your brain map, with any stretch time-boxed."
+  },
   "progress": {
     "status": {
       "explored": "Done",

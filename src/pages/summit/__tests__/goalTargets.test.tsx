@@ -55,6 +55,13 @@ jest.mock("@/context/useAuth", () => ({
 
 import { MakeTargetCard } from "@/pages/job-fit/MakeTargetCard"
 import GoalRoadmapPage from "@/pages/summit/GoalRoadmapPage"
+// GS-2: My goals reads the `goals_compact_layout` switch; these tests are about
+// the layout-off page, so the switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}));
+
 import SummitGoals from "@/pages/summit/SummitGoals"
 import { targetErrorText } from "@/pages/summit/_targets"
 import { ROUTES } from "@/constants/routes"

@@ -25,6 +25,13 @@ jest.mock("@/context/useAuth", () => ({
   useAuth: () => ({ user: { name: "Will Brown", email: "will@example.com" } }),
 }));
 
+// GS-2: My goals reads the `goals_compact_layout` switch; these tests are about
+// the layout-off page, so the switch reads off.
+jest.mock("@/hooks/switches/useGoalsCompactLayoutEnabled", () => ({
+  useGoalsCompactLayoutEnabled: () => false,
+  useGoalsCompactLayoutStatus: () => "off",
+}));
+
 import SummitDashboard from "@/pages/summit/SummitDashboard";
 import SummitDiscovery from "@/pages/summit/SummitDiscovery";
 import SummitGoals from "@/pages/summit/SummitGoals";
