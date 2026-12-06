@@ -125,6 +125,11 @@
     }
   },
   "salary": {
+    "compact": {
+      "sub": "Orientacyjne przedziały wynagrodzeń dla Twoich obszarów zawodowych, ze źródłem i datą.",
+      "noFigureShort": "Luka w naszych danych, a nie stwierdzenie o wynagrodzeniu.",
+      "occupations": "Zawody w tym obszarze ({{total}}) · {{priced}} z danymi o płacach"
+    },
     "employment": "Zatrudnienie",
     "projectedToFall": "prognozowany spadek",
     "projectedFlat": "prognozowany brak zmian",
