@@ -54,7 +54,8 @@
     "backToYourJourney": "Volver a tu recorrido",
     "severity": {
       "critical": "Es lo que más mejora tu encaje",
-      "coaching": "Avance constante"
+      "coaching": "Avance constante",
+      "minor": "Ajuste ligero"
     },
     "missing": {
       "targetRole": "Aún no hay un puesto al que apuntar",
