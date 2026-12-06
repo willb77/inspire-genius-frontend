@@ -196,6 +196,9 @@
     "goalsDrafted_one": "Navržen {{count}} cíl · viz Moje cíle",
     "goalsDrafted_other": "Navrženo cílů: {{count}} · viz Moje cíle"
   },
+  "sharingCompact": {
+    "sub": "Sdílíte s každou osobou zvlášť, na jeden rok, a kdykoli to můžete vzít zpět."
+  },
   "discovery": {
     "goalsSurfaced_few": "Nalezeny {{count}} cíle",
     "questionsAnswered_few": "Zodpovězeny {{count}} otázky",

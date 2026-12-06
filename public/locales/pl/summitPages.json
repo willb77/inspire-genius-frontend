@@ -200,6 +200,9 @@
     "goalsDrafted_one": "{{count}} cel w szkicu · zobacz Moje cele",
     "goalsDrafted_other": "{{count}} celu w szkicu · zobacz Moje cele"
   },
+  "sharingCompact": {
+    "sub": "Udostępniasz każdej osobie osobno, na rok, i w każdej chwili możesz to cofnąć."
+  },
   "discovery": {
     "goalsSurfaced_few": "Wyłoniono {{count}} cele",
     "goalsSurfaced_many": "Wyłoniono {{count}} celów",

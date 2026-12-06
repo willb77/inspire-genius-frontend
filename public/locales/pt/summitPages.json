@@ -264,6 +264,9 @@
     "goalsDrafted_one": "{{count}} meta rascunhada · veja Minhas metas",
     "goalsDrafted_other": "{{count}} metas rascunhadas · veja Minhas metas"
   },
+  "sharingCompact": {
+    "sub": "Você compartilha com cada pessoa individualmente, por um ano, e pode retirar o acesso a qualquer momento."
+  },
   "discovery": {
     "ladder": {
       "role": {
