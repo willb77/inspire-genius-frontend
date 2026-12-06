@@ -403,7 +403,8 @@
     "backToYourJourney": "Wróć do swojej ścieżki",
     "severity": {
       "critical": "Najmocniej poprawia dopasowanie",
-      "coaching": "Stopniowy rozwój"
+      "coaching": "Stopniowy rozwój",
+      "minor": "Drobna korekta"
     },
     "missing": {
       "targetRole": "Brak jeszcze roli docelowej",

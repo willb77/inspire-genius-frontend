@@ -157,7 +157,8 @@
     },
     "severity": {
       "critical": "Nejvíce zlepší Vaši shodu",
-      "coaching": "Postupné budování"
+      "coaching": "Postupné budování",
+      "minor": "Drobné doladění"
     },
     "missing": {
       "targetRole": "Zatím žádná cílová role",

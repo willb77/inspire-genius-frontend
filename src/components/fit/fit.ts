@@ -23,6 +23,47 @@ export function formatGap(gap: number): string {
   return gap > 0 ? `+${gap}` : `${gap}`
 }
 
+type DsGap = {
+  dimensionName: string
+  category: string
+  gap: number
+  candidateScore?: number | null
+  benchmarkScore?: number | null
+}
+
+/**
+ * Direction Setting's two gap lists, read so a dimension appears once and with
+ * the right sign.
+ *
+ * The scoring package stores a critical gap as |candidate − benchmark| and puts
+ * every dimension past the coaching threshold in the coaching list, critical or
+ * not — so the same shortfall arrived as "+50" under "Worth putting first" and
+ * "-50" under "Worth building over time". The Plan already resolves this
+ * (agent-engine direction_setting/plan.py: "the critical entry wins"); this is
+ * the same rule on the Matches page.
+ *
+ * A critical gap's sign is re-derived from candidate − benchmark when both are
+ * on the row; without them it is left as sent.
+ */
+export function dsGapLists<G extends DsGap>(
+  critical: readonly G[],
+  coaching: readonly G[]
+): { critical: G[]; coaching: G[] } {
+  const key = (g: DsGap) => `${g.category}\u0000${g.dimensionName}`
+  const seen = new Set(critical.map(key))
+  return {
+    critical: critical.map((g) =>
+      typeof g.candidateScore === "number" &&
+      typeof g.benchmarkScore === "number" &&
+      Number.isFinite(g.candidateScore) &&
+      Number.isFinite(g.benchmarkScore)
+        ? { ...g, gap: g.candidateScore - g.benchmarkScore }
+        : g
+    ),
+    coaching: coaching.filter((g) => !seen.has(key(g))),
+  }
+}
+
 /**
  * Explicit 1-100 fit percentage (higher = closer). Prefer the backend's
  * authoritative fitScore; when an older backend omits it, derive the SAME value
