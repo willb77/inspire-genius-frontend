@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { RolePicker } from "@/components/direction-setting/RolePicker"
+import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLayoutEnabled"
 import { ROUTES } from "@/constants/routes"
 import { useAdvanceJourney } from "@/hooks/direction-setting/useJourney"
 import { useFitMatches } from "@/hooks/job-fit/useFitMatches"
@@ -231,6 +233,8 @@ const SELF_CANDIDATE = "me"
 export default function InterviewPage() {
   const { t } = useTranslation("directionPages")
   const navigate = useNavigate()
+  // DS-1: the role dropdown, only while `goals_compact_layout` is on for the caller.
+  const compact = useGoalsCompactLayoutEnabled()
   /**
    * The candidate this guide is for — always the person looking at the page.
    *
@@ -358,7 +362,21 @@ export default function InterviewPage() {
 
       {!matchesLoading && matches && matches.length > 0 && (
         <>
-          {matches.length > 1 && (
+          {/* DS-1: with the `goals_compact_layout` switch ON the role pills are one
+              dropdown. OFF (or loading, an error, a 404) they are exactly the pills
+              below. Same handler either way: choosing a role resets the generated guide. */}
+          {compact && matches.length > 1 && (
+            <RolePicker
+              roles={matches.map((m) => ({ id: m.jobId, label: m.roleTitle }))}
+              value={jobId ?? ""}
+              onChange={(id) => {
+                setChosenJobId(id)
+                generate.reset()
+              }}
+              label={t("interview.whichRoleAreYouPreparing", "Which role are you preparing for?")}
+            />
+          )}
+          {!compact && matches.length > 1 && (
             <section aria-labelledby="guide-role">
               <h2 id="guide-role" className="mb-2 text-sm font-medium">
                 {t("interview.whichRoleAreYouPreparing", "Which role are you preparing for?")}
