@@ -24,7 +24,6 @@
   },
   "nav": {
     "items": {
-      "My_Profile": "Mi perfil",
       "My_Goals": "Mis metas",
       "AI_usage_health": "Uso y estado de la IA",
       "About_me": "Sobre mí",
@@ -177,7 +176,8 @@
       "Request_PRISM_Survey": "Solicitar encuesta PRISM",
       "Talk_it_through": "Hablarlo",
       "Discovery": "Descubrimiento",
-      "Who_can_see_them": "Quién puede verlos"
+      "Who_can_see_them": "Quién puede verlos",
+      "My_Profile_Home": "Mi perfil/Inicio"
     },
     "sections": {
       "AI_coaches": "Coaches de IA",

@@ -23,7 +23,6 @@
       "Lumen": "Lumen"
     },
     "items": {
-      "My_Profile": "Mój profil",
       "My_Goals": "Moje cele",
       "My_Self_Portrait": "Mój autoportret",
       "My_Students": "Moi uczniowie",
@@ -176,7 +175,8 @@
       "Request_PRISM_Survey": "Poproś o ankietę PRISM",
       "Talk_it_through": "Omów to",
       "Discovery": "Odkrywanie",
-      "Who_can_see_them": "Kto może je zobaczyć"
+      "Who_can_see_them": "Kto może je zobaczyć",
+      "My_Profile_Home": "Mój profil/Strona główna"
     },
     "descriptions": {
       "My_Profile": "Twoje wyniki PRISM, CV i biografia — materiał, z którego korzysta wszystko inne tutaj.",

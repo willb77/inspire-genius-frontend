@@ -97,6 +97,7 @@ import {
 import { ROUTES } from "@/constants/routes"
 import { DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
 import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
+import { isItemActive } from "@/components/shared/layout/navActive"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -129,7 +130,7 @@ function shape(p: Props): unknown {
 }
 
 const labels = (items: NavItemDef[]) => items.map((i) => i.label)
-const WORKSPACE_ROWS = ["Home", "My Profile", "My Goals", "My Journey"]
+const WORKSPACE_ROWS = ["My Profile/Home", "My Goals", "My Journey"]
 const allRows = (p: Props) => [...p.navItems, ...(p.navSections ?? []).flatMap((s) => s.items)]
 
 beforeEach(() => {
@@ -140,10 +141,9 @@ beforeEach(() => {
 })
 
 describe("HOME-6 definitions", () => {
-  it("is exactly Home, My Profile, My Goals, My Journey (HOME-9), at the merged routes", () => {
+  it("is exactly My Profile/Home, My Goals, My Journey (owner, 2026-12-06), at the merged routes", () => {
     expect(getUserWorkspaceNavItems().map((i) => [i.label, i.to])).toEqual([
-      ["Home", ROUTES.HOME],
-      ["My Profile", ROUTES.MY_PROFILE],
+      ["My Profile/Home", ROUTES.HOME],
       ["My Goals", ROUTES.MY_GOALS.BASE],
       ["My Journey", ROUTES.DIRECTION_SETTING.JOURNEY],
     ])
@@ -229,7 +229,7 @@ describe("user, switch OFF — today's menu exactly", () => {
 
 describe("user, switch LOADING — neither menu", () => {
   const noMenuRows = (p: Props) =>
-    allRows(p).filter((i) => ["Home", "Chat with Meridian", "My Profile", "My Goals", "Settings"].includes(i.label))
+    allRows(p).filter((i) => ["Home", "My Profile/Home", "Chat with Meridian", "My Profile", "My Goals", "Settings"].includes(i.label))
 
   it.each(["layout", "unified", "lumen"] as const)("%s renders an empty rail", (how) => {
     const p = renderAs("user", "loading", how)
@@ -241,7 +241,7 @@ describe("user, switch LOADING — neither menu", () => {
     mockStatus = "loading"
     const { result } = renderHook(() => useVerticalPageSections("career-discovery", "user"))
     expect(result.current.some((s) => s.label === "My Workspace")).toBe(false)
-    expect(result.current.flatMap((s) => labels(s.items))).not.toContain("My Profile")
+    expect(result.current.flatMap((s) => labels(s.items))).not.toContain("My Profile/Home")
     expect(result.current.length).toBeGreaterThan(0)
   })
 })
@@ -329,21 +329,27 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
     expect(goals.expandWhenActive).toBe(true)
   })
 
-  it("My Profile's sub-links are only the pills that navigate: Request PRISM Survey", () => {
-    const profile = row("My Profile")
+  it("the merged row goes to /home, keeps the profile's one navigating sub-link, and is active on the profile page too", () => {
+    const profile = row("My Profile/Home")
+    expect(profile.to).toBe(ROUTES.HOME)
+    expect(profile.activePaths).toEqual([ROUTES.MY_PROFILE])
+    expect(isItemActive("/my/profile", profile)).toBe(true)
+    expect(isItemActive(ROUTES.HOME, profile)).toBe(true)
+    expect(isItemActive(ROUTES.MY_GOALS.BASE, profile)).toBe(false)
+    // Neither old row survives as its own row.
+    expect(getUserWorkspaceNavItems().some((i) => i.label === "Home" || i.label === "My Profile")).toBe(false)
     expect(profile.children).toBe(MY_PROFILE_SUB_LINKS)
     expect(pairs(profile.children)).toEqual([["Request PRISM Survey", ROUTES.PRISM_ASSESSMENT]])
     expect(profile.expandWhenActive).toBe(true)
   })
 
-  it("the three rows carry their hover text; My Journey's is the owner's wording, verbatim", () => {
+  it("My Goals and My Journey carry their hover text; My Journey's is the owner's wording, verbatim", () => {
     expect(row("My Journey").description).toBe(
       "A guided path from “I don't know what I should be doing” to a named role, an honest read of the gap, and a plan to close it.",
     )
-    expect(row("My Profile").description).toBe(USER_WORKSPACE_DESCRIPTIONS.profile)
     expect(row("My Goals").description).toBe(USER_WORKSPACE_DESCRIPTIONS.goals)
-    expect(row("Home").description).toBeUndefined()
-    expect(row("Home").children).toBeUndefined()
+    // The merged row stands for Home first, which never carried hover text.
+    expect(row("My Profile/Home").description).toBeUndefined()
   })
 
   it("every shellUi locale carries the hover text and the new sub-link labels", () => {
@@ -351,7 +357,7 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
     for (const lang of ["en", "es", "fr", "pt", "it", "pl", "cs"]) {
       const file = JSON.parse(fs.readFileSync(path.join(root, "public/locales", lang, "shellUi.json"), "utf8"))
       for (const k of ["My_Profile", "My_Goals", "My_Journey"]) expect([lang, typeof file.nav.descriptions[k]]).toEqual([lang, "string"])
-      for (const k of ["My_Journey", "Request_PRISM_Survey", "Talk_it_through", "Discovery", "Who_can_see_them"]) {
+      for (const k of ["My_Profile_Home", "My_Journey", "Request_PRISM_Survey", "Talk_it_through", "Discovery", "Who_can_see_them"]) {
         expect([lang, k, typeof file.nav.items[k]]).toEqual([lang, k, "string"])
       }
     }

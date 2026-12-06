@@ -270,12 +270,14 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
  */
 export function getUserWorkspaceNavItems(compactGoals = false): NavItemDef[] {
   return [
-    { to: ROUTES.HOME, icon: Home, label: "Home" },
+    // Owner, 2026-12-06 ("menu merge go, /home, move it"): Home and My Profile are
+    // one row. It goes to /home; it is also active on the profile page, which has
+    // no row of its own now, and keeps the profile's one navigating sub-link.
     {
-      to: ROUTES.MY_PROFILE,
-      icon: IdCard,
-      label: "My Profile",
-      description: USER_WORKSPACE_DESCRIPTIONS.profile,
+      to: ROUTES.HOME,
+      icon: Home,
+      label: "My Profile/Home",
+      activePaths: [ROUTES.MY_PROFILE],
       expandWhenActive: true,
       children: MY_PROFILE_SUB_LINKS,
     },
