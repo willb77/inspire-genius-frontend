@@ -528,6 +528,19 @@ describe("MemberDevelopmentWorkspace — tabs and header", () => {
     expect(toast.error).toHaveBeenCalledWith("Couldn't share the plan. Try again.")
   })
 
+  it.each([
+    ["manager", undefined, ROUTES.MANAGER.SCHEDULE],
+    ["practitioner", "practitioner" as const, ROUTES.PRACTITIONER.SCHEDULE],
+  ])("a Scheduler pill follows Export PDF and opens the %s Schedule page", async (_who, audience, href) => {
+    dossierState = { data: dossier(), isLoading: false, isError: false }
+    renderAt("/manager/development/m-1", audience ? { audience } : {})
+    await screen.findByRole("heading", { name: "Gary Burnette" })
+    const exportBtn = screen.getByRole("button", { name: "Export PDF" })
+    const link = screen.getByRole("link", { name: "Scheduler" })
+    expect(link).toHaveAttribute("href", href)
+    expect(exportBtn.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it("a practitioner gets the practitioner chrome and a back-link they can reach", async () => {
     dossierState = { data: dossier(), isLoading: false, isError: false }
     renderAt("/manager/development/m-1", { audience: "practitioner" })

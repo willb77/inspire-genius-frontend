@@ -9,8 +9,8 @@
  * Loading / degraded / error handled at the shell.
  */
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react"
-import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { ArrowLeft, Download, MessageSquare, RefreshCw, Share2 } from "lucide-react"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { ArrowLeft, CalendarDays, Download, MessageSquare, RefreshCw, Share2 } from "lucide-react"
 import ManagerLayout from "@/layouts/ManagerLayout"
 import PractitionerLayout from "@/layouts/PractitionerLayout"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -812,6 +812,18 @@ export default function MemberDevelopmentWorkspace({
             >
               <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("dev.workspace.export")}
+            </Button>
+            {/* Scheduler pill, after Export PDF (Bill, 2026-12-06). A plain link to
+                the audience's own Schedule page; it carries no member id because
+                that page takes none. */}
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                to={audience === "practitioner" ? ROUTES.PRACTITIONER.SCHEDULE : ROUTES.MANAGER.SCHEDULE}
+                data-testid="workspace-scheduler-link"
+              >
+                <CalendarDays className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                {tm("memberDevelopmentWorkspace.scheduler", { defaultValue: "Scheduler" })}
+              </Link>
             </Button>
             {/* TDS-4b. This was `setTab("goals")` and nothing else: a button
                 that promised a growth conversation and started none.

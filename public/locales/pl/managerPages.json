@@ -588,7 +588,8 @@
     "groupGoalsRoadmap": "Cele i mapa drogowa",
     "groupGapsLearning": "Luki i nauka",
     "groupCareers": "Ścieżki kariery",
-    "groupConversations": "Rozmowy"
+    "groupConversations": "Rozmowy",
+    "scheduler": "Terminarz"
   },
   "meridianDevelopmentPanel": {
     "tab": "Karta: {{tab}}",

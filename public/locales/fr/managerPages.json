@@ -130,7 +130,8 @@
     "groupGoalsRoadmap": "Objectifs et feuille de route",
     "groupGapsLearning": "Écarts et apprentissage",
     "groupCareers": "Pistes de carrière",
-    "groupConversations": "Échanges"
+    "groupConversations": "Échanges",
+    "scheduler": "Planificateur"
   },
   "notesPanel": {
     "delete": "Supprimer",

@@ -432,7 +432,8 @@
     "groupGoalsRoadmap": "Goals & Roadmap",
     "groupGapsLearning": "Gaps & Learning",
     "groupCareers": "Career matches",
-    "groupConversations": "Conversations"
+    "groupConversations": "Conversations",
+    "scheduler": "Scheduler"
   },
   "meridianDevelopmentPanel": {
     "tab": "Tab: {{tab}}",

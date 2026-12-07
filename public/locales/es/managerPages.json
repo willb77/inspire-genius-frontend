@@ -253,7 +253,8 @@
     "groupGoalsRoadmap": "Objetivos y hoja de ruta",
     "groupGapsLearning": "Brechas y aprendizaje",
     "groupCareers": "Opciones de carrera",
-    "groupConversations": "Conversaciones"
+    "groupConversations": "Conversaciones",
+    "scheduler": "Programador"
   },
   "meridianDevelopmentPanel": {
     "tab": "Pestaña: {{tab}}",

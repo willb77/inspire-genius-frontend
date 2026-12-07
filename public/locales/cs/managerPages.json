@@ -792,7 +792,8 @@
     "groupGoalsRoadmap": "Cíle a plán",
     "groupGapsLearning": "Rozdíly a učení",
     "groupCareers": "Kariérní možnosti",
-    "groupConversations": "Rozhovory"
+    "groupConversations": "Rozhovory",
+    "scheduler": "Plánovač"
   },
   "addTaskForm": {
     "taskAdded": "Úkol přidán pro: {{who}}.",
