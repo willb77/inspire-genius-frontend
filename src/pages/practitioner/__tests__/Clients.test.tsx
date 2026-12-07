@@ -26,6 +26,7 @@ jest.mock("@/hooks/practitioner/useClientInvites", () => ({
   useClientInvites: () => mockUseClientInvites(),
   useInviteEmails: () => ({ data: mockEmailsData }),
   useSendInviteEmail: () => ({ mutate: mockSendEmail, isPending: false }),
+  useBulkSendInviteEmails: () => ({ run: jest.fn(), running: false }),
   useCreateClientInvite: () => ({ mutate: mockCreateInvite, isPending: false }),
   useRevokeClientInvite: () => ({ mutate: jest.fn(), isPending: false }),
   useRotateClientInvite: () => ({ mutate: jest.fn(), isPending: false }),
@@ -278,5 +279,40 @@ describe("PractitionerClients — invite email live (STUDIO-ACT P4)", () => {
     renderPage()
     expect(screen.getByRole("button", { name: "Marcus Chen was already emailed today" })).toBeDisabled()
     expect(screen.getByRole("button", { name: "Email an invitation to Sophie Laurent" })).toBeEnabled()
+  })
+})
+
+describe("PractitionerClients — bulk email selection", () => {
+  const ROWS = [
+    ...ROSTER,
+    { id: "cl-3", name: "No Mail", email: "", org: "O", sessions: 0, prismScore: null, prismStatus: "none", topGoals: [], resourcesPresent: 0, status: "new" },
+  ]
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseCoachClients.mockReturnValue(q(ROWS))
+    mockUseClientInvites.mockReturnValue({ data: { state: "live", invites: [] }, isError: false, refetch: jest.fn() })
+  })
+  afterEach(() => {
+    mockEmailsData = { state: "off" }
+  })
+
+  it("gate off: no checkboxes and no bulk button", () => {
+    mockEmailsData = { state: "off" }
+    renderPage()
+    expect(screen.queryByRole("checkbox")).toBeNull()
+    expect(screen.queryByText(/Email invite to selected/)).toBeNull()
+    expect(screen.queryByText("Select all eligible")).toBeNull()
+  })
+
+  it("gate live: select all eligible skips no-email and already-emailed clients, and the button counts", async () => {
+    mockEmailsData = { state: "live", emails: [{ id: "e1", clientId: "cl-2", status: "sent", inApp: null, createdAt: null, sentAt: null }] }
+    renderPage()
+    expect(screen.getByRole("button", { name: "Email invite to selected (0)" })).toBeDisabled()
+    await userEvent.click(screen.getByText("Select all eligible"))
+    expect(screen.getByRole("checkbox", { name: "Select Marcus Chen" })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "Select Sophie Laurent" })).not.toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "Select No Mail" })).not.toBeChecked()
+    await userEvent.click(screen.getByRole("button", { name: "Email invite to selected (1)" }))
+    expect(screen.getByTestId("bulk-invite-dialog")).toBeInTheDocument()
   })
 })

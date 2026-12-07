@@ -4,6 +4,7 @@ import type {
   ClaimOutcome,
   ClientInvite,
   ClientInvitesState,
+  BulkInviteOutcome,
   InviteEmailResult,
   InviteEmailRecord,
   InviteEmailsState,
@@ -135,4 +136,22 @@ export async function acceptInviteForMe(id: string): Promise<{ practitionerName:
     `${FOR_ME_PATH}/${encodeURIComponent(id)}/accept`,
   )
   return { practitionerName: data.data?.practitionerName || "your practitioner" }
+}
+
+/**
+ * Read a failed send as a bulk outcome. The engine answers 409 for an
+ * already-connected client, 422 for no address, and 429 for BOTH the
+ * per-client cap and the practitioner's daily bound, told apart only by the
+ * `detail` text. An unrecognised 429 is treated as the daily bound: stopping
+ * the run is the conservative reading.
+ */
+export function classifyInviteSendError(err: unknown): BulkInviteOutcome {
+  const status = statusOf(err)
+  if (status === 409) return "connected"
+  if (status === 422) return "no_email"
+  if (status === 429) {
+    const detail = inviteErrorMessage(err) ?? ""
+    return /already been emailed/i.test(detail) ? "client_max" : "daily_limit"
+  }
+  return "failed"
 }

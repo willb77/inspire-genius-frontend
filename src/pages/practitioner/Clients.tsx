@@ -34,6 +34,9 @@ import type { ClientSummary } from "@/types/practitioner/coachClient"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useClientInvites, useCreateClientInvite, useInviteEmails } from "@/hooks/practitioner/useClientInvites"
 import { InviteEmailButton } from "@/components/practitioner/invites/InviteEmailButton"
+import { BulkInviteEmailDialog } from "@/components/practitioner/invites/BulkInviteEmailDialog"
+import { eligibleIds } from "@/components/practitioner/invites/bulkInviteEligibility"
+import { Checkbox } from "@/components/ui/checkbox"
 import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvites.service"
 import { InviteLinkDialog } from "@/components/practitioner/invites/InviteLinkDialog"
 import {
@@ -136,6 +139,10 @@ export default function PractitionerClients() {
   const [issued, setIssued] = useState<{ path: string; label: string } | null>(null)
   const [invitingId, setInvitingId] = useState<string | null>(null)
 
+  // Bulk email: selection only exists while the email read is live.
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkInviteOpen, setBulkInviteOpen] = useState(false)
+
   const [search, setSearch] = useState("")
   const [addOpen, setAddOpen] = useState(false)
   const [bulkOpen, setBulkOpen] = useState(false)
@@ -159,6 +166,17 @@ export default function PractitionerClients() {
         c.org.toLowerCase().includes(q),
     )
   }, [clients, search])
+
+  const selectedClients = useMemo(() => clients.filter((c) => selectedIds.has(c.id)), [clients, selectedIds])
+
+  function toggleSelected(id: string, on: boolean) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
 
   function resetAdd() {
     setName("")
@@ -258,6 +276,27 @@ export default function PractitionerClients() {
           />
         </div>
 
+        {emailsLive && clients.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" data-testid="bulk-invite-toolbar">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedIds(new Set(eligibleIds(filtered, emailedToday)))}
+            >
+              {t("bulkInvite.selectAll", { defaultValue: "Select all eligible" })}
+            </Button>
+            {selectedIds.size > 0 && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+                {t("bulkInvite.clear", { defaultValue: "Clear selection" })}
+              </Button>
+            )}
+            <Button type="button" size="sm" disabled={selectedIds.size === 0} onClick={() => setBulkInviteOpen(true)}>
+              {t("bulkInvite.button", { count: selectedIds.size, defaultValue: "Email invite to selected ({{count}})" })}
+            </Button>
+          </div>
+        )}
+
         {/* Roster */}
         <div className="rounded-lg border border-[#e5e7eb] bg-white">
           {isLoading ? (
@@ -284,6 +323,11 @@ export default function PractitionerClients() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  {emailsLive && (
+                    <TableHead className="w-10">
+                      <span className="sr-only">{t("bulkInvite.colSelect", { defaultValue: "Select" })}</span>
+                    </TableHead>
+                  )}
                   <TableHead>{t("clients.colClient", { defaultValue: "Client" })}</TableHead>
                   <TableHead>{t("clients.colOrganization", { defaultValue: "Organization" })}</TableHead>
                   <TableHead className="text-center">{t("clients.colSessions", { defaultValue: "# Sessions" })}</TableHead>
@@ -300,6 +344,15 @@ export default function PractitionerClients() {
                     className="cursor-pointer hover:bg-[#f9fafb]"
                     onClick={() => navigate(`/practitioner/clients/${c.id}`)}
                   >
+                    {emailsLive && (
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selectedIds.has(c.id)}
+                          onCheckedChange={(v) => toggleSelected(c.id, v === true)}
+                          aria-label={t("bulkInvite.selectAria", { name: c.name, defaultValue: "Select {{name}}" })}
+                        />
+                      </TableCell>
+                    )}
                     <TableCell>
                       <div className="font-medium text-[#111827]">{c.name}</div>
                       <div className="text-xs text-[#6b7280]">{c.email}</div>
@@ -519,6 +572,15 @@ export default function PractitionerClients() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {emailsLive && (
+        <BulkInviteEmailDialog
+          open={bulkInviteOpen}
+          onOpenChange={setBulkInviteOpen}
+          selected={selectedClients}
+          emailedToday={emailedToday}
+          onDone={() => setSelectedIds(new Set())}
+        />
+      )}
     </PractitionerLayout>
   )
 }
