@@ -158,6 +158,10 @@ export default function GoalInterviewPanel({
   const { t: tr } = useTranslation("studioUi")
   const { data: session } = useGoalSession()
   const [input, setInput] = useState("")
+  // The auto-send timer reads the box through this, not a state updater: an
+  // updater must stay free of side effects, and sending an answer is one.
+  const inputRef = useRef(input)
+  inputRef.current = input
   const [voiceMode, setVoiceMode] = useState(true)
   const [pendingSend, setPendingSend] = useState(false)
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -207,6 +211,14 @@ export default function GoalInterviewPanel({
   voiceModeRef.current = voiceMode
   const answerRef = useRef(answer)
   answerRef.current = answer
+  // Read by the auto-send timer, which fires outside any render. An answer
+  // that arrives while the interview cannot take one (a save, the safety
+  // screen, the next area loading) stays in the box instead of being cleared.
+  const acceptingRef = useRef(false)
+  acceptingRef.current =
+    !busy && (phase === "question" || phase === "stating-goal" || phase === "ladder")
+  // `dictation` is recreated each render; the timer calls the latest `stop`.
+  const stopDictationRef = useRef<() => void>(() => {})
 
   const cancelAutoSend = useCallback(() => {
     if (autoSendRef.current) {
@@ -223,11 +235,19 @@ export default function GoalInterviewPanel({
     autoSendRef.current = setTimeout(() => {
       autoSendRef.current = null
       setPendingSend(false)
-      setInput((current) => {
-        const text = current.trim()
-        if (text) void answerRef.current(text)
-        return ""
-      })
+      // Not taking answers right now: keep what was said in the box. The
+      // person can send it, or keep talking and the countdown re-arms.
+      if (!acceptingRef.current) return
+      const text = inputRef.current.trim()
+      if (!text) return
+      // The answer is in. Close the mic exactly as the Send button does: the
+      // next question reopens it. Leaving it running meant the next question's
+      // start() replaced a live session — the restart loop fixed in
+      // useSpeechDictation (2026-12-06) — and stray words heard while the
+      // question was read out were appended to the next answer.
+      stopDictationRef.current()
+      setInput("")
+      void answerRef.current(text)
     }, AUTO_SEND_DELAY_MS)
   }, [])
 
@@ -250,6 +270,8 @@ export default function GoalInterviewPanel({
       armAutoSend()
     },
   })
+
+  stopDictationRef.current = dictation.stop
 
   const acceptsAnswer =
     phase === "question" || phase === "stating-goal" || phase === "ladder"

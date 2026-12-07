@@ -161,3 +161,60 @@ describe("it reports speech as it happens", () => {
     expect(onFinal).toHaveBeenCalledWith("I want to run a team")
   })
 })
+
+/**
+ * 2026-12-06: Goals "Talk it through" stopped capturing spoken answers a few
+ * questions in. `start()` replaces a running session; the replaced session's
+ * late `onend` restarted dictation, stopping the new session, whose `onend`
+ * restarted again — forever. Only the session `start()` last created may act.
+ */
+describe("a replaced session is finished business", () => {
+  it("cannot restart dictation when its late onend arrives", () => {
+    const { result } = renderHook(() => useSpeechDictation({}))
+    act(() => result.current.start())
+    act(() => result.current.start()) // a second question, mic still open
+    expect(instances).toHaveLength(2)
+
+    act(() => {
+      instances[0].onend?.()
+      jest.advanceTimersByTime(5000)
+    })
+
+    expect(instances).toHaveLength(2)
+    expect(instances[1].stopped).toBe(0)
+    expect(result.current.listening).toBe(true)
+  })
+
+  it("does not loop when every stopped session reports its end", () => {
+    // The browser fires onend after every stop(); model that faithfully.
+    const { result } = renderHook(() => useSpeechDictation({}))
+    act(() => result.current.start())
+    const first = latest()
+    act(() => result.current.start())
+    act(() => {
+      first.onend?.()
+      for (let i = 0; i < 20; i++) {
+        jest.advanceTimersByTime(300)
+        instances.filter((r) => r.stopped > 0).forEach((r) => r.onend?.())
+      }
+    })
+    expect(instances).toHaveLength(2)
+  })
+
+  it("cannot report results or a fatal error after it is replaced", () => {
+    const finals: string[] = []
+    const { result } = renderHook(() =>
+      useSpeechDictation({ onFinal: (c) => finals.push(c) })
+    )
+    act(() => result.current.start())
+    act(() => result.current.start())
+
+    act(() => {
+      instances[0].onresult?.(resultEvent([{ transcript: "stale words", isFinal: true }]))
+      instances[0].onerror?.({ error: "not-allowed" })
+    })
+
+    expect(finals).toEqual([])
+    expect(result.current.listening).toBe(true)
+  })
+})
