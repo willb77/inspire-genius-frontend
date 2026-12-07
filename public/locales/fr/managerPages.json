@@ -803,5 +803,10 @@
     "noParticularGoal": "Aucun objectif en particulier",
     "dueDate": "Date d'échéance",
     "adding": "Ajout…"
+  },
+  "selfCard": {
+    "you": "Vous",
+    "openMyDevelopment": "Ouvrir mon développement",
+    "yourOwnDevelopment": "Votre propre développement"
   }
 }

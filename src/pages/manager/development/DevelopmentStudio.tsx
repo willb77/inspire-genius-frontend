@@ -35,6 +35,7 @@ import { MemberCard } from "@/components/manager/development/MemberCard"
 import { AddMemberDialog, type AddPeopleTab } from "@/components/manager/development/AddMemberDialog"
 import { OrgChartPanel } from "@/components/manager/development/OrgChartPanel"
 import { MyReportsPanel } from "@/components/manager/development/MyReportsPanel"
+import { SelfCard } from "@/components/manager/development/SelfCard"
 import { LinkRequestsNotice } from "@/components/manager/development/LinkRequestsNotice"
 import { UnconnectedClientsSection } from "@/components/manager/development/UnconnectedClientsSection"
 import { ClientUploadDialog, type ClientUploadTarget } from "@/components/manager/development/ClientUploadDialog"
@@ -203,7 +204,7 @@ export default function DevelopmentStudio({
    * while also holding a higher role is sent the wider list under the narrower
    * name.
    */
-  const { hasRole } = useAuth()
+  const { hasRole, user } = useAuth()
   const listIsOwnTeam = hasRole("manager")
 
   /**
@@ -511,6 +512,8 @@ export default function DevelopmentStudio({
           different dataset with its own scope, and pointing this at it would
           filter people out of a reporting tree, leaving their reports
           reparented under whoever survived. */}
+      {view === "grid" ? <SelfCard name={user?.fullName ?? user?.name} /> : null}
+
       {view === "team" ? (
         <Suspense fallback={<Skeleton className={cn("h-44 w-full", sk.radius)} />}>
           <TeamStudioView />

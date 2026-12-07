@@ -803,5 +803,10 @@
     "noParticularGoal": "Bez konkrétního cíle",
     "dueDate": "Termín",
     "adding": "Přidávání…"
+  },
+  "selfCard": {
+    "you": "Vy",
+    "openMyDevelopment": "Otevřít můj rozvoj",
+    "yourOwnDevelopment": "Váš vlastní rozvoj"
   }
 }
