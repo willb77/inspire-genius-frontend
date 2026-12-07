@@ -424,3 +424,66 @@ describe("an answer is saved as it is given (D-16)", () => {
     ).toBeInTheDocument()
   })
 })
+
+/**
+ * 2026-12-06: spoken answers stopped being captured a few questions in. The
+ * auto-send never closed the mic, so the next question's start() replaced a
+ * live session (the restart loop fixed in useSpeechDictation), and words that
+ * arrived while the interview was busy were cleared from the box unsent.
+ */
+describe("a spoken answer closes the mic and loses nothing", () => {
+  it("auto-sending closes the mic, as the Send button does", async () => {
+    jest.useFakeTimers({ doNotFake: ["performance"] })
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      renderPanel()
+      await startIt(user)
+      mockStopListening.mockClear()
+
+      act(() => {
+        dictationOnFinal?.("I read a lot")
+      })
+      expect(mockStopListening).not.toHaveBeenCalled()
+
+      act(() => {
+        jest.advanceTimersByTime(AUTO_SEND_DELAY_MS + 50)
+      })
+      await waitFor(() => expect(mockSaveDiscovery).toHaveBeenCalled())
+      expect(mockStopListening).toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it("keeps words in the box when they arrive while the interview is busy", async () => {
+    jest.useFakeTimers({ doNotFake: ["performance"] })
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      renderPanel()
+      await startIt(user)
+      // The first answer's safety screen does not come back: the interview
+      // stays busy, exactly as it is during a slow screen, save or /ask.
+      mockScreenAnswer.mockReturnValue(new Promise(() => {}))
+
+      act(() => {
+        dictationOnFinal?.("I read a lot")
+      })
+      act(() => {
+        jest.advanceTimersByTime(AUTO_SEND_DELAY_MS + 50)
+      })
+      await waitFor(() => expect(mockScreenAnswer).toHaveBeenCalledTimes(1))
+
+      act(() => {
+        dictationOnFinal?.("and I run on weekends")
+      })
+      act(() => {
+        jest.advanceTimersByTime(AUTO_SEND_DELAY_MS + 50)
+      })
+
+      expect(mockScreenAnswer).toHaveBeenCalledTimes(1)
+      expect(screen.getByLabelText("Your answer")).toHaveValue("and I run on weekends")
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+})

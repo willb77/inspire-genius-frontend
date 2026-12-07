@@ -22,6 +22,19 @@
  * browser reports a real error (`not-allowed`, `audio-capture`) that restarting
  * would only repeat.
  *
+ * ## Only the current session may restart
+ *
+ * `start()` replaces the session it finds running. The replaced one still
+ * fires `onend` a moment later — and before 2026-12-06 that handler restarted
+ * dictation like any engine timeout, which stopped the NEW session, whose own
+ * `onend` then restarted again: a self-sustaining loop creating a recogniser
+ * every few hundred milliseconds for as long as the caller wanted to listen.
+ * The goal interview calls `start()` after every spoken question without
+ * stopping the mic in between, so from the second spoken answer the mic was in
+ * that loop, and a few areas in it stopped capturing anything at all. Every
+ * handler now checks it belongs to the session in `recRef`; a superseded
+ * session's events are ignored.
+ *
  * `interimResults` is on so the caller can show words as they are spoken. Two
  * reasons, both about the same thing: someone talking to a silent box cannot
  * tell whether it is hearing them, and a caller that auto-sends after a pause
@@ -139,7 +152,12 @@ export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
     rec.interimResults = true
     rec.lang = lang
 
+    // A session `start()` has since replaced is finished business: its late
+    // events must not restart, stop or report anything (see the header).
+    const isCurrent = () => recRef.current === rec
+
     rec.onresult = (e: SpeechResultEvent) => {
+      if (!isCurrent()) return
       let final = ""
       let interim = ""
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -154,6 +172,7 @@ export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
     }
 
     rec.onerror = (e: SpeechErrorEvent) => {
+      if (!isCurrent()) return
       const code = String(e?.error ?? "")
       if (FATAL_ERRORS.has(code)) {
         wantListeningRef.current = false
@@ -163,6 +182,7 @@ export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
     }
 
     rec.onend = () => {
+      if (!isCurrent()) return
       if (!wantListeningRef.current) {
         setListening(false)
         return
