@@ -4,6 +4,7 @@ import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_COMPACT_TOOLS, DIRECTION_SETT
 import { GOALS_STUDIO_COMPACT_PILLS, GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
 import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
+import { DOCHUB_SEARCH_URL } from "@/constants/dochub"
 import { PRACTICE_OVERVIEW_PATH } from "@/lib/practitionerFrontPage"
 import { INTAKE_PRESETS, intakePresetHref } from "@/constants/intake"
 import {
@@ -39,6 +40,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   FolderOpen,
+  FileSearch,
   Drama,
   LifeBuoy,
   Handshake,
@@ -901,6 +903,11 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItemDef[] = [
   // confidential tier unlocks. Label must stay unique — SidebarScaffold keys
   // nav items by label, so a duplicate collides.
   { to: ROUTES.SUPER_ADMIN.ASSET_LIBRARY, icon: FolderOpen, label: "Asset Library" },
+  // Document Search (DocHub): only on tiers where it is deployed (dev). Absent — not merely
+  // disabled — where VITE_DOCHUB_SEARCH_URL is unset, so staging-b / stable nav is unchanged.
+  ...(DOCHUB_SEARCH_URL
+    ? [{ to: ROUTES.SUPER_ADMIN.DOCUMENT_SEARCH, icon: FileSearch, label: "Document Search" }]
+    : []),
   // Curriculum (CUR-2): school catalogs — programs, courses, prerequisites,
   // CSV import, publish. Super-admin ONLY (decision E2): no company-admin or
   // other-role entry. The server checks the role on every curriculum route and
