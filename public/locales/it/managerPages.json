@@ -193,7 +193,8 @@
     "groupGoalsRoadmap": "Obiettivi e roadmap",
     "groupGapsLearning": "Divari e apprendimento",
     "groupCareers": "Opzioni di carriera",
-    "groupConversations": "Conversazioni"
+    "groupConversations": "Conversazioni",
+    "scheduler": "Pianificatore"
   },
   "meridianDevelopmentPanel": {
     "tab": "Scheda: {{tab}}",
