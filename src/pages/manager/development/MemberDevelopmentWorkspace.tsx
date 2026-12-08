@@ -848,8 +848,11 @@ export default function MemberDevelopmentWorkspace({
       </header>
 
       {/* Main + assistant */}
-      <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
-        <Tabs value={activeGroup} onValueChange={openGroup}>
+      {/* `minmax(0,1fr)`, not `1fr`: a bare 1fr cannot shrink below its content's
+          min-content width, and the roadmap's `min-w-max` lane row made the left
+          track wider than the viewport — pushing the Meridian rail off-screen. */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <Tabs value={activeGroup} onValueChange={openGroup} className="min-w-0">
           {groupTabs(offeredGroups)}
 
           <div className="mt-4">
