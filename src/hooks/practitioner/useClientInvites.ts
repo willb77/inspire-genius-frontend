@@ -1,7 +1,9 @@
+import { useCallback, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   acceptInviteForMe,
   claimClientInvite,
+  classifyInviteSendError,
   listInviteEmails,
   listInvitesForMe,
   sendInviteEmail,
@@ -11,6 +13,7 @@ import {
   rotateClientInvite,
 } from "@/services/practitioner-invites/clientInvites.service"
 import { clearStoredInvite } from "@/lib/practitionerInvite"
+import type { BulkInviteOutcome } from "@/types/practitioner-invites"
 
 export const clientInvitesKey = ["practitioner", "client-invites"] as const
 
@@ -89,6 +92,50 @@ export function useSendInviteEmail() {
     mutationFn: (clientId: string) => sendInviteEmail(clientId),
     onSettled: () => qc.invalidateQueries({ queryKey: inviteEmailsKey }),
   })
+}
+
+/**
+ * Email several clients, strictly one after another through the existing send
+ * service. Once the server reports the practitioner's daily bound, nothing
+ * further is sent and every remaining client is reported `daily_limit`. A
+ * failure of any other kind is recorded and the run continues. Refreshes the
+ * roster and the invite reads when the run ends.
+ */
+export function useBulkSendInviteEmails() {
+  const qc = useQueryClient()
+  const [running, setRunning] = useState(false)
+  const run = useCallback(
+    async (clientIds: string[], onEach: (clientId: string, outcome: BulkInviteOutcome) => void) => {
+      setRunning(true)
+      try {
+        let limited = false
+        for (const id of clientIds) {
+          if (limited) {
+            onEach(id, "daily_limit")
+            continue
+          }
+          let outcome: BulkInviteOutcome
+          try {
+            const res = await sendInviteEmail(id)
+            outcome = res.outcome === "sent" ? "sent" : res.outcome === "already_sent" ? "already_sent" : "failed"
+          } catch (err) {
+            outcome = classifyInviteSendError(err)
+          }
+          if (outcome === "daily_limit") limited = true
+          onEach(id, outcome)
+        }
+      } finally {
+        setRunning(false)
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: inviteEmailsKey }),
+          qc.invalidateQueries({ queryKey: clientInvitesKey }),
+          qc.invalidateQueries({ queryKey: ["practitioner", "clients"] }),
+        ])
+      }
+    },
+    [qc],
+  )
+  return { run, running }
 }
 
 /** The signed-in account's emailed invites (Settings). */

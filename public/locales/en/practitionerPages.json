@@ -543,5 +543,28 @@
       "start_in_past": "That start time is in the past.",
       "extraction_unavailable": "I could not read the details just now. Fill in the form by hand or try again."
     }
+  },
+  "bulkInvite": {
+    "selectAll": "Select all eligible",
+    "clear": "Clear selection",
+    "button": "Email invite to selected ({{count}})",
+    "colSelect": "Select",
+    "selectAria": "Select {{name}}",
+    "confirmTitle": "Email {{count}} invitation(s)?",
+    "confirmBody": "Each person below receives an email from you via InspiresGenius and must accept it to connect. The email has no private link. Clients are emailed one at a time, and if you reach your daily limit the rest are not sent.",
+    "willEmail": "Will be emailed ({{count}})",
+    "willSkip": "Skipped ({{count}})",
+    "confirm": "Send {{count}} email(s)",
+    "sending": "Sending invitations…",
+    "resultsTitle": "Invitation results",
+    "resultsBody": "Each person who was emailed must accept the invitation before they are connected.",
+    "close": "Close",
+    "sent": "Emailed",
+    "alreadySent": "Already emailed today",
+    "noEmail": "No email address",
+    "connected": "Already connected",
+    "clientMax": "Already emailed the most invitations allowed",
+    "failed": "Failed",
+    "dailyLimit": "Daily limit reached"
   }
 }
