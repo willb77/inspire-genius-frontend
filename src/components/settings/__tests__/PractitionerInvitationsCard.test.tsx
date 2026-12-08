@@ -11,9 +11,21 @@ let forMe: unknown = undefined
 const mockAccept = jest.fn()
 let acceptPending = false
 let acceptVars: string | undefined
+// P-C: the share-on-connect read (undefined = still loading) and the acknowledgement
+// the Accept hook was built with.
+let shareData: { shareOnConnect: boolean } | undefined = { shareOnConnect: false }
+const acceptAcks: boolean[] = []
+const shareEnabled: boolean[] = []
 jest.mock("@/hooks/practitioner/useClientInvites", () => ({
   useInvitesForMe: () => ({ data: forMe }),
-  useAcceptInviteForMe: () => ({ mutate: mockAccept, isPending: acceptPending, variables: acceptVars }),
+  useShareOnConnect: (enabled: boolean) => {
+    shareEnabled.push(enabled)
+    return { data: shareData }
+  },
+  useAcceptInviteForMe: (ack: boolean) => {
+    acceptAcks.push(ack)
+    return { mutate: mockAccept, isPending: acceptPending, variables: acceptVars }
+  },
 }))
 const mockSuccess = jest.fn()
 const mockError = jest.fn()
@@ -25,6 +37,9 @@ beforeEach(() => {
   forMe = undefined
   acceptPending = false
   acceptVars = undefined
+  shareData = { shareOnConnect: false }
+  acceptAcks.length = 0
+  shareEnabled.length = 0
   mockAccept.mockReset()
   mockSuccess.mockReset()
   mockError.mockReset()
@@ -76,4 +91,54 @@ it("locks the buttons while an accept is in flight", () => {
   acceptVars = "e1"
   render(<PractitionerInvitationsCard />)
   expect(screen.getByRole("button", { name: "Accept the invitation from Alice Able" })).toBeDisabled()
+})
+
+// ── P-C: sharing on connect ───────────────────────────────────────────
+
+const TODAY_BODY =
+  "A practitioner invited you by email. Accept to connect your account to theirs. They see only what you choose to share."
+
+it.each([
+  ["off", { shareOnConnect: false }],
+  ["not yet known", undefined],
+])("keeps today's copy byte for byte and acknowledges nothing while sharing is %s", (_l, data) => {
+  shareData = data
+  forMe = { enabled: true, invites: [{ id: "e1", practitionerName: "Alice Able", sentAt: null }] }
+  render(<PractitionerInvitationsCard />)
+  expect(screen.getByText(TODAY_BODY)).toBeInTheDocument()
+  expect(screen.queryByTestId("practitioner-invitation-share")).toBeNull()
+  expect(screen.queryByText(/PRISM/)).toBeNull()
+  expect(screen.getByRole("button", { name: "Accept the invitation from Alice Able" })).not.toHaveAttribute(
+    "aria-describedby",
+  )
+  expect(acceptAcks.every((a) => a === false)).toBe(true)
+})
+
+it("says what accepting shares, per practitioner, before the click, and acknowledges it", () => {
+  shareData = { shareOnConnect: true }
+  forMe = {
+    enabled: true,
+    invites: [
+      { id: "e1", practitionerName: "Alice Able", sentAt: null },
+      { id: "e2", practitionerName: "Bob Baker", sentAt: null },
+    ],
+  }
+  render(<PractitionerInvitationsCard />)
+  expect(screen.queryByText(TODAY_BODY)).toBeNull()
+  expect(screen.getByText("A practitioner invited you by email. Accept to connect your account to theirs.")).toBeInTheDocument()
+  const lines = screen.getAllByTestId("practitioner-invitation-share")
+  expect(lines.map((l) => l.textContent)).toEqual([
+    "Accepting shares your goals, PRISM results and assessments with Alice Able. You can turn this off at any time in Settings → Sharing.",
+    "Accepting shares your goals, PRISM results and assessments with Bob Baker. You can turn this off at any time in Settings → Sharing.",
+  ])
+  const button = screen.getByRole("button", { name: "Accept the invitation from Bob Baker" })
+  expect(button).toHaveAttribute("aria-describedby", lines[1].id)
+  expect(mockAccept).not.toHaveBeenCalled()
+  expect(acceptAcks.at(-1)).toBe(true)
+})
+
+it("does not ask about sharing when there is nothing to accept", () => {
+  forMe = { enabled: true, invites: [] }
+  render(<PractitionerInvitationsCard />)
+  expect(shareEnabled.every((e) => e === false)).toBe(true)
 })

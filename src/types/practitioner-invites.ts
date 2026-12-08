@@ -84,6 +84,9 @@ export type InviteForMe = {
 
 export type InvitesForMeState = { enabled: boolean; invites: InviteForMe[] }
 
+/** P-C: connecting shares goals, PRISM results and assessments (`GET /share-on-connect`). */
+export type ShareOnConnectState = { shareOnConnect: boolean }
+
 /**
  * One client's result in a bulk email send. `connected`, `no_email` and
  * `client_max` are the server's own refusals (409, 422, 429 for the per-client

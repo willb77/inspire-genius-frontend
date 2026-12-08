@@ -7,8 +7,17 @@ type MutateOpts = { onSuccess?: (v: { practitionerName: string }) => void }
 const mutate = jest.fn()
 let hookError: unknown
 let pending = false
+// P-C: the share-on-connect read and the acknowledgement the redeem hook was built with.
+let shareData: { shareOnConnect: boolean } | undefined = { shareOnConnect: false }
+const redeemAcks: boolean[] = []
 jest.mock("@/hooks/user/useRedeemPractitionerCode", () => ({
-  useRedeemPractitionerCode: () => ({ mutate, error: hookError, isPending: pending }),
+  useRedeemPractitionerCode: (ack: boolean) => {
+    redeemAcks.push(ack)
+    return { mutate, error: hookError, isPending: pending }
+  },
+}))
+jest.mock("@/hooks/practitioner/useClientInvites", () => ({
+  useShareOnConnect: () => ({ data: shareData }),
 }))
 
 describe("PractitionerCodeCard (PC-1c)", () => {
@@ -16,6 +25,31 @@ describe("PractitionerCodeCard (PC-1c)", () => {
     jest.clearAllMocks()
     hookError = undefined
     pending = false
+    shareData = { shareOnConnect: false }
+    redeemAcks.length = 0
+  })
+
+  it.each([
+    ["off", { shareOnConnect: false }],
+    ["not yet known", undefined],
+  ])("P-C: keeps today's card and acknowledges nothing while sharing is %s", (_l, data) => {
+    shareData = data
+    render(<PractitionerCodeCard />)
+    expect(screen.queryByTestId("practitioner-code-share")).toBeNull()
+    expect(screen.getByRole("button", { name: "Connect" })).not.toHaveAttribute("aria-describedby")
+    expect(redeemAcks.every((a) => a === false)).toBe(true)
+  })
+
+  it("P-C: says what connecting shares before the click, and acknowledges it", () => {
+    shareData = { shareOnConnect: true }
+    render(<PractitionerCodeCard />)
+    const line = screen.getByTestId("practitioner-code-share")
+    expect(line).toHaveTextContent(
+      "Connecting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing.",
+    )
+    expect(screen.getByRole("button", { name: "Connect" })).toHaveAttribute("aria-describedby", line.id)
+    expect(redeemAcks.at(-1)).toBe(true)
+    expect(mutate).not.toHaveBeenCalled()
   })
 
   it("normalises case, spaces and dashes before submitting", async () => {

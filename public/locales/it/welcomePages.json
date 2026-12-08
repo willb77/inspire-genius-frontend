@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Verifica dell'accesso al tuo PRISM survey in corso…",
     "shareNotice": "Quando richiedi il tuo survey puoi scegliere di condividere i risultati con {{name}}. Non viene condiviso nulla se non selezioni questa opzione.",
-    "takeSurvey": "Compila il tuo PRISM survey"
+    "takeSurvey": "Compila il tuo PRISM survey",
+    "shareNoticeConnected": "Puoi vedere e modificare ciò che condividi con {{name}} in Impostazioni → Condivisione."
   },
   "title": "Collegati al tuo professionista",
   "connecting": "Collegamento al tuo professionista in corso…",
   "connected": "Ora sei collegato a {{name}}.",
   "nextSurvey": "Passo successivo: compila il tuo PRISM survey.",
-  "goHome": "Vai alla tua home page"
+  "goHome": "Vai alla tua home page",
+  "share": {
+    "body": "Accettando, condividi i tuoi obiettivi, i tuoi risultati PRISM e le tue valutazioni con il tuo professionista. Puoi disattivarlo in qualsiasi momento in Impostazioni → Condivisione.",
+    "accept": "Accetta e collegati"
+  }
 }

@@ -8,6 +8,7 @@ import {
   listInvitesForMe,
   sendInviteEmail,
   createClientInvite,
+  getShareOnConnect,
   listClientInvites,
   revokeClientInvite,
   rotateClientInvite,
@@ -58,11 +59,11 @@ export function useRotateClientInvite() {
  * token is cleared when the claim settles, whatever it came to — inside the
  * mutation itself, so it happens even if the page unmounts mid-flight.
  */
-export function useClaimClientInvite() {
+export function useClaimClientInvite(shareAcknowledged = false) {
   return useMutation({
     mutationFn: async (token: string) => {
       try {
-        return await claimClientInvite(token)
+        return await claimClientInvite(token, shareAcknowledged)
       } finally {
         clearStoredInvite()
       }
@@ -149,10 +150,30 @@ export function useInvitesForMe(enabled = true) {
   })
 }
 
-export function useAcceptInviteForMe() {
+/** `shareAcknowledged`: the card showed the P-C sharing disclosure before the click. */
+export function useAcceptInviteForMe(shareAcknowledged = false) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => acceptInviteForMe(id),
+    mutationFn: (id: string) => acceptInviteForMe(id, shareAcknowledged),
     onSettled: () => qc.invalidateQueries({ queryKey: invitesForMeKey }),
+  })
+}
+
+// ── P-C: sharing on connect ───────────────────────────────────────────
+
+export const shareOnConnectKey = ["user", "practitioner-share-on-connect"] as const
+
+/**
+ * Whether connecting to a practitioner shares goals, PRISM results and
+ * assessments for this account. The service never rejects (a failure reads
+ * as false), so `data` is only undefined while loading.
+ */
+export function useShareOnConnect(enabled = true) {
+  return useQuery({
+    queryKey: shareOnConnectKey,
+    queryFn: getShareOnConnect,
+    enabled,
+    staleTime: 60_000,
+    retry: false,
   })
 }

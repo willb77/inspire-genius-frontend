@@ -9,10 +9,11 @@ import type { RedeemResult } from "@/types/practitioner-registry"
  * come back as the same 404; the response on success is the practitioner's
  * name and nothing else.
  */
-export async function redeemPractitionerCode(code: string): Promise<RedeemResult> {
+export async function redeemPractitionerCode(code: string, shareAcknowledged = false): Promise<RedeemResult> {
+  // P-C: `shareAcknowledged` only when the card showed the sharing disclosure.
   const { data } = await agentApi.post<{ status: boolean; data: RedeemResult }>(
     "/v1/agents/practitioner-registry/redeem",
-    { code },
+    shareAcknowledged ? { code, shareAcknowledged: true } : { code },
   )
   return data.data
 }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useRedeemPractitionerCode } from "@/hooks/user/useRedeemPractitionerCode"
+import { useShareOnConnect } from "@/hooks/practitioner/useClientInvites"
 import { registryErrorSummary } from "@/services/super-admin/practitioner-registry/registryErrors"
 import { codeSchema } from "./practitionerCode.schema"
 import { useTranslation } from "react-i18next"
@@ -30,7 +31,10 @@ type CodeOutput = z.output<typeof codeSchema>
 
 export default function PractitionerCodeCard() {
   const { t } = useTranslation("accountUi")
-  const redeem = useRedeemPractitionerCode()
+  // P-C: true → the disclosure shows before Connect and the code carries the
+  // acknowledgement; false or not yet known → today's card, and nothing is shared.
+  const shareOnConnect = useShareOnConnect().data?.shareOnConnect === true
+  const redeem = useRedeemPractitionerCode(shareOnConnect)
   const [linkedTo, setLinkedTo] = useState<string | null>(null)
   const form = useForm<CodeInput, unknown, CodeOutput>({
     resolver: zodResolver(codeSchema),
@@ -59,6 +63,16 @@ export default function PractitionerCodeCard() {
         <p className="text-sm text-muted-foreground">
           {withPrism(t("practitionerCodeCard.ifYouAreWorkingWithA", { defaultValue: "If you are working with a PRISM practitioner, enter the code they gave you to connect your account to theirs." }))}
         </p>
+        {shareOnConnect && (
+          <p id="practitioner-code-share" className="text-sm text-muted-foreground" data-testid="practitioner-code-share">
+            {withPrism(
+              t("practitionerCodeCard.sharesWith", {
+                defaultValue:
+                  "Connecting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing.",
+              }),
+            )}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="text-left">
         <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-end" noValidate>
@@ -72,7 +86,11 @@ export default function PractitionerCodeCard() {
               {...form.register("code")}
             />
           </div>
-          <Button type="submit" disabled={redeem.isPending}>
+          <Button
+            type="submit"
+            disabled={redeem.isPending}
+            aria-describedby={shareOnConnect ? "practitioner-code-share" : undefined}
+          >
             {redeem.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
             {t("practitionerCodeCard.connect", { defaultValue: "Connect" })}
           </Button>

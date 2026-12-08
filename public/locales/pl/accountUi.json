@@ -398,7 +398,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Połącz",
     "thatCodeCouldNotBeUsed": "Nie można użyć tego kodu. Spróbuj ponownie.",
-    "youAreNowConnectedTo": "Połączono z: {{name}}."
+    "youAreNowConnectedTo": "Połączono z: {{name}}.",
+    "sharesWith": "Łącząc się, udostępniasz swojemu praktykowi swoje cele, wyniki PRISM i oceny. Możesz to wyłączyć w dowolnym momencie w Ustawienia → Udostępnianie."
   },
   "practitionerInvitationsCard": {
     "title": "Zaproszenia od praktyków",
@@ -407,7 +408,9 @@
     "accept": "Akceptuj",
     "acceptAria": "Zaakceptuj zaproszenie od {{name}}",
     "accepted": "Jesteś teraz połączony(-a) z {{name}}.",
-    "failed": "Nie udało się zaakceptować zaproszenia. Mogło wygasnąć lub zostać już użyte."
+    "failed": "Nie udało się zaakceptować zaproszenia. Mogło wygasnąć lub zostać już użyte.",
+    "bodyShare": "Praktyk zaprosił Cię e-mailem. Zaakceptuj, aby połączyć swoje konto z jego kontem.",
+    "sharesWith": "Akceptując, udostępniasz {{name}} swoje cele, wyniki PRISM i oceny. Możesz to wyłączyć w dowolnym momencie w Ustawienia → Udostępnianie."
   },
   "profilePills": {
     "ariaLabel": "Twój profil",
