@@ -743,6 +743,18 @@
     "asOf": ", stan na {{asOf}}",
     "sMyFitHadNo": "W widoku „My fit” użytkownika {{memberName}} nie było opublikowanych ról do porównania."
   },
+  "fitOverlay": {
+    "description": "Blueprint stanowiska i zachowania PRISM osoby {{memberName}} obok siebie.",
+    "coverage": "Wynik opiera się na {{evaluated}} z {{total}} wymiarów.",
+    "loading": "Ładowanie blueprintu stanowiska…",
+    "notVisible": "Blueprint tego stanowiska należy do innej organizacji, więc nie można go otworzyć z poziomu Twojej praktyki. Powyższy wynik dopasowania pozostaje bez zmian.",
+    "failed": "Nie udało się wczytać blueprintu stanowiska. Spróbuj ponownie za chwilę.",
+    "notShared": "{{memberName}} nie udostępnił(a) Ci profilu PRISM, więc rysowany jest tylko kształt stanowiska.",
+    "behaviours": "Zachowania",
+    "aptitudes": "Zdolności",
+    "coreTraits": "Cechy podstawowe",
+    "columns": "Kolumny: wzorzec stanowiska, a następnie {{memberName}}. Zdolności i cechy podstawowe nie mają tu wartości klienta; wykres i druga kolumna obejmują osiem zachowań PRISM."
+  },
   "analytics": {
     "failedToLoadAnalyticsData": "Nie udało się wczytać danych analitycznych.",
     "teamAnalyticsTodoTranslate": "Analityka zespołu",

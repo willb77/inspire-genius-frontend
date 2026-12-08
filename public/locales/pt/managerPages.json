@@ -305,6 +305,18 @@
     "asOf": ", em {{asOf}}",
     "sMyFitHadNo": "O My fit de {{memberName}} não tinha funções publicadas para comparação."
   },
+  "fitOverlay": {
+    "description": "O blueprint do cargo e os comportamentos PRISM de {{memberName}}, lado a lado.",
+    "coverage": "A pontuação baseia-se em {{evaluated}} de {{total}} dimensões.",
+    "loading": "A carregar o blueprint do cargo…",
+    "notVisible": "O blueprint deste cargo pertence a outra organização, por isso não pode ser aberto a partir da sua prática. A pontuação de correspondência acima não é afetada.",
+    "failed": "Não foi possível carregar o blueprint do cargo. Tente novamente dentro de instantes.",
+    "notShared": "{{memberName}} não partilhou o perfil PRISM consigo, por isso só é desenhada a forma do cargo.",
+    "behaviours": "Comportamentos",
+    "aptitudes": "Aptidões",
+    "coreTraits": "Traços centrais",
+    "columns": "Colunas: referência do cargo e depois {{memberName}}. As aptidões e os traços centrais não têm valor do cliente aqui; o gráfico e a segunda coluna cobrem os oito comportamentos PRISM."
+  },
   "gapAnalysisPanel": {
     "gapClosedWithALearning": "Lacuna de {{competency}} fechada, com um item de aprendizagem{{value}} no plano.",
     "analyzeGapsAgainstATarget": "Analise as lacunas em relação a uma função-alvo.",

@@ -25,6 +25,7 @@ import { BlueprintRadarChart } from "@/components/job-blueprint/shared/RadarChar
 import { useJobDnaDetail } from "@/hooks/job-blueprint/useJobDna"
 import type { BehavioralProfile, FitEngineMatch } from "@/types/development"
 import type { DimensionBenchmark } from "@/types/job-blueprint"
+import { withPrism } from "@/lib/withPrism"
 import { fitMatchCoverage } from "./fitEngineMatchCopy"
 
 const ROLE_COLOR = "#127A8A"
@@ -107,17 +108,10 @@ export function FitOverlayDialog({ match, memberName, profile, onClose }: FitOve
             {match ? <span className="ml-2 text-sm font-normal text-slate-500">{Math.round(match.fitScore)}% fit</span> : null}
           </DialogTitle>
           <DialogDescription>
-            {t("fitOverlay.description", {
-              defaultValue: "The role's blueprint and {{memberName}}'s PRISM behaviours, side by side.",
-              memberName,
-            })}
-            {coverage
-              ? ` ${t("fitOverlay.coverage", {
-                  defaultValue: "The score rests on {{evaluated}} of {{total}} dimensions.",
-                  evaluated: coverage.evaluated,
-                  total: coverage.total,
-                })}`
-              : ""}
+            {withPrism(
+              t("fitOverlay.description", { defaultValue: "The role's blueprint and {{memberName}}'s PRISM behaviours, side by side.", memberName }) +
+                (coverage ? ` ${t("fitOverlay.coverage", { defaultValue: "The score rests on {{evaluated}} of {{total}} dimensions.", evaluated: coverage.evaluated, total: coverage.total })}` : ""),
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -128,10 +122,7 @@ export function FitOverlayDialog({ match, memberName, profile, onClose }: FitOve
         ) : detail.isError || !role ? (
           <div role="alert" className="rounded-md border border-dashed p-6 text-center text-sm text-slate-600" data-testid="fit-overlay-unavailable">
             {status === 404
-              ? t("fitOverlay.notVisible", {
-                  defaultValue:
-                    "This role's blueprint belongs to another organisation, so it can't be opened from your practice. The match score above is unaffected.",
-                })
+              ? t("fitOverlay.notVisible", { defaultValue: "This role's blueprint belongs to another organisation, so it can't be opened from your practice. The match score above is unaffected." })
               : t("fitOverlay.failed", { defaultValue: "The role blueprint could not be loaded. Please try again in a moment." })}
           </div>
         ) : (
@@ -142,10 +133,7 @@ export function FitOverlayDialog({ match, memberName, profile, onClose }: FitOve
 
             {!clientShared && (
               <p role="note" className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900" data-testid="fit-overlay-not-shared">
-                {t("fitOverlay.notShared", {
-                  defaultValue: "{{memberName}}'s PRISM profile is not shared with you, so only the role's shape is drawn.",
-                  memberName,
-                })}
+                {withPrism(t("fitOverlay.notShared", { defaultValue: "{{memberName}}'s PRISM profile is not shared with you, so only the role's shape is drawn.", memberName }))}
               </p>
             )}
 
@@ -164,10 +152,7 @@ export function FitOverlayDialog({ match, memberName, profile, onClose }: FitOve
               <DimensionRows title={t("fitOverlay.coreTraits", { defaultValue: "Core traits" })} rows={role.coreTraits} />
             </div>
             <p className="text-[11px] text-slate-500">
-              {t("fitOverlay.columns", {
-                defaultValue: "Columns: role benchmark, then {{memberName}}. Aptitudes and core traits have no client value here; the spider and the second column cover the eight PRISM behaviours.",
-                memberName,
-              })}
+              {withPrism(t("fitOverlay.columns", { defaultValue: "Columns: role benchmark, then {{memberName}}. Aptitudes and core traits have no client value here; the spider and the second column cover the eight PRISM behaviours.", memberName }))}
             </p>
           </div>
         )}

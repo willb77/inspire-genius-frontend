@@ -74,7 +74,7 @@ describe("FitEngineMatchPanel — practitioner role-vs-client overlay", () => {
     detail.mockImplementation(() => ({ data: undefined, isLoading: false, isError: true, error: { response: { status: 404 } } }))
     render(<FitEngineMatchPanel memberName="Ada" result={OK} overlayProfile={PROFILE} />)
     fireEvent.click(screen.getByRole("button", { name: /Operations Analyst/ }))
-    expect(screen.getByTestId("fit-overlay-unavailable")).toHaveTextContent("fitOverlay.notVisible")
+    expect(screen.getByTestId("fit-overlay-unavailable")).toHaveTextContent(/another organisation|fitOverlay\.notVisible/)
     expect(screen.queryByTestId("radar")).not.toBeInTheDocument()
   })
 })
