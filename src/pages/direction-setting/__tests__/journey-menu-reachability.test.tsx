@@ -42,7 +42,13 @@ import JourneyPage from "@/pages/direction-setting/JourneyPage"
  * has never been a menu entry. Listed by name so adding it to the menu, or the
  * map dropping it, is a visible decision rather than a silent one.
  */
-const MAP_ONLY_TARGETS = new Set<string>([ROUTES.DIRECTION_SETTING.ESTABLISH])
+// MATCHES (Job matches) joined 2026-12-07 (owner): the menu lists the Careers and
+// Jobs vertical's entries in its place. The page, route and the map's stage tile
+// are unchanged — only the menu/pill entry was withdrawn.
+const MAP_ONLY_TARGETS = new Set<string>([
+  ROUTES.DIRECTION_SETTING.ESTABLISH,
+  ROUTES.DIRECTION_SETTING.MATCHES,
+])
 
 /** More ids than the backend serves today, so a new stage is probed too. */
 const PROBE_IDS = Array.from({ length: 20 }, (_, i) => String(i))
@@ -125,19 +131,16 @@ describe("Direction Setting menu covers the Journey map", () => {
     for (const to of MAP_ONLY_TARGETS) expect(targets.has(to)).toBe(true)
   })
 
-  test("menu stage entries are in journey order, after the map itself", async () => {
-    const routes = await stageRoutesFromMap()
-    const firstStage = new Map<string, number>()
-    for (const [id, to] of routes) {
-      const n = Number(id)
-      if (!firstStage.has(to) || n < (firstStage.get(to) as number))
-        firstStage.set(to, n)
-    }
+  test("the menu is in the owner's 2026-12-07 order, the map first", () => {
+    // Deliberately NOT journey order any more: Goals and Goals vs wiring sit
+    // before Career areas, and the Careers and Jobs entries sit mid-list. This
+    // pins the owner's order exactly so a reorder is a visible decision.
     expect(DIRECTION_SETTING_TOOLS[0].to).toBe(ROUTES.DIRECTION_SETTING.JOURNEY)
-    const order = DIRECTION_SETTING_TOOLS.filter((t) => firstStage.has(t.to)).map(
-      (t) => firstStage.get(t.to) as number
-    )
-    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(DIRECTION_SETTING_TOOLS.map((t) => t.label)).toEqual([
+      "My journey", "Who I am", "My goals", "Goals vs wiring", "Career areas",
+      "What it pays", "Careers and Jobs", "Fit a JD", "Coaching", "My plan",
+      "Interview prep", "Practise answers",
+    ])
   })
 
   test("labels and targets are unique (the rail and pill row key by them)", () => {
@@ -153,8 +156,7 @@ describe("Direction Setting menu covers the Journey map", () => {
     expect(DIRECTION_SETTING_TOOLS[at(ds.SALARY)].label).toBe("What it pays")
     expect(DIRECTION_SETTING_TOOLS[at(ds.ALIGNMENT)].label).toBe("Goals vs wiring")
     expect(at(ds.CAREERS) + 1).toBe(at(ds.SALARY))
-    expect(at(ds.SALARY) + 1).toBe(at(ds.GOALS))
     expect(at(ds.GOALS) + 1).toBe(at(ds.ALIGNMENT))
-    expect(at(ds.ALIGNMENT) + 1).toBe(at(ds.MATCHES))
+    expect(at(ds.ALIGNMENT) + 1).toBe(at(ds.CAREERS))
   })
 })
