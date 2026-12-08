@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Vérification de votre accès au questionnaire PRISM…",
     "shareNotice": "Lorsque vous demanderez votre questionnaire, vous pourrez choisir de partager vos résultats avec {{name}}. Rien n'est partagé si vous ne cochez pas cette option.",
-    "takeSurvey": "Répondre à votre questionnaire PRISM"
+    "takeSurvey": "Répondre à votre questionnaire PRISM",
+    "shareNoticeConnected": "Vous pouvez voir et modifier ce que vous partagez avec {{name}} dans Paramètres → Partage."
   },
   "title": "Se connecter à votre praticien",
   "connecting": "Connexion à votre praticien en cours…",
   "connected": "Vous êtes maintenant connecté(e) à {{name}}.",
   "nextSurvey": "Prochaine étape : répondre à votre questionnaire PRISM.",
-  "goHome": "Aller à votre page d'accueil"
+  "goHome": "Aller à votre page d'accueil",
+  "share": {
+    "body": "En acceptant, vous partagez vos objectifs, vos résultats PRISM et vos évaluations avec votre praticien. Vous pouvez désactiver ce partage à tout moment dans Paramètres → Partage.",
+    "accept": "Accepter et se connecter"
+  }
 }

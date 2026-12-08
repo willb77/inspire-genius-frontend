@@ -3,8 +3,9 @@ import { toast } from "sonner"
 import { Loader2, UserPlus } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useAcceptInviteForMe, useInvitesForMe } from "@/hooks/practitioner/useClientInvites"
+import { useAcceptInviteForMe, useInvitesForMe, useShareOnConnect } from "@/hooks/practitioner/useClientInvites"
 import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvites.service"
+import { withPrism } from "@/lib/withPrism"
 
 /**
  * STUDIO-ACT P4 (PI-5) — "Practitioner invitations", the visible accept step for
@@ -18,13 +19,23 @@ import { inviteErrorMessage } from "@/services/practitioner-invites/clientInvite
  * Renders nothing while the server says the feature is off, while loading, on a
  * failed read, or when there is nothing to accept — so for almost every account
  * Settings is unchanged.
+ *
+ * P-C: while the server says connecting shares goals, PRISM results and
+ * assessments (`useShareOnConnect`), each invitation says so before its Accept
+ * button and the Accept carries the acknowledgement. Otherwise the copy is
+ * today's and the Accept shares nothing.
  */
 export default function PractitionerInvitationsCard() {
   const { t } = useTranslation("accountUi")
   const q = useInvitesForMe()
-  const accept = useAcceptInviteForMe()
-
   const invites = q.data?.enabled ? q.data.invites : []
+  // P-C: only asked when there is something to accept. True → the disclosure is
+  // shown BEFORE the click and the Accept carries the acknowledgement; false or
+  // not yet known → today's copy, and the Accept shares nothing.
+  const share = useShareOnConnect(invites.length > 0)
+  const shareOnConnect = share.data?.shareOnConnect === true
+  const accept = useAcceptInviteForMe(shareOnConnect)
+
   if (invites.length === 0) return null
 
   function handleAccept(id: string) {
@@ -54,10 +65,14 @@ export default function PractitionerInvitationsCard() {
           {t("practitionerInvitationsCard.title", { defaultValue: "Practitioner invitations" })}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          {t("practitionerInvitationsCard.body", {
-            defaultValue:
-              "A practitioner invited you by email. Accept to connect your account to theirs. They see only what you choose to share.",
-          })}
+          {shareOnConnect
+            ? t("practitionerInvitationsCard.bodyShare", {
+                defaultValue: "A practitioner invited you by email. Accept to connect your account to theirs.",
+              })
+            : t("practitionerInvitationsCard.body", {
+                defaultValue:
+                  "A practitioner invited you by email. Accept to connect your account to theirs. They see only what you choose to share.",
+              })}
         </p>
       </CardHeader>
       <CardContent className="space-y-2 text-left">
@@ -73,10 +88,26 @@ export default function PractitionerInvitationsCard() {
                 defaultValue: "{{name}} invited you to work with them",
               })}
             </span>
+            {shareOnConnect && (
+              <p
+                id={`practitioner-invitation-share-${inv.id}`}
+                className="basis-full text-sm text-muted-foreground"
+                data-testid="practitioner-invitation-share"
+              >
+                {withPrism(
+                  t("practitionerInvitationsCard.sharesWith", {
+                    name: inv.practitionerName,
+                    defaultValue:
+                      "Accepting shares your goals, PRISM results and assessments with {{name}}. You can turn this off at any time in Settings → Sharing.",
+                  }),
+                )}
+              </p>
+            )}
             <Button
               type="button"
               size="sm"
               disabled={accept.isPending}
+              aria-describedby={shareOnConnect ? `practitioner-invitation-share-${inv.id}` : undefined}
               aria-label={t("practitionerInvitationsCard.acceptAria", {
                 name: inv.practitionerName,
                 defaultValue: "Accept the invitation from {{name}}",

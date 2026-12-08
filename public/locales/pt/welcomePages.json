@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Verificando seu acesso à pesquisa PRISM…",
     "shareNotice": "Ao solicitar sua pesquisa, você pode escolher compartilhar seus resultados com {{name}}. Nada é compartilhado a menos que você marque essa opção.",
-    "takeSurvey": "Responder à sua pesquisa PRISM"
+    "takeSurvey": "Responder à sua pesquisa PRISM",
+    "shareNoticeConnected": "Você pode ver e alterar o que compartilha com {{name}} em Configurações → Compartilhamento."
   },
   "title": "Conecte-se ao seu profissional",
   "connecting": "Conectando você ao seu profissional…",
   "connected": "Agora você está conectado a {{name}}.",
   "nextSurvey": "Próximo passo: responder à sua pesquisa PRISM.",
-  "goHome": "Ir para sua página inicial"
+  "goHome": "Ir para sua página inicial",
+  "share": {
+    "body": "Ao aceitar, você compartilha suas metas, seus resultados do PRISM e suas avaliações com seu profissional. Você pode desativar isso a qualquer momento em Configurações → Compartilhamento.",
+    "accept": "Aceitar e conectar"
+  }
 }

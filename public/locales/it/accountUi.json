@@ -330,7 +330,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Collega",
     "thatCodeCouldNotBeUsed": "Impossibile usare quel codice. Riprova.",
-    "youAreNowConnectedTo": "Ora sei collegato a {{name}}."
+    "youAreNowConnectedTo": "Ora sei collegato a {{name}}.",
+    "sharesWith": "Collegandoti, condividi i tuoi obiettivi, i tuoi risultati PRISM e le tue valutazioni con il tuo professionista. Puoi disattivarlo in qualsiasi momento in Impostazioni → Condivisione."
   },
   "correctionModal": {
     "correctionSubmittedThankYou": "Correzione inviata. Grazie!",
@@ -407,7 +408,9 @@
     "accept": "Accetta",
     "acceptAria": "Accetta l'invito di {{name}}",
     "accepted": "Ora sei collegato a {{name}}.",
-    "failed": "Non è stato possibile accettare l'invito. Potrebbe essere scaduto o già usato."
+    "failed": "Non è stato possibile accettare l'invito. Potrebbe essere scaduto o già usato.",
+    "bodyShare": "Un professionista ti ha invitato via email. Accetta per collegare il tuo account al suo.",
+    "sharesWith": "Accettando, condividi i tuoi obiettivi, i tuoi risultati PRISM e le tue valutazioni con {{name}}. Puoi disattivarlo in qualsiasi momento in Impostazioni → Condivisione."
   },
   "profilePills": {
     "ariaLabel": "Il tuo profilo",

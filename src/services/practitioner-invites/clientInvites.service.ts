@@ -10,6 +10,7 @@ import type {
   InviteEmailsState,
   InvitesForMeState,
   IssuedClientInvite,
+  ShareOnConnectState,
 } from "@/types/practitioner-invites"
 
 /**
@@ -76,11 +77,12 @@ export async function rotateClientInvite(inviteId: string): Promise<IssuedClient
  * happened and the caller can always clear the token. Every token failure is
  * the server's one neutral 404 → `not_valid`.
  */
-export async function claimClientInvite(token: string): Promise<ClaimOutcome> {
+export async function claimClientInvite(token: string, shareAcknowledged = false): Promise<ClaimOutcome> {
   try {
-    const { data } = await agentApi.post<Envelope<{ practitionerName?: string }>>(CLAIM_PATH, {
-      token,
-    })
+    const { data } = await agentApi.post<Envelope<{ practitionerName?: string }>>(
+      CLAIM_PATH,
+      shareAcknowledged ? { token, shareAcknowledged: true } : { token },
+    )
     return {
       outcome: "claimed",
       practitionerName: data.data?.practitionerName || "your practitioner",
@@ -131,11 +133,36 @@ export async function listInvitesForMe(): Promise<InvitesForMeState> {
   return { enabled: Boolean(data.data?.enabled), invites: data.data?.invites ?? [] }
 }
 
-export async function acceptInviteForMe(id: string): Promise<{ practitionerName: string }> {
-  const { data } = await agentApi.post<Envelope<{ practitionerName?: string }>>(
-    `${FOR_ME_PATH}/${encodeURIComponent(id)}/accept`,
-  )
+export async function acceptInviteForMe(
+  id: string,
+  shareAcknowledged = false,
+): Promise<{ practitionerName: string }> {
+  const path = `${FOR_ME_PATH}/${encodeURIComponent(id)}/accept`
+  // Without the acknowledgement the call is exactly today's (no body).
+  const { data } = shareAcknowledged
+    ? await agentApi.post<Envelope<{ practitionerName?: string }>>(path, { shareAcknowledged: true })
+    : await agentApi.post<Envelope<{ practitionerName?: string }>>(path)
   return { practitionerName: data.data?.practitionerName || "your practitioner" }
+}
+
+// ── P-C: sharing on connect ───────────────────────────────────────────
+
+export const SHARE_ON_CONNECT_PATH = "/v1/agents/practitioner-registry/share-on-connect"
+
+/**
+ * Whether connecting to a practitioner now shares goals, PRISM results and
+ * assessments with them, for the signed-in account. The cards show the
+ * disclosure BEFORE the click only when this is true, and only then send
+ * `shareAcknowledged` — without it the server shares nothing. Any failure
+ * reads as false: today's copy, and nothing shared.
+ */
+export async function getShareOnConnect(): Promise<ShareOnConnectState> {
+  try {
+    const { data } = await agentApi.get<Envelope<Partial<ShareOnConnectState>>>(SHARE_ON_CONNECT_PATH)
+    return { shareOnConnect: data.data?.shareOnConnect === true }
+  } catch {
+    return { shareOnConnect: false }
+  }
 }
 
 /**

@@ -212,7 +212,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Conectar",
     "thatCodeCouldNotBeUsed": "Não foi possível usar esse código. Tente novamente.",
-    "youAreNowConnectedTo": "Você agora está conectado a {{name}}."
+    "youAreNowConnectedTo": "Você agora está conectado a {{name}}.",
+    "sharesWith": "Ao se conectar, você compartilha suas metas, seus resultados do PRISM e suas avaliações com seu profissional. Você pode desativar isso a qualquer momento em Configurações → Compartilhamento."
   },
   "privacySettings": {
     "theExportCameBackEmptyPlease": "A exportação voltou vazia. Tente novamente.",
@@ -407,7 +408,9 @@
     "accept": "Aceitar",
     "acceptAria": "Aceitar o convite de {{name}}",
     "accepted": "Agora você está conectado a {{name}}.",
-    "failed": "Não foi possível aceitar esse convite. Ele pode ter expirado ou já ter sido usado."
+    "failed": "Não foi possível aceitar esse convite. Ele pode ter expirado ou já ter sido usado.",
+    "bodyShare": "Um profissional convidou você por e-mail. Aceite para conectar sua conta à dele.",
+    "sharesWith": "Ao aceitar, você compartilha suas metas, seus resultados do PRISM e suas avaliações com {{name}}. Você pode desativar isso a qualquer momento em Configurações → Compartilhamento."
   },
   "profilePills": {
     "ariaLabel": "Seu perfil",

@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Comprobando tu acceso a la encuesta PRISM…",
     "shareNotice": "Al solicitar tu encuesta puedes elegir compartir tus resultados con {{name}}. No se comparte nada a menos que marques esa opción.",
-    "takeSurvey": "Realiza tu encuesta PRISM"
+    "takeSurvey": "Realiza tu encuesta PRISM",
+    "shareNoticeConnected": "Puedes ver y cambiar lo que compartes con {{name}} en Configuración → Compartir."
   },
   "title": "Conéctate con tu profesional",
   "connecting": "Conectándote con tu profesional…",
   "connected": "Ya estás conectado con {{name}}.",
   "nextSurvey": "Siguiente: realiza tu encuesta PRISM.",
-  "goHome": "Ir a tu página de inicio"
+  "goHome": "Ir a tu página de inicio",
+  "share": {
+    "body": "Al aceptar, compartes tus objetivos, tus resultados de PRISM y tus evaluaciones con tu profesional. Puedes desactivarlo en cualquier momento en Configuración → Compartir.",
+    "accept": "Aceptar y conectar"
+  }
 }

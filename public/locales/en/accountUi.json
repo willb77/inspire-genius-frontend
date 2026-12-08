@@ -212,7 +212,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Connect",
     "thatCodeCouldNotBeUsed": "That code could not be used. Please try again.",
-    "youAreNowConnectedTo": "You are now connected to {{name}}."
+    "youAreNowConnectedTo": "You are now connected to {{name}}.",
+    "sharesWith": "Connecting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing."
   },
   "privacySettings": {
     "theExportCameBackEmptyPlease": "The export came back empty. Please try again.",
@@ -407,7 +408,9 @@
     "accept": "Accept",
     "acceptAria": "Accept the invitation from {{name}}",
     "accepted": "You are now connected to {{name}}.",
-    "failed": "That invitation could not be accepted. It may have expired or already been used."
+    "failed": "That invitation could not be accepted. It may have expired or already been used.",
+    "bodyShare": "A practitioner invited you by email. Accept to connect your account to theirs.",
+    "sharesWith": "Accepting shares your goals, PRISM results and assessments with {{name}}. You can turn this off at any time in Settings → Sharing."
   },
   "profilePills": {
     "ariaLabel": "Your profile",

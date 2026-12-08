@@ -4,7 +4,9 @@ import {
   FOR_ME_PATH,
   INVITE_EMAIL_PATH,
   INVITES_PATH,
+  SHARE_ON_CONNECT_PATH,
   acceptInviteForMe,
+  getShareOnConnect,
   listInviteEmails,
   listInvitesForMe,
   sendInviteEmail,
@@ -178,5 +180,32 @@ describe("STUDIO-ACT P4: invite email", () => {
     expect(mockPost).toHaveBeenCalledWith(`${FOR_ME_PATH}/a%2Fb/accept`)
     mockPost.mockResolvedValueOnce({ data: { status: true, data: {} } })
     expect(await acceptInviteForMe("z")).toEqual({ practitionerName: "your practitioner" })
+  })
+
+  // ── P-C: sharing on connect ─────────────────────────────────────────
+
+  it("P-C: accept and claim carry shareAcknowledged only when asked to", async () => {
+    mockPost.mockResolvedValue({ data: { status: true, data: { practitionerName: "Alice" } } })
+    await acceptInviteForMe("e1", false)
+    expect(mockPost).toHaveBeenLastCalledWith(`${FOR_ME_PATH}/e1/accept`)
+    await acceptInviteForMe("e1", true)
+    expect(mockPost).toHaveBeenLastCalledWith(`${FOR_ME_PATH}/e1/accept`, { shareAcknowledged: true })
+    await claimClientInvite(TOKEN)
+    expect(mockPost).toHaveBeenLastCalledWith(CLAIM_PATH, { token: TOKEN })
+    await claimClientInvite(TOKEN, true)
+    expect(mockPost).toHaveBeenLastCalledWith(CLAIM_PATH, { token: TOKEN, shareAcknowledged: true })
+  })
+
+  it("P-C: reads share-on-connect, and any failure or odd shape is false", async () => {
+    mockGet.mockResolvedValueOnce({ data: { status: true, data: { shareOnConnect: true } } })
+    expect(await getShareOnConnect()).toEqual({ shareOnConnect: true })
+    expect(mockGet).toHaveBeenLastCalledWith(SHARE_ON_CONNECT_PATH)
+    expect(SHARE_ON_CONNECT_PATH).toBe("/v1/agents/practitioner-registry/share-on-connect")
+    mockGet.mockResolvedValueOnce({ data: { status: true, data: { shareOnConnect: "yes" } } })
+    expect(await getShareOnConnect()).toEqual({ shareOnConnect: false })
+    mockGet.mockResolvedValueOnce({ data: {} })
+    expect(await getShareOnConnect()).toEqual({ shareOnConnect: false })
+    mockGet.mockRejectedValueOnce(httpError(500))
+    expect(await getShareOnConnect()).toEqual({ shareOnConnect: false })
   })
 })
