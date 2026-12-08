@@ -307,8 +307,9 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
     const journey = row("My Journey")
     expect(journey.children).toBe(DIRECTION_SETTING_TOOLS)
     expect(labels(journey.children!)).toEqual([
-      "My journey", "Who I am", "Career areas", "What it pays", "My goals",
-      "Goals vs wiring", "Job matches", "My plan", "Interview prep", "Practise answers",
+      "My journey", "Who I am", "My goals", "Goals vs wiring", "Career areas",
+      "What it pays", "Careers and Jobs", "Fit a JD", "Coaching", "My plan",
+      "Interview prep", "Practise answers",
     ])
     // Lit on every Direction Setting page, and opens there.
     expect(journey.activePrefix).toBe(ROUTES.DIRECTION_SETTING.BASE)
