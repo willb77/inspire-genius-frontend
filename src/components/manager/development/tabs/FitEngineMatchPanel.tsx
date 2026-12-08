@@ -16,11 +16,13 @@
  * Every non-ok state gets its own sentence. An empty list would say all of
  * them at once, and say none of them correctly.
  */
+import { useState } from "react"
 import { Info, TrendingUp } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { DEVELOPMENT_INPUT_DISCLAIMER } from "@/constants/development"
-import type { FitEngineMatch, FitEngineMatchesState, MemberFitMatches } from "@/types/development"
+import type { BehavioralProfile, FitEngineMatch, FitEngineMatchesState, MemberFitMatches } from "@/types/development"
+import { FitOverlayDialog } from "./FitOverlayDialog"
 import { useDevSkin } from "../skin"
 import {
   fitMatchCoverage,
@@ -36,6 +38,12 @@ export interface FitEngineMatchPanelProps {
   loading?: boolean
   /** The request itself failed (network, 5xx). Rendered, never swallowed. */
   error?: boolean
+  /**
+   * Practitioner mount only. When given, each tile opens the role-vs-client
+   * spider overlay. Absent (manager and every other mount) ⇒ tiles are plain
+   * cards exactly as before.
+   */
+  overlayProfile?: BehavioralProfile
 }
 
 /** BP-F5: "8 of 22 measured" beside a partial-profile score; nothing otherwise. */
@@ -48,8 +56,9 @@ function CoverageLabel({ match }: { match: FitEngineMatch }) {
   )
 }
 
-export function FitEngineMatchPanel({ memberName, result, loading, error }: FitEngineMatchPanelProps) {
+export function FitEngineMatchPanel({ memberName, result, loading, error, overlayProfile }: FitEngineMatchPanelProps) {
   const { t } = useTranslation("managerPages")
+  const [selected, setSelected] = useState<FitEngineMatch | null>(null)
   const sk = useDevSkin()
 
   if (loading) {
@@ -92,7 +101,24 @@ export function FitEngineMatchPanel({ memberName, result, loading, error }: FitE
             <ol className="grid gap-3 lg:grid-cols-2">
               {result.matches.map((m) => (
                 <li key={m.jobId}>
-                  <Card data-testid="fit-match-item">
+                  <Card
+                    data-testid="fit-match-item"
+                    {...(overlayProfile
+                      ? {
+                          role: "button",
+                          tabIndex: 0,
+                          "aria-label": `${m.roleTitle}: compare with ${memberName}`,
+                          onClick: () => setSelected(m),
+                          onKeyDown: (e: React.KeyboardEvent) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault()
+                              setSelected(m)
+                            }
+                          },
+                          className: "cursor-pointer transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2",
+                        }
+                      : {})}
+                  >
                     <CardContent className="flex items-center justify-between gap-2 p-4">
                       <span className={cn("text-sm font-medium", sk.text900)}>
                         <span className={cn("mr-1.5", sk.text400)}>#{m.rank}</span>
@@ -114,6 +140,14 @@ export function FitEngineMatchPanel({ memberName, result, loading, error }: FitE
             </Card>
           )}
         </>
+      )}
+      {overlayProfile && (
+        <FitOverlayDialog
+          match={selected}
+          memberName={memberName}
+          profile={overlayProfile}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   )

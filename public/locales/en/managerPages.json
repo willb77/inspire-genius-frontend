@@ -151,6 +151,18 @@
     "asOf": ", as of {{asOf}}",
     "sMyFitHadNo": "{{memberName}}’s My fit had no published roles to compare against."
   },
+  "fitOverlay": {
+    "description": "The role's blueprint and {{memberName}}'s PRISM behaviours, side by side.",
+    "coverage": "The score rests on {{evaluated}} of {{total}} dimensions.",
+    "loading": "Loading the role blueprint…",
+    "notVisible": "This role's blueprint belongs to another organisation, so it can't be opened from your practice. The match score above is unaffected.",
+    "failed": "The role blueprint could not be loaded. Please try again in a moment.",
+    "notShared": "{{memberName}}'s PRISM profile is not shared with you, so only the role's shape is drawn.",
+    "behaviours": "Behaviours",
+    "aptitudes": "Aptitudes",
+    "coreTraits": "Core traits",
+    "columns": "Columns: role benchmark, then {{memberName}}. Aptitudes and core traits have no client value here; the spider and the second column cover the eight PRISM behaviours."
+  },
   "gapAnalysisPanel": {
     "gapClosedWithALearning": "{{competency}} gap closed, with a learning item{{value}} on the plan.",
     "analyzeGapsAgainstATarget": "Analyze gaps against a target role.",

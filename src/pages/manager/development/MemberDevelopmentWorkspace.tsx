@@ -667,6 +667,7 @@ export default function MemberDevelopmentWorkspace({
         result={fitMatches.data}
         loading={fitMatches.isLoading}
         error={fitMatches.isError}
+        overlayProfile={audience === "practitioner" ? dossier.profile : undefined}
       />
     ) : (
       <CareerMatchPanel

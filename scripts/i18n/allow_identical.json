@@ -2,6 +2,8 @@
   "_note": "Values or keys that are legitimately identical to English. values: exact English strings. keys: \"lang/ns/key\" or \"*/ns/key\". Exact do_not_translate names and strings with no letters are allowed automatically. A native reviewer should confirm entries.",
   "values": [],
   "keys": [
+    "es/managerPages/fitOverlay.aptitudes",
+    "fr/managerPages/fitOverlay.aptitudes",
     "*/studioUi/interview.rolePageShell.inspireGenius",
     "*/shellUi/nav.items.GRANT",
     "*/shellUi/nav.sections.GRANT",

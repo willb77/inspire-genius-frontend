@@ -483,6 +483,18 @@
     "asOf": ", k datu {{asOf}}",
     "sMyFitHadNo": "Přehled Moje shoda člena {{memberName}} neobsahoval žádné zveřejněné role k porovnání."
   },
+  "fitOverlay": {
+    "description": "Blueprint pozice a chování PRISM osoby {{memberName}} vedle sebe.",
+    "coverage": "Skóre vychází z {{evaluated}} z {{total}} dimenzí.",
+    "loading": "Načítání blueprintu pozice…",
+    "notVisible": "Blueprint této pozice patří jiné organizaci, a proto jej nelze otevřít z vaší praxe. Výše uvedené skóre shody není dotčeno.",
+    "failed": "Blueprint pozice se nepodařilo načíst. Zkuste to prosím za chvíli znovu.",
+    "notShared": "{{memberName}} s vámi nesdílí svůj profil PRISM, proto se vykresluje pouze tvar pozice.",
+    "behaviours": "Chování",
+    "aptitudes": "Předpoklady",
+    "coreTraits": "Základní rysy",
+    "columns": "Sloupce: měřítko pozice, poté {{memberName}}. Předpoklady a základní rysy zde nemají hodnotu klienta; graf a druhý sloupec pokrývají osm chování PRISM."
+  },
   "gapAnalysisPanel": {
     "gapClosedWithALearning": "Mezera v kompetenci {{competency}} je uzavřena, vzdělávací položka{{value}} je v plánu.",
     "analyzeGapsAgainstATarget": "Analyzujte mezery vůči cílové roli.",
