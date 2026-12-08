@@ -547,5 +547,28 @@
       "start_in_past": "Esse horário de início já passou.",
       "extraction_unavailable": "Não consegui ler os detalhes agora. Preencha o formulário manualmente ou tente de novo."
     }
+  },
+  "bulkInvite": {
+    "selectAll": "Selecionar todos os elegíveis",
+    "clear": "Limpar seleção",
+    "button": "Enviar convite por e-mail aos selecionados ({{count}})",
+    "colSelect": "Selecionar",
+    "selectAria": "Selecionar {{name}}",
+    "confirmTitle": "Enviar {{count}} convite(s) por e-mail?",
+    "confirmBody": "Cada pessoa abaixo recebe um e-mail seu pelo InspiresGenius e precisa aceitá-lo para se conectar. O e-mail não tem nenhum link privado. Os clientes recebem o e-mail um de cada vez e, se você atingir o limite diário, os restantes não são enviados.",
+    "willEmail": "Receberão e-mail ({{count}})",
+    "willSkip": "Ignorados ({{count}})",
+    "confirm": "Enviar {{count}} e-mail(s)",
+    "sending": "Enviando convites…",
+    "resultsTitle": "Resultados dos convites",
+    "resultsBody": "Cada pessoa que recebeu o e-mail precisa aceitar o convite antes de ficar conectada.",
+    "close": "Fechar",
+    "sent": "E-mail enviado",
+    "alreadySent": "Já recebeu e-mail hoje",
+    "noEmail": "Sem endereço de e-mail",
+    "connected": "Já conectado",
+    "clientMax": "Já recebeu o máximo de convites permitidos",
+    "failed": "Falhou",
+    "dailyLimit": "Limite diário atingido"
   }
 }
