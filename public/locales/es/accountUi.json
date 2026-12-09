@@ -473,7 +473,13 @@
     "inputLabel": "Enviar un mensaje a Meridian",
     "placeholder": "Escribe un mensaje a Meridian…",
     "send": "Enviar",
-    "openFullChat": "Abrir el chat completo"
+    "openFullChat": "Abrir el chat completo",
+    "micStart": "Escribir con la voz",
+    "micStop": "Detener el dictado por voz",
+    "micUnsupported": "La entrada de voz no es compatible con este navegador: escribe tu mensaje.",
+    "listening": "Escuchando…",
+    "micBlocked": "Micrófono bloqueado: permítelo en la configuración de tu navegador.",
+    "micNote": "El dictado por voz usa el servicio de voz de tu navegador."
   },
   "homeStudioPills": {
     "careersJobsSalary": "Carreras, empleos y salarios",

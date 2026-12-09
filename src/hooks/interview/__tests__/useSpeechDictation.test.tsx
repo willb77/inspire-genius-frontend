@@ -60,4 +60,56 @@ describe("useSpeechDictation", () => {
     act(() => result.current.stop())
     expect(result.current.listening).toBe(false)
   })
+
+  describe("onError", () => {
+    function installFake() {
+      type Fake = { onerror: ((e: { error?: string }) => void) | null }
+      const instances: Fake[] = []
+      class FakeRec {
+        continuous = false
+        interimResults = false
+        lang = ""
+        onresult: ((e: unknown) => void) | null = null
+        onerror: ((e: { error?: string }) => void) | null = null
+        onend: (() => void) | null = null
+        start() { /* started */ }
+        stop() { /* stopped */ }
+        constructor() { instances.push(this) }
+      }
+      w.SpeechRecognition = FakeRec as unknown
+      return instances
+    }
+
+    it.each(["not-allowed", "service-not-allowed", "audio-capture"])(
+      "reports a fatal %s error once and stops listening",
+      (code) => {
+        const instances = installFake()
+        const errors: string[] = []
+        const { result } = renderHook(() => useSpeechDictation({ onError: (c) => errors.push(c) }))
+        act(() => result.current.start())
+        act(() => instances[0].onerror?.({ error: code }))
+        expect(errors).toEqual([code])
+        expect(result.current.listening).toBe(false)
+      },
+    )
+
+    it("does not report transient errors such as no-speech", () => {
+      const instances = installFake()
+      const errors: string[] = []
+      const { result } = renderHook(() => useSpeechDictation({ onError: (c) => errors.push(c) }))
+      act(() => result.current.start())
+      act(() => instances[0].onerror?.({ error: "no-speech" }))
+      act(() => instances[0].onerror?.({ error: "network" }))
+      expect(errors).toEqual([])
+      expect(result.current.listening).toBe(true)
+    })
+
+    it("is optional: a fatal error without onError still stops listening", () => {
+      const instances = installFake()
+      const { result } = renderHook(() => useSpeechDictation())
+      act(() => result.current.start())
+      act(() => instances[0].onerror?.({ error: "not-allowed" }))
+      expect(result.current.listening).toBe(false)
+    })
+  })
 })

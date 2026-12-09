@@ -473,7 +473,13 @@
     "inputLabel": "Zpráva pro Meridian",
     "placeholder": "Napište zprávu pro Meridian…",
     "send": "Odeslat",
-    "openFullChat": "Otevřít celý chat"
+    "openFullChat": "Otevřít celý chat",
+    "micStart": "Psát hlasem",
+    "micStop": "Zastavit psaní hlasem",
+    "micUnsupported": "Tento prohlížeč hlasové zadávání nepodporuje — napište zprávu.",
+    "listening": "Poslouchám…",
+    "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
+    "micNote": "Psaní hlasem využívá službu rozpoznávání řeči ve vašem prohlížeči."
   },
   "homeStudioPills": {
     "careersJobsSalary": "Kariéra, práce a platy",

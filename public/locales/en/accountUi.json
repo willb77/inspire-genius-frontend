@@ -473,7 +473,13 @@
     "inputLabel": "Message Meridian",
     "placeholder": "Type a message to Meridian…",
     "send": "Send",
-    "openFullChat": "Open full chat"
+    "openFullChat": "Open full chat",
+    "micStart": "Type by voice",
+    "micStop": "Stop voice typing",
+    "micUnsupported": "Voice input isn't supported in this browser — please type.",
+    "listening": "Listening…",
+    "micBlocked": "Microphone blocked — allow it in your browser settings.",
+    "micNote": "Voice typing uses your browser's speech service."
   },
   "homeStudioPills": {
     "ariaLabel": "Studios",
