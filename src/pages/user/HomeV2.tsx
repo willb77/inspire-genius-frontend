@@ -41,8 +41,6 @@ import { useAgentConversation } from "@/hooks/agents/useAgentConversation";
 import { AboutYouPanel } from "@/components/profile/AboutYouPanel";
 import { useHomeAboutYouPanelStatus } from "@/hooks/switches/useHomeAboutYouPanelEnabled";
 import { useHomeWorkspaceSelected } from "@/pages/user/home/useHomeWorkspaceSelected";
-import { useHomeWorkspaceLayoutStatus } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled";
-import { HomeVersionToggle } from "@/components/home/HomeVersionToggle";
 import { BehavioralMapDialog } from "@/components/dashboard/v2/BehavioralMapDialog";
 import {
   ProfileDocViewerDialog,
@@ -218,15 +216,12 @@ const PERSONAL_INFO_CATALOG: {
  */
 export default function HomeV2() {
   const selected = useHomeWorkspaceSelected();
-  // HOME-9: today's Home shows the toggle only while the switch is on, i.e.
-  // when the person chose it over the new Home. Off / loading: no toggle.
-  const switchOn = useHomeWorkspaceLayoutStatus() === "on";
   return selected ? (
     <Suspense fallback={<HomeWorkspaceLoading />}>
       <HomeWorkspace />
     </Suspense>
   ) : (
-    <HomeV2Today showToggle={switchOn} />
+    <HomeV2Today />
   );
 }
 
@@ -248,7 +243,7 @@ function HomeWorkspaceLoading() {
 }
 
 /** Today's Home — unchanged by HOME-5 apart from the move under this name. */
-function HomeV2Today({ showToggle = false }: { showToggle?: boolean }) {
+function HomeV2Today() {
   const { t } = useTranslation("dashboard");
   const { t: tu } = useTranslation("userPages");
   const { user } = useAuth();
@@ -565,7 +560,6 @@ function HomeV2Today({ showToggle = false }: { showToggle?: boolean }) {
           and keeping this one would have nested the same tan inside itself. */}
       <div>
         <div className="mx-auto flex max-w-6xl flex-col gap-4">
-          {showToggle ? <HomeVersionToggle current="today" /> : null}
           {/* Page header (2026-08-06, request): greeting and the day's question
               on ONE line, with the three primary actions on the row beneath —
               left / centre / right. They were previously inside the tile's
