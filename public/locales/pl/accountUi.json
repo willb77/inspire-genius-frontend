@@ -475,7 +475,13 @@
     "inputLabel": "Wiadomość do Meridian",
     "placeholder": "Napisz wiadomość do Meridian…",
     "send": "Wyślij",
-    "openFullChat": "Otwórz pełny czat"
+    "openFullChat": "Otwórz pełny czat",
+    "micStart": "Pisz głosem",
+    "micStop": "Zatrzymaj pisanie głosem",
+    "micUnsupported": "Ta przeglądarka nie obsługuje wprowadzania głosowego — wpisz wiadomość.",
+    "listening": "Słucham…",
+    "micBlocked": "Mikrofon zablokowany — zezwól na jego użycie w ustawieniach przeglądarki.",
+    "micNote": "Pisanie głosem korzysta z usługi rozpoznawania mowy w Twojej przeglądarce."
   },
   "homeStudioPills": {
     "careersJobsSalary": "Kariera, praca i wynagrodzenia",

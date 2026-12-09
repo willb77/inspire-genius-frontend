@@ -71,6 +71,18 @@ jest.mock("@/components/user/chat/AssistantMarkdown", () => ({
   default: ({ text }: { text: string }) => <div data-testid="assistant-md">{text}</div>,
 }))
 
+type DictState = { supported: boolean; listening: boolean }
+const dictState: DictState = { supported: true, listening: false }
+const dictStop = jest.fn()
+const dictToggle = jest.fn()
+const dictCalls: Array<{ onFinal?: (c: string) => void; onError?: (c: string) => void }> = []
+jest.mock("@/hooks/interview/useSpeechDictation", () => ({
+  useSpeechDictation: (opts: { onFinal?: (c: string) => void; onError?: (c: string) => void }) => {
+    dictCalls.push(opts)
+    return { ...dictState, start: jest.fn(), stop: dictStop, toggle: dictToggle }
+  },
+}))
+
 const mockSpeak = jest.fn(() => Promise.resolve())
 const mockStopSpeaking = jest.fn()
 jest.mock("@/hooks/useTTS", () => ({
@@ -114,6 +126,9 @@ beforeEach(() => {
   chatState.isProcessing = false
   chatState.partial = ""
   chatState.error = null
+  dictState.supported = true
+  dictState.listening = false
+  dictCalls.length = 0
   convState = { data: undefined, isLoading: false, isError: false }
   minorData = undefined
   lumenAccess = { hasAccess: true, isLoading: false }
@@ -385,6 +400,76 @@ describe("Open full chat (HOME-5)", () => {
     minorData = { enabled: true, surfaces: { chat: { allowed: false, message: "Held." } } }
     renderTile()
     expect(screen.getByTestId("home-meridian-open-full-chat")).toHaveAttribute("href", "/meridian/chat")
+  })
+})
+
+describe("voice typing (R6-3)", () => {
+  const lastDict = () => dictCalls[dictCalls.length - 1]
+
+  it("renders the mic and the disclosure line when the browser supports it", () => {
+    renderTile()
+    const mic = screen.getByTestId("home-meridian-mic")
+    expect(mic).toBeEnabled()
+    expect(mic).toHaveAttribute("type", "button")
+    expect(mic).toHaveAttribute("aria-pressed", "false")
+    expect(screen.getByTestId("home-meridian-mic-note")).toHaveTextContent("Voice typing uses your browser's speech service.")
+    fireEvent.click(mic)
+    expect(dictToggle).toHaveBeenCalledTimes(1)
+  })
+
+  it("appends a final chunk to the input and does NOT send it", () => {
+    renderTile()
+    act(() => lastDict().onFinal?.("hello"))
+    act(() => lastDict().onFinal?.("there"))
+    expect(screen.getByTestId("home-meridian-input")).toHaveValue("hello there")
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it("stops dictation when Send is pressed", () => {
+    renderTile()
+    act(() => lastDict().onFinal?.("hello"))
+    fireEvent.click(screen.getByTestId("home-meridian-send"))
+    expect(dictStop).toHaveBeenCalled()
+    expect(mockSend).toHaveBeenCalledWith("hello")
+  })
+
+  it("stops dictation on New Chat", () => {
+    renderTile()
+    fireEvent.click(screen.getByRole("button", { name: /new chat/i }))
+    expect(dictStop).toHaveBeenCalled()
+  })
+
+  it("shows a disabled mic with the reason, and no disclosure, when unsupported", () => {
+    dictState.supported = false
+    renderTile()
+    const mic = screen.getByTestId("home-meridian-mic")
+    expect(mic).toBeDisabled()
+    expect(mic).toHaveAttribute("aria-label", "Voice input isn't supported in this browser — please type.")
+    expect(screen.queryByTestId("home-meridian-mic-note")).not.toBeInTheDocument()
+  })
+
+  it("says the microphone is blocked when the hook reports not-allowed, and clears it on the next tap", () => {
+    renderTile()
+    expect(screen.queryByTestId("home-meridian-mic-blocked")).not.toBeInTheDocument()
+    act(() => lastDict().onError?.("not-allowed"))
+    expect(screen.getByTestId("home-meridian-mic-blocked")).toHaveTextContent("Microphone blocked — allow it in your browser settings.")
+    expect(screen.getByTestId("home-meridian-mic-blocked")).toHaveAttribute("role", "status")
+    fireEvent.click(screen.getByTestId("home-meridian-mic"))
+    expect(screen.queryByTestId("home-meridian-mic-blocked")).not.toBeInTheDocument()
+  })
+
+  it("announces listening, and swaps the placeholder", () => {
+    dictState.listening = true
+    renderTile()
+    expect(screen.getByTestId("home-meridian-mic")).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByTestId("home-meridian-mic-live")).toHaveTextContent("Listening…")
+    expect(screen.getByTestId("home-meridian-input")).toHaveAttribute("placeholder", "Listening…")
+  })
+
+  it("hides the mic with the form for a minor the gate holds", () => {
+    minorData = { enabled: true, surfaces: { chat: { allowed: false, message: "Not yet." } } }
+    renderTile()
+    expect(screen.queryByTestId("home-meridian-mic")).not.toBeInTheDocument()
   })
 })
 

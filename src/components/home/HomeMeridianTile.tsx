@@ -36,7 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { AlertTriangle, Bot, ExternalLink, FileText, History, MessageSquarePlus, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, FileText, History, MessageSquarePlus, Mic, MicOff, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
@@ -47,6 +47,8 @@ import { useMeridianChat } from "@/hooks/agents/useMeridianChat"
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation"
 import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
 import { useMinorConsentStatus } from "@/hooks/useMinorConsent"
+import { useSpeechDictation } from "@/hooks/interview/useSpeechDictation"
+import { ttsLanguage } from "@/lib/voiceLanguage"
 import { useVerticalAccess } from "@/verticals/core"
 import { MinorGateNotice } from "@/components/minors/MinorGate"
 import { MeridianExportMenu } from "@/components/manager/development/MeridianExportMenu"
@@ -106,6 +108,19 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
   const [threadKey, setThreadKey] = useState(newThreadKey)
   const [turns, setTurns] = useState<Turn[]>([])
   const [input, setInput] = useState("")
+  // Voice typing (R6-3): review-then-send. A final chunk lands in the box; it is
+  // never auto-sent. `micBlocked` is set only by the hook's fatal-error report.
+  const [micBlocked, setMicBlocked] = useState(false)
+  const dictation = useSpeechDictation({
+    lang: ttsLanguage(),
+    onFinal: (chunk) => setInput((prev) => (prev ? `${prev} ${chunk}` : chunk)),
+    onError: () => setMicBlocked(true),
+  })
+  const stopDictation = dictation.stop
+  const toggleMic = () => {
+    setMicBlocked(false)
+    dictation.toggle()
+  }
   const [historyOpen, setHistoryOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
@@ -175,6 +190,7 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
     e?.preventDefault()
     const text = input.trim()
     if (!text || isProcessing || chatRefusal) return
+    stopDictation()
     setTurns((prev) => [...prev, { role: "user", content: text, id: nextId("u") }])
     setInput("")
     void send(text)
@@ -184,6 +200,8 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
     // Disabled while a turn is in flight: its answer would otherwise land in
     // the new, empty conversation.
     if (isProcessing) return
+    stopDictation()
+    setMicBlocked(false)
     clearError()
     stopSpeaking()
     setTurns([])
@@ -411,11 +429,53 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
             <label htmlFor="home-meridian-input" className="sr-only">
               {t("homeMeridianTile.inputLabel", { defaultValue: "Message Meridian" })}
             </label>
+            {dictation.supported ? (
+              <Button
+                type="button"
+                size="sm"
+                variant={dictation.listening ? "default" : "outline"}
+                onClick={toggleMic}
+                aria-pressed={dictation.listening}
+                aria-label={
+                  dictation.listening
+                    ? t("homeMeridianTile.micStop", { defaultValue: "Stop voice typing" })
+                    : t("homeMeridianTile.micStart", { defaultValue: "Type by voice" })
+                }
+                title={
+                  dictation.listening
+                    ? t("homeMeridianTile.micStop", { defaultValue: "Stop voice typing" })
+                    : t("homeMeridianTile.micStart", { defaultValue: "Type by voice" })
+                }
+                data-testid="home-meridian-mic"
+              >
+                {dictation.listening ? <MicOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5" aria-hidden="true" />}
+              </Button>
+            ) : (
+              <span
+                title={t("homeMeridianTile.micUnsupported", { defaultValue: "Voice input isn't supported in this browser — please type." })}
+                data-testid="home-meridian-mic-unsupported-wrap"
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled
+                  aria-label={t("homeMeridianTile.micUnsupported", { defaultValue: "Voice input isn't supported in this browser — please type." })}
+                  data-testid="home-meridian-mic"
+                >
+                  <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              </span>
+            )}
             <input
               id="home-meridian-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={t("homeMeridianTile.placeholder", { defaultValue: "Type a message to Meridian…" })}
+              placeholder={
+                dictation.listening
+                  ? t("homeMeridianTile.listening", { defaultValue: "Listening…" })
+                  : t("homeMeridianTile.placeholder", { defaultValue: "Type a message to Meridian…" })
+              }
               className="h-9 flex-1 rounded-md border border-slate-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#127A8A]/40"
               data-testid="home-meridian-input"
             />
@@ -424,6 +484,19 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
               {t("homeMeridianTile.send", { defaultValue: "Send" })}
             </Button>
           </form>
+          <span className="sr-only" role="status" aria-live="polite" data-testid="home-meridian-mic-live">
+            {dictation.listening ? t("homeMeridianTile.listening", { defaultValue: "Listening…" }) : ""}
+          </span>
+          {micBlocked ? (
+            <p role="status" className="px-3 pb-1 text-[11px] text-amber-800" data-testid="home-meridian-mic-blocked">
+              {t("homeMeridianTile.micBlocked", { defaultValue: "Microphone blocked — allow it in your browser settings." })}
+            </p>
+          ) : null}
+          {dictation.supported ? (
+            <p className="px-3 pb-2 text-[11px] text-slate-400" data-testid="home-meridian-mic-note">
+              {t("homeMeridianTile.micNote", { defaultValue: "Voice typing uses your browser's speech service." })}
+            </p>
+          ) : null}
         </>
       )}
     </section>

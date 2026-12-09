@@ -105,10 +105,18 @@ export type UseSpeechDictationOptions = {
    * "still talking" apart from "stopped".
    */
   onInterim?: (text: string) => void
+  /**
+   * Called once with the browser's error code when dictation stops on a FATAL
+   * error (`not-allowed`, `service-not-allowed`, `audio-capture`) — the cases
+   * where the mic is blocked or missing, so the caller can say so instead of
+   * the button silently switching off. Never called for transient errors
+   * (`no-speech`, `network`, an aborted session), which restart on their own.
+   */
+  onError?: (code: string) => void
 }
 
 export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
-  const { lang = "en-US", onFinal, onInterim } = opts
+  const { lang = "en-US", onFinal, onInterim, onError } = opts
   const [supported] = useState(() => getRecognitionCtor() !== null)
   const [listening, setListening] = useState(false)
   const recRef = useRef<SpeechRecognitionLike | null>(null)
@@ -116,6 +124,8 @@ export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
   onFinalRef.current = onFinal
   const onInterimRef = useRef(onInterim)
   onInterimRef.current = onInterim
+  const onErrorRef = useRef(onError)
+  onErrorRef.current = onError
 
   /** What the caller wants, as opposed to what the engine is currently doing. */
   const wantListeningRef = useRef(false)
@@ -177,6 +187,7 @@ export function useSpeechDictation(opts: UseSpeechDictationOptions = {}) {
       if (FATAL_ERRORS.has(code)) {
         wantListeningRef.current = false
         setListening(false)
+        onErrorRef.current?.(code)
       }
       // Non-fatal errors fall through to `onend`, which restarts.
     }
