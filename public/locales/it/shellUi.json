@@ -154,7 +154,9 @@
       "Discovery": "Scoperta",
       "Who_can_see_them": "Chi può vederli",
       "My_Profile_Home": "Il mio profilo/Home",
-      "Career_Areas_and_Salary": "Aree di carriera e stipendio"
+      "Career_Areas_and_Salary": "Aree di carriera e stipendio",
+      "Who_sees_my_goals": "Chi vede i miei obiettivi",
+      "Careers_Jobs_Salary": "Carriere, lavori e stipendio"
     },
     "sections": {
       "AI_coaches": "Coach IA",

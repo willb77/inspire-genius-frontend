@@ -4,11 +4,11 @@ import { ROUTES } from "@/constants/routes"
 /**
  * Goals Studio's house-style pill row (goals, S2b) — the five sections in order.
  *
- * ONE list for two readers (HOME-9, 2026-12-05): `GoalsStudioLayout` paints it
- * as the page's pill row (translated labels and live-session badges added
- * there), and the `user` workspace menu
- * lists it as the sub-links under My Goals (`getUserWorkspaceNavItems`), so the
- * menu cannot drift from the pills. `label` is the English default.
+ * Read by `GoalsStudioLayout` as the page's pill row (translated labels and
+ * live-session badges added there). Until HS-3 (2026-12-08) the `user`
+ * workspace menu also listed it under My Goals; that menu now has its own
+ * sidebar-only list (`USER_WORKSPACE_GOALS_LINKS`), so the two differ by
+ * design. `label` is the English default.
  */
 export type GoalsStudioPill = {
   to: string
