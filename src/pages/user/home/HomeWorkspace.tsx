@@ -45,7 +45,6 @@
  */
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { HomeVersionToggle } from "@/components/home/HomeVersionToggle"
 import UserLayout from "@/layouts/UserLayout"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -160,8 +159,6 @@ function HomeWorkspaceBody(): JSX.Element {
 
   return (
     <div className="-mt-1 space-y-3 md:-mt-3" data-testid="home-workspace">
-      {/* HOME-9: only reachable with the switch on; back to today's Home. */}
-      <HomeVersionToggle current="new" />
       {/* Persistent header — the Studio header's layout, self content. */}
       <header data-testid="home-workspace-header" className={cn("border bg-white p-4", sk.radius, sk.border200)}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

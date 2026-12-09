@@ -1,10 +1,10 @@
 /**
  * @jest-environment jsdom
  *
- * HOME-9 — the `user` menu follows the person's New Home / Today's Home choice,
- * so the page and the sidebar never disagree. Guards, each mutation-tested:
+ * HS-5 — a stored "today" choice (left by the removed toggle) is inert, so the
+ * sidebar matches the Workspace Home the page now always shows. Guards:
  *   1. switch on + default choice: workspace menu (HOME-6, unchanged).
- *   2. switch on + chose today's Home: today's (classic) menu.
+ *   2. switch on + stored "today": STILL the workspace menu (choice inert).
  *   3. switch off + any choice: classic — the choice cannot turn the layout on.
  *   4. loading stays loading whatever the choice (no flash of either menu).
  *   5. every role but `user`: classic, with the switch on and the choice either way.
@@ -32,12 +32,11 @@ describe("useUserMenuMode × home choice (HOME-9)", () => {
     expect(renderHook(() => useUserMenuMode("user")).result.current).toBe("workspace")
   })
 
-  it("on + chose today's Home: today's menu, and it follows a live change", () => {
+  it("on + stored 'today': still the workspace menu, and a live change does not move it", () => {
     mockStatus.mockReturnValue("on")
+    setHomeChoice("today")
     const { result } = renderHook(() => useUserMenuMode("user"))
     expect(result.current).toBe("workspace")
-    act(() => setHomeChoice("today"))
-    expect(result.current).toBe("classic")
     act(() => setHomeChoice("new"))
     expect(result.current).toBe("workspace")
   })
