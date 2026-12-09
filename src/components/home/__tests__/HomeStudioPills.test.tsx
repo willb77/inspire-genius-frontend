@@ -1,25 +1,34 @@
 /**
- * HOME-5 — the Studio pill row.
+ * HOME-5 / HS-2 — the Studio pill row.
  *
  * Pinned:
- * - the order and destinations, read from the menu's own item definitions;
- * - "Practice a Role/Interview" is THIS pill's label only — ROLE_PLAY_ITEM, and
- *   so every role's menu, still says "Role Play";
- * - Self Portrait: a link when entitled to Lumen; greyed WITH a reason when
- *   not; "checking" (not "not on your account") while the entitlement loads;
- * - Direction Setting: present exactly when the menu's workspace-vertical hook
- *   lists it, hidden (not greyed) otherwise.
+ * - the order (Employment & Education, [Careers, Jobs & Salary], Practice a
+ *   Role/Interview, Résumé Writer, More) and destinations;
+ * - "Practice a Role/Interview" and "Careers, Jobs & Salary" are THIS row's
+ *   labels only;
+ * - Careers, Jobs & Salary: present exactly when the menu's workspace-vertical
+ *   hook lists job-fit, hidden otherwise, locked when disabled;
+ * - More: Self Portrait (Lumen link / locked with reason), My development,
+ *   Document Library;
+ * - Goals Studio and Direction Setting are no longer in the row.
  */
 import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { Compass } from "lucide-react"
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 
 let entitlement: { data?: string[]; isLoading: boolean } = { data: ["lumen"], isLoading: false }
 const DS_HOME = "/vertical/direction-setting/journey"
+const JF_HOME = "/vertical/job-fit/home"
 jest.mock("@/verticals/core", () => ({
   useEnabledVerticals: () => entitlement,
-  getVertical: (key: string) => (key === "direction-setting" ? { key, homePath: DS_HOME } : undefined),
+  getVertical: (key: string) =>
+    key === "direction-setting"
+      ? { key, homePath: DS_HOME }
+      : key === "job-fit"
+        ? { key, homePath: JF_HOME }
+        : undefined,
 }))
 
 let workspaceItems: NavItemDef[] = []
@@ -33,7 +42,7 @@ import { HomeStudioPills } from "../HomeStudioPills"
 import { ROLE_PLAY_ITEM } from "@/constants/navigation"
 
 const DS_ITEM: NavItemDef = { to: DS_HOME, icon: Compass, label: "Direction Setting" }
-const CAREER_FIT: NavItemDef = { to: "/vertical/job-fit/matches", icon: Compass, label: "Career Fit" }
+const CAREER_FIT: NavItemDef = { to: JF_HOME, icon: Compass, label: "Careers and Jobs" }
 
 function renderPills() {
   return render(
@@ -54,30 +63,36 @@ beforeEach(() => {
   forceDisabled = false
 })
 
+async function openMore() {
+  await userEvent.click(screen.getByTestId("home-studio-pill-more"))
+}
+
 describe("HomeStudioPills — order, labels, destinations", () => {
-  it("lists the seven Studios in the plan's order", () => {
+  it("lists four pills plus More, in order, with the Careers pill when entitled", () => {
+    workspaceItems = [CAREER_FIT]
     renderPills()
     expect(keysInOrder()).toEqual([
-      "goals-studio",
       "employment-education",
+      "careers-jobs-salary",
       "practice-role",
-      "self-portrait",
-      "my-development",
       "resume-writer",
-      "document-library",
+      "more",
     ])
   })
 
+  it("without the Careers vertical the row is three pills plus More", () => {
+    renderPills()
+    expect(keysInOrder()).toEqual(["employment-education", "practice-role", "resume-writer", "more"])
+  })
+
   it("each pill links where its menu row or page does", () => {
+    workspaceItems = [CAREER_FIT]
     renderPills()
     const href = (k: string) => screen.getByTestId(`home-studio-pill-${k}`).getAttribute("href")
-    expect(href("goals-studio")).toBe("/my/goals")
     expect(href("employment-education")).toBe("/my/roadmap")
+    expect(href("careers-jobs-salary")).toBe(JF_HOME)
     expect(href("practice-role")).toBe("/interview-practice")
-    expect(href("self-portrait")).toBe("/vertical/lumen/self-portrait")
-    expect(href("my-development")).toBe("/my/development")
     expect(href("resume-writer")).toBe("/my/resume")
-    expect(href("document-library")).toBe("/documents")
   })
 
   it("renames Role Play on this pill only", () => {
@@ -90,52 +105,74 @@ describe("HomeStudioPills — order, labels, destinations", () => {
     renderPills()
     expect(screen.getByTestId("home-studio-pill-employment-education")).toHaveTextContent("Employment and Education")
   })
+
+  it("Goals Studio and Direction Setting are not in the row", () => {
+    workspaceItems = [CAREER_FIT, DS_ITEM]
+    renderPills()
+    expect(screen.queryByTestId("home-studio-pill-goals-studio")).toBeNull()
+    expect(screen.queryByTestId("home-studio-pill-direction-setting")).toBeNull()
+  })
 })
 
-describe("HomeStudioPills — Self Portrait (Lumen)", () => {
-  it("not entitled: greyed, not a link, WITH its reason", () => {
-    entitlement = { data: [], isLoading: false }
+describe("HomeStudioPills — Careers, Jobs & Salary", () => {
+  it("shown, labelled as this pill labels it, when the menu lists job-fit", () => {
+    workspaceItems = [CAREER_FIT]
     renderPills()
-    const pill = screen.getByTestId("home-studio-pill-self-portrait")
-    expect(pill.tagName).not.toBe("A")
-    expect(pill).toHaveAttribute("aria-disabled", "true")
-    expect(pill).toHaveAccessibleDescription("Self Portrait is part of Lumen, which isn't on your account.")
+    expect(screen.getByTestId("home-studio-pill-careers-jobs-salary")).toHaveTextContent("Careers, Jobs & Salary")
   })
 
-  it("while entitlement loads: says it is checking, never that Lumen is missing", () => {
+  it("hidden when the menu would not list it", () => {
+    workspaceItems = [DS_ITEM]
+    renderPills()
+    expect(screen.queryByTestId("home-studio-pill-careers-jobs-salary")).toBeNull()
+  })
+
+  it("locked, with its reason, when the menu row is disabled", () => {
+    workspaceItems = [{ ...CAREER_FIT, disabled: true, disabledReason: "Temporarily unavailable" }]
+    renderPills()
+    const pill = screen.getByTestId("home-studio-pill-careers-jobs-salary")
+    expect(pill).toHaveAttribute("aria-disabled", "true")
+    expect(pill).toHaveAttribute("title", "Temporarily unavailable")
+  })
+})
+
+describe("HomeStudioPills — More menu", () => {
+  it("is a labelled button that opens and lists the three items", async () => {
+    renderPills()
+    const btn = screen.getByTestId("home-studio-pill-more")
+    expect(btn).toHaveAttribute("aria-label", "More")
+    await openMore()
+    expect(keysMore()).toEqual(["self-portrait", "my-development", "document-library"])
+    expect(screen.getByTestId("home-studio-more-self-portrait")).toHaveAttribute("href", "/vertical/lumen/self-portrait")
+    expect(screen.getByTestId("home-studio-more-my-development")).toHaveAttribute("href", "/my/development")
+    expect(screen.getByTestId("home-studio-more-document-library")).toHaveAttribute("href", "/documents")
+  })
+
+  it("Self Portrait locked with its reason when not entitled", async () => {
+    entitlement = { data: [], isLoading: false }
+    renderPills()
+    await openMore()
+    const item = screen.getByTestId("home-studio-more-self-portrait")
+    expect(item.tagName).not.toBe("A")
+    expect(item).toHaveAttribute("aria-disabled", "true")
+    expect(item).toHaveTextContent("Self Portrait is part of Lumen, which isn't on your account.")
+  })
+
+  it("while entitlement loads: says it is checking, never that Lumen is missing", async () => {
     entitlement = { data: undefined, isLoading: true }
     renderPills()
-    const pill = screen.getByTestId("home-studio-pill-self-portrait")
-    expect(pill).toHaveAttribute("title", "Checking your access…")
+    await openMore()
+    expect(screen.getByTestId("home-studio-more-self-portrait")).toHaveTextContent("Checking your access…")
     expect(screen.queryByText(/isn't on your account/)).toBeNull()
   })
 
-  it("switched off for everyone: the unavailable reason, not a plan claim", () => {
+  it("switched off for everyone: the unavailable reason", async () => {
     forceDisabled = true
     renderPills()
-    expect(screen.getByTestId("home-studio-pill-self-portrait")).toHaveAttribute("title", "Temporarily unavailable")
+    await openMore()
+    expect(screen.getByTestId("home-studio-more-self-portrait")).toHaveTextContent("Temporarily unavailable")
   })
 })
 
-describe("HomeStudioPills — Direction Setting", () => {
-  it("hidden when the menu would not list it (switch off or not entitled)", () => {
-    workspaceItems = [CAREER_FIT]
-    renderPills()
-    expect(screen.queryByTestId("home-studio-pill-direction-setting")).toBeNull()
-  })
-
-  it("present, last, linking to its home, when the menu lists it", () => {
-    workspaceItems = [CAREER_FIT, DS_ITEM]
-    renderPills()
-    expect(keysInOrder().at(-1)).toBe("direction-setting")
-    expect(screen.getByTestId("home-studio-pill-direction-setting")).toHaveAttribute("href", DS_HOME)
-    // Career Fit is NOT copied over: Employment & Education covers it.
-    expect(screen.queryByText("Career Fit")).toBeNull()
-  })
-
-  it("a greyed menu row stays greyed, with its reason", () => {
-    workspaceItems = [{ ...DS_ITEM, disabled: true, disabledReason: "Temporarily unavailable" }]
-    renderPills()
-    expect(screen.getByTestId("home-studio-pill-direction-setting")).toHaveAttribute("aria-disabled", "true")
-  })
-})
+const keysMore = () =>
+  screen.getAllByTestId(/^home-studio-more-/).map((el) => el.getAttribute("data-testid")!.replace("home-studio-more-", ""))
