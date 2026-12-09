@@ -161,7 +161,9 @@ describe("switch off: today's pages and menu, unchanged", () => {
   test("the journey lists ten stages, Who I am among them", async () => {
     m.getDiscoveryJourney.mockReturnValue(ok(journey(false, { ageBand: "18_plus" })))
     renderAt(`${B}/journey`)
-    expect(await screen.findByText(/Ten steps/)).toBeInTheDocument()
+    // No count in the lead (CSA 2026-12-09): the menu also carries Degree plan, a page not a step.
+    expect(await screen.findByText(/^The steps from who you are to a plan/)).toBeInTheDocument()
+    expect(screen.queryByText(/(Ten|Nine) steps/)).toBeNull()
     expect(screen.getByRole("link", { name: "3. Who I am" })).toBeInTheDocument()
     expect(screen.getByText("Next: Who I am")).toBeInTheDocument()
   })
@@ -216,7 +218,8 @@ describe("switch on: one profile section", () => {
 
   test("the journey lists nine entries and points next at the profile", async () => {
     renderAt(`${B}/journey`)
-    expect(await screen.findByText(/Nine steps/)).toBeInTheDocument()
+    expect(await screen.findByText(/^The steps from who you are to a plan/)).toBeInTheDocument()
+    expect(screen.queryByText(/(Ten|Nine) steps/)).toBeNull()
     expect(screen.queryByRole("link", { name: /Who I am/ })).not.toBeInTheDocument()
     expect(screen.getByText("Next: My profile")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Go to My profile" })).toHaveAttribute("href", `${B}/about`)

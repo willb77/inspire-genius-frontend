@@ -359,3 +359,124 @@ describe("CURU-F1: a plan carried to a new catalog version", () => {
     expect(screen.queryByRole("heading", { name: "Your plan" })).not.toBeInTheDocument()
   })
 })
+
+// ─── A1: no school has published a catalog (CSA 2026-12-09, Degree plan dead end) ───
+
+describe("no plan yet, with no published catalog", () => {
+  const noProgram = {
+    available: true, reason: "no_program", note: "Choose a program at your school first.", plan: null,
+  }
+  const noSchools = { available: true, schools: [], chosenSchoolId: null, note: "No school has published its catalog here yet." }
+
+  function journeyWithCost(over: { cost?: boolean; learning?: boolean } = {}): DiscoveryJourney {
+    const j = journey()
+    const { cost = true, learning = false } = over
+    return {
+      ...j,
+      stages: j.stages.map((s) => {
+        if (s.id === "cost") return { ...s, available: cost }
+        if (s.id === "education" && learning) {
+          return { ...s, learning: { title: "Learning and Education", buttons: [{ stageId: "cost", label: "Cost", available: true }] } } as typeof s
+        }
+        return s
+      }),
+    }
+  }
+
+  // The Discovery menu also has a "Cost and payback" link, so look inside the card.
+  const noCatalogCard = async () =>
+    within((await screen.findByText("No school has published a catalog yet")).closest('[data-slot="card"]') as HTMLElement)
+
+  beforeEach(() => {
+    m.getDegreePlan.mockReturnValue(ok(noProgram))
+    m.getProgramSchools.mockReturnValue(ok(noSchools))
+  })
+
+  test("says plainly why, with Cost and payback and the schools list, and no way back to the loop", async () => {
+    m.getDiscoveryJourney.mockReturnValue(ok(journeyWithCost()))
+    renderAt("degree-plan")
+    const card = await noCatalogCard()
+    expect(card.getByRole("link", { name: "Cost and payback" })).toHaveAttribute("href", `${B}/cost`)
+    expect(card.getByRole("link", { name: "Find schools by state" })).toHaveAttribute("href", `${B}/education`)
+    expect(screen.queryByRole("link", { name: "Go to Education paths" })).not.toBeInTheDocument()
+    expect(screen.queryByText("No plan yet")).not.toBeInTheDocument()
+    expect(screen.queryByText("Choose a program at your school first.")).not.toBeInTheDocument()
+  })
+
+  test("Cost and payback is offered only when that stage is on", async () => {
+    m.getDiscoveryJourney.mockReturnValue(ok(journeyWithCost({ cost: false })))
+    renderAt("degree-plan")
+    const card = await noCatalogCard()
+    expect(card.queryByRole("link", { name: "Cost and payback" })).not.toBeInTheDocument()
+    expect(card.getByRole("link", { name: "Find schools by state" })).toBeInTheDocument()
+  })
+
+  test("with the Learning and Education section on, the link names training providers", async () => {
+    m.getDiscoveryJourney.mockReturnValue(ok(journeyWithCost({ learning: true })))
+    renderAt("degree-plan")
+    expect(await screen.findByText("No school has published a catalog yet")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Training, licences and apprenticeships" })).toHaveAttribute("href", `${B}/education`)
+    expect(screen.queryByRole("link", { name: "Find schools by state" })).not.toBeInTheDocument()
+  })
+
+  test("catalogs that cannot be read here are the same state", async () => {
+    // Unreadable means unusable, even if a stray school came back with it.
+    m.getProgramSchools.mockReturnValue(ok({ available: false, schools: [{ id: "sch-a", name: "Alpha", suggested: false }], chosenSchoolId: null, note: "School catalogs aren't available here yet." }))
+    m.getDiscoveryJourney.mockReturnValue(ok(journeyWithCost()))
+    renderAt("degree-plan")
+    expect(await screen.findByText("No school has published a catalog yet")).toBeInTheDocument()
+  })
+
+  test("the plan itself saying catalogs cannot be read is the same state, whatever the school call does", async () => {
+    m.getDegreePlan.mockReturnValue(ok({ available: false, reason: "curriculum_off", note: "School catalogs aren't available here yet.", plan: null }))
+    m.getProgramSchools.mockReturnValue(Promise.reject(axiosError(403, "off")) as never)
+    renderAt("degree-plan")
+    expect(await screen.findByText("No school has published a catalog yet")).toBeInTheDocument()
+  })
+
+  test("a school HAS published: today's page, the note and the way to pick a program", async () => {
+    m.getProgramSchools.mockReturnValue(ok({ available: true, schools: [{ id: "sch-a", name: "Alpha", suggested: false }], chosenSchoolId: null, note: null }))
+    renderAt("degree-plan")
+    expect(await screen.findByText("Choose a program at your school first.")).toBeInTheDocument()
+    expect(screen.getByText("No plan yet")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Go to Education paths" })).toHaveAttribute("href", `${B}/education`)
+    expect(screen.queryByText("No school has published a catalog yet")).not.toBeInTheDocument()
+  })
+
+  test("the school call failing, with catalogs readable: today's page, not the new one", async () => {
+    m.getProgramSchools.mockReturnValue(Promise.reject(axiosError(500, "Boom.")) as never)
+    renderAt("degree-plan")
+    expect(await screen.findByText("Choose a program at your school first.")).toBeInTheDocument()
+    expect(screen.queryByText("No school has published a catalog yet")).not.toBeInTheDocument()
+  })
+
+  test("while the school call is pending, neither page flashes", async () => {
+    m.getProgramSchools.mockReturnValue(new Promise(() => {}) as never)
+    renderAt("degree-plan")
+    await waitFor(() => expect(m.getProgramSchools).toHaveBeenCalled())
+    expect(screen.getByLabelText("Building your degree plan")).toBeInTheDocument()
+    expect(screen.queryByText("No plan yet")).not.toBeInTheDocument()
+    expect(screen.queryByText("No school has published a catalog yet")).not.toBeInTheDocument()
+  })
+
+  test("a plan that moved to a newer catalog keeps its own page", async () => {
+    m.getDegreePlan.mockReturnValue(ok({
+      available: true, reason: "catalog_changed", note: "Choose again.", plan: null,
+      carriedForward: { note: "Your school published a newer catalog." },
+    } as never))
+    renderAt("degree-plan")
+    expect(await screen.findByText("Your school published a newer catalog.")).toBeInTheDocument()
+    // This page does not wait on the school call, so let it settle before looking for the other page.
+    await waitFor(() => expect(m.getProgramSchools).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 30))
+    expect(screen.getByText("Your school published a newer catalog.")).toBeInTheDocument()
+    expect(screen.queryByText("No school has published a catalog yet")).not.toBeInTheDocument()
+  })
+
+  test("a real plan is untouched, and the school list is not consulted for the answer", async () => {
+    m.getDegreePlan.mockReturnValue(ok(planData()))
+    renderAt("degree-plan")
+    expect(await screen.findByRole("heading", { name: "Your plan" })).toBeInTheDocument()
+    expect(screen.queryByText("No school has published a catalog yet")).not.toBeInTheDocument()
+  })
+})

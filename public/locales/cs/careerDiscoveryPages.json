@@ -146,8 +146,6 @@
   "journeyContinue": "Pokračovat",
   "journeyErrBirthYear": "Zadejte rok svého narození.",
   "journeyGoTo": "Přejít na {{name}}",
-  "journeyLeadNine": "Devět kroků od toho, kým jste, k plánu. Procházejte je v libovolném pořadí a vraťte se kdykoli.",
-  "journeyLeadTen": "Deset kroků od toho, kým jste, k plánu. Procházejte je v libovolném pořadí a vraťte se kdykoli.",
   "journeyNext": "Další: {{name}}",
   "journeyTitle": "Vaše cesta objevování",
   "learnChooseState": "Nejprve nahoře vyberte stát. Položky jsou řazeny podle států.",
@@ -279,5 +277,9 @@
   "payLocalLoading": "Načítání mezd: {{state}}",
   "payStateLabel": "Mzda ve vašem státě (nebo v jakémkoli jiném)",
   "payStateNote": "Slouží jen k vyhledání mzdy. Neukládá se.",
-  "payUnitedStates": "Spojené státy"
+  "payUnitedStates": "Spojené státy",
+  "journeyLead": "Kroky od toho, kým jste, k plánu. Procházejte je v libovolném pořadí a vraťte se kdykoli.",
+  "dpNoCatalogTitle": "Žádná škola zatím nezveřejnila svůj katalog",
+  "dpNoCatalogBody": "Plán předmět po předmětu vychází ze zveřejněného katalogu školy a žádný tu zatím není. Mezitím mohou pomoci tyto možnosti:",
+  "dpNoCatalogSchools": "Najít školy podle státu"
 }

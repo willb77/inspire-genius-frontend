@@ -13,10 +13,12 @@ import {
   discoveryErrorMessage,
   isNotOffered,
   useDegreePlan,
+  useProgramSchools,
   useSaveDegreePlanInputs,
 } from "@/hooks/career-discovery/useCareerDiscovery"
 import { exportDegreePlanPdf } from "@/lib/exportDegreePlan"
-import type { DegreePlanReady, PlanLoad, PlanSeason, PlanTerm } from "@/types/career-discovery"
+import { learningOf } from "@/lib/career-discovery/learningSection"
+import type { DegreePlanPending, DegreePlanReady, PlanLoad, PlanSeason, PlanTerm } from "@/types/career-discovery"
 import ComingNextPage from "./ComingNextPage"
 import { DiscoveryError, DiscoveryLoading, NoticeCard, StageHeader } from "./DiscoveryParts"
 import { useDiscoveryContext } from "./discoveryContext"
@@ -65,13 +67,7 @@ function DegreePlanView({ enabled }: { enabled: boolean }) {
     return (
       <div className="space-y-6">
         {header}
-        <NoticeCard title={t("dpNoPlanTitle", "No plan yet")}>
-          {data.carriedForward ? <p>{data.carriedForward.note}</p> : null}
-          <p>{data.note}</p>
-          <Link className="underline" to={ROUTES.CAREER_DISCOVERY.EDUCATION}>
-            {t("dpGoToEducation", "Go to Education paths")}
-          </Link>
-        </NoticeCard>
+        <NoPlanYet data={data} />
       </div>
     )
   }
@@ -87,6 +83,70 @@ function DegreePlanView({ enabled }: { enabled: boolean }) {
       <PlanBody data={data} />
     </div>
   )
+}
+
+/**
+ * No plan yet. When a school could be chosen, this is unchanged: the server's
+ * note and the way back to Education paths, where the program is picked. When NO
+ * school has published a catalog (or catalogs can't be read here) there is
+ * nothing to pick, and that link only led to a card saying the same thing — so
+ * the page says so plainly and offers what does work: Cost and payback for a
+ * public school, and the training and school lists on Education paths.
+ * CSA: docs/analysis/2026-12-09-careers-jobs-degree-plan-dead-end-csa.md (monorepo).
+ */
+function NoPlanYet({ data }: { data: DegreePlanPending }) {
+  const { t } = useTranslation("careerDiscoveryPages")
+  const { journey } = useDiscoveryContext()
+  const schools = useProgramSchools(true)
+  // A plan that moved to a newer catalog is a different state: keep it as it was.
+  const dead = !data.carriedForward && (!data.available || (schools.isSuccess && noPublishedSchool(schools.data)))
+  if (!data.carriedForward && data.available && schools.isLoading) {
+    return <DiscoveryLoading label={t("dpBuilding", "Building your degree plan")} />
+  }
+  if (!dead) {
+    return (
+      <NoticeCard title={t("dpNoPlanTitle", "No plan yet")}>
+        {data.carriedForward ? <p>{data.carriedForward.note}</p> : null}
+        <p>{data.note}</p>
+        <Link className="underline" to={ROUTES.CAREER_DISCOVERY.EDUCATION}>
+          {t("dpGoToEducation", "Go to Education paths")}
+        </Link>
+      </NoticeCard>
+    )
+  }
+  const costOn = journey.stages.some((s) => s.id === "cost" && s.available)
+  const learning = learningOf(journey.stages) !== null
+  return (
+    <NoticeCard title={t("dpNoCatalogTitle", "No school has published a catalog yet")}>
+      <p>
+        {t(
+          "dpNoCatalogBody",
+          "A course-by-course plan is built from a school's published catalog, and none is available here yet. These can help in the meantime:"
+        )}
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        {costOn ? (
+          <li>
+            <Link className="underline" to={ROUTES.CAREER_DISCOVERY.COST}>
+              {t("costTitle", "Cost and payback")}
+            </Link>
+          </li>
+        ) : null}
+        <li>
+          <Link className="underline" to={ROUTES.CAREER_DISCOVERY.EDUCATION}>
+            {learning
+              ? t("learnTrainingButton", "Training, licences and apprenticeships")
+              : t("dpNoCatalogSchools", "Find schools by state")}
+          </Link>
+        </li>
+      </ul>
+    </NoticeCard>
+  )
+}
+
+/** The server's answer when it was read and no school has a published catalog. */
+function noPublishedSchool(s: { available: boolean; schools: unknown[] } | undefined): boolean {
+  return !!s && (!s.available || s.schools.length === 0)
 }
 
 // ─── settings: the self-report checklist, load, start term ──────────────
