@@ -40,7 +40,8 @@ jest.mock("@/services/career-exercise/counselor.service", () => ({
 
 let mockDiscoveryAccess = true
 jest.mock("@/verticals/core", () => ({
-  useVerticalAccess: () => ({ hasAccess: mockDiscoveryAccess, isLoading: false, enabledVerticals: [] }),
+  // Key-aware (HS-4): only Discovery is granted, so the Direction Setting Tools group stays out and the goldens are untouched.
+  useVerticalAccess: (key: string) => ({ hasAccess: key === "career-discovery" && mockDiscoveryAccess, isLoading: false, enabledVerticals: [] }),
 }))
 jest.mock("@/pages/job-fit/MatchesPage", () => ({ __esModule: true, default: () => <p>JOBS-LIST</p> }))
 jest.mock("@/pages/job-fit/FavoritesList", () => ({ FavoritesList: () => <p>FAVORITES</p> }))

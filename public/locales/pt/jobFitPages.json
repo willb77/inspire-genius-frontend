@@ -363,7 +363,8 @@
   },
   "jobFitHome": {
     "intro": "Os tipos de trabalho que combinam com você, os cargos dentro deles e o caminho para chegar lá.",
-    "jobsLabel": "Cargos"
+    "jobsLabel": "Cargos",
+    "toolsLabel": "Ferramentas"
   },
   "fitActionsBar": {
     "emailIntro": "Meu fit para {{role}}: cerca de {{pct}}% de alinhamento. Veja o detalhamento completo:",

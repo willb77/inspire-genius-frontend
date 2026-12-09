@@ -425,7 +425,8 @@
   },
   "jobFitHome": {
     "intro": "Druhy práce, které vám sedí, pozice v nich a cesta k nim.",
-    "jobsLabel": "Pozice"
+    "jobsLabel": "Pozice",
+    "toolsLabel": "Nástroje"
   },
   "makeTargetCard": {
     "aGoal": "Cíl",

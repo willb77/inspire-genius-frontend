@@ -511,7 +511,8 @@
   },
   "jobFitHome": {
     "intro": "I tipi di lavoro adatti a te, i ruoli al loro interno e come arrivarci.",
-    "jobsLabel": "Lavori"
+    "jobsLabel": "Lavori",
+    "toolsLabel": "Strumenti"
   },
   "pathwayCredentials": {
     "educationHeading": "Istruzione tipica (O*NET)",
