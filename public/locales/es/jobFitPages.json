@@ -388,7 +388,8 @@
   },
   "jobFitHome": {
     "intro": "Los tipos de trabajo que te convienen, los empleos que incluyen y el camino para llegar.",
-    "jobsLabel": "Empleos"
+    "jobsLabel": "Empleos",
+    "toolsLabel": "Herramientas"
   },
   "blueprintStudio": {
     "allRemoved": "Se eliminaron todos los nodos. Empieza de nuevo para redactar un nuevo blueprint.",

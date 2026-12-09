@@ -76,7 +76,8 @@
   },
   "jobFitHome": {
     "intro": "Rodzaje pracy, które do Ciebie pasują, stanowiska w nich i droga do nich.",
-    "jobsLabel": "Stanowiska"
+    "jobsLabel": "Stanowiska",
+    "toolsLabel": "Narzędzia"
   },
   "makeTargetCard": {
     "aGoal": "Cel",
