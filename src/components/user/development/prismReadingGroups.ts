@@ -19,11 +19,17 @@ export function groupScales(scales: FullPrismScale[]): [string, FullPrismScale[]
  * highest `Underlying`. Scales with no Underlying are skipped (a missing
  * score is never a zero), and so is any scale the server explicitly marks as
  * not a trait (`measures` AND `band` both null; both absent on older
- * backends, in which case the scale is kept).
+ * backends, in which case the scale is kept). The rubric's non-trait keys are
+ * also skipped by name, so a backend without the meaning fields can never
+ * preview SD Score, Skew or the overall MT as a "strongest behaviour".
  */
+/** Mirrors `NON_TRAIT_KEYS` in packages/ig-prism/ig_prism/rubric.py (keys only, no rubric text). */
+export const NON_TRAIT_SCALE_KEYS: ReadonlySet<string> = new Set(["sd_score", "skew", "overall_mt"])
+
 export function strongestTrait(scales: FullPrismScale[]): { scale: FullPrismScale; score: number } | null {
   let best: { scale: FullPrismScale; score: number } | null = null
   for (const scale of scales) {
+    if (NON_TRAIT_SCALE_KEYS.has(scale.key)) continue
     if (scale.measures === null && scale.band === null) continue
     const v = scale.scores?.Underlying
     if (typeof v !== "number" || Number.isNaN(v)) continue
