@@ -34,7 +34,12 @@
       "behavioralMap": "Carte comportementale PRISM",
       "showScores": "Afficher les scores",
       "scaleCount": "{{n}} échelles",
-      "valueCount": "{{n}} valeurs"
+      "valueCount": "{{n}} valeurs",
+      "scoreCount_one": "{{count}} résultat",
+      "scoreCount_other": "{{count}} résultats",
+      "indexIntro": "Votre façon préférée de penser et de travailler. Touchez une section pour la lire.",
+      "openFullReading": "Ouvrir la lecture complète",
+      "strongest": "Point fort : {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "D'accord avec cet objectif",

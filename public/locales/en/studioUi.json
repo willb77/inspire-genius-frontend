@@ -442,7 +442,12 @@
       "behavioralMap": "PRISM behavioral map",
       "showScores": "Show scores",
       "scaleCount": "{{n}} scales",
-      "valueCount": "{{n}} values"
+      "valueCount": "{{n}} values",
+      "scoreCount_one": "{{count}} score",
+      "scoreCount_other": "{{count}} scores",
+      "indexIntro": "How you prefer to think and work. Tap a section to read it.",
+      "openFullReading": "Open full reading",
+      "strongest": "Strongest: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Agreed with this goal",
