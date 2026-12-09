@@ -109,8 +109,6 @@
   "journeyContinue": "Continuar",
   "journeyErrBirthYear": "Introduce el año en que naciste.",
   "journeyGoTo": "Ir a {{name}}",
-  "journeyLeadNine": "Nueve pasos para ir de quién eres a un plan. Hazlos en el orden que quieras y vuelve cuando quieras.",
-  "journeyLeadTen": "Diez pasos para ir de quién eres a un plan. Hazlos en el orden que quieras y vuelve cuando quieras.",
   "journeyNext": "Siguiente: {{name}}",
   "journeyTitle": "Tu recorrido de descubrimiento",
   "learnChooseState": "Primero elige un estado arriba. Estos se listan por estado.",
@@ -279,5 +277,9 @@
   "payLocalLoading": "Cargando salarios en {{state}}",
   "payStateLabel": "Salario en tu estado (o en cualquier otro)",
   "payStateNote": "Solo se usa para consultar el salario. No se guarda.",
-  "payUnitedStates": "Estados Unidos"
+  "payUnitedStates": "Estados Unidos",
+  "journeyLead": "Los pasos para ir de quién eres a un plan. Hazlos en el orden que quieras y vuelve cuando quieras.",
+  "dpNoCatalogTitle": "Ninguna escuela ha publicado aún su catálogo",
+  "dpNoCatalogBody": "Un plan curso por curso se construye a partir del catálogo publicado de una escuela, y aquí aún no hay ninguno. Mientras tanto, esto puede ayudarte:",
+  "dpNoCatalogSchools": "Buscar escuelas por estado"
 }

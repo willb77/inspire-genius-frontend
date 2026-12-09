@@ -83,11 +83,9 @@ export default function JourneyPage() {
     <div className="space-y-6">
       <StageHeader
         title={t("journeyTitle", "Your discovery journey")}
-        lead={
-          merged
-            ? t("journeyLeadNine", "Nine steps from who you are to a plan. Do them in any order and come back any time.")
-            : t("journeyLeadTen", "Ten steps from who you are to a plan. Do them in any order and come back any time.")
-        }
+        // No count: the menu above also carries Degree plan, which is a page and
+        // not a step, so a number here would not match the pills (CSA 2026-12-09).
+        lead={t("journeyLead", "The steps from who you are to a plan. Do them in any order and come back any time.")}
       />
       <NextCard journey={journey} />
       <ol className="grid gap-3 md:grid-cols-2">

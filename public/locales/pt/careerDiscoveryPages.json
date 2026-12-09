@@ -209,8 +209,6 @@
   "journeyContinue": "Continuar",
   "journeyErrBirthYear": "Informe o ano em que você nasceu.",
   "journeyGoTo": "Ir para {{name}}",
-  "journeyLeadNine": "Nove etapas para ir de quem você é até um plano. Faça na ordem que quiser e volte quando quiser.",
-  "journeyLeadTen": "Dez etapas para ir de quem você é até um plano. Faça na ordem que quiser e volte quando quiser.",
   "journeyNext": "Próximo: {{name}}",
   "journeyTitle": "Sua jornada de descoberta",
   "learnChooseState": "Escolha primeiro um estado acima. Estes itens são listados por estado.",
@@ -279,5 +277,9 @@
   "payLocalLoading": "Carregando salários em {{state}}",
   "payStateLabel": "Salário no seu estado (ou em qualquer outro)",
   "payStateNote": "Usado apenas para consultar o salário. Não é salvo.",
-  "payUnitedStates": "Estados Unidos"
+  "payUnitedStates": "Estados Unidos",
+  "journeyLead": "As etapas para ir de quem você é até um plano. Faça na ordem que quiser e volte quando quiser.",
+  "dpNoCatalogTitle": "Nenhuma escola publicou ainda o seu catálogo",
+  "dpNoCatalogBody": "Um plano disciplina por disciplina é montado a partir do catálogo publicado de uma escola, e ainda não há nenhum aqui. Enquanto isso, estes caminhos podem ajudar:",
+  "dpNoCatalogSchools": "Encontrar escolas por estado"
 }
