@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "Prepárame forma parte de Lumen, que no está en tu cuenta.",
     "history": "Historial",
     "documents": "Documentos",
+    "audioOn": "Leer las respuestas en voz alta",
+    "audioOff": "Dejar de leer las respuestas en voz alta",
     "historyHeading": "Conversaciones anteriores",
     "historyLoading": "Cargando tus conversaciones…",
     "historyError": "No se pudieron cargar tus conversaciones. Inténtalo más tarde.",

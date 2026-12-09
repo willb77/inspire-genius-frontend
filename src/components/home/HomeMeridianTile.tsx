@@ -36,7 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { AlertTriangle, Bot, ExternalLink, FileText, History, MessageSquarePlus, Send, Sparkles, User } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, FileText, History, MessageSquarePlus, Send, Sparkles, User, Volume2, VolumeX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
@@ -45,6 +45,7 @@ import { useAgentEngine } from "@/lib/agentApi"
 import { useAuth } from "@/context/useAuth"
 import { useMeridianChat } from "@/hooks/agents/useMeridianChat"
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation"
+import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
 import { useMinorConsentStatus } from "@/hooks/useMinorConsent"
 import { useVerticalAccess } from "@/verticals/core"
 import { MinorGateNotice } from "@/components/minors/MinorGate"
@@ -108,6 +109,21 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
   const [historyOpen, setHistoryOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
+  // Spoken replies. Shares the chat page's `meridian_voice` key; ONLY an
+  // explicit "true" turns it on, so an absent key stays OFF (the 2026-09-08
+  // default). Read once at mount, like the chat page.
+  const [audioOn, setAudioOn] = useState(() => {
+    try { return localStorage.getItem("meridian_voice") === "true" } catch { return false }
+  })
+  const { speak, stop: stopSpeaking } = useTTS({ voice: MERIDIAN_VOICE })
+  const spokenRef = useRef<string | null>(null)
+  const toggleAudio = () => {
+    const next = !audioOn
+    setAudioOn(next)
+    try { localStorage.setItem("meridian_voice", String(next)) } catch { /* storage unavailable */ }
+    if (!next) stopSpeaking()
+  }
+
   const onAssistant = useCallback(
     (content: string) => {
       setTurns((prev) => [...prev, { role: "assistant", content, id: nextId("a") }])
@@ -134,6 +150,23 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
     return Array.isArray(list) ? list.filter((c) => typeof c?.id === "string" && c.id) : []
   }, [convData])
 
+  // Speak each newly settled assistant reply once, only while audio is on.
+  // `turns` holds settled replies only; `partial` is never spoken.
+  useEffect(() => {
+    if (!audioOn || chatRefusal) return
+    const last = turns[turns.length - 1]
+    if (last && last.role === "assistant" && spokenRef.current !== last.id) {
+      spokenRef.current = last.id
+      void speak(last.content)
+    }
+  }, [audioOn, chatRefusal, turns, speak])
+
+  // Stop speech on unmount only: `stop` may change identity between renders,
+  // so the latest one is read through a ref rather than as an effect dep.
+  const stopRef = useRef(stopSpeaking)
+  stopRef.current = stopSpeaking
+  useEffect(() => () => stopRef.current(), [])
+
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: scrollRef.current.scrollHeight })
   }, [turns, partial, error])
@@ -152,6 +185,7 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
     // the new, empty conversation.
     if (isProcessing) return
     clearError()
+    stopSpeaking()
     setTurns([])
     setInput("")
     setThreadKey(newThreadKey())
@@ -233,6 +267,22 @@ export function HomeMeridianTile({ className }: HomeMeridianTileProps) {
             {t("homeMeridianTile.documents", { defaultValue: "Documents" })}
           </Link>
         </Button>
+
+        {!chatRefusal ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className={actionClass}
+            onClick={toggleAudio}
+            aria-pressed={audioOn}
+            aria-label={audioOn
+              ? t("homeMeridianTile.audioOff", { defaultValue: "Stop reading replies aloud" })
+              : t("homeMeridianTile.audioOn", { defaultValue: "Read replies aloud" })}
+            data-testid="home-meridian-audio"
+          >
+            {audioOn ? <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> : <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />}
+          </Button>
+        ) : null}
 
         <MeridianExportMenu
           variant="self"

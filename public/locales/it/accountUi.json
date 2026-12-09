@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "Preparami fa parte di Lumen, che non è incluso nel tuo account.",
     "history": "Cronologia",
     "documents": "Documenti",
+    "audioOn": "Leggi le risposte ad alta voce",
+    "audioOff": "Smetti di leggere le risposte ad alta voce",
     "historyHeading": "Conversazioni precedenti",
     "historyLoading": "Caricamento delle tue conversazioni…",
     "historyError": "Impossibile caricare le tue conversazioni. Riprova più tardi.",
