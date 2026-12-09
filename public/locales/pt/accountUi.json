@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "Preparar-me faz parte do Lumen, que não está na sua conta.",
     "history": "Histórico",
     "documents": "Documentos",
+    "audioOn": "Ler as respostas em voz alta",
+    "audioOff": "Parar de ler as respostas em voz alta",
     "historyHeading": "Conversas anteriores",
     "historyLoading": "Carregando suas conversas…",
     "historyError": "Não foi possível carregar suas conversas. Tente novamente mais tarde.",

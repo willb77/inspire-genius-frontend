@@ -83,6 +83,13 @@ jest.mock("@/hooks/interview/useSpeechDictation", () => ({
   },
 }))
 
+const mockSpeak = jest.fn(() => Promise.resolve())
+const mockStopSpeaking = jest.fn()
+jest.mock("@/hooks/useTTS", () => ({
+  MERIDIAN_VOICE: "shimmer",
+  useTTS: () => ({ speak: mockSpeak, stop: mockStopSpeaking }),
+}))
+
 import { HomeMeridianTile } from "../HomeMeridianTile"
 
 function ChatPageProbe() {
@@ -125,6 +132,7 @@ beforeEach(() => {
   convState = { data: undefined, isLoading: false, isError: false }
   minorData = undefined
   lumenAccess = { hasAccess: true, isLoading: false }
+  try { localStorage.removeItem("meridian_voice") } catch { /* */ }
 })
 
 describe("header", () => {
@@ -462,5 +470,66 @@ describe("voice typing (R6-3)", () => {
     minorData = { enabled: true, surfaces: { chat: { allowed: false, message: "Not yet." } } }
     renderTile()
     expect(screen.queryByTestId("home-meridian-mic")).not.toBeInTheDocument()
+  })
+})
+
+describe("spoken replies (meridian_voice)", () => {
+  const settle = (text: string) => act(() => { lastChat().onAssistant?.(text, {} as never) })
+
+  it("is OFF when the key is absent, and nothing is spoken", () => {
+    renderTile()
+    const btn = screen.getByTestId("home-meridian-audio")
+    expect(btn).toHaveAttribute("aria-pressed", "false")
+    expect(btn).toHaveAccessibleName("Read replies aloud")
+    settle("Hello")
+    expect(mockSpeak).not.toHaveBeenCalled()
+  })
+
+  it("toggling on writes 'true' and speaks the next settled reply once", () => {
+    renderTile()
+    fireEvent.click(screen.getByTestId("home-meridian-audio"))
+    expect(localStorage.getItem("meridian_voice")).toBe("true")
+    expect(screen.getByTestId("home-meridian-audio")).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByTestId("home-meridian-audio")).toHaveAccessibleName("Stop reading replies aloud")
+    settle("First answer")
+    expect(mockSpeak).toHaveBeenCalledTimes(1)
+    expect(mockSpeak).toHaveBeenCalledWith("First answer")
+    // Unrelated re-renders (typing, opening History) must not re-speak it.
+    fireEvent.change(screen.getByTestId("home-meridian-input"), { target: { value: "next" } })
+    fireEvent.click(screen.getByTestId("home-meridian-history"))
+    expect(mockSpeak).toHaveBeenCalledTimes(1)
+  })
+
+  it("toggling off writes 'false' and stops speech", () => {
+    localStorage.setItem("meridian_voice", "true")
+    renderTile()
+    mockStopSpeaking.mockClear()
+    fireEvent.click(screen.getByTestId("home-meridian-audio"))
+    expect(localStorage.getItem("meridian_voice")).toBe("false")
+    expect(mockStopSpeaking).toHaveBeenCalled()
+    settle("Quiet now")
+    expect(mockSpeak).not.toHaveBeenCalled()
+  })
+
+  it("a stored 'true' starts on", () => {
+    localStorage.setItem("meridian_voice", "true")
+    renderTile()
+    expect(screen.getByTestId("home-meridian-audio")).toHaveAttribute("aria-pressed", "true")
+    settle("Spoken at once")
+    expect(mockSpeak).toHaveBeenCalledWith("Spoken at once")
+  })
+
+  it("never speaks the in-flight partial reply", () => {
+    localStorage.setItem("meridian_voice", "true")
+    chatState.isProcessing = true
+    chatState.partial = "Half an answ"
+    renderTile()
+    expect(mockSpeak).not.toHaveBeenCalled()
+  })
+
+  it("is hidden along with the chat when the minor gate refuses chat", () => {
+    minorData = { enabled: true, surfaces: { chat: { allowed: false, reason: "x" } } }
+    renderTile()
+    expect(screen.queryByTestId("home-meridian-audio")).not.toBeInTheDocument()
   })
 })

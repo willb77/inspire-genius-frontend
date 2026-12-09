@@ -56,11 +56,14 @@ describe("the lists", () => {
     expect(labels).not.toContain("Career Areas and Salary")
   })
 
-  it("the user workspace menu: My Journey's sub-links are the compact list only when asked", () => {
+  it("the user workspace menu (HS-3): My Journey's sub-links are the sidebar-only pair in both variants, not either pill list", () => {
     const journey = (items: ReturnType<typeof getUserWorkspaceNavItems>) => items.find((i) => i.label === "My Journey")!
-    expect(journey(getUserWorkspaceNavItems()).children).toBe(DIRECTION_SETTING_TOOLS)
-    expect(journey(getUserWorkspaceNavItems(false)).children).toBe(DIRECTION_SETTING_TOOLS)
-    expect(journey(getUserWorkspaceNavItems(true)).children).toBe(DIRECTION_SETTING_COMPACT_TOOLS)
+    for (const compact of [undefined, false, true]) {
+      const kids = journey(getUserWorkspaceNavItems(compact)).children!
+      expect(kids).not.toBe(DIRECTION_SETTING_TOOLS)
+      expect(kids).not.toBe(DIRECTION_SETTING_COMPACT_TOOLS)
+      expect(kids.map((c) => c.label)).toEqual(["My journey", "Careers, Jobs & Salary"])
+    }
   })
 })
 

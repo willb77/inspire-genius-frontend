@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "„Připrav mě“ je součástí Lumen, který na vašem účtu není.",
     "history": "Historie",
     "documents": "Dokumenty",
+    "audioOn": "Číst odpovědi nahlas",
+    "audioOff": "Přestat číst odpovědi nahlas",
     "historyHeading": "Dřívější konverzace",
     "historyLoading": "Načítání konverzací…",
     "historyError": "Konverzace se nepodařilo načíst. Zkuste to prosím později.",

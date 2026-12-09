@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "„Przygotuj mnie” jest częścią Lumen, którego nie ma na Twoim koncie.",
     "history": "Historia",
     "documents": "Dokumenty",
+    "audioOn": "Czytaj odpowiedzi na głos",
+    "audioOff": "Przestań czytać odpowiedzi na głos",
     "historyHeading": "Wcześniejsze rozmowy",
     "historyLoading": "Wczytywanie rozmów…",
     "historyError": "Nie udało się wczytać rozmów. Spróbuj ponownie później.",

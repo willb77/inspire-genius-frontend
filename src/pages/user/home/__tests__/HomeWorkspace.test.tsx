@@ -59,9 +59,13 @@ jest.mock("@/context/useAuth", () => ({
 }))
 
 // ── ProfilePills' reads (as the HOME-1 suite stubbed them) ─────────────────
+let mockLatestPrism: { file_name: string; has_scores: boolean } | undefined = {
+  file_name: "prism.csv",
+  has_scores: true,
+}
 jest.mock("@/hooks/documents/useLatestPrism", () => ({
   useLatestPrism: () => ({
-    data: { file_name: "prism.csv", has_scores: true },
+    data: mockLatestPrism,
     isLoading: false,
     isError: false,
     error: null,
@@ -117,6 +121,7 @@ function renderPage() {
 }
 
 beforeEach(() => {
+  mockLatestPrism = { file_name: "prism.csv", has_scores: true }
   requests.length = 0
   jest.clearAllMocks()
 })
@@ -222,6 +227,42 @@ describe("HomeWorkspace — every tab reads /me/* only", () => {
     expect(screen.getByTestId("home-meridian-tile")).toBeInTheDocument()
     expect(screen.getByTestId("profile-pills")).toBeInTheDocument()
     expect(screen.getByTestId("home-studio-pills")).toBeInTheDocument()
+  })
+})
+
+describe("HomeWorkspace — HS-1 one greeting tile", () => {
+  it("greeting, PRISM + profile pills and the Studio feature row share ONE tile", async () => {
+    renderPage()
+    const tile = screen.getByTestId("home-workspace-header")
+    expect(tile).toHaveTextContent("Welcome Ada")
+    expect(within(tile).getByTestId("profile-pills")).toBeInTheDocument()
+    expect(within(tile).getByTestId("home-studio-pills")).toHaveAttribute("data-variant", "row")
+    for (const id of ["survey", "report", "scores", "resume", "bio"]) {
+      expect(within(tile).getByTestId(`profile-pill-${id}`)).toBeInTheDocument()
+    }
+    // The tabs and the tile row stay outside the greeting tile.
+    expect(tile.contains(screen.getByRole("tablist"))).toBe(false)
+    expect(tile.contains(screen.getByTestId("home-workspace-tile-row"))).toBe(false)
+    await screen.findByTestId("self-behavioral-profile")
+  })
+
+  it("with a PRISM report: report and scores pills are done and scores carry the menu", async () => {
+    renderPage()
+    const tile = screen.getByTestId("home-workspace-header")
+    expect(within(tile).getByTestId("profile-pill-report")).toHaveAttribute("data-state", "present")
+    expect(within(tile).getByTestId("profile-pill-scores-menu")).toBeInTheDocument()
+    await screen.findByTestId("self-behavioral-profile")
+  })
+
+  it("without a PRISM report: report and scores pills are todo and have no menu", async () => {
+    mockLatestPrism = undefined
+    renderPage()
+    const tile = screen.getByTestId("home-workspace-header")
+    expect(within(tile).getByTestId("profile-pill-report")).toHaveAttribute("data-state", "absent")
+    expect(within(tile).getByTestId("profile-pill-scores")).toHaveAttribute("data-state", "absent")
+    expect(within(tile).queryByTestId("profile-pill-report-menu")).toBeNull()
+    expect(within(tile).queryByTestId("profile-pill-scores-menu")).toBeNull()
+    await screen.findByTestId("self-behavioral-profile")
   })
 })
 

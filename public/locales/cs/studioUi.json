@@ -21,7 +21,11 @@
       "weCanTShowYour": "Vaše hodnocení nelze zobrazit.",
       "scalesOnFile": "Počet uložených škál: {{coverage}}",
       "fromAnOlderRecord": "Ze staršího záznamu",
-      "yourQuadrantMeans": "Co znamená Váš kvadrant"
+      "yourQuadrantMeans": "Co znamená Váš kvadrant",
+      "behavioralMap": "Behaviorální mapa PRISM",
+      "showScores": "Zobrazit skóre",
+      "scaleCount": "Škál: {{n}}",
+      "valueCount": "Hodnot: {{n}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Souhlasí s tímto cílem",

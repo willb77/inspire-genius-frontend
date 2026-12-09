@@ -30,7 +30,11 @@
       "weCanTShowYour": "Nous ne pouvons pas afficher votre analyse.",
       "scalesOnFile": "{{coverage}} échelles enregistrées",
       "fromAnOlderRecord": "Issu d'un ancien enregistrement",
-      "yourQuadrantMeans": "Les moyennes de vos quadrants"
+      "yourQuadrantMeans": "Les moyennes de vos quadrants",
+      "behavioralMap": "Carte comportementale PRISM",
+      "showScores": "Afficher les scores",
+      "scaleCount": "{{n}} échelles",
+      "valueCount": "{{n}} valeurs"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "D'accord avec cet objectif",

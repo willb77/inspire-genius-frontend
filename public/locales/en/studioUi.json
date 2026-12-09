@@ -438,7 +438,11 @@
       "weCanTShowYour": "We can't show your reading.",
       "scalesOnFile": "{{coverage}} scales on file",
       "fromAnOlderRecord": "From an older record",
-      "yourQuadrantMeans": "Your quadrant means"
+      "yourQuadrantMeans": "Your quadrant means",
+      "behavioralMap": "PRISM behavioral map",
+      "showScores": "Show scores",
+      "scaleCount": "{{n}} scales",
+      "valueCount": "{{n}} values"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Agreed with this goal",

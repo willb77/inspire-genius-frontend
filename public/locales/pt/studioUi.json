@@ -21,7 +21,11 @@
       "weCanTShowYour": "Não conseguimos mostrar sua leitura.",
       "scalesOnFile": "{{coverage}} escalas registradas",
       "fromAnOlderRecord": "De um registro mais antigo",
-      "yourQuadrantMeans": "Suas médias por quadrante"
+      "yourQuadrantMeans": "Suas médias por quadrante",
+      "behavioralMap": "Mapa comportamental PRISM",
+      "showScores": "Mostrar pontuações",
+      "scaleCount": "{{n}} escalas",
+      "valueCount": "{{n}} valores"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Concordou com esta meta",

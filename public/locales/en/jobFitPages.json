@@ -352,7 +352,8 @@
   },
   "jobFitHome": {
     "intro": "The kinds of work that suit you, the jobs in them, and the way in.",
-    "jobsLabel": "Jobs"
+    "jobsLabel": "Jobs",
+    "toolsLabel": "Tools"
   },
   "makeTargetCard": {
     "aGoal": "A goal",

@@ -348,7 +348,11 @@
       "weCanTShowYour": "Nie możemy wyświetlić Twojego odczytu.",
       "scalesOnFile": "Skale w zapisie: {{coverage}}",
       "fromAnOlderRecord": "Ze starszego zapisu",
-      "yourQuadrantMeans": "Co oznacza Twoja ćwiartka"
+      "yourQuadrantMeans": "Co oznacza Twoja ćwiartka",
+      "behavioralMap": "Mapa zachowań PRISM",
+      "showScores": "Pokaż wyniki",
+      "scaleCount": "Skale: {{n}}",
+      "valueCount": "Wartości: {{n}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Zgoda na ten cel",

@@ -16,6 +16,7 @@ import {
 } from "@/hooks/career-discovery/useCareerDiscovery"
 import MatchesPage from "./MatchesPage"
 import { FavoritesList } from "./FavoritesList"
+import CareersJobsTools from "./CareersJobsTools"
 
 /**
  * JF-8 — Careers and Jobs (D6), the one page that Career Fit's "My fit", its
@@ -57,6 +58,8 @@ export default function JobFitHome() {
       </section>
 
       <NextSteps learning={discovery.hasAccess} />
+
+      <CareersJobsTools />
     </div>
   )
 }

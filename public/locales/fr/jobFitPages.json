@@ -220,7 +220,8 @@
   },
   "jobFitHome": {
     "intro": "Les types de travail qui vous conviennent, les emplois qui en font partie et la façon d'y accéder.",
-    "jobsLabel": "Emplois"
+    "jobsLabel": "Emplois",
+    "toolsLabel": "Outils"
   },
   "makeTargetCard": {
     "aGoal": "Un objectif",

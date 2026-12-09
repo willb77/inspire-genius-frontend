@@ -35,28 +35,58 @@
  * is visibly broken and this is not. The prose slots in here once the framing
  * field is on the tip and its name can be read rather than assumed.
  */
-import { Brain } from "lucide-react"
+import { Brain, ChevronDown } from "lucide-react"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Badge } from "@/components/ui/badge"
 import apiErrorMessage from "@/lib/apiErrorMessage"
 import { useMyFullPrism } from "@/hooks/me/useMyDevelopment"
 import type { FullPrismScale } from "@/types/development"
+import type { ReactNode } from "react"
+import { groupScales, QUADRANT_SECTION } from "./prismReadingGroups"
 import SelfSection from "./SelfSection"
 import { useTranslation } from "react-i18next"
 import { withPrism } from "@/lib/withPrism"
 
+/** One titled block of the reading. Plain by default; a collapsible when asked. */
+function ReadingBlock({
+  sectionKey,
+  title,
+  count,
+  collapsible,
+  initialOpenSection,
+  children,
+}: {
+  sectionKey: string
+  title: string
+  count: number
+  collapsible: boolean
+  initialOpenSection?: string | null
+  children: ReactNode
+}) {
+  if (!collapsible) {
+    return (
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <Collapsible defaultOpen={initialOpenSection === sectionKey} data-testid={`prism-section-${sectionKey}`}>
+      <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 py-1 text-left">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</span>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          {count}
+          <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+        </span>
+      </CollapsibleTrigger>
+      <CollapsibleContent>{children}</CollapsibleContent>
+    </Collapsible>
+  )
+}
+
 /** How many of the missing scale names to name before summarising the rest. */
 const MISSING_SHOWN = 6
-
-function groupScales(scales: FullPrismScale[]): [string, FullPrismScale[]][] {
-  const byGroup = new Map<string, FullPrismScale[]>()
-  for (const scale of scales) {
-    const key = scale.group || "Other"
-    const list = byGroup.get(key)
-    if (list) list.push(scale)
-    else byGroup.set(key, [scale])
-  }
-  return [...byGroup.entries()]
-}
 
 /**
  * The value to show for one scale.
@@ -81,7 +111,18 @@ function ScaleRow({ scale }: { scale: FullPrismScale }) {
   )
 }
 
-export default function MyPrismReadingSection() {
+export type MyPrismReadingSectionProps = {
+  /** Render the quadrant means and each scale group as a collapsed section.
+   *  Off by default: My development keeps its flat reading. */
+  collapsible?: boolean
+  /** With `collapsible`, the one section (a group name, or QUADRANT_SECTION) that starts expanded. */
+  initialOpenSection?: string | null
+}
+
+export default function MyPrismReadingSection({
+  collapsible = false,
+  initialOpenSection = null,
+}: MyPrismReadingSectionProps = {}) {
   const { t } = useTranslation("studioUi")
   const profile = useMyFullPrism()
   const data = profile.data ?? null
@@ -143,10 +184,13 @@ export default function MyPrismReadingSection() {
               </p>
             )}
             {data.colours && Object.keys(data.colours).length > 0 && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {t("user.developmentMyPrismReadingSection.yourQuadrantMeans", { defaultValue: "Your quadrant means" })}
-                </p>
+              <ReadingBlock
+                sectionKey={QUADRANT_SECTION}
+                title={t("user.developmentMyPrismReadingSection.yourQuadrantMeans", { defaultValue: "Your quadrant means" })}
+                count={Object.keys(data.colours).length}
+                collapsible={collapsible}
+                initialOpenSection={initialOpenSection}
+              >
                 <ul className="mt-1">
                   {Object.entries(data.colours).map(([name, value]) => (
                     <li
@@ -158,19 +202,23 @@ export default function MyPrismReadingSection() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </ReadingBlock>
             )}
             {groupScales(data.scales ?? []).map(([group, scales]) => (
-              <div key={group}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {group}
-                </p>
+              <ReadingBlock
+                key={group}
+                sectionKey={group}
+                title={group}
+                count={scales.length}
+                collapsible={collapsible}
+                initialOpenSection={initialOpenSection}
+              >
                 <ul className="mt-1 divide-y divide-border">
                   {scales.map((scale) => (
                     <ScaleRow key={scale.key} scale={scale} />
                   ))}
                 </ul>
-              </div>
+              </ReadingBlock>
             ))}
           </div>
         )

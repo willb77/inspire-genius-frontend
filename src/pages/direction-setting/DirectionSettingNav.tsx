@@ -17,9 +17,11 @@ import { useGoalsCompactLayoutEnabled } from "@/hooks/switches/useGoalsCompactLa
  * Tools rollup), so the on-page switcher was redundant with it.
  */
 
-// The same list the sidebar renders inside the vertical — see
-// `@/constants/vertical-subnav`. Shared rather than duplicated so the pill row
-// and the left-rail menu can never disagree about what this vertical contains.
+// The same list the sidebar renders inside the vertical for the other roles — see
+// `@/constants/vertical-subnav`. Shared so the pill row and that menu cannot
+// disagree. The `user` workspace menu is the exception since HS-3 (2026-12-08):
+// its My Journey sub-links are a deliberate subset (`USER_WORKSPACE_JOURNEY_LINKS`
+// in `@/constants/navigation`), while this pill row still lists everything.
 const TOOLS = DIRECTION_SETTING_TOOLS
 
 export function DirectionSettingNav() {

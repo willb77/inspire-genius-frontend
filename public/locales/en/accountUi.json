@@ -459,6 +459,8 @@
     "prepMeNotEntitled": "Prep Me is part of Lumen, which isn't on your account.",
     "history": "History",
     "documents": "Documents",
+    "audioOn": "Read replies aloud",
+    "audioOff": "Stop reading replies aloud",
     "historyHeading": "Earlier conversations",
     "historyLoading": "Loading your conversations…",
     "historyError": "Couldn't load your conversations. Try again later.",
