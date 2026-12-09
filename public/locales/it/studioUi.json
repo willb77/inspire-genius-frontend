@@ -394,7 +394,11 @@
       "weCanTShowYour": "Non possiamo mostrare la tua lettura.",
       "scalesOnFile": "{{coverage}} scale registrate",
       "fromAnOlderRecord": "Da un record precedente",
-      "yourQuadrantMeans": "Cosa significa il tuo quadrante"
+      "yourQuadrantMeans": "Cosa significa il tuo quadrante",
+      "behavioralMap": "Mappa comportamentale PRISM",
+      "showScores": "Mostra i punteggi",
+      "scaleCount": "{{n}} scale",
+      "valueCount": "{{n}} valori"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "D'accordo con questo obiettivo",

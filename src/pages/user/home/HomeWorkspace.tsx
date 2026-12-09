@@ -65,7 +65,7 @@ import { SelfBehavioralProfile } from "@/components/home/SelfBehavioralProfile"
 import MyGapsSection from "@/components/user/development/MyGapsSection"
 import MyLearningSection from "@/components/user/development/MyLearningSection"
 import MyMilestonesSection from "@/components/user/development/MyMilestonesSection"
-import MyPrismReadingSection from "@/components/user/development/MyPrismReadingSection"
+import HomePrismIndex from "@/components/home/HomePrismIndex"
 import MyReviewsSection from "@/components/user/development/MyReviewsSection"
 import { VIDEOS, VIDEO_TITLE_KEYS } from "@/pages/user/home/homeContent"
 import {
@@ -140,7 +140,7 @@ function HomeWorkspaceBody(): JSX.Element {
         <section aria-labelledby="home-ws-behavioral-heading" data-testid="home-workspace-behavioral">
           <SelfBehavioralProfile name={name} />
         </section>
-        <MyPrismReadingSection />
+        <HomePrismIndex />
       </>
     ),
     "goals-roadmap": (
