@@ -17,7 +17,12 @@
       "behavioralMap": "Mapa conductual PRISM",
       "showScores": "Mostrar puntuaciones",
       "scaleCount": "{{n}} escalas",
-      "valueCount": "{{n}} valores"
+      "valueCount": "{{n}} valores",
+      "scoreCount_one": "{{count}} puntuación",
+      "scoreCount_other": "{{count}} puntuaciones",
+      "indexIntro": "Cómo prefieres pensar y trabajar. Toca una sección para leerla.",
+      "openFullReading": "Abrir la lectura completa",
+      "strongest": "Más fuerte: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "De acuerdo con este objetivo",

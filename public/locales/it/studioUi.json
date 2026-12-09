@@ -398,7 +398,12 @@
       "behavioralMap": "Mappa comportamentale PRISM",
       "showScores": "Mostra i punteggi",
       "scaleCount": "{{n}} scale",
-      "valueCount": "{{n}} valori"
+      "valueCount": "{{n}} valori",
+      "scoreCount_one": "{{count}} punteggio",
+      "scoreCount_other": "{{count}} punteggi",
+      "indexIntro": "Come preferisci pensare e lavorare. Tocca una sezione per leggerla.",
+      "openFullReading": "Apri la lettura completa",
+      "strongest": "Più forte: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "D'accordo con questo obiettivo",
