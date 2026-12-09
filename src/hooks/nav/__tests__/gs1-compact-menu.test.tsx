@@ -1,6 +1,6 @@
 /**
- * GS-1 — the user workspace menu's My Goals sub-links follow the page's pills,
- * and follow them only while the `goals_compact_layout` switch is ON.
+ * GS-1 / HS-3 — the user workspace menu's My Goals sub-links. Since HS-3 they are
+ * a sidebar-only list, identical whichever way `goals_compact_layout` is set.
  */
 import { renderHook } from "@testing-library/react"
 import { getUserWorkspaceNavItems } from "@/constants/navigation"
@@ -30,19 +30,30 @@ beforeEach(() => {
   mockSeen.length = 0
 })
 
-describe("getUserWorkspaceNavItems — My Goals sub-links", () => {
-  it("default (switch off): today's five house pills", () => {
-    expect(goalsChildren(getUserWorkspaceNavItems())).toEqual(GOALS_STUDIO_HOUSE_PILLS.map((p) => [p.label, p.to]))
-    expect(goalsChildren(getUserWorkspaceNavItems(false))).toHaveLength(5)
+const FOUR = [
+  ["My goals", ROUTES.MY_GOALS.BASE],
+  ["Talk it through", ROUTES.MY_GOALS.INTERVIEW],
+  ["Goals vs wiring", ROUTES.DIRECTION_SETTING.ALIGNMENT],
+  ["Who sees my goals", ROUTES.MY_GOALS.SHARING],
+]
+
+describe("getUserWorkspaceNavItems — My Goals sub-links (HS-3: one sidebar-only list for both variants)", () => {
+  it("default (switch off): the four sidebar-only links", () => {
+    expect(goalsChildren(getUserWorkspaceNavItems())).toEqual(FOUR)
+    expect(goalsChildren(getUserWorkspaceNavItems(false))).toHaveLength(4)
   })
 
-  it("compact: the three compact pills, the same list the page paints", () => {
-    expect(goalsChildren(getUserWorkspaceNavItems(true))).toEqual([
+  it("compact: the same four", () => {
+    expect(goalsChildren(getUserWorkspaceNavItems(true))).toEqual(FOUR)
+  })
+
+  it("the page pills are untouched (5 house, 3 compact)", () => {
+    expect(GOALS_STUDIO_HOUSE_PILLS).toHaveLength(5)
+    expect(GOALS_STUDIO_COMPACT_PILLS.map((p) => [p.label, p.to])).toEqual([
       ["My goals", ROUTES.MY_GOALS.BASE],
       ["Talk it through", ROUTES.MY_GOALS.INTERVIEW],
       ["Who can see them", ROUTES.MY_GOALS.SHARING],
     ])
-    expect(goalsChildren(getUserWorkspaceNavItems(true))).toEqual(GOALS_STUDIO_COMPACT_PILLS.map((p) => [p.label, p.to]))
   })
 })
 
@@ -50,13 +61,13 @@ describe("useUserWorkspaceMenu", () => {
   it("switch on + workspace mode: the compact menu", () => {
     mockStatus = "on"
     const { result } = renderHook(() => useUserWorkspaceMenu(true))
-    expect(goalsChildren(result.current)).toHaveLength(3)
+    expect(goalsChildren(result.current)).toEqual(FOUR)
   })
 
-  it.each(["off", "loading"] as const)("control — switch %s: today's five-pill menu", (s) => {
+  it.each(["off", "loading"] as const)("control — switch %s: the same four-link menu", (s) => {
     mockStatus = s
     const { result } = renderHook(() => useUserWorkspaceMenu(true))
-    expect(goalsChildren(result.current)).toHaveLength(5)
+    expect(goalsChildren(result.current)).toEqual(FOUR)
   })
 
   it("outside workspace mode it builds nothing and asks the switch for nothing", () => {

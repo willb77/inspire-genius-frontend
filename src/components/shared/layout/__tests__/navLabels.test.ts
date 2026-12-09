@@ -11,6 +11,7 @@ import * as nav from "@/constants/navigation"
 import * as houseSuperAdmin from "@/constants/house/superAdminNav"
 import * as sidebarSections from "@/constants/sidebar-sections"
 import * as verticalSubnav from "@/constants/vertical-subnav"
+import * as goalsStudioNav from "@/constants/goals-studio-nav"
 import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
 import { MY_WORKSPACE_SECTION_LABEL, PRACTITIONER_OWN_TOOLS_SECTION_LABEL } from "@/constants/navigation"
 import { CAREER_STUDIO_LABEL, TALENT_STUDIO_LABEL, TOOLS_SECTION_LABEL } from "@/hooks/nav/useToolsSection"
@@ -39,7 +40,9 @@ function harvest(): { items: Set<string>; sections: Set<string> } {
     else if (typeof o.label === "string" && ("to" in o || "icon" in o)) items.add(o.label)
     for (const k of Object.keys(o)) walk(o[k])
   }
-  for (const m of [nav, houseSuperAdmin, sidebarSections, verticalSubnav]) {
+  // goalsStudioNav: since HS-3 the user menu no longer reaches the Goals Studio pill
+  // labels through getUserWorkspaceNavItems, and their en keys must still be accounted for.
+  for (const m of [nav, houseSuperAdmin, sidebarSections, verticalSubnav, goalsStudioNav]) {
     for (const v of Object.values(m)) {
       if (typeof v === "function") {
         for (const arg of [true, false]) {
