@@ -170,6 +170,19 @@ describe("switch ON — the S3a fixes", () => {
     expect(names.indexOf("Degree plan")).toBe(names.indexOf("Education paths") + 1)
   })
 
+  test("QW3: the pills are folded into one 'All steps' menu — every destination still reachable", async () => {
+    renderAt(`${B}/journey`)
+    await within(pageMenu()).findByRole("link", { name: "Degree plan" })
+    const nav = pageMenu()
+    // one disclosure control; the 11 destinations live inside it, not as an open pill row
+    const details = nav.querySelector("details")
+    expect(details).not.toBeNull()
+    expect(within(nav).getByText("All steps")).toBeInTheDocument()
+    expect(nav.querySelectorAll("details a")).toHaveLength(11)
+    expect(nav.querySelectorAll("a")).toHaveLength(11)
+    expect((details as HTMLDetailsElement).open).toBe(false)
+  })
+
   test("no Degree plan entry while the server has education off", async () => {
     m.getDiscoveryJourney.mockReturnValue(ok(journey(false, false)))
     renderAt(`${B}/journey`)
