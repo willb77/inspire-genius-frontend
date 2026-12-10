@@ -127,6 +127,13 @@
     "useExisting": "Použít existující Role Blueprint"
   },
   "matchesPage": {
+    "description": "Jak se váš behaviorální profil shoduje s otevřenými rolemi — seřazeno od nejbližší shody.",
+    "empty": "Zatím nejsou k dispozici žádné zveřejněné role pro porovnání. Zkuste to znovu, až vaše organizace zveřejní blueprinty rolí.",
+    "gated": "Párování rolí je prozatím pozastaveno. Jde o záměrné pozastavení, ne o problém s vaším profilem — shody se zde zobrazí, jakmile bude znovu zapnuto.",
+    "gatedNote": "Párování rolí je stále v omezeném provozu, berte proto výsledky jako první návrh, ne jako konečné hodnocení.",
+    "goalsReadError": "Vaše cíle se nepodařilo načíst — seřazeno podle shody.",
+    "loadError": "Vaše shody se nyní nepodařilo načíst. Zkuste to prosím za chvíli znovu.",
+    "loading": "Porovnáváme váš profil s otevřenými rolemi…",
     "methodClosenessHint": "Vážená podobnost s rolí",
     "methodClosenessLabel": "Blízkost k PRISM",
     "methodGapHint": "Vzdálenost od cílového profilu role",
@@ -136,15 +143,10 @@
     "orderOverall": "Celková shoda",
     "orderPrism": "Shoda PRISM",
     "scoringMethod": "Metoda hodnocení",
+    "showAll": "Zobrazit všech {{n}} rolí",
+    "showTop": "Zobrazit jen prvních {{n}}",
     "sortByGoals": "Seřadit podle mých cílů",
-    "title": "Vaše odpovídající role",
-    "description": "Jak se váš behaviorální profil shoduje s otevřenými rolemi — seřazeno od nejbližší shody.",
-    "empty": "Zatím nejsou k dispozici žádné zveřejněné role pro porovnání. Zkuste to znovu, až vaše organizace zveřejní blueprinty rolí.",
-    "gated": "Párování rolí je prozatím pozastaveno. Jde o záměrné pozastavení, ne o problém s vaším profilem — shody se zde zobrazí, jakmile bude znovu zapnuto.",
-    "gatedNote": "Párování rolí je stále v omezeném provozu, berte proto výsledky jako první návrh, ne jako konečné hodnocení.",
-    "goalsReadError": "Vaše cíle se nepodařilo načíst — seřazeno podle shody.",
-    "loadError": "Vaše shody se nyní nepodařilo načíst. Zkuste to prosím za chvíli znovu.",
-    "loading": "Porovnáváme váš profil s otevřenými rolemi…"
+    "title": "Vaše odpovídající role"
   },
   "nextSteps": {
     "label": "Další kroky",
@@ -391,6 +393,7 @@
     "blueprintTitle": "Vytvořte blueprint role",
     "fitBody": "Váš profil PRISM proti tomuto blueprintu, dimenzi po dimenzi — kde se shodujete, kde ne a jak výrazně.",
     "fitTitle": "Podívejte se na shodu",
+    "foldLabel": "K čemu to slouží?",
     "heading": "K čemu slouží Job Fit",
     "headingCareersJobs": "K čemu slouží sekce Kariéra a práce",
     "introEmphasis": "Skóre shody je srovnání, ne rozsudek",
@@ -424,6 +427,7 @@
     "domainCoreTrait": "Základní rysy"
   },
   "jobFitHome": {
+    "fitReportsLink": "Zprávy o shodě",
     "intro": "Druhy práce, které vám sedí, pozice v nich a cesta k nim.",
     "jobsLabel": "Pozice",
     "toolsLabel": "Nástroje"

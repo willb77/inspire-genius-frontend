@@ -338,6 +338,8 @@
     "orderOverall": "Affinità complessiva",
     "orderPrism": "Affinità PRISM",
     "scoringMethod": "Metodo di punteggio",
+    "showAll": "Mostra tutti i {{n}} ruoli",
+    "showTop": "Mostra solo i primi {{n}}",
     "sortByGoals": "Ordina per i miei obiettivi",
     "title": "Le tue corrispondenze di ruolo"
   },
@@ -477,6 +479,7 @@
     "blueprintTitle": "Crea il blueprint di un ruolo",
     "fitBody": "Il tuo profilo PRISM a confronto con quel blueprint, dimensione per dimensione: dove coincidi, dove no e di quanto.",
     "fitTitle": "Scopri la compatibilità",
+    "foldLabel": "A cosa serve?",
     "heading": "A cosa serve Job Fit",
     "headingCareersJobs": "A cosa serve Carriere e lavoro",
     "introEmphasis": "Un punteggio di compatibilità è un confronto, non un verdetto",
@@ -510,6 +513,7 @@
     "domainCoreTrait": "Tratti fondamentali"
   },
   "jobFitHome": {
+    "fitReportsLink": "Report di corrispondenza",
     "intro": "I tipi di lavoro adatti a te, i ruoli al loro interno e come arrivarci.",
     "jobsLabel": "Lavori",
     "toolsLabel": "Strumenti"

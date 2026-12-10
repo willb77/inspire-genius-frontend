@@ -131,6 +131,8 @@
     "orderOverall": "Compatibilidade geral",
     "orderPrism": "Compatibilidade PRISM",
     "scoringMethod": "Método de pontuação",
+    "showAll": "Mostrar as {{n}} funções",
+    "showTop": "Mostrar apenas os {{n}} primeiros",
     "sortByGoals": "Ordenar por minhas metas",
     "title": "Suas correspondências de cargos"
   },
@@ -329,6 +331,7 @@
     "blueprintTitle": "Crie o blueprint de um cargo",
     "fitBody": "Seu perfil PRISM comparado a esse blueprint, dimensão por dimensão: onde você se alinha, onde não e em que medida.",
     "fitTitle": "Veja a compatibilidade",
+    "foldLabel": "Para que serve?",
     "heading": "Para que serve o Job Fit",
     "headingCareersJobs": "Para que serve Carreiras e empregos",
     "introEmphasis": "Uma pontuação de compatibilidade é uma comparação, não um veredito",
@@ -362,6 +365,7 @@
     "domainCoreTrait": "Traços centrais"
   },
   "jobFitHome": {
+    "fitReportsLink": "Relatórios de adequação",
     "intro": "Os tipos de trabalho que combinam com você, os cargos dentro deles e o caminho para chegar lá.",
     "jobsLabel": "Cargos",
     "toolsLabel": "Ferramentas"

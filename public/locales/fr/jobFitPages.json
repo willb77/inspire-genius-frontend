@@ -219,6 +219,7 @@
     "domainCoreTrait": "Traits fondamentaux"
   },
   "jobFitHome": {
+    "fitReportsLink": "Rapports d'adéquation",
     "intro": "Les types de travail qui vous conviennent, les emplois qui en font partie et la façon d'y accéder.",
     "jobsLabel": "Emplois",
     "toolsLabel": "Outils"
@@ -254,6 +255,8 @@
     "orderOverall": "Adéquation globale",
     "orderPrism": "Adéquation PRISM",
     "scoringMethod": "Méthode de notation",
+    "showAll": "Afficher les {{n}} postes",
+    "showTop": "Afficher seulement les {{n}} premiers",
     "sortByGoals": "Trier selon mes objectifs",
     "title": "Vos correspondances de rôles"
   },
@@ -454,6 +457,7 @@
     "blueprintTitle": "Créer le blueprint d'un poste",
     "fitBody": "Votre profil PRISM face à ce blueprint, dimension par dimension : où vous êtes aligné, où vous ne l'êtes pas, et dans quelle mesure.",
     "fitTitle": "Voir l'adéquation",
+    "foldLabel": "À quoi cela sert-il ?",
     "heading": "À quoi sert Job Fit",
     "headingCareersJobs": "À quoi sert Carrières et emplois",
     "introEmphasis": "Un score d'adéquation est une comparaison, pas un verdict",
