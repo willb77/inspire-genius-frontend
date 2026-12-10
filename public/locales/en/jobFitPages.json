@@ -487,7 +487,10 @@
     "v2ExplainNextLevel": "— the next level up in the same job family.",
     "v2Footnote": "Job levels and occupation codes come from O*NET as they are loaded for each job. Where one isn't on file yet, the section says so rather than guessing.",
     "v2Intro": "Career Pathways starts from a job — the one you do now, or the job you opened it from — and shows where it can lead. Each job shows the training or credentials it asks for and where to get them; open a job to see how your profile fits it.",
-    "whatThisIs": "What this is"
+    "whatThisIs": "What this is",
+    "noFamily": "This job isn't linked to a career pathway yet, so we can't show where it leads.",
+    "noFamilyMatches": "See your role matches",
+    "noFamilyFitJd": "Fit a JD"
   },
   "pathwayTargets": {
     "alreadyTargets": "A goal already targets this role —",

@@ -279,7 +279,10 @@
     "v2ExplainNextLevel": "— o próximo nível acima na mesma família de cargos.",
     "v2Footnote": "Os níveis de cargo e os códigos de ocupação vêm do O*NET conforme são carregados para cada cargo. Quando um deles ainda não está registrado, a seção informa isso em vez de adivinhar.",
     "v2Intro": "Os Caminhos de Carreira partem de um cargo — o que você exerce hoje ou aquele a partir do qual você os abriu — e mostram aonde ele pode levar. Cada cargo mostra o treinamento ou as credenciais exigidos e onde obtê-los; abra um cargo para ver como seu perfil se encaixa nele.",
-    "whatThisIs": "O que é isto"
+    "whatThisIs": "O que é isto",
+    "noFamily": "Este cargo ainda não está ligado a uma trajetória de carreira, por isso não podemos mostrar para onde ele leva.",
+    "noFamilyMatches": "Ver suas correspondências de cargos",
+    "noFamilyFitJd": "Avaliar uma descrição de cargo"
   },
   "fitFollowUpCard": {
     "title": "Pergunte sobre a sua compatibilidade",

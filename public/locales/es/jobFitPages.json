@@ -131,7 +131,10 @@
     "v2ExplainNextLevel": "— el siguiente nivel dentro de la misma familia de puestos.",
     "v2Footnote": "Los niveles de puesto y los códigos de ocupación proceden de O*NET tal como se cargan para cada puesto. Cuando aún no hay uno registrado, la sección lo indica en lugar de adivinar.",
     "v2Intro": "Trayectorias profesionales parte de un puesto —el que desempeñas ahora o aquel desde el que lo abriste— y muestra adónde puede llevar. Cada puesto indica la formación o las credenciales que exige y dónde obtenerlas; abre un puesto para ver cómo encaja tu perfil.",
-    "whatThisIs": "Qué es esto"
+    "whatThisIs": "Qué es esto",
+    "noFamily": "Este puesto aún no está vinculado a una trayectoria profesional, por lo que no podemos mostrar hacia dónde conduce.",
+    "noFamilyMatches": "Ver tus coincidencias de puestos",
+    "noFamilyFitJd": "Ajustar una descripción de puesto"
   },
   "pathwayTargets": {
     "alreadyTargets": "Un objetivo ya apunta a este rol —",

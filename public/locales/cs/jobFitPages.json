@@ -544,7 +544,10 @@
     "v2ExplainNextLevel": "— další vyšší úroveň ve stejné skupině prací.",
     "v2Footnote": "Úrovně prací a kódy povolání pocházejí z O*NET a načítají se pro každou práci. Pokud některý zatím chybí, sekce to uvede, místo aby hádala.",
     "v2Intro": "Kariérní cesty vycházejí z práce – té, kterou nyní vykonáváte, nebo té, ze které jste je otevřeli – a ukazují, kam může vést. U každé práce je uvedeno školení nebo certifikace, které vyžaduje, a kde je získat. Otevřete práci a uvidíte, jak jí Váš profil odpovídá.",
-    "whatThisIs": "Co to je"
+    "whatThisIs": "Co to je",
+    "noFamily": "Tato pozice zatím není propojena s kariérní cestou, proto nemůžeme ukázat, kam vede.",
+    "noFamilyMatches": "Zobrazit vaše shody rolí",
+    "noFamilyFitJd": "Posoudit popis pozice"
   },
   "pathwayTargets": {
     "alreadyTargets": "Tuto roli už cílí jeden cíl —",

@@ -518,7 +518,10 @@
     "v2ExplainNextLevel": "— kolejny poziom w tej samej rodzinie stanowisk.",
     "v2Footnote": "Poziomy stanowisk i kody zawodów pochodzą z O*NET w takiej postaci, w jakiej są wczytane dla każdego stanowiska. Jeśli jakiegoś jeszcze nie ma w systemie, sekcja informuje o tym zamiast zgadywać.",
     "v2Intro": "Career Pathways zaczyna od stanowiska — tego, które wykonujesz obecnie, lub tego, z którego je otworzysz — i pokazuje, dokąd może prowadzić. Przy każdym stanowisku zobaczysz wymagane szkolenia lub kwalifikacje oraz miejsca, gdzie można je zdobyć; otwórz stanowisko, aby zobaczyć, jak pasuje do niego Twój profil.",
-    "whatThisIs": "Czym to jest"
+    "whatThisIs": "Czym to jest",
+    "noFamily": "To stanowisko nie jest jeszcze powiązane ze ścieżką kariery, więc nie możemy pokazać, dokąd prowadzi.",
+    "noFamilyMatches": "Zobacz dopasowane role",
+    "noFamilyFitJd": "Dopasuj opis stanowiska"
   },
   "pathwayTargets": {
     "alreadyTargets": "Cel już dotyczy tej roli —",
