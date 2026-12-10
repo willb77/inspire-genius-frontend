@@ -96,14 +96,14 @@ function FitPurposePanel({ careersAndJobs, foldable }: { careersAndJobs: boolean
       <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-[#1f2937]">
         <Sparkles className="h-4 w-4 text-[#0D9488]" aria-hidden />
         {careersAndJobs
-          ? t("fitPurpose.headingCareersJobs", "What Careers and Jobs is for")
+          ? t("fitPurpose.headingCareersJobs", "What Careers, Jobs & Salary is for")
           : t("fitPurpose.heading", "What Job Fit is for")}
       </h2>
       <p className="mb-4 max-w-3xl text-sm text-[#6b7280]">
         {careersAndJobs
           ? t(
               "fitPurpose.introLeadCareersJobs",
-              "Careers and Jobs compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
+              "Careers, Jobs & Salary compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
             )
           : t(
               "fitPurpose.introLead",

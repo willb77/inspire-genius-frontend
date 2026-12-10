@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Careers and Jobs Phase B — the phase strip on both shells.
+ * Careers, Jobs & Salary Phase B — the phase strip on both shells.
  *
  * Tries to disprove (CSA guard rails 1-6):
  *  - the strip shows with the switch off, loading or failing;
@@ -46,7 +46,7 @@ import DiscoveryShell from "@/pages/career-discovery/DiscoveryShell"
 const m = svc as jest.Mocked<typeof svc>
 const ok = <T,>(data: T) => Promise.resolve({ status: true, data })
 
-const STRIP = "Your Careers and Jobs journey"
+const STRIP = "Your Careers, Jobs & Salary journey"
 const CD = "/vertical/career-discovery"
 const JF = "/vertical/job-fit"
 
@@ -90,7 +90,7 @@ function stripLinks(): Array<[string, string | null]> {
   if (!nav) return []
   return within(nav)
     .getAllByRole("link")
-    .map((a) => [a.textContent?.replace(/^\d+Step \d+ of \d+: /, "") ?? "", a.getAttribute("href")])
+    .map((a) => [a.textContent?.replace(/^\d+Step \d+: /, "") ?? "", a.getAttribute("href")])
 }
 
 beforeEach(() => {
@@ -104,7 +104,7 @@ beforeEach(() => {
 const COMBOS: Array<[string, string[]]> = [
   ["both", ["career-discovery", "job-fit"]],
   ["Discovery only", ["career-discovery"]],
-  ["Careers and Jobs only", ["job-fit"]],
+  ["Careers, Jobs & Salary only", ["job-fit"]],
   ["neither", []],
 ]
 
@@ -122,12 +122,12 @@ const EXPECTED: Record<string, Array<[string, string]>> = {
     ["Check the fit", `${CD}/goals`],
     ["Plan the route", `${CD}/education`],
   ],
-  "Careers and Jobs only": [["Explore careers", CAREERS_AND_JOBS_PATH]],
+  "Careers, Jobs & Salary only": [["Explore careers", CAREERS_AND_JOBS_PATH]],
   neither: [],
 }
 
 describe.each([
-  ["Careers and Jobs shell", `${JF}/matches`, "PAGE:jf-matches"],
+  ["Careers, Jobs & Salary shell", `${JF}/matches`, "PAGE:jf-matches"],
   ["Discovery shell", `${CD}/careers`, "PAGE:cd-careers"],
 ])("%s", (_shell, path, page) => {
   test.each(COMBOS)("switch OFF, %s: no strip, page as today", async (_name, keys) => {

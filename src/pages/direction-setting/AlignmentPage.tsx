@@ -1099,7 +1099,7 @@ export default function AlignmentPage() {
           {t("alignment.doMyGoalsAndMy", "Do my goals and my wiring agree?")}
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t("alignment.step6OfTheJourney", "Step 6 of the journey. It lays your goals next to the career areas you picked and next to how you're actually built, and says plainly where those three agree and where they don't.")}
+          {t("alignment.step6OfTheJourney", "Part of the journey. It lays your goals next to the career areas you picked and next to how you're actually built, and says plainly where those three agree and where they don't.")}
         </p>
       </header>
 

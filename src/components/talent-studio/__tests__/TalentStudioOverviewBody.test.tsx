@@ -108,7 +108,7 @@ async function menuLinks(role: UserRole): Promise<string[]> {
 
 /** Can this role, with these entitlements, open this path? The real gates, not the page's own list. */
 function canOpen(role: UserRole, to: string, entitled: string[]): boolean {
-  // FE-TS-MENU: the embedded Careers and Jobs page is routed by a template
+  // FE-TS-MENU: the embedded Careers, Jobs & Salary page is routed by a template
   // (`${b}/careers-jobs`), not a literal path, and needs the job-fit entitlement.
   const embedded = /^\/(?:super-admin|manager|practitioner)\/talent-studio\/(careers-jobs(?:\/(?:pathway|blueprint|target|coach))?)$/.exec(to)
   if (embedded) {
@@ -156,7 +156,7 @@ describe("TS-2 — Talent Studio Overview offers only links the role can open", 
 
   it("checked a real number of links (a walker over nothing proves nothing)", () => {
     // 3 roles; entitled: 6 + 10 + 8 links (TS-5: the manager's Job DNA link)
-    // plus Careers and Jobs for each of the 3 roles (FE-TS-MENU); unentitled and
+    // plus Careers, Jobs & Salary for each of the 3 roles (FE-TS-MENU); unentitled and
     // loading: 2 + 5 + 4 each (Job DNA is locked text there; no Careers link).
     // FE-TS-CJ-SUB: plus the four Job Fit sub-pages for each of the 3 roles, entitled only (12).
     expect(checked).toBe(24 + 3 + 12 + 11 + 11)
@@ -184,7 +184,7 @@ describe("TS-2 — Talent Studio Overview offers only links the role can open", 
     const { links, locked, headings } = await page(role)
     expect(links.filter((to) => to.startsWith("/vertical/"))).toEqual([])
     expect(locked).toEqual([])
-    for (const stage of ["Careers and Jobs", "Candidates", "Insights", "Retain"]) {
+    for (const stage of ["Careers, Jobs & Salary", "Candidates", "Insights", "Retain"]) {
       expect(headings.some((h) => h.includes(stage))).toBe(false)
     }
     mockEntitled = ALL_VERTICALS
@@ -243,33 +243,33 @@ describe("TS-2 — Talent Studio Overview offers only links the role can open", 
 
   it("the stages are headed in the order the work runs, and Retain is its own heading", async () => {
     const { headings } = await page("manager")
-    expect(headings).toEqual(["1.Careers and Jobs", "2.Roles", "3.Interviews", "4.Candidates", "5.Insights", "6.Retain"])
+    expect(headings).toEqual(["1.Careers, Jobs & Salary", "2.Roles", "3.Interviews", "4.Candidates", "5.Insights", "6.Retain"])
   })
 
-  // Team fit (TS-4a) and Careers and Jobs (FE-TS-MENU) are the stages that DO
+  // Team fit (TS-4a) and Careers, Jobs & Salary (FE-TS-MENU) are the stages that DO
   // follow the switch (the embedded page exists for the switched-on menu only).
   // Team fit is off in this file's build and pinned in TalentStudioOverviewTeamFit.test.tsx.
-  it("the page does not depend on job_fit_v2 except for Careers and Jobs: same links with the switch off", async () => {
+  it("the page does not depend on job_fit_v2 except for Careers, Jobs & Salary: same links with the switch off", async () => {
     for (const role of TOOL_ROLES) {
       const on = await page(role, true)
       const off = await page(role, false)
       expect(on.links.filter((to) => to.endsWith("/careers-jobs"))).toHaveLength(1)
       expect(on.links.filter((to) => to.includes("/careers-jobs/"))).toHaveLength(4)
       expect(off.links.filter((to) => to.includes("/careers-jobs"))).toEqual([])
-      expect(off.headings.some((h) => h.includes("Careers and Jobs"))).toBe(false)
+      expect(off.headings.some((h) => h.includes("Careers, Jobs & Salary"))).toBe(false)
       expect(off.links).toEqual(on.links.filter((to) => !to.includes("/careers-jobs")))
     }
   })
 
   // FE-TS-MENU
-  it.each(TOOL_ROLES)("%s: Careers and Jobs is the first stage, its link and the four sub-page links under the role's own talent-studio prefix", async (role) => {
+  it.each(TOOL_ROLES)("%s: Careers, Jobs & Salary is the first stage, its link and the four sub-page links under the role's own talent-studio prefix", async (role) => {
     const { unmount } = render(<TalentStudioOverviewBody role={role} />, { wrapper: await wrapperFor(true) })
     await act(async () => {})
     const first = screen.getAllByRole("heading", { level: 2 })[0]
-    expect(first).toHaveTextContent("1.Careers and Jobs")
+    expect(first).toHaveTextContent("1.Careers, Jobs & Salary")
     const links = within(first.closest("section") as HTMLElement).getAllByRole("link")
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Careers and Jobs", `/${role}/talent-studio/careers-jobs`],
+      ["Careers, Jobs & Salary", `/${role}/talent-studio/careers-jobs`],
       // FE-TS-CJ-SUB: the Job Fit sub-menu, in its own order, all under the role's prefix.
       ["Pathway", `/${role}/talent-studio/careers-jobs/pathway`],
       ["Blueprint a role", `/${role}/talent-studio/careers-jobs/blueprint`],
@@ -279,11 +279,11 @@ describe("TS-2 — Talent Studio Overview offers only links the role can open", 
     unmount()
   })
 
-  it.each(TOOL_ROLES)("%s: without the job-fit entitlement there is no Careers and Jobs stage or link", async (role) => {
+  it.each(TOOL_ROLES)("%s: without the job-fit entitlement there is no Careers, Jobs & Salary stage or link", async (role) => {
     mockEntitled = ALL_VERTICALS.filter((v) => v !== "job-fit")
     const { links, headings } = await page(role)
     expect(links.filter((to) => to.includes("/careers-jobs"))).toEqual([])
-    expect(headings.some((h) => h.includes("Careers and Jobs"))).toBe(false)
+    expect(headings.some((h) => h.includes("Careers, Jobs & Salary"))).toBe(false)
     expect(links.length).toBeGreaterThan(0)
   })
 

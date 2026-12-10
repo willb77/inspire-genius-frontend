@@ -784,7 +784,7 @@ export default function SalaryPage() {
       <header>
         <h1 className="text-2xl font-semibold">{t("salary.whatDoesThatPay", "What does that pay?")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t("salary.step4OfTheJourney", "Step 4 of the journey. It puts real pay figures next to the career areas you're considering, so money is part of the decision from the start rather than a surprise three months in.")}
+          {t("salary.step4OfTheJourney", "Part of the journey. It puts real pay figures next to the career areas you're considering, so money is part of the decision from the start rather than a surprise three months in.")}
         </p>
       </header>
 

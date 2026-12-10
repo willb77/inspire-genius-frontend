@@ -429,7 +429,7 @@
     "unavailable": "Il dettaglio della compatibilità per questo ruolo non è disponibile.",
     "v2Description": "Come si confronta il tuo profilo comportamentale con le dimensioni che questo ruolo mette al primo posto.",
     "notFound": "Questo ruolo non è disponibile per te. Potrebbe essere stato ritirato o non essere stato pubblicato per la tua organizzazione.",
-    "backToCareersJobs": "Torna a Carriere e lavoro"
+    "backToCareersJobs": "Torna a Carriere, lavori e stipendio"
   },
   "fitFollowUpCard": {
     "ask": "Chiedi",
@@ -481,10 +481,10 @@
     "fitTitle": "Scopri la compatibilità",
     "foldLabel": "A cosa serve?",
     "heading": "A cosa serve Job Fit",
-    "headingCareersJobs": "A cosa serve Carriere e lavoro",
+    "headingCareersJobs": "A cosa serve Carriere, lavori e stipendio",
     "introEmphasis": "Un punteggio di compatibilità è un confronto, non un verdetto",
     "introLead": "Job Fit confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
-    "introLeadCareersJobs": "Carriere e lavoro confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
+    "introLeadCareersJobs": "Carriere, lavori e stipendio confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
     "introTail": "— un punteggio basso di solito indica un'area di crescita specifica e definibile, e definirla è proprio lo scopo."
   },
   "fitSummaryCard": {
@@ -585,9 +585,9 @@
     "checkTheFit": "Verifica l'idoneità",
     "exploreCareers": "Esplora le carriere",
     "knowYourself": "Conosci te stesso",
-    "label": "Il tuo percorso in Carriere e lavoro",
+    "label": "Il tuo percorso in Carriere, lavori e stipendio",
     "planTheRoute": "Pianifica il percorso",
-    "stepOf": "Passo {{n}} di {{total}}"
+    "stepOf": "Passo {{n}}"
   },
   "noPrismState": {
     "matches": "Le tue corrispondenze compaiono quando il tuo PRISM è registrato. Aggiungi o completa il tuo PRISM per vedere la tua compatibilità con i ruoli pubblicati per te.",

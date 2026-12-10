@@ -16,7 +16,7 @@
  * snapshot in this file was recorded against the code BEFORE the wiring, so a
  * passing run on the wired code is the base-vs-branch identity check.
  *
- * On, the person sees one "Careers and Jobs" entry where "Career Fit", "My fit"
+ * On, the person sees one "Careers, Jobs & Salary" entry where "Career Fit", "My fit"
  * and "Growth areas" were; nothing else in any menu moves.
  */
 import { render, renderHook, screen, within } from "@testing-library/react"
@@ -172,15 +172,15 @@ describe("JF-8 menus — job_fit_v2 on", () => {
   // (JF-13's, built under the same switch) sits in their own list rather than
   // in Tools. Its shape is pinned in jf13-talent-studio.test.tsx and
   // rm4-menu-frame.test.tsx, so it is left out here, as Tools is.
-  // A1 (2026-12-03): Talent Studio's own Careers and Jobs row (the embedded
+  // A1 (2026-12-03): Talent Studio's own Careers, Jobs & Salary row (the embedded
   // page, Pathway / Fit a JD / Coaching under it) moved from that group to the
   // manager's and practitioner's workspace section, under the same switch. Its
   // shape is pinned in a1-careers-workspace.test.tsx. While it is there, the
-  // vertical's own "Careers and Jobs" row leaves that section (Bill, 2026-12-04:
+  // vertical's own "Careers, Jobs & Salary" row leaves that section (Bill, 2026-12-04:
   // "fix the duplicate"), and the moved row takes its place, in front of Role
   // Play. So here the moved row is read AS the vertical row's line: the rest of
   // the menu must still be exactly off-with-the-rename, and there is ONE
-  // "Careers and Jobs" in the main menu. Only that one destination per role.
+  // "Careers, Jobs & Salary" in the main menu. Only that one destination per role.
   const A1_WORKSPACE_ROW = new RegExp(`^${CAREERS_AND_JOBS_LABEL} -> /(?:manager|practitioner)/talent-studio/careers-jobs$`)
   const withoutTalentStudio = (lines: string[]) =>
     lines
@@ -201,7 +201,7 @@ describe("JF-8 menus — job_fit_v2 on", () => {
     expect(on.mainMenu).toContain("Career & Education Discovery -> /vertical/career-discovery/journey")
   })
 
-  it.each(ROLES)("%s: the Job Fit pill row drops My fit and Growth areas for one Careers and Jobs", async (role) => {
+  it.each(ROLES)("%s: the Job Fit pill row drops My fit and Growth areas for one Careers, Jobs & Salary", async (role) => {
     const off = await dumpFor(role, "false")
     const on = await dumpFor(role, "true")
     expect(on.pillRow[0]).toBe(`${CAREERS_AND_JOBS_LABEL} -> ${CAREERS_AND_JOBS_PATH}`)
@@ -230,7 +230,7 @@ describe("JF-8 menus — job_fit_v2 on", () => {
         if (section.label === "My Workspace" || section.label === "My own tools" || section.label === "") {
           return { ...section, items: section.items.map(swapMainEntry) }
         }
-        // The Job Fit section: Careers and Jobs first, My fit and Growth areas
+        // The Job Fit section: Careers, Jobs & Salary first, My fit and Growth areas
         // gone, every other tool as today (greyed Blueprint for `user` included).
         if (v === "job-fit" && section.items.some((l) => l.startsWith("My fit"))) {
           return {
@@ -253,7 +253,7 @@ describe("JF-8 menus — job_fit_v2 on", () => {
     expect(jobFitItems.some((l) => l.startsWith("My fit") || l.startsWith("Growth areas"))).toBe(false)
   })
 
-  it("an account not entitled to job-fit still gets no Career Fit / Careers and Jobs entry", async () => {
+  it("an account not entitled to job-fit still gets no Career Fit / Careers, Jobs & Salary entry", async () => {
     mockEntitled = ["career-discovery"]
     const on = await dumpFor("user", "true")
     expect(on.mainMenu.some((l) => l.startsWith("Career Fit") || l.startsWith(CAREERS_AND_JOBS_LABEL))).toBe(false)

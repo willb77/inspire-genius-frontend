@@ -151,7 +151,7 @@ describe("LumenLayout", () => {
 
   const ENTITLED: NavItemDef[] = [
     { to: "/vertical/career-discovery", icon: () => null, label: "Career & Education Discovery" },
-    { to: "/vertical/job-fit/careers", icon: () => null, label: "Careers and Jobs" },
+    { to: "/vertical/job-fit/careers", icon: () => null, label: "Careers, Jobs & Salary" },
   ]
 
   test("O-RM9BW-a: an unframed user's menu includes the entitled workspace verticals", () => {
@@ -163,9 +163,9 @@ describe("LumenLayout", () => {
     const labels = mockScaffoldProps.mock.calls
       .at(-1)![0]
       .navItems.map((i: NavItemDef) => i.label)
-    expect(labels).toEqual(expect.arrayContaining(["Career & Education Discovery", "Careers and Jobs"]))
+    expect(labels).toEqual(expect.arrayContaining(["Career & Education Discovery", "Careers, Jobs & Salary"]))
     // Spliced in above the Settings/Help tail, not appended after it.
-    expect(labels.indexOf("Careers and Jobs")).toBeLessThan(labels.indexOf("Settings"))
+    expect(labels.indexOf("Careers, Jobs & Salary")).toBeLessThan(labels.indexOf("Settings"))
   })
 
   test("O-RM9BW-a: with no entitled workspace verticals the user's list is unchanged", () => {
@@ -176,7 +176,7 @@ describe("LumenLayout", () => {
     const labels = mockScaffoldProps.mock.calls
       .at(-1)![0]
       .navItems.map((i: NavItemDef) => i.label)
-    expect(labels).not.toContain("Careers and Jobs")
+    expect(labels).not.toContain("Careers, Jobs & Salary")
     expect(labels).not.toContain("Career & Education Discovery")
   })
 
@@ -202,7 +202,7 @@ describe("LumenLayout", () => {
     expect(withProps.navItems.map((i: NavItemDef) => i.label)).toEqual(
       withoutProps.navItems.map((i: NavItemDef) => i.label),
     )
-    expect(withProps.navItems.map((i: NavItemDef) => i.label)).not.toContain("Careers and Jobs")
+    expect(withProps.navItems.map((i: NavItemDef) => i.label)).not.toContain("Careers, Jobs & Salary")
 
     // The sidebar renders navSections and ignores navItems when both are given,
     // so the frame's sections are what a framed role sees — identical either way.

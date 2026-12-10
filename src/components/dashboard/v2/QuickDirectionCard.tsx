@@ -136,7 +136,7 @@ export function QuickDirectionCard(): JSX.Element | null {
         </h3>
         {showProgress && (
           <span className="text-[12px] text-[#7C93B5]">
-            {t("quickDirection.step", { defaultValue: "Step {{position}} of {{total}}", position: position, total: total })}
+            {t("quickDirection.step", { defaultValue: "Step {{position}}", position: position })}
           </span>
         )}
       </div>

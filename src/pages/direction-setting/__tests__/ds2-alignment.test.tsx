@@ -180,7 +180,7 @@ describe("the gate", () => {
     expect(await screen.findByText(/nothing has been run yet/i)).toBeInTheDocument()
     expect(screen.getByText(NEW_SUB)).toBeInTheDocument()
     expect(screen.queryByText(OLD_CARD)).toBeNull()
-    expect(screen.queryByText(/Step 6 of the journey/)).toBeNull()
+    expect(screen.queryByText(/Part of the journey/)).toBeNull()
     expect(screen.queryByText(OLD_IDLE_2)).toBeNull()
     expect(screen.getByText(/Computed on request: it reads your goals and your profile/)).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1, name: /do my goals and my wiring agree/i })).toBeInTheDocument()

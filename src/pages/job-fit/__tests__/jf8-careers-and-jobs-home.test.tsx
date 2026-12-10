@@ -1,5 +1,5 @@
 /**
- * JF-8 — the Careers and Jobs page: fields (D4) → favorites → jobs → Pathway →
+ * JF-8 — the Careers, Jobs & Salary page: fields (D4) → favorites → jobs → Pathway →
  * Learning and Education, and what it does for an account without Discovery.
  */
 import { render, screen, within } from "@testing-library/react"
@@ -66,10 +66,10 @@ beforeEach(() => {
   mockCareers = { data: FAMILIES }
 })
 
-describe("JF-8 — Careers and Jobs page", () => {
+describe("JF-8 — Careers, Jobs & Salary page", () => {
   it("puts jobs first, then fields, favorites, then Pathway and Learning and Education in that order", () => {
     renderHome()
-    expect(screen.getByRole("heading", { level: 1, name: "Careers and Jobs" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "Careers, Jobs & Salary" })).toBeInTheDocument()
     const text = document.body.textContent ?? ""
     const order = ["JOBS-LIST", "Fields that suit you", "FAVORITES", "Career Pathway", "Learning and Education"]
     const at = order.map((s) => text.indexOf(s))

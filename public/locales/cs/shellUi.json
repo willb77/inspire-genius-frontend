@@ -222,7 +222,6 @@
       "Career_Studio": "Kariérní studio",
       "PRISM_Exam": "Zkouška PRISM",
       "Talent_Studio": "Studio talentů",
-      "Careers_and_Jobs": "Kariéra a práce",
       "Career_Education_Discovery": "Objevování kariéry a vzdělání",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -257,7 +256,7 @@
       "Tools": "Nástroje",
       "My_Workspace": "Můj pracovní prostor",
       "My_own_tools": "Moje vlastní nástroje",
-      "Careers_and_Jobs": "Kariéra a práce",
+      "Careers_Jobs_Salary": "Kariéra, práce a plat",
       "Career_Education_Discovery": "Objevování kariéry a vzdělání",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -544,7 +543,7 @@
     "start": "Začít",
     "startDetail": "Vedená cesta od „nevím, čemu bych se měl věnovat“ k roli, o kterou stojí za to usilovat, a k plánu, jak se k ní dostat. Postupujte vlastním tempem — každý krok se ukládá.",
     "startLead": "Nevíte, co dál? Začněte tady.",
-    "step": "Krok {{position}} z {{total}}",
+    "step": "Krok {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -658,7 +657,7 @@
     "intro": "Najděte, poznejte a udržte lidi, na kterých váš tým stojí. Každý krok otevře stránku, kterou už máte.",
     "stages": {
       "careers": {
-        "title": "Kariéra a práce",
+        "title": "Kariéra, práce a plat",
         "hint": "Porovnejte, jaký jste, s tím, co pozice vyžaduje."
       },
       "roles": {

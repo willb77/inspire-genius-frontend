@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * QW10 — the Careers and Jobs role list shows the top 7 plus "Show all", the
+ * QW10 — the Careers, Jobs & Salary role list shows the top 7 plus "Show all", the
  * saved target pinned first; the plain Job Fit page is untouched.
  * QW5 — an empty Favorites collapses to one line; the explainer is folded.
  */
@@ -71,7 +71,7 @@ describe("previewRows", () => {
   })
 })
 
-describe("Careers and Jobs matches list", () => {
+describe("Careers, Jobs & Salary matches list", () => {
   it("shows 7 and a Show all control that reveals the rest and folds back", () => {
     renderPage(true)
     expect(titles()).toHaveLength(7)
@@ -98,12 +98,12 @@ describe("Careers and Jobs matches list", () => {
 })
 
 describe("QW5 folds", () => {
-  it("the explainer is closed by default on Careers and Jobs and still in the page", () => {
+  it("the explainer is closed by default on Careers, Jobs & Salary and still in the page", () => {
     const { container } = render(<FitPurpose careersAndJobs foldable />)
     const d = container.querySelector("details")
     expect(d).not.toBeNull()
     expect(d).not.toHaveAttribute("open")
-    expect(within(d as HTMLElement).getByText("What Careers and Jobs is for")).toBeInTheDocument()
+    expect(within(d as HTMLElement).getByText("What Careers, Jobs & Salary is for")).toBeInTheDocument()
   })
   it("unfolded FitPurpose has no details", () => {
     const { container } = render(<FitPurpose careersAndJobs />)

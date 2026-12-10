@@ -1,8 +1,8 @@
 /**
  * @jest-environment jsdom
  *
- * A1 (2026-12-03) — for manager and practitioner, the Careers and Jobs rows
- * (Careers and Jobs, Pathway, Fit a JD, Coaching) leave the Talent Studio group
+ * A1 (2026-12-03) — for manager and practitioner, the Careers, Jobs & Salary rows
+ * (Careers, Jobs & Salary, Pathway, Fit a JD, Coaching) leave the Talent Studio group
  * for the role's workspace section ("My Workspace"; "My own tools" for a
  * practitioner), as ONE row with the three pages under it. "Blueprint a role"
  * stays in Talent Studio as its own row, straight after Overview. Routes do not
@@ -15,9 +15,9 @@
  *   2. Order: Talent Studio reads Overview, Blueprint a role, Roles, …, Team
  *      fit, and holds none of the moved rows.
  *   3. The `user` menu does not change (switch on or off; literal list).
- *   4. Super-admin's Talent Studio keeps Careers and Jobs and its four rows
+ *   4. Super-admin's Talent Studio keeps Careers, Jobs & Salary and its four rows
  *      (it is never lifted to a main menu, so it is never split).
- *   5. One "Careers and Jobs" in the workspace section (Bill, 2026-12-04 00:52
+ *   5. One "Careers, Jobs & Salary" in the workspace section (Bill, 2026-12-04 00:52
  *      EST: "A1: keep the extra rows; fix the duplicate"): while the moved row
  *      is there, the job-fit vertical's own row (/vertical/job-fit/home) is not;
  *      without it, the vertical row is exactly as before.
@@ -77,7 +77,7 @@ const MOVED_SEGS = ["pathway", "target", "coach"]
 
 const flat = (items: NavItemDef[]): NavItemDef[] => items.flatMap((i) => [i, ...flat(i.children ?? [])])
 const careersBase = (role: UserRole) => `/${role}/talent-studio/careers-jobs`
-/** Every Careers and Jobs destination A1 touches, for any role. */
+/** Every Careers, Jobs & Salary destination A1 touches, for any role. */
 const isCareersEmbedded = (to: string) => /\/talent-studio\/careers-jobs(?:\/(?:pathway|blueprint|target|coach))?$/.test(to)
 
 function frameRows(role: UserRole): NavItemDef[] {
@@ -99,7 +99,7 @@ beforeEach(() => {
 })
 
 describe("1 — the moved rows keep their gate (job_fit_v2 AND job-fit)", () => {
-  it.each(LIFTED)("%s, job_fit_v2 off: no Careers and Jobs embedded row anywhere, workspace included", (role) => {
+  it.each(LIFTED)("%s, job_fit_v2 off: no Careers, Jobs & Salary embedded row anywhere, workspace included", (role) => {
     mockV2 = false
     const rows = frameRows(role)
     expect(rows.length).toBeGreaterThan(5)
@@ -201,7 +201,7 @@ describe("3 — the user menu does not change", () => {
 })
 
 describe("4 — super-admin's Talent Studio is unchanged", () => {
-  it("keeps Careers and Jobs and its four rows, in Tools, in today's order", () => {
+  it("keeps Careers, Jobs & Salary and its four rows, in Tools, in today's order", () => {
     mockV2 = true
     const tools = renderHook(() => useToolsSection("super-admin")).result.current!
     const group = tools.items.find((i) => i.label === TALENT_STUDIO_LABEL)!
@@ -218,7 +218,7 @@ describe("4 — super-admin's Talent Studio is unchanged", () => {
   })
 })
 
-describe("5 — one Careers and Jobs in the workspace section (Bill, 2026-12-04: fix the duplicate)", () => {
+describe("5 — one Careers, Jobs & Salary in the workspace section (Bill, 2026-12-04: fix the duplicate)", () => {
   const verticalRow = (items: NavItemDef[]) => items.filter((i) => i.to === CAREERS_AND_JOBS_PATH)
 
   it.each(LIFTED)("%s, job_fit_v2 on and entitled: exactly one, the moved row; the vertical's own row is gone", (role) => {

@@ -63,7 +63,7 @@ const DISCOVERY = [
 ] as const
 
 const discoveryNav = () => screen.getByRole("navigation", { name: "Career & Education Discovery" })
-const careersNav = () => screen.getByRole("navigation", { name: "Careers and Jobs" })
+const careersNav = () => screen.getByRole("navigation", { name: "Careers, Jobs & Salary" })
 
 beforeEach(() => {
   mockRole = "user"
@@ -110,7 +110,7 @@ describe("MyRoadmapPage", () => {
     expect(blueprint).toHaveAttribute("title", "Not available for the User role")
   })
 
-  it("only Discovery: Careers and Jobs is greyed with a reason, not hidden, and the coach does not mount", async () => {
+  it("only Discovery: Careers, Jobs & Salary is greyed with a reason, not hidden, and the coach does not mount", async () => {
     entitle(["career-discovery"])
     renderPage()
     await waitFor(() => expect(screen.getByTestId("roadmap-careers-jobs-locked")).toBeInTheDocument())
@@ -124,7 +124,7 @@ describe("MyRoadmapPage", () => {
     }
     expect(screen.queryByTestId("job-fit-coach")).not.toBeInTheDocument()
     expect(screen.getByTestId("coaching-tile-state")).toHaveTextContent(
-      "Coaching is part of Careers and Jobs, which is not included in your plan.",
+      "Coaching is part of Careers, Jobs & Salary, which is not included in your plan.",
     )
   })
 

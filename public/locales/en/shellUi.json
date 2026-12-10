@@ -364,7 +364,6 @@
       "Career_Studio": "Career Studio",
       "PRISM_Exam": "PRISM Exam",
       "Talent_Studio": "Talent Studio",
-      "Careers_and_Jobs": "Careers and Jobs",
       "Career_Education_Discovery": "Career & Education Discovery",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -399,7 +398,7 @@
       "Tools": "Tools",
       "My_Workspace": "My Workspace",
       "My_own_tools": "My own tools",
-      "Careers_and_Jobs": "Careers and Jobs",
+      "Careers_Jobs_Salary": "Careers, Jobs & Salary",
       "Career_Education_Discovery": "Career & Education Discovery",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -508,7 +507,7 @@
     "start": "Start",
     "startDetail": "A guided path from “I don't know what I should be doing” to a role worth going for and a plan to get there. Take it at your own pace — every step is saved.",
     "startLead": "Not sure what's next? Start here.",
-    "step": "Step {{position}} of {{total}}",
+    "step": "Step {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -658,7 +657,7 @@
     "intro": "Find, interview and keep the people your team depends on. Each step opens a page you already have.",
     "stages": {
       "careers": {
-        "title": "Careers and Jobs",
+        "title": "Careers, Jobs & Salary",
         "hint": "Compare how you are wired with what a role demands."
       },
       "roles": {

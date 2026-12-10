@@ -1,6 +1,6 @@
 /**
  * Phase A of the Careers/Education merge (CSA 2026-11-19): the page named
- * "Careers and Jobs" must not call itself "Job Fit". Only under the v2 page —
+ * "Careers, Jobs & Salary" must not call itself "Job Fit". Only under the v2 page —
  * every other Job Fit page keeps its wording.
  */
 import { render, screen } from "@testing-library/react"
@@ -25,16 +25,16 @@ describe("FitPurpose wording", () => {
     expect(screen.getByRole("heading", { name: "What Job Fit is for" })).toBeInTheDocument()
     expect(screen.getByText(/^Job Fit compares how you're wired/)).toBeInTheDocument()
   })
-  it("careersAndJobs names the page Careers and Jobs, nowhere Job Fit", () => {
+  it("careersAndJobs names the page Careers, Jobs & Salary, nowhere Job Fit", () => {
     const { container } = render(<FitPurpose careersAndJobs />)
-    expect(screen.getByRole("heading", { name: "What Careers and Jobs is for" })).toBeInTheDocument()
-    expect(screen.getByText(/^Careers and Jobs compares how you're wired/)).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "What Careers, Jobs & Salary is for" })).toBeInTheDocument()
+    expect(screen.getByText(/^Careers, Jobs & Salary compares how you're wired/)).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/Job Fit/)
   })
 })
 
-describe("Careers and Jobs home", () => {
-  it("asks the jobs section for the Careers and Jobs wording", () => {
+describe("Careers, Jobs & Salary home", () => {
+  it("asks the jobs section for the Careers, Jobs & Salary wording", () => {
     render(
       <MemoryRouter>
         <JobFitHome />

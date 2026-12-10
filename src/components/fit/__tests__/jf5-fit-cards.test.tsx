@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * JF-5 — the fit card graphic replaces the radar on the Careers and Jobs
+ * JF-5 — the fit card graphic replaces the radar on the Careers, Jobs & Salary
  * breakdown, only on a priority-scored read (`scoring: "priority-9"`, which
  * blueprint-service sets only when the job_fit_v2 switch applies). Every other
  * read draws today's radar. Cards are built from rating differences, carry a

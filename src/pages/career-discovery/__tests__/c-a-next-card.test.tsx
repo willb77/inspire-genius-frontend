@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Careers and Jobs Phase C-a — the Next card above every Discovery page.
+ * Careers, Jobs & Salary Phase C-a — the Next card above every Discovery page.
  * CSA: docs/analysis/2026-11-25-careers-jobs-c-a-next-card-build-csa.md (monorepo).
  *
  * Tries to disprove (CSA guards 1-8):
@@ -12,7 +12,7 @@
  *  4. the journey page shows two cards with the switch on;
  *  5. the card shows on the page it links to (D-a);
  *  6. with Who folded into About, the link goes to Who instead of About;
- *  7. a Careers and Jobs page makes a Discovery request;
+ *  7. a Careers, Jobs & Salary page makes a Discovery request;
  *  8. the card is missing under house style, or on degree-plan (D-b);
  *  and that extracting the card changed the journey page's DOM (snapshot).
  */
@@ -296,7 +296,7 @@ describe("switch on", () => {
     expect(card()).toHaveLength(1)
   })
 
-  test("guard 7: a Careers and Jobs page makes no Discovery request", async () => {
+  test("guard 7: a Careers, Jobs & Salary page makes no Discovery request", async () => {
     renderAt(`${JF}/matches`)
     expect(await screen.findByText("PAGE:jf-matches")).toBeInTheDocument()
     expect(m.getDiscoveryStatus).not.toHaveBeenCalled()

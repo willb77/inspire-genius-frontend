@@ -169,7 +169,7 @@ describe("QuickDirectionCard — journey states", () => {
     expect(
       screen.getByText("Next: Explore — what kind of work suits me?")
     ).toBeInTheDocument()
-    expect(screen.getByText("Step 4 of 13")).toBeInTheDocument()
+    expect(screen.getByText("Step 4")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Continue/ })).toBeInTheDocument()
     expect(screen.getByRole("progressbar")).toBeInTheDocument()
   })

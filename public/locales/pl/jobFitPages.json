@@ -307,7 +307,7 @@
     "payHeading": "Wynagrodzenie – {{area}}",
     "scoredAgainst": "Oceniono względem wzorca w wersji {{version}}",
     "notFound": "Ta rola nie jest dla Ciebie dostępna. Mogła zostać wycofana albo nie została opublikowana dla Twojej organizacji.",
-    "backToCareersJobs": "Wróć do sekcji Kariera i praca"
+    "backToCareersJobs": "Wróć do sekcji Kariera, praca i wynagrodzenie"
   },
   "fitFollowUpCard": {
     "ask": "Zapytaj",
@@ -359,10 +359,10 @@
     "fitTitle": "Zobacz dopasowanie",
     "foldLabel": "Do czego to służy?",
     "heading": "Do czego służy Job Fit",
-    "headingCareersJobs": "Do czego służy sekcja Kariera i praca",
+    "headingCareersJobs": "Do czego służy sekcja Kariera, praca i wynagrodzenie",
     "introEmphasis": "Wynik dopasowania to porównanie, a nie wyrok",
     "introLead": "Job Fit porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
-    "introLeadCareersJobs": "Sekcja Kariera i praca porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
+    "introLeadCareersJobs": "Sekcja Kariera, praca i wynagrodzenie porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
     "introTail": "— niski wynik zwykle oznacza konkretny obszar rozwoju, który można nazwać, a nazwanie go jest sednem."
   },
   "fitSummaryCard": {
@@ -585,9 +585,9 @@
     "checkTheFit": "Sprawdź dopasowanie",
     "exploreCareers": "Poznaj zawody",
     "knowYourself": "Poznaj siebie",
-    "label": "Twoja ścieżka w sekcji Kariera i praca",
+    "label": "Twoja ścieżka w sekcji Kariera, praca i wynagrodzenie",
     "planTheRoute": "Zaplanuj drogę",
-    "stepOf": "Krok {{n}} z {{total}}"
+    "stepOf": "Krok {{n}}"
   },
   "noPrismState": {
     "matches": "Twoje dopasowania pojawią się, gdy Twój PRISM będzie zapisany. Dodaj lub ukończ PRISM, aby zobaczyć swoje dopasowanie do ról opublikowanych dla Ciebie.",

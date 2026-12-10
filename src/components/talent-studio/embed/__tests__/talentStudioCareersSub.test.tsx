@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  *
  * FE-TS-CJ-SUB — Pathway, Blueprint a role, Fit a JD and Coaching, embedded IN
- * Talent Studio under Careers and Jobs.
+ * Talent Studio under Careers, Jobs & Salary.
  *
  * The three new routes are taken from the REAL route table (`routes`), so a
  * route that is removed, mis-pathed or hosting the wrong component fails here.
@@ -142,8 +142,8 @@ describe("FE-TS-CJ-SUB routes: each page renders inside Talent Studio", () => {
         `/${role}/talent-studio/job-blueprint`,
         `/${role}/talent-studio/careers-jobs`,
       ])
-      // Same strip as the Careers and Jobs page, with that tab open.
-      expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Careers and Jobs")
+      // Same strip as the Careers, Jobs & Salary page, with that tab open.
+      expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Careers, Jobs & Salary")
       expect(loc()).toBe(`/${role}/talent-studio/careers-jobs/${seg}`)
     },
   )

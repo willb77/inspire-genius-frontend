@@ -106,7 +106,7 @@ function renderPage() {
 }
 
 const OLD_CARD = "How we'll show it"
-const OLD_SUB = /Step 4 of the journey/i
+const OLD_SUB = /Part of the journey/i
 const NEW_SUB = "Reference pay ranges for your career areas, with source and date."
 const SHARED_SENTENCE = /Some occupations fit more than one career area/i
 const OLD_GAP = /a made-up one is worse than an empty space/i

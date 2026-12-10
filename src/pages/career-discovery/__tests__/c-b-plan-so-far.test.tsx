@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Careers and Jobs Phase C-b — "Your plan so far" on the Discovery plan page.
+ * Careers, Jobs & Salary Phase C-b — "Your plan so far" on the Discovery plan page.
  * CSA: docs/analysis/2026-11-26-careers-jobs-c-b-plan-block-build-csa.md (monorepo).
  *
  * Tries to disprove (CSA guards 1-9):

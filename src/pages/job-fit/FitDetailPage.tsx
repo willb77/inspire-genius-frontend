@@ -323,7 +323,7 @@ export default function FitDetailPage() {
             )}
           </p>
           <Link to={ROUTES.JOB_FIT.MATCHES} className="font-medium text-[#0D9488] underline">
-            {t("fitDetailPage.backToCareersJobs", "Back to Careers and Jobs")}
+            {t("fitDetailPage.backToCareersJobs", "Back to Careers, Jobs & Salary")}
           </Link>
         </FitEmptyState>
       )}

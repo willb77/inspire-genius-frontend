@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * HS-4 — the Tools group on Careers and Jobs. Interview prep and Practise
+ * HS-4 — the Tools group on Careers, Jobs & Salary. Interview prep and Practise
  * answers are Direction Setting routes, shown only to an account entitled to it.
  * Fit a JD and Coaching are already on the page in the shell's FitNav pill row;
  * the last test pins that, since the menu entries for them are going away.
@@ -31,7 +31,7 @@ function renderTools() {
   )
 }
 
-describe("HS-4 — Careers and Jobs Tools group", () => {
+describe("HS-4 — Careers, Jobs & Salary Tools group", () => {
   it("links Interview prep and Practise answers when entitled to Direction Setting", () => {
     mockAccess = { "direction-setting": true }
     renderTools()

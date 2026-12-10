@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * FE-TALENT — Role Blueprints creation and Careers and Jobs embedded in Talent Studio.
+ * FE-TALENT — Role Blueprints creation and Careers, Jobs & Salary embedded in Talent Studio.
  *
  * Pinned: (1) the rebase table, including that an address with no embedded form
  * is NOT rewritten; (2) the boundary really rebases Link hrefs, link clicks and
@@ -173,7 +173,7 @@ describe("TalentStudioEmbedPage gates", () => {
       `/${role}/talent-studio/job-blueprint`,
       `/${role}/talent-studio/careers-jobs`,
     ])
-    expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Careers and Jobs")
+    expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Careers, Jobs & Salary")
   })
 
   it("job_fit_v2 off or unreadable: nothing hosted, sent to the Overview", async () => {
@@ -210,10 +210,10 @@ describe("TalentStudioEmbedPage gates", () => {
 
 describe("TalentStudioEmbedTabs on the Overview", () => {
   // FE-TS-MENU (Bill, 2026-12-01: "Remove the Career and Jobs link from the Overview page"):
-  // Careers and Jobs is reached from the menu, so the Overview's strip carries
+  // Careers, Jobs & Salary is reached from the menu, so the Overview's strip carries
   // Overview and Role Blueprints only. Mutation: drop the `active !== undefined`
   // filter in TalentStudioEmbedTabs and this goes red.
-  it("shows Overview and Role Blueprints, none open, and NO Careers and Jobs link, for an entitled viewer with the switch on", async () => {
+  it("shows Overview and Role Blueprints, none open, and NO Careers, Jobs & Salary link, for an entitled viewer with the switch on", async () => {
     await renderAt(<TalentStudioEmbedTabs role="practitioner" />, "/practitioner/talent-studio")
     const nav = screen.getByRole("navigation", { name: "Talent Studio panels" })
     expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe("Overview")

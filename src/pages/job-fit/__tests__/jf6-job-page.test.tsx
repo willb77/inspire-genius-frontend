@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * JF-6 — the job detail page in the Careers and Jobs order, PDF only.
+ * JF-6 — the job detail page in the Careers, Jobs & Salary order, PDF only.
  *
  * On/off signal: the one JF-5's cards use — the server scored this read on the
  * role's priority dimensions (`scoring: "priority-9"` plus priority rows), set
@@ -185,7 +185,7 @@ describe("switch off — today's page", () => {
   })
 })
 
-describe("switch on — the Careers and Jobs order", () => {
+describe("switch on — the Careers, Jobs & Salary order", () => {
   beforeEach(() => {
     mockData = JF6_PRIORITY
   })

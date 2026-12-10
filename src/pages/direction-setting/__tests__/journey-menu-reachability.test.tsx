@@ -133,12 +133,12 @@ describe("Direction Setting menu covers the Journey map", () => {
 
   test("the menu is in the owner's 2026-12-07 order, the map first", () => {
     // Deliberately NOT journey order any more: Goals and Goals vs wiring sit
-    // before Career areas, and the Careers and Jobs entries sit mid-list. This
+    // before Career areas, and the Careers, Jobs & Salary entries sit mid-list. This
     // pins the owner's order exactly so a reorder is a visible decision.
     expect(DIRECTION_SETTING_TOOLS[0].to).toBe(ROUTES.DIRECTION_SETTING.JOURNEY)
     expect(DIRECTION_SETTING_TOOLS.map((t) => t.label)).toEqual([
       "My journey", "Who I am", "My goals", "Goals vs wiring", "Career areas",
-      "What it pays", "Careers and Jobs", "Fit a JD", "Coaching", "My plan",
+      "What it pays", "Careers, Jobs & Salary", "Fit a JD", "Coaching", "My plan",
       "Interview prep", "Practise answers",
     ])
   })

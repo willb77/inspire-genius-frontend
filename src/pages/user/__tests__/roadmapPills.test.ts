@@ -78,7 +78,7 @@ describe("Discovery pills", () => {
   })
 })
 
-describe("Careers and Jobs pills", () => {
+describe("Careers, Jobs & Salary pills", () => {
   it("are the plan's three, in order, taken from JOB_FIT_TOOLS for a manager", () => {
     const pills = careersJobsPills("manager")
     expect(pills.map((p) => [p.label, p.to])).toEqual(PLAN_CAREERS_JOBS)
