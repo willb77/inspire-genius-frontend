@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Target } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
@@ -19,6 +19,11 @@ import { ManagerFitViewsNotice } from "./ManagerFitViewsNotice"
 import { displayFitPercent } from "@/components/fit/fit"
 import { FitMatchList } from "@/components/fit/FitMatchList"
 import { useJobFitComponentsEnabled } from "@/hooks/switches/useJobFitComponentsEnabled"
+import { useMyTargets } from "@/hooks/goals/useGoalTargets"
+import { useGoalTargetsEnabled } from "@/hooks/switches/useGoalTargetsEnabled"
+import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
+import type { FitMatch } from "@/types/job-fit"
+import { MATCHES_PREVIEW_COUNT, previewRows } from "@/lib/job-fit/matchesPreview"
 import { useFitComponents } from "@/hooks/job-fit/useFitComponents"
 import {
   goalSortRank,
@@ -128,6 +133,41 @@ function MethodToggle({
   )
 }
 
+/**
+ * Careers and Jobs only (so it may call hooks the plain Job Fit page never
+ * does): reads the saved targets with the SAME gates and query keys Favorites
+ * already uses on this page, and renders the trimmed list via `render`.
+ */
+function PreviewedList({ rows, render }: { rows: FitMatch[]; render: (rows: FitMatch[]) => ReactNode }) {
+  const { t } = useTranslation("jobFitPages")
+  const savedOn = useSavedJobsEnabled()
+  const targetsOn = useGoalTargetsEnabled()
+  const targets = useMyTargets(savedOn && targetsOn)
+  const [showAll, setShowAll] = useState(false)
+  const targetIds = (targets.data ?? []).map((x) => x.jobId)
+  const shown = previewRows(rows, targetIds, showAll)
+  const hidden = rows.length - MATCHES_PREVIEW_COUNT
+  return (
+    <>
+      {render(shown)}
+      {hidden > 0 && (
+        <div className="mt-3 text-center">
+          <button
+            type="button"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((v) => !v)}
+            className="rounded-lg border border-[#e5e7eb] bg-white px-4 py-2 text-sm font-semibold text-[#0D9488] hover:border-[#0D9488]"
+          >
+            {showAll
+              ? t("matchesPage.showTop", { defaultValue: "Show top {{n}} only", n: MATCHES_PREVIEW_COUNT })
+              : t("matchesPage.showAll", { defaultValue: "Show all {{n}} roles", n: rows.length })}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
 /** `careersAndJobs`: rendered inside the Careers and Jobs page, so name it that (FitPurpose). */
 export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs?: boolean } = {}) {
   const { t } = useTranslation("jobFitPages")
@@ -177,7 +217,7 @@ export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs
         )}
       />
 
-      <FitPurpose careersAndJobs={careersAndJobs} />
+      <FitPurpose careersAndJobs={careersAndJobs} foldable={careersAndJobs} />
 
       {/* TS-4b: draws nothing unless a manager or coach scored this person on demand. */}
       <ManagerFitViewsNotice />
@@ -204,59 +244,64 @@ export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs
         </p>
       )}
 
-      <FitMatchList
-        variant="career"
-        matches={rows}
-        components={components.data?.jobs}
-        state={{ isLoading, isError, gated, gatedHidesRows: false }}
-        slots={{
-          loading: <FitLoading
-              label={t("matchesPage.loading", "Matching your profile to open roles…")}
-            />,
-          error: (
-            <FitError>
-              {t(
-                "matchesPage.loadError",
-                "We couldn't load your matches right now. Please try again in a moment.",
-              )}
-            </FitError>
-          ),
-          // FIT-1: matching switched off platform-side is not "no roles".
-          gated: (
-            <FitEmptyState>
-              {t(
-                "matchesPage.gated",
-                "Role matching is paused for now. It's a deliberate hold, not a problem with your profile — your matches will appear here once it's switched back on.",
-              )}
-            </FitEmptyState>
-          ),
-          gatedNote: (
-            <p role="note" className="mb-3 text-xs text-[#6b7280]">
-              {t(
-                "matchesPage.gatedNote",
-                "Role matching is still in limited release, so treat these as a first draft rather than a settled read.",
-              )}
-            </p>
-          ),
-          // NP3 (N1-a): an empty list for want of PRISM is not "no roles".
-          empty:
-            emptyReason === "no_prism" ? (
-              <FitNoPrismState surface="matches" />
-            ) : (
-              <FitEmptyState>
-                {t(
-                  "matchesPage.empty",
-                  "No published roles are available to match against yet. Check back once your organization publishes role blueprints.",
-                )}
-              </FitEmptyState>
-            ),
-          // BP-F5: one explanation for the page, from the first partial row.
-          beforeList: <PartialProfileNote coverage={(data ?? []).find((m) => partialCoverage(m))} />,
-        }}
-      />
+      {(() => {
+        const list = (shownRows: FitMatch[]) => (
+          <FitMatchList
+            variant="career"
+            matches={shownRows}
+            components={components.data?.jobs}
+            state={{ isLoading, isError, gated, gatedHidesRows: false }}
+            slots={{
+              loading: <FitLoading
+                  label={t("matchesPage.loading", "Matching your profile to open roles…")}
+                />,
+              error: (
+                <FitError>
+                  {t(
+                    "matchesPage.loadError",
+                    "We couldn't load your matches right now. Please try again in a moment.",
+                  )}
+                </FitError>
+              ),
+              // FIT-1: matching switched off platform-side is not "no roles".
+              gated: (
+                <FitEmptyState>
+                  {t(
+                    "matchesPage.gated",
+                    "Role matching is paused for now. It's a deliberate hold, not a problem with your profile — your matches will appear here once it's switched back on.",
+                  )}
+                </FitEmptyState>
+              ),
+              gatedNote: (
+                <p role="note" className="mb-3 text-xs text-[#6b7280]">
+                  {t(
+                    "matchesPage.gatedNote",
+                    "Role matching is still in limited release, so treat these as a first draft rather than a settled read.",
+                  )}
+                </p>
+              ),
+              // NP3 (N1-a): an empty list for want of PRISM is not "no roles".
+              empty:
+                emptyReason === "no_prism" ? (
+                  <FitNoPrismState surface="matches" />
+                ) : (
+                  <FitEmptyState>
+                    {t(
+                      "matchesPage.empty",
+                      "No published roles are available to match against yet. Check back once your organization publishes role blueprints.",
+                    )}
+                  </FitEmptyState>
+                ),
+              // BP-F5: one explanation for the page, from the first partial row.
+              beforeList: <PartialProfileNote coverage={(data ?? []).find((m) => partialCoverage(m))} />,
+            }}
+          />
+        )
+        return careersAndJobs ? <PreviewedList rows={rows} render={list} /> : list(rows)
+      })()}
 
       {/* JS-3 — every fit read and every save, from the server */}
-      <FitHistoryPanel />
+      <FitHistoryPanel anchorId={careersAndJobs ? "fit-reports" : undefined} />
     </div>
   )
 }

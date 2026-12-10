@@ -27,9 +27,10 @@ import CareersJobsTools from "./CareersJobsTools"
  * row, false, loading or an unreadable status — every one of those URLs renders
  * exactly what it did before JF-8, and this page is never mounted.
  *
- * Order, top to bottom: the fields that suit you (D4 — today's Career areas
- * data, no new source) → favorites → the jobs, ranked (today's My fit list,
- * each row opening the JF-6 job page) → Pathway → Learning and Education.
+ * Order, top to bottom (QW5 moved the jobs first): the jobs, ranked (today's
+ * My fit list, each row opening the JF-6 job page, then Fit reports) → the
+ * fields that suit you (D4 — today's Career areas data, no new source) →
+ * favorites (one line while empty) → Pathway → Learning and Education.
  *
  * The fields section needs the `career-discovery` entitlement, its server
  * switch and Discovery's first step; without any of them it says what is
@@ -41,21 +42,38 @@ export default function JobFitHome() {
   const { t: tShell } = useTranslation("shellUi")
   const discovery = useVerticalAccess("career-discovery")
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-[#1f2937]">{translateNavLabel(tShell, "items", CAREERS_AND_JOBS_LABEL)}</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl font-semibold text-[#1f2937]">{translateNavLabel(tShell, "items", CAREERS_AND_JOBS_LABEL)}</h1>
+          {/* QW5: jumps to the Fit reports section further down this page. */}
+          <a
+            href="#fit-reports"
+            onClick={(e) => {
+              const target = document.getElementById("fit-reports")
+              if (target) {
+                e.preventDefault()
+                target.scrollIntoView?.({ behavior: "smooth", block: "start" })
+              }
+            }}
+            className="text-sm font-semibold text-[#0D9488] underline-offset-2 hover:underline"
+          >
+            {t("jobFitHome.fitReportsLink", "Fit reports")}
+          </a>
+        </div>
         <p className="text-[#6b7280]">
           {t("jobFitHome.intro", "The kinds of work that suit you, the jobs in them, and the way in.")}
         </p>
       </header>
 
-      {discovery.hasAccess && <FieldsSection />}
-
-      <FavoritesList />
-
+      {/* QW5: the ranked jobs come first so they sit above the fold. */}
       <section aria-label={t("jobFitHome.jobsLabel", "Jobs")}>
         <MatchesPage careersAndJobs />
       </section>
+
+      {discovery.hasAccess && <FieldsSection />}
+
+      <FavoritesList />
 
       <NextSteps learning={discovery.hasAccess} />
 

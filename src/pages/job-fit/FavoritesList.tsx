@@ -34,6 +34,24 @@ export function FavoritesList() {
   const jobs = list.data ?? []
   const targetOf = (jobId: string) => (targets.data ?? []).find((t) => t.jobId === jobId)
 
+  // QW5: an EMPTY, settled list is one small line, not a card. Loading, an
+  // error and a non-empty list keep the full section.
+  if (list.isSuccess && jobs.length === 0 && !remove.isError) {
+    return (
+      <p
+        data-testid="favorites-empty-chip"
+        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-[#475569]"
+      >
+        <Heart className="h-4 w-4 text-[#0D9488]" aria-hidden />
+        <span className="font-semibold text-[#0F172A]">{t("favoritesList.heading", "Favorites")}</span>
+        {t(
+          "favoritesList.empty",
+          "No favorites yet. Use “Save to Favorites” on a job to keep it here.",
+        )}
+      </p>
+    )
+  }
+
   return (
     <section aria-labelledby="favorites-heading" className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
       <h2 id="favorites-heading" className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">

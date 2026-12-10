@@ -45,7 +45,7 @@ function reopenPath(row: FitSnapshotSummary): string {
  * Each row reopens. On first render it imports whatever the old localStorage
  * "Save" left behind (once, then the key is removed).
  */
-export function FitHistoryPanel() {
+export function FitHistoryPanel({ anchorId }: { anchorId?: string } = {}) {
   const { t } = useTranslation("jobFitPages")
   const history = useFitHistory()
   const save = useSaveFitReport()
@@ -65,7 +65,7 @@ export function FitHistoryPanel() {
 
   const rows = history.data ?? []
 
-  return (
+  const card = (
     <FitCard className="mt-6">
       <FitSectionTitle>{t("fitHistoryPanel.title", "Your fit reports")}</FitSectionTitle>
       {history.isLoading ? (
@@ -117,5 +117,13 @@ export function FitHistoryPanel() {
         </ul>
       )}
     </FitCard>
+  )
+  // QW5: the Careers and Jobs home links to this section; the plain page draws no wrapper.
+  return anchorId ? (
+    <div id={anchorId} className="scroll-mt-4">
+      {card}
+    </div>
+  ) : (
+    card
   )
 }

@@ -75,6 +75,7 @@
     "domainBehavior": "Styl behawioralny"
   },
   "jobFitHome": {
+    "fitReportsLink": "Raporty dopasowania",
     "intro": "Rodzaje pracy, które do Ciebie pasują, stanowiska w nich i droga do nich.",
     "jobsLabel": "Stanowiska",
     "toolsLabel": "Narzędzia"
@@ -110,6 +111,8 @@
     "orderOverall": "Dopasowanie ogólne",
     "orderPrism": "Dopasowanie PRISM",
     "scoringMethod": "Metoda oceny",
+    "showAll": "Pokaż wszystkie role ({{n}})",
+    "showTop": "Pokaż tylko pierwsze {{n}}",
     "sortByGoals": "Sortuj według moich celów",
     "title": "Twoje dopasowania do ról"
   },
@@ -354,6 +357,7 @@
     "blueprintTitle": "Stwórz blueprint roli",
     "fitBody": "Twój profil PRISM zestawiony z tym blueprintem, wymiar po wymiarze — gdzie się zgadzacie, gdzie nie i jak bardzo.",
     "fitTitle": "Zobacz dopasowanie",
+    "foldLabel": "Do czego to służy?",
     "heading": "Do czego służy Job Fit",
     "headingCareersJobs": "Do czego służy sekcja Kariera i praca",
     "introEmphasis": "Wynik dopasowania to porównanie, a nie wyrok",
