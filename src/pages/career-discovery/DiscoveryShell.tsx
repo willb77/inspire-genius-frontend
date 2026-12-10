@@ -128,8 +128,8 @@ function Gate() {
   return (
     <>
       {showCard ? (
-        <div className="mb-6">
-          <NextCard journey={j} after={currentStage} />
+        <div className="mb-4">
+          <NextCard journey={j} after={currentStage} slim />
         </div>
       ) : null}
       <Outlet context={context} />
