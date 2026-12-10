@@ -98,7 +98,7 @@ export default function JourneyPage() {
                     {i + 1}. {s.name}
                   </Link>
                   <Badge variant={s.state === "complete" ? "default" : "outline"}>
-                    {s.available ? stateLabels(t)[s.state ?? "not_started"] : t("journeyComingNext", "Coming next")}
+                    {s.available ? stateLabels(t, s.id)[s.state ?? "not_started"] : t("journeyComingNext", "Coming next")}
                   </Badge>
                 </div>
                 <p className="text-muted-foreground">{s.question}</p>
