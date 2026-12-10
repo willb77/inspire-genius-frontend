@@ -11,6 +11,7 @@ import {
   type LearningMark,
   type LocalKind,
 } from "@/lib/career-discovery/learningSection"
+import { dedupeLocalItems } from "@/lib/career-discovery/dedupeListing"
 import type { EducationPath } from "@/types/career-discovery"
 import { DiscoveryError, DiscoveryLoading } from "./DiscoveryParts"
 import { STAGE_ROUTES } from "./stageRoutes"
@@ -60,11 +61,13 @@ function LocalList({ kind, soc, state }: { kind: LocalKind; soc: string; state: 
   if (data.state !== "ready" || data.data.length === 0) {
     return <p className="text-sm text-muted-foreground">{data.note ?? t("learnNothingListed", "Nothing listed here.")}</p>
   }
-  const anyCost = data.data.some((i) => publishedCost(i) !== null)
+  // QW6: the same provider listed twice is shown once (display only).
+  const rows = dedupeLocalItems(data.data)
+  const anyCost = rows.some((i) => publishedCost(i) !== null)
   return (
     <div className="space-y-1">
       <ul className="space-y-1 text-sm">
-        {data.data.map((i, n) => {
+        {rows.map((i, n) => {
           const cost = publishedCost(i)
           return (
             <li key={`${i.id ?? i.title}-${n}`}>
