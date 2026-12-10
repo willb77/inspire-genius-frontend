@@ -303,7 +303,7 @@ const TS5_ADDED: Partial<Record<UserRole, string>> = {
 }
 
 /**
- * FE-TS-MENU: Careers and Jobs, the embedded page under the role's own
+ * FE-TS-MENU: Careers, Jobs & Salary, the embedded page under the role's own
  * talent-studio prefix. Gained with the switch on, and only for an account
  * entitled to the job-fit vertical (the embed tab's own gate).
  */
@@ -315,7 +315,7 @@ const TS_MENU_CAREERS: Record<string, string> = {
 
 /**
  * FE-TS-CJ-SUB: the four Job Fit sub-menu pages (Pathway, Blueprint a role, Fit a JD,
- * Coaching), embedded under Careers and Jobs; gained with the same gate.
+ * Coaching), embedded under Careers, Jobs & Salary; gained with the same gate.
  */
 const TS_MENU_CAREERS_SUB = (role: string): string[] =>
   ["pathway", "blueprint", "target", "coach"].map((seg) => `/${role}/talent-studio/careers-jobs/${seg}`)
@@ -466,8 +466,8 @@ describe("JF-13 — job_fit_v2 on: Talent Studio for the three role views", () =
     expect(groups[0].to).toBe("")
     for (const label of TOP_LEVEL_GONE) expect(items.map((i) => i.label)).not.toContain(label)
     const children = groups[0].children ?? []
-    // RM-7: one row per stage, at most eight (FE-TS-MENU added Careers and Jobs), in the stage order, Retain last.
-    // FE-TS-CJ-SUB: plus the four Job Fit sub-pages, directly after Careers and Jobs.
+    // RM-7: one row per stage, at most eight (FE-TS-MENU added Careers, Jobs & Salary), in the stage order, Retain last.
+    // FE-TS-CJ-SUB: plus the four Job Fit sub-pages, directly after Careers, Jobs & Salary.
     const CAREERS_SUB_LABELS = ["Pathway", "Blueprint a role", "Fit a JD", "Coaching"]
     const labels = children.map((c) => c.label).filter((l) => !CAREERS_SUB_LABELS.includes(l))
     expect(children.length - labels.length).toBe(4)
@@ -685,7 +685,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
   const ORDER: Record<string, [string, string][]> = {
     manager: [
       ["Overview", "/manager/talent-studio"],
-      ["Careers and Jobs", "/manager/talent-studio/careers-jobs"],
+      ["Careers, Jobs & Salary", "/manager/talent-studio/careers-jobs"],
       ["Role Blueprints", BLUEPRINT_HOME],
       ["Job DNA", "/manager/job-dna"],
       ["Role Blueprint Match", "/manager/job-blueprint"],
@@ -700,7 +700,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     ],
     practitioner: [
       ["Overview", "/practitioner/talent-studio"],
-      ["Careers and Jobs", "/practitioner/talent-studio/careers-jobs"],
+      ["Careers, Jobs & Salary", "/practitioner/talent-studio/careers-jobs"],
       ["Role Blueprints", BLUEPRINT_HOME],
       ["Role Blueprint Match", "/practitioner/job-blueprint"],
       ["Hiring interview", "/practitioner/interview-live"],
@@ -713,7 +713,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     ],
     "super-admin": [
       ["Overview", "/super-admin/talent-studio"],
-      ["Careers and Jobs", "/super-admin/talent-studio/careers-jobs"],
+      ["Careers, Jobs & Salary", "/super-admin/talent-studio/careers-jobs"],
       ["Role Blueprints", BLUEPRINT_HOME],
       ["Hiring interview", "/super-admin/interview-live"],
       ["Own-questions interview", "/super-admin/interview-studio"],
@@ -745,7 +745,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     })
 
   it("the stage order is Bill's, with Retain last", () => {
-    // FE-TS-MENU (Bill, 2026-12-01): Overview, Careers and Jobs, Roles,
+    // FE-TS-MENU (Bill, 2026-12-01): Overview, Careers, Jobs & Salary, Roles,
     // Interviews, Team fit, then Candidates, Insights, Retain.
     expect([...TALENT_STUDIO_STAGE_ORDER]).toEqual([
       "overview",
@@ -771,24 +771,24 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     expect(orderFor(role, ALL_VERTICALS)).toEqual(ORDER[role])
   })
 
-  // ── FE-TS-MENU: Careers and Jobs, second ─────────────────────────────────
+  // ── FE-TS-MENU: Careers, Jobs & Salary, second ─────────────────────────────────
   const SUB_LABELS = ["Pathway", "Blueprint a role", "Fit a JD", "Coaching"]
   const isCareers = (c: NavItemDef) => c.to.endsWith("/talent-studio/careers-jobs")
 
-  it.each(TOOL_ROLES)("%s: the rows are exactly Bill's order, Careers and Jobs second", async (role) => {
+  it.each(TOOL_ROLES)("%s: the rows are exactly Bill's order, Careers, Jobs & Salary second", async (role) => {
     const children = await talentChildren(role)
-    expect(children[1]).toMatchObject({ label: "Careers and Jobs", to: `/${role}/talent-studio/careers-jobs` })
+    expect(children[1]).toMatchObject({ label: "Careers, Jobs & Salary", to: `/${role}/talent-studio/careers-jobs` })
     // The stage rows (one per stage) in order, as the sidebar shows them.
     const group = (await tools(role, "true"))?.items.find((i) => i.label === TALENT_STUDIO_LABEL)
     expect((group?.children ?? []).map((c) => c.label)).toEqual(
       role === "super-admin"
-        ? ["Overview", "Careers and Jobs", ...SUB_LABELS, "Roles", "Interviews", "Candidates", "Insights", "Retain"]
-        : ["Overview", "Careers and Jobs", ...SUB_LABELS, "Roles", "Interviews", "Team fit", "Candidates", "Insights", "Retain"],
+        ? ["Overview", "Careers, Jobs & Salary", ...SUB_LABELS, "Roles", "Interviews", "Candidates", "Insights", "Retain"]
+        : ["Overview", "Careers, Jobs & Salary", ...SUB_LABELS, "Roles", "Interviews", "Team fit", "Candidates", "Insights", "Retain"],
     )
   })
 
   // Mutation: drop `careersAccess` from the `careers` arg of talentStudioStages — this goes red.
-  it.each(TOOL_ROLES)("%s: no job-fit entitlement means no Careers and Jobs row (the rest is untouched)", async (role) => {
+  it.each(TOOL_ROLES)("%s: no job-fit entitlement means no Careers, Jobs & Salary row (the rest is untouched)", async (role) => {
     mockEntitled = ALL_VERTICALS.filter((v) => v !== "job-fit")
     const children = await talentChildren(role)
     expect(children.filter(isCareers)).toEqual([])
@@ -797,7 +797,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     expect((group?.children ?? []).some((c) => isCareers(c))).toBe(false)
   })
 
-  it.each(TOOL_ROLES)("%s: job_fit_v2 off or unreadable, entitled or not: never a Careers and Jobs row", async (role) => {
+  it.each(TOOL_ROLES)("%s: job_fit_v2 off or unreadable, entitled or not: never a Careers, Jobs & Salary row", async (role) => {
     for (const list of [ALL_VERTICALS, []]) {
       mockEntitled = list
       for (const mode of OFF_MODES) {
@@ -809,7 +809,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     }
   })
 
-  // ── FE-TS-CJ-SUB: the four Job Fit sub-pages under Careers and Jobs ────────
+  // ── FE-TS-CJ-SUB: the four Job Fit sub-pages under Careers, Jobs & Salary ────────
   const subRows = async (role: UserRole, mode: Mode = "true") => {
     const { section, stages } = await toolsAndStages(role, mode)
     const group = section?.items.find((i) => i.label === TALENT_STUDIO_LABEL)
@@ -817,7 +817,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
   }
 
   // Mutation: drop the `careers` gate on `careersSub` (useToolsSection) — the next two go red.
-  it.each(TOOL_ROLES)("%s: the four rows follow Careers and Jobs, in order, under the role's prefix, live", async (role) => {
+  it.each(TOOL_ROLES)("%s: the four rows follow Careers, Jobs & Salary, in order, under the role's prefix, live", async (role) => {
     const { menu, stages } = await subRows(role)
     expect(menu.map((c) => [c.label, c.to, !!c.disabled])).toEqual(
       TS_MENU_CAREERS_SUB(role).map((to, i) => [SUB_LABELS[i], to, false]),
@@ -846,7 +846,7 @@ describe("TS-2 — Talent Studio in the order the work runs", () => {
     }
   })
 
-  it.each(TOOL_ROLES)("%s: Careers and Jobs is not lit on the four sub-pages (activeExcept), but is on a fit", async (role) => {
+  it.each(TOOL_ROLES)("%s: Careers, Jobs & Salary is not lit on the four sub-pages (activeExcept), but is on a fit", async (role) => {
     const row = (await talentChildren(role)).find(isCareers)!
     for (const to of TS_MENU_CAREERS_SUB(role)) expect(isItemActive(to, row)).toBe(false)
     expect(isItemActive(`/${role}/talent-studio/careers-jobs/fit/x`, row)).toBe(true)
@@ -1208,7 +1208,7 @@ describe("RM-7 — one row per stage; the stage's rows are its tabs", () => {
     expect(views).toEqual({
       manager: [
         { row: "Overview -> /manager/talent-studio", tabs: ["Overview -> /manager/talent-studio"] },
-        { row: "Careers and Jobs -> /manager/talent-studio/careers-jobs", tabs: ["Careers and Jobs -> /manager/talent-studio/careers-jobs"] },
+        { row: "Careers, Jobs & Salary -> /manager/talent-studio/careers-jobs", tabs: ["Careers, Jobs & Salary -> /manager/talent-studio/careers-jobs"] },
         { row: "Pathway -> /manager/talent-studio/careers-jobs/pathway", tabs: [] },
         { row: "Blueprint a role -> /manager/talent-studio/careers-jobs/blueprint", tabs: [] },
         { row: "Fit a JD -> /manager/talent-studio/careers-jobs/target", tabs: [] },
@@ -1240,7 +1240,7 @@ describe("RM-7 — one row per stage; the stage's rows are its tabs", () => {
       ],
       practitioner: [
         { row: "Overview -> /practitioner/talent-studio", tabs: ["Overview -> /practitioner/talent-studio"] },
-        { row: "Careers and Jobs -> /practitioner/talent-studio/careers-jobs", tabs: ["Careers and Jobs -> /practitioner/talent-studio/careers-jobs"] },
+        { row: "Careers, Jobs & Salary -> /practitioner/talent-studio/careers-jobs", tabs: ["Careers, Jobs & Salary -> /practitioner/talent-studio/careers-jobs"] },
         { row: "Pathway -> /practitioner/talent-studio/careers-jobs/pathway", tabs: [] },
         { row: "Blueprint a role -> /practitioner/talent-studio/careers-jobs/blueprint", tabs: [] },
         { row: "Fit a JD -> /practitioner/talent-studio/careers-jobs/target", tabs: [] },
@@ -1267,7 +1267,7 @@ describe("RM-7 — one row per stage; the stage's rows are its tabs", () => {
       ],
       "super-admin": [
         { row: "Overview -> /super-admin/talent-studio", tabs: ["Overview -> /super-admin/talent-studio"] },
-        { row: "Careers and Jobs -> /super-admin/talent-studio/careers-jobs", tabs: ["Careers and Jobs -> /super-admin/talent-studio/careers-jobs"] },
+        { row: "Careers, Jobs & Salary -> /super-admin/talent-studio/careers-jobs", tabs: ["Careers, Jobs & Salary -> /super-admin/talent-studio/careers-jobs"] },
         { row: "Pathway -> /super-admin/talent-studio/careers-jobs/pathway", tabs: [] },
         { row: "Blueprint a role -> /super-admin/talent-studio/careers-jobs/blueprint", tabs: [] },
         { row: "Fit a JD -> /super-admin/talent-studio/careers-jobs/target", tabs: [] },

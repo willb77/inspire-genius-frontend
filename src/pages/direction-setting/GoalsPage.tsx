@@ -129,7 +129,7 @@ export default function GoalsPage() {
           {!isLoading && <StageBadge state={state} />}
         </div>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t("goals.step5OfTheJourney", "Step 5 of the journey. This is a conversation, not a form — you talk it through with Goals Studio over as many sittings as you need, and it keeps everything between visits.")}
+          {t("goals.step5OfTheJourney", "Part of the journey. This is a conversation, not a form — you talk it through with Goals Studio over as many sittings as you need, and it keeps everything between visits.")}
         </p>
       </header>
 

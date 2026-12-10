@@ -10,7 +10,7 @@
  *   they do now) and the job page (`?from=<job>`, jf6-job-page.test.tsx pins
  *   the link).
  * - Three sections, each a list of jobs or the server's reason it is empty.
- * - Each job opens its Careers and Jobs job page, offers "Make this my
+ * - Each job opens its Careers, Jobs & Salary job page, offers "Make this my
  *   target" while goal_targets is on, and "Training and credentials" — O*NET
  *   education, CareerOneStop listings and school programmes, each saying why
  *   when it has nothing.

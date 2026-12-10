@@ -1,9 +1,9 @@
 /**
  * @jest-environment jsdom
  *
- * FE-TS-MENU — the two "Careers and Jobs" rows in the REAL sidebar renderer.
+ * FE-TS-MENU — the two "Careers, Jobs & Salary" rows in the REAL sidebar renderer.
  *
- * An entitled manager/practitioner has a "Careers and Jobs" row in My Workspace
+ * An entitled manager/practitioner has a "Careers, Jobs & Salary" row in My Workspace
  * (the vertical's own page) and one in the Talent Studio group (the embedded
  * page). SidebarScaffold keys rows by `to || label`, and a group has no `to`, so
  * the question is whether the two collide. This renders UnifiedLayout through
@@ -14,7 +14,7 @@
  * workspace section ("My Workspace" / "My own tools"), with Pathway, Fit a JD
  * and Coaching under it; Blueprint a role stays in Talent Studio after Overview.
  * And (Bill, 2026-12-04: "fix the duplicate") while that row is present, the
- * vertical's own row leaves the section: ONE "Careers and Jobs" in the sidebar.
+ * vertical's own row leaves the section: ONE "Careers, Jobs & Salary" in the sidebar.
  */
 const mockNavigate = jest.fn()
 let mockPath = "/manager/talent-studio/careers-jobs"
@@ -81,9 +81,9 @@ import UnifiedLayout from "@/layouts/UnifiedLayout"
 import type { UserRole } from "@/types/roles"
 import { workspaceSectionLabel } from "@/constants/navigation"
 
-const LABEL = "Careers and Jobs"
-// FE-TS-CJ-SUB: the Job Fit sub-menu under Careers and Jobs, in the vertical's order.
-// A1 (2026-12-03): Pathway, Fit a JD and Coaching moved with Careers and Jobs to
+const LABEL = "Careers, Jobs & Salary"
+// FE-TS-CJ-SUB: the Job Fit sub-menu under Careers, Jobs & Salary, in the vertical's order.
+// A1 (2026-12-03): Pathway, Fit a JD and Coaching moved with Careers, Jobs & Salary to
 // the workspace section (as its sub rows); Blueprint a role stays in Talent Studio.
 const MOVED = ["Pathway", "Fit a JD", "Coaching"]
 const MOVED_SEG = ["pathway", "target", "coach"]
@@ -125,9 +125,9 @@ const keyWarnings = () =>
   errors.mock.calls.filter((c) => /same key|unique "key"/i.test(String(c[0]) + String(c[1] ?? "")))
 
 // A1 duplicate fix (Bill, 2026-12-04 00:52 EST): with the moved row present, the
-// vertical's own "Careers and Jobs" row (/vertical/job-fit/home) leaves the
+// vertical's own "Careers, Jobs & Salary" row (/vertical/job-fit/home) leaves the
 // workspace section, so the sidebar has ONE row of that name.
-describe.each(["manager", "practitioner"] as UserRole[])("%s: one Careers and Jobs row in the real sidebar", (role) => {
+describe.each(["manager", "practitioner"] as UserRole[])("%s: one Careers, Jobs & Salary row in the real sidebar", (role) => {
   const embedded = `/${role}/talent-studio/careers-jobs`
   const vertical = "/vertical/job-fit/home"
 
@@ -158,7 +158,7 @@ describe.each(["manager", "practitioner"] as UserRole[])("%s: one Careers and Jo
     expect(keyWarnings()).toEqual([])
   })
 
-  it("the Talent Studio group's children are rendered once each, in order, without the Careers and Jobs rows (A1)", () => {
+  it("the Talent Studio group's children are rendered once each, in order, without the Careers, Jobs & Salary rows (A1)", () => {
     renderSidebar(role, embedded)
     expandAll()
     const group = screen.getByRole("button", { name: "Talent Studio" }).closest("li") as HTMLElement
@@ -177,7 +177,7 @@ function groupRows() {
   return subs
 }
 
-/** The workspace section's Careers and Jobs row (A1): the one of the two that has sub rows. */
+/** The workspace section's Careers, Jobs & Salary row (A1): the one of the two that has sub rows. */
 function careersGroup(): HTMLElement {
   const lis = screen
     .getAllByRole("button", { name: LABEL })
@@ -204,10 +204,10 @@ function sectionOf(el: HTMLElement): string | null {
   return first && first.getAttribute("data-sidebar") !== "group-content" ? first.textContent : null
 }
 
-describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs in the workspace section (A1)", (role) => {
+describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers, Jobs & Salary in the workspace section (A1)", (role) => {
   const embedded = `/${role}/talent-studio/careers-jobs`
 
-  it("the Careers and Jobs row opens the embedded page, sits in the workspace section, and holds Pathway, Fit a JD, Coaching in order", () => {
+  it("the Careers, Jobs & Salary row opens the embedded page, sits in the workspace section, and holds Pathway, Fit a JD, Coaching in order", () => {
     renderSidebar(role, `/${role}/talent-studio`)
     expandAll()
     const li = careersGroup()
@@ -251,7 +251,7 @@ describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs i
     expect(careers.filter((r) => r.getAttribute("data-active") === "true")).toEqual([])
   })
 
-  it("at Careers and Jobs itself, and on a fit under it, only the Careers and Jobs row is active (no sub row)", () => {
+  it("at Careers, Jobs & Salary itself, and on a fit under it, only the Careers, Jobs & Salary row is active (no sub row)", () => {
     for (const path of [embedded, `${embedded}/fit/abc`]) {
       const { unmount } = renderSidebar(role, path)
       expandAll()
@@ -262,7 +262,7 @@ describe.each(["manager", "practitioner"] as UserRole[])("%s: Careers and Jobs i
     }
   })
 
-  it("the vertical's own Careers and Jobs row is not in the sidebar while the moved row is", () => {
+  it("the vertical's own Careers, Jobs & Salary row is not in the sidebar while the moved row is", () => {
     renderSidebar(role, `${embedded}/coach`)
     expandAll()
     const rows = screen.getAllByRole("button", { name: LABEL })

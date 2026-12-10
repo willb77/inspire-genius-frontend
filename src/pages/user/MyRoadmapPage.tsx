@@ -160,7 +160,7 @@ function CoachingTile({ state }: { state: GroupState }) {
           ? t("myRoadmap.checking", "Checking access…")
           : t(
               "myRoadmap.coachingLocked",
-              "Coaching is part of Careers and Jobs, which is not included in your plan.",
+              "Coaching is part of Careers, Jobs & Salary, which is not included in your plan.",
             )}
       </p>
     </section>
@@ -198,7 +198,7 @@ export default function MyRoadmapPage() {
             />
             <PillGroup
               id="roadmap-careers-jobs"
-              title={t("myRoadmap.careersJobsHeading", "Careers and Jobs")}
+              title={t("myRoadmap.careersJobsHeading", "Careers, Jobs & Salary")}
               pills={careersJobsPills(role)}
               state={jobFitState}
             />

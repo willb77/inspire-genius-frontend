@@ -392,10 +392,10 @@
     "fitBody": "Váš profil PRISM proti tomuto blueprintu, dimenzi po dimenzi — kde se shodujete, kde ne a jak výrazně.",
     "fitTitle": "Podívejte se na shodu",
     "heading": "K čemu slouží Job Fit",
-    "headingCareersJobs": "K čemu slouží sekce Kariéra a práce",
+    "headingCareersJobs": "K čemu slouží sekce Kariéra, práce a plat",
     "introEmphasis": "Skóre shody je srovnání, ne rozsudek",
     "introLead": "Job Fit porovnává, jak jste nastaveni, s tím, co role skutečně vyžaduje, abyste viděli rozdíl a mohli s ním pracovat.",
-    "introLeadCareersJobs": "Sekce Kariéra a práce porovnává, jak jste nastaveni, s tím, co role skutečně vyžaduje, abyste viděli rozdíl a mohli s ním pracovat.",
+    "introLeadCareersJobs": "Sekce Kariéra, práce a plat porovnává, jak jste nastaveni, s tím, co role skutečně vyžaduje, abyste viděli rozdíl a mohli s ním pracovat.",
     "introTail": "— nízké skóre obvykle znamená konkrétní, pojmenovatelnou oblast růstu a její pojmenování je smyslem."
   },
   "fitSummaryCard": {
@@ -481,7 +481,7 @@
     "unavailable": "Rozbor shody s touto rolí není k dispozici.",
     "v2Description": "Jak se Váš behaviorální profil srovnává s dimenzemi, které tato role staví na první místo.",
     "notFound": "Tato role pro vás není dostupná. Mohla být stažena nebo nebyla zveřejněna pro vaši organizaci.",
-    "backToCareersJobs": "Zpět do sekce Kariéra a práce"
+    "backToCareersJobs": "Zpět do sekce Kariéra, práce a plat"
   },
   "fitFollowUpCard": {
     "ask": "Zeptat se",
@@ -578,9 +578,9 @@
     "checkTheFit": "Ověřte shodu",
     "exploreCareers": "Prozkoumejte profese",
     "knowYourself": "Poznejte sebe",
-    "label": "Vaše cesta v sekci Kariéra a práce",
+    "label": "Vaše cesta v sekci Kariéra, práce a plat",
     "planTheRoute": "Naplánujte cestu",
-    "stepOf": "Krok {{n}} z {{total}}"
+    "stepOf": "Krok {{n}}"
   },
   "noPrismState": {
     "matches": "Vaše shody se zobrazí, jakmile bude váš PRISM uložen. Doplňte nebo dokončete svůj PRISM a uvidíte svou shodu s rolemi zveřejněnými pro vás.",

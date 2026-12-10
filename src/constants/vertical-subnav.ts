@@ -83,7 +83,7 @@ export function jobFitToolsForRole(role: UserRole): NavItemDef[] {
 }
 
 /** JF-8 (D6) — the page and menu name. The `job-fit` key, routes and entitlement stay. */
-export const CAREERS_AND_JOBS_LABEL = "Careers and Jobs"
+export const CAREERS_AND_JOBS_LABEL = "Careers, Jobs & Salary"
 
 /** JF-8 — where Careers and Jobs lives (a child of the Job Fit vertical). */
 export const CAREERS_AND_JOBS_PATH = `${ROUTES.JOB_FIT.BASE}/home`

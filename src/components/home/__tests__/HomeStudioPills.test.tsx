@@ -42,7 +42,7 @@ import { HomeStudioPills } from "../HomeStudioPills"
 import { ROLE_PLAY_ITEM } from "@/constants/navigation"
 
 const DS_ITEM: NavItemDef = { to: DS_HOME, icon: Compass, label: "Direction Setting" }
-const CAREER_FIT: NavItemDef = { to: JF_HOME, icon: Compass, label: "Careers and Jobs" }
+const CAREER_FIT: NavItemDef = { to: JF_HOME, icon: Compass, label: "Careers, Jobs & Salary" }
 
 function renderPills() {
   return render(

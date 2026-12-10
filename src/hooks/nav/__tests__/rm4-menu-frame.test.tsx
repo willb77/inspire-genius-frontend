@@ -317,7 +317,7 @@ describe("every framed sidebar — uniqueness, routes, RM-D3", () => {
         mockExamGranted = true
         const rows = allRows(sidebar(role))
         const dupes = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i)
-        // FE-TS-MENU: "Careers and Jobs" is deliberately in two places for an
+        // FE-TS-MENU: "Careers, Jobs & Salary" is deliberately in two places for an
         // account entitled to job-fit: the My Workspace shortcut (the vertical's
         // own page) and Talent Studio's stage (the embedded page). Different
         // destinations, so the destination check below still holds for both.

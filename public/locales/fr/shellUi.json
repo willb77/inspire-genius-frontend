@@ -183,7 +183,6 @@
       "Career_Studio": "Career Studio",
       "PRISM_Exam": "Examen PRISM",
       "Talent_Studio": "Studio des talents",
-      "Careers_and_Jobs": "Carrières et emplois",
       "Career_Education_Discovery": "Découverte des carrières et des études",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -218,7 +217,7 @@
       "Tools": "Outils",
       "My_Workspace": "Mon espace de travail",
       "My_own_tools": "Mes propres outils",
-      "Careers_and_Jobs": "Carrières et emplois",
+      "Careers_Jobs_Salary": "Carrières, emplois et salaire",
       "Career_Education_Discovery": "Découverte des carrières et des études",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -517,7 +516,7 @@
     "start": "Commencer",
     "startDetail": "Un parcours guidé qui va de « je ne sais pas ce que je devrais faire » à un poste qui vaut la peine d'être visé, avec un plan pour y arriver. Avancez à votre rythme : chaque étape est enregistrée.",
     "startLead": "Vous ne savez pas quelle est la suite ? Commencez ici.",
-    "step": "Étape {{position}} sur {{total}}",
+    "step": "Étape {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -658,7 +657,7 @@
     "intro": "Trouvez, rencontrez et gardez les personnes dont votre équipe dépend. Chaque étape ouvre une page que vous avez déjà.",
     "stages": {
       "careers": {
-        "title": "Carrières et emplois",
+        "title": "Carrières, emplois et salaire",
         "hint": "Comparez votre profil à ce qu’exige un poste."
       },
       "roles": {

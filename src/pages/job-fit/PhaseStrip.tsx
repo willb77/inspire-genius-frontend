@@ -53,9 +53,8 @@ function phaseLabel(t: TFunction, key: PhaseKey): string {
 
 function PhaseStripView({ items }: { items: PhaseItem[] }) {
   const { t } = useTranslation("jobFitPages")
-  const total = items.length
   return (
-    <nav aria-label={t("phaseStrip.label", "Your Careers and Jobs journey")} className="mb-4">
+    <nav aria-label={t("phaseStrip.label", "Your Careers, Jobs & Salary journey")} className="mb-4">
       <ol className="flex flex-wrap gap-2">
         {items.map((item, i) => (
           <li key={item.key}>
@@ -79,7 +78,7 @@ function PhaseStripView({ items }: { items: PhaseItem[] }) {
                 {i + 1}
               </span>
               <span className="sr-only">
-                {t("phaseStrip.stepOf", { defaultValue: "Step {{n}} of {{total}}", n: i + 1, total })}
+                {t("phaseStrip.stepOf", { defaultValue: "Step {{n}}", n: i + 1 })}
                 {": "}
               </span>
               {phaseLabel(t, item.key)}

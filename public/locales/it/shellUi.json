@@ -136,7 +136,6 @@
       "Career_Studio": "Career Studio",
       "PRISM_Exam": "Esame PRISM",
       "Talent_Studio": "Studio dei talenti",
-      "Careers_and_Jobs": "Carriere e lavoro",
       "Career_Education_Discovery": "Scoperta di carriera e istruzione",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -171,7 +170,7 @@
       "Tools": "Strumenti",
       "My_Workspace": "Il mio spazio di lavoro",
       "My_own_tools": "I miei strumenti",
-      "Careers_and_Jobs": "Carriere e lavoro",
+      "Careers_Jobs_Salary": "Carriere, lavori e stipendio",
       "Career_Education_Discovery": "Scoperta di carriera e istruzione",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -382,7 +381,7 @@
     "start": "Inizia",
     "startDetail": "Un percorso guidato da “non so cosa dovrei fare” a un ruolo per cui vale la pena impegnarsi e a un piano per arrivarci. Vai con i tuoi tempi: ogni passaggio viene salvato.",
     "startLead": "Non sai quale sia il prossimo passo? Parti da qui.",
-    "step": "Passo {{position}} di {{total}}",
+    "step": "Passo {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -658,7 +657,7 @@
     "intro": "Trova, incontra e trattieni le persone da cui dipende il tuo team. Ogni passaggio apre una pagina che hai già.",
     "stages": {
       "careers": {
-        "title": "Carriere e lavoro",
+        "title": "Carriere, lavori e stipendio",
         "hint": "Confronta come sei con ciò che richiede un ruolo."
       },
       "roles": {

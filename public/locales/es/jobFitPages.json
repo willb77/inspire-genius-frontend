@@ -355,10 +355,10 @@
     "fitBody": "Tu perfil PRISM frente a ese blueprint, dimensión por dimensión: dónde coincides, dónde no y en qué medida.",
     "fitTitle": "Mira el ajuste",
     "heading": "Para qué sirve Job Fit",
-    "headingCareersJobs": "Para qué sirve Carreras y empleos",
+    "headingCareersJobs": "Para qué sirve Carreras, empleos y salario",
     "introEmphasis": "Una puntuación de ajuste es una comparación, no un veredicto",
     "introLead": "Job Fit compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
-    "introLeadCareersJobs": "Carreras y empleos compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
+    "introLeadCareersJobs": "Carreras, empleos y salario compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
     "introTail": "— una puntuación baja suele indicar un área de crecimiento concreta y identificable, y identificarla es precisamente el objetivo."
   },
   "fitSummaryCard": {
@@ -557,7 +557,7 @@
     "unavailable": "El desglose de ajuste de este puesto no está disponible.",
     "v2Description": "Cómo se compara tu perfil de comportamiento con las dimensiones que este puesto prioriza.",
     "notFound": "Este puesto no está disponible para ti. Puede que se haya retirado o que no se haya publicado para tu organización.",
-    "backToCareersJobs": "Volver a Carreras y empleos"
+    "backToCareersJobs": "Volver a Carreras, empleos y salario"
   },
   "fitFollowUpCard": {
     "ask": "Preguntar",
@@ -578,9 +578,9 @@
     "checkTheFit": "Comprueba el encaje",
     "exploreCareers": "Explora carreras",
     "knowYourself": "Conócete",
-    "label": "Tu recorrido en Carreras y empleos",
+    "label": "Tu recorrido en Carreras, empleos y salario",
     "planTheRoute": "Planifica la ruta",
-    "stepOf": "Paso {{n}} de {{total}}"
+    "stepOf": "Paso {{n}}"
   },
   "noPrismState": {
     "matches": "Tus coincidencias aparecerán cuando tu PRISM esté registrado. Añade o completa tu PRISM para ver tu ajuste con los puestos publicados para ti.",

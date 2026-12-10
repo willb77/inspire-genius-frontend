@@ -156,7 +156,7 @@ describe("JF-8 — the route walker", () => {
     for (const p of BASE_PATHS) expect(FOUND).toContain(p)
   })
 
-  it("the menu's Careers and Jobs path is the route's path", () => {
+  it("the menu's Careers, Jobs & Salary path is the route's path", () => {
     expect(FOUND).toContain(CAREERS_AND_JOBS_PATH)
   })
 })

@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Careers and Jobs Phase B — `useCareersJobsFlow()` and its service.
+ * Careers, Jobs & Salary Phase B — `useCareersJobsFlow()` and its service.
  * `true` only on the server's exact `true`; loading, an error, a 403 and any
  * other value read as off (CSA B3, guard rail 1). One request, no retry.
  */

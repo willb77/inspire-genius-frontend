@@ -92,7 +92,7 @@ beforeEach(() => {
   }))
 })
 
-describe("Jobs list (MatchesPage, also the Careers and Jobs home)", () => {
+describe("Jobs list (MatchesPage, also the Careers, Jobs & Salary home)", () => {
   test("no PRISM: says so and links to PRISM; never 'no published roles'", () => {
     matches([], "no_prism")
     const { container } = renderAt(<MatchesPage />)
@@ -157,7 +157,7 @@ describe("Job page (FitDetailPage)", () => {
     failWith(http(404, { detail: { code: "not_found", message: "m" } }))
     const { container } = at()
     expect(container.textContent).toContain(NOT_FOUND)
-    expect(screen.getByRole("link", { name: "Back to Careers and Jobs" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Back to Careers, Jobs & Salary" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /Go to PRISM/ })).toBeNull()
     expect(container.textContent).not.toContain(LOAD_ERROR)
   })
