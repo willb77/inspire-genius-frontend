@@ -109,6 +109,46 @@ beforeEach(() => {
   m.getDiscoverySchools.mockReturnValue(ok(schools()))
 })
 
+describe("QW9 accordion and QW6 de-duplication", () => {
+  beforeEach(() => {
+    m.getDiscoveryJourney.mockReturnValue(ok(journey(true)))
+  })
+
+  test("first area open, the rest closed; a closed area opens on click and closes again", async () => {
+    const user = userEvent.setup()
+    renderAt(`${B}/education`)
+    await screen.findByText("Computer Science")
+    const first = screen.getByRole("button", { name: /Computer Science/ })
+    const second = screen.getByRole("button", { name: /Registered Nursing/ })
+    expect(first).toHaveAttribute("aria-expanded", "true")
+    expect(second).toHaveAttribute("aria-expanded", "false")
+    await user.click(second)
+    expect(second).toHaveAttribute("aria-expanded", "true")
+    await user.click(second)
+    expect(second).toHaveAttribute("aria-expanded", "false")
+  })
+
+  test("the state picker is not inside any accordion block", async () => {
+    renderAt(`${B}/education`)
+    await screen.findByText("Computer Science")
+    const picker = screen.getByRole("combobox")
+    expect(picker.closest("[data-slot=collapsible]")).toBeNull()
+  })
+
+  test("a school listed twice is shown once", async () => {
+    const user = userEvent.setup()
+    const dup = schools().schools[0]
+    m.getDiscoverySchools.mockReturnValue(ok(schools({ schools: [dup, { ...dup }, schools().schools[1]], total: 3 })))
+    renderAt(`${B}/education`)
+    await screen.findByText("Computer Science")
+    await user.selectOptions(screen.getByRole("combobox"), "NC")
+    await user.click(screen.getAllByRole("button", { name: "Schools: Bachelor's degree" })[0])
+    await screen.findByText("Example College")
+    expect(screen.getAllByRole("link", { name: "Example State University" })).toHaveLength(1)
+    expect(screen.getByText("Showing 2 of 3 schools, A to Z.")).toBeInTheDocument()
+  })
+})
+
 describe("switch off: the page DISC-1 shipped", () => {
   test("renders exactly the Coming next page and calls nothing new", async () => {
     const before = renderAt(`${B}/education`, <ComingNextPage stage="education" />)
@@ -147,6 +187,9 @@ describe("switch on", () => {
     expect(screen.getByText(/Studying Computer Science leads there/)).toBeInTheDocument()
     expect(screen.getByText("Data & Quantitative · 82% natural fit")).toBeInTheDocument()
     expect(screen.getByText("People & Care")).toBeInTheDocument()
+    // QW9: the second area is closed until asked for.
+    expect(screen.queryByText(/associate degree in nursing/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: /Registered Nursing/ }))
     expect(screen.getByText(/associate degree in nursing/)).toBeInTheDocument()
     expect(screen.getByText("Fields of study: NCES crosswalk.")).toBeInTheDocument()
     expect(screen.getByText("Schools: College Scorecard.")).toBeInTheDocument()
@@ -157,6 +200,7 @@ describe("switch on", () => {
     const user = userEvent.setup()
     renderAt(`${B}/education`)
     await screen.findByText("Computer Science")
+    await user.click(screen.getByRole("button", { name: /Registered Nursing/ }))
     const nursing = screen.getAllByRole("button", { name: "Schools: Associate degree" })[0]
     expect(nursing).toBeDisabled()
     await user.selectOptions(screen.getByRole("combobox"), "NC")
@@ -195,6 +239,7 @@ describe("switch on", () => {
     const user = userEvent.setup()
     renderAt(`${B}/education`)
     await screen.findByText("Registered Nursing")
+    await user.click(screen.getByRole("button", { name: /Registered Nursing/ }))
     await user.selectOptions(screen.getByRole("combobox"), "NC")
     await user.click(screen.getByRole("button", { name: "Schools: Associate degree" }))
     const items = screen.getAllByRole("listitem")

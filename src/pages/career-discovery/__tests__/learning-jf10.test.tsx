@@ -286,7 +286,7 @@ describe("switch on: Learning and Education", () => {
     // Greyed out, and it says why.
     const btns = screen.getAllByRole("button", { name: "Training, licences and apprenticeships" })
     expect(btns[0]).toBeDisabled()
-    expect(screen.getAllByText("Choose a state above first. These are listed by state.").length).toBe(2)
+    expect(screen.getAllByText("Choose a state above first. These are listed by state.").length).toBe(1)
     expect(local.getLearningLocal).not.toHaveBeenCalled()
   })
 
@@ -323,6 +323,7 @@ describe("switch on: Learning and Education", () => {
       ok(listing({ kind: q.kind, data: [{ id: "x", title: "CNA course", cost: 1450, url: null }] })))
     renderAt(`${B}/education`, <EducationPage />)
     await screen.findByText(BLOCK.homeStateNote)
+    await userEvent.click(screen.getByRole("button", { name: /Registered Nursing/ }))
     await userEvent.selectOptions(screen.getByRole("combobox"), "NC")
     await userEvent.click(screen.getAllByRole("button", { name: "Training, licences and apprenticeships" })[1])
     expect((await screen.findAllByText("Cost: $1,450")).length).toBeGreaterThan(0)

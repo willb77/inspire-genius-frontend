@@ -159,7 +159,9 @@ describe("switch on", () => {
     expect(screen.getByText("Data Analyst · 15-2051")).toBeInTheDocument()
     expect(screen.getByText(/Fit as of your last Career Fit visit \(2026-10-20\)/)).toBeInTheDocument()
     // The unranked program says why it has no number, and keeps the server's order.
-    const items = screen.getAllByRole("listitem").filter((li) => within(li).queryByRole("button"))
+    const items = screen.getAllByRole("listitem").filter(
+      (li) => within(li).queryAllByRole("button").length > 0 && !within(li).queryByText("Computer Science")
+    )
     expect(within(items[1]).getByText(/Not enough to rank this program yet/)).toBeInTheDocument()
     expect(
       within(items[1]).getByText("Overall fit: This program isn't linked to a specific role you can open.")
