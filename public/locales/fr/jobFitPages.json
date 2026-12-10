@@ -37,7 +37,10 @@
     "startDifferent": "Partir d'un autre poste",
     "startingFrom": "Point de départ :",
     "title": "Parcours de carrière",
-    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos"
+    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos",
+    "noFamily": "Ce poste n'est pas encore lié à un parcours de carrière, nous ne pouvons donc pas montrer où il mène.",
+    "noFamilyMatches": "Voir vos postes correspondants",
+    "noFamilyFitJd": "Évaluer une description de poste"
   },
   "pathwayTargets": {
     "alreadyTargets": "Un objectif vise déjà ce rôle —",

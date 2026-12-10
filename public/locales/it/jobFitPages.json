@@ -565,7 +565,10 @@
     "v2ExplainNextLevel": "— il livello successivo nella stessa famiglia professionale.",
     "v2Footnote": "I livelli dei lavori e i codici delle professioni provengono da O*NET così come sono caricati per ogni lavoro. Dove non sono ancora disponibili, la sezione lo indica invece di tirare a indovinare.",
     "v2Intro": "Percorsi di carriera parte da un lavoro, quello che svolgi ora o quello da cui l'hai aperto, e mostra dove può portare. Ogni lavoro indica la formazione o le qualifiche richieste e dove ottenerle; apri un lavoro per vedere quanto il tuo profilo si adatta.",
-    "whatThisIs": "Di cosa si tratta"
+    "whatThisIs": "Di cosa si tratta",
+    "noFamily": "Questo ruolo non è ancora collegato a un percorso di carriera, quindi non possiamo mostrare dove porta.",
+    "noFamilyMatches": "Vedi le tue corrispondenze di ruolo",
+    "noFamilyFitJd": "Valuta una descrizione di ruolo"
   },
   "managerFitViews": {
     "title": "Chi ha consultato la tua compatibilità",
