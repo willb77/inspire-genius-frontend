@@ -66,10 +66,33 @@ function stepText(id: (typeof STEPS)[number]["id"], t: TFunction): { title: stri
  * instead of "Job Fit". Absent, the panel is byte-for-byte what it was, so every
  * existing Job-Fit page and golden is unchanged.
  */
-export default function FitPurpose({ careersAndJobs = false }: { careersAndJobs?: boolean } = {}) {
+export default function FitPurpose({
+  careersAndJobs = false,
+  foldable = false,
+}: { careersAndJobs?: boolean; foldable?: boolean } = {}) {
+  const { t } = useTranslation("jobFitPages")
+  const panel = <FitPurposePanel careersAndJobs={careersAndJobs} foldable={foldable} />
+  if (!foldable) return panel
+  // QW5: on the Careers and Jobs home the explainer folds away, closed by
+  // default. Same content, nothing removed.
+  return (
+    <details className="mb-4 rounded-xl border border-[#e5e7eb] bg-white">
+      <summary className="cursor-pointer select-none px-4 py-2 text-sm font-medium text-[#374151]">
+        {t("fitPurpose.foldLabel", "What is this for?")}
+      </summary>
+      {panel}
+    </details>
+  )
+}
+
+function FitPurposePanel({ careersAndJobs, foldable }: { careersAndJobs: boolean; foldable: boolean }) {
   const { t } = useTranslation("jobFitPages")
   return (
-    <section className="mb-6 rounded-xl border border-[#e5e7eb] bg-white p-5">
+    <section
+      className={
+        foldable ? "border-t border-[#e5e7eb] p-5" : "mb-6 rounded-xl border border-[#e5e7eb] bg-white p-5"
+      }
+    >
       <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-[#1f2937]">
         <Sparkles className="h-4 w-4 text-[#0D9488]" aria-hidden />
         {careersAndJobs

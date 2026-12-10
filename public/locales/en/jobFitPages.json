@@ -318,6 +318,7 @@
     "blueprintTitle": "Blueprint a role",
     "fitBody": "Your PRISM profile against that blueprint, dimension by dimension — where you line up, where you don't, and by how much.",
     "fitTitle": "See the fit",
+    "foldLabel": "What is this for?",
     "heading": "What Job Fit is for",
     "headingCareersJobs": "What Careers, Jobs & Salary is for",
     "introEmphasis": "A fit score is a comparison, not a verdict",
@@ -351,6 +352,7 @@
     "domainCoreTrait": "Core traits"
   },
   "jobFitHome": {
+    "fitReportsLink": "Fit reports",
     "intro": "The kinds of work that suit you, the jobs in them, and the way in.",
     "jobsLabel": "Jobs",
     "toolsLabel": "Tools"
@@ -386,6 +388,8 @@
     "orderOverall": "Overall fit",
     "orderPrism": "PRISM fit",
     "scoringMethod": "Scoring method",
+    "showAll": "Show all {{n}} roles",
+    "showTop": "Show top {{n}} only",
     "sortByGoals": "Sort by my goals",
     "title": "Your Role Matches"
   },
@@ -487,7 +491,10 @@
     "v2ExplainNextLevel": "— the next level up in the same job family.",
     "v2Footnote": "Job levels and occupation codes come from O*NET as they are loaded for each job. Where one isn't on file yet, the section says so rather than guessing.",
     "v2Intro": "Career Pathways starts from a job — the one you do now, or the job you opened it from — and shows where it can lead. Each job shows the training or credentials it asks for and where to get them; open a job to see how your profile fits it.",
-    "whatThisIs": "What this is"
+    "whatThisIs": "What this is",
+    "noFamily": "This job isn't linked to a career pathway yet, so we can't show where it leads.",
+    "noFamilyMatches": "See your role matches",
+    "noFamilyFitJd": "Fit a JD"
   },
   "pathwayTargets": {
     "alreadyTargets": "A goal already targets this role —",

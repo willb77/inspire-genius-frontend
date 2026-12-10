@@ -131,6 +131,8 @@
     "orderOverall": "Compatibilidade geral",
     "orderPrism": "Compatibilidade PRISM",
     "scoringMethod": "Método de pontuação",
+    "showAll": "Mostrar as {{n}} funções",
+    "showTop": "Mostrar apenas os {{n}} primeiros",
     "sortByGoals": "Ordenar por minhas metas",
     "title": "Suas correspondências de cargos"
   },
@@ -279,7 +281,10 @@
     "v2ExplainNextLevel": "— o próximo nível acima na mesma família de cargos.",
     "v2Footnote": "Os níveis de cargo e os códigos de ocupação vêm do O*NET conforme são carregados para cada cargo. Quando um deles ainda não está registrado, a seção informa isso em vez de adivinhar.",
     "v2Intro": "Os Caminhos de Carreira partem de um cargo — o que você exerce hoje ou aquele a partir do qual você os abriu — e mostram aonde ele pode levar. Cada cargo mostra o treinamento ou as credenciais exigidos e onde obtê-los; abra um cargo para ver como seu perfil se encaixa nele.",
-    "whatThisIs": "O que é isto"
+    "whatThisIs": "O que é isto",
+    "noFamily": "Este cargo ainda não está ligado a uma trajetória de carreira, por isso não podemos mostrar para onde ele leva.",
+    "noFamilyMatches": "Ver suas correspondências de cargos",
+    "noFamilyFitJd": "Avaliar uma descrição de cargo"
   },
   "fitFollowUpCard": {
     "title": "Pergunte sobre a sua compatibilidade",
@@ -329,6 +334,7 @@
     "blueprintTitle": "Crie o blueprint de um cargo",
     "fitBody": "Seu perfil PRISM comparado a esse blueprint, dimensão por dimensão: onde você se alinha, onde não e em que medida.",
     "fitTitle": "Veja a compatibilidade",
+    "foldLabel": "Para que serve?",
     "heading": "Para que serve o Job Fit",
     "headingCareersJobs": "Para que serve Carreiras, empregos e salário",
     "introEmphasis": "Uma pontuação de compatibilidade é uma comparação, não um veredito",
@@ -362,6 +368,7 @@
     "domainCoreTrait": "Traços centrais"
   },
   "jobFitHome": {
+    "fitReportsLink": "Relatórios de adequação",
     "intro": "Os tipos de trabalho que combinam com você, os cargos dentro deles e o caminho para chegar lá.",
     "jobsLabel": "Cargos",
     "toolsLabel": "Ferramentas"

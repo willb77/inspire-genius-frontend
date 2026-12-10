@@ -67,14 +67,28 @@ beforeEach(() => {
 })
 
 describe("JF-8 — Careers, Jobs & Salary page", () => {
-  it("puts fields, favorites, jobs, then Pathway and Learning and Education in that order", () => {
+  it("puts jobs first, then fields, favorites, then Pathway and Learning and Education in that order", () => {
     renderHome()
     expect(screen.getByRole("heading", { level: 1, name: "Careers, Jobs & Salary" })).toBeInTheDocument()
     const text = document.body.textContent ?? ""
-    const order = ["Fields that suit you", "FAVORITES", "JOBS-LIST", "Career Pathway", "Learning and Education"]
+    const order = ["JOBS-LIST", "Fields that suit you", "FAVORITES", "Career Pathway", "Learning and Education"]
     const at = order.map((s) => text.indexOf(s))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  it("QW5: a Fit reports link at the top jumps to the fit-reports section", () => {
+    renderHome()
+    const link = screen.getByRole("link", { name: "Fit reports" })
+    expect(link).toHaveAttribute("href", "#fit-reports")
+    const target = document.createElement("div")
+    target.id = "fit-reports"
+    const spy = jest.fn()
+    target.scrollIntoView = spy
+    document.body.appendChild(target)
+    link.click()
+    expect(spy).toHaveBeenCalled()
+    target.remove()
   })
 
   it("lists today's Career areas as the fields, ranked, with their natural fit", () => {

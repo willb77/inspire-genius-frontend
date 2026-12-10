@@ -183,7 +183,9 @@ describe("switch on", () => {
     expect(await screen.findByText(`PAGE:${page}`)).toBeInTheDocument()
     expect(card()).toHaveLength(1)
     expect(screen.getByText(`Next: Stage ${next}`)).toBeInTheDocument()
-    expect(screen.getByText(`Question for ${next}?`)).toBeInTheDocument()
+    // QW4: one slim line above Discovery pages — the question is not repeated here.
+    expect(screen.queryByText(`Question for ${next}?`)).not.toBeInTheDocument()
+    expect(screen.getByText(`Next: Stage ${next}`).closest("[data-slot=card]")).toBeNull()
     expect(cardLink()).toHaveAttribute("href", `${CD}/${next}`)
   })
 

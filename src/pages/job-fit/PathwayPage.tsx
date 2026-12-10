@@ -191,6 +191,21 @@ function OriginCard({ v2, onChoose }: { v2: PathwayV2; onChoose: (jobId: string)
             )}
         </p>
       )}
+      {origin && !origin.roleFamily?.trim() && (
+        <p className="mt-2 text-sm text-[#6b7280]" data-testid="pathway-origin-no-family">
+          {t(
+            "pathwayPage.noFamily",
+            "This job isn't linked to a career pathway yet, so we can't show where it leads.",
+          )}{" "}
+          <Link to={ROUTES.JOB_FIT.MATCHES} className="text-[#0D9488] underline">
+            {t("pathwayPage.noFamilyMatches", "See your role matches")}
+          </Link>
+          {" · "}
+          <Link to={ROUTES.JOB_FIT.TARGET} className="text-[#0D9488] underline">
+            {t("pathwayPage.noFamilyFitJd", "Fit a JD")}
+          </Link>
+        </p>
+      )}
       {v2.choices.length > 0 ? (
         <label className="mt-3 block text-sm text-[#374151]">
           <span className="mb-1 block text-xs font-semibold text-[#6b7280]">

@@ -40,6 +40,7 @@ describe("QW1 — one name", () => {
     const name = at(shell, "nav.items.Careers_Jobs_Salary")
     expect(name).toBeTruthy()
     expect(at(shell, "nav.sections.Careers_Jobs_Salary")).toBe(name)
+    expect(JSON.stringify(shell)).not.toContain("Careers_and_Jobs")
     expect(at(shell, "talentStudio.stages.careers.title")).toBe(name)
     expect(at(read(l, "userPages"), "myRoadmap.careersJobsHeading")).toBe(name)
     const jf = read(l, "jobFitPages")

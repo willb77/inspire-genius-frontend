@@ -37,7 +37,10 @@
     "startDifferent": "Partir d'un autre poste",
     "startingFrom": "Point de départ :",
     "title": "Parcours de carrière",
-    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos"
+    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos",
+    "noFamily": "Ce poste n'est pas encore lié à un parcours de carrière, nous ne pouvons donc pas montrer où il mène.",
+    "noFamilyMatches": "Voir vos postes correspondants",
+    "noFamilyFitJd": "Évaluer une description de poste"
   },
   "pathwayTargets": {
     "alreadyTargets": "Un objectif vise déjà ce rôle —",
@@ -219,6 +222,7 @@
     "domainCoreTrait": "Traits fondamentaux"
   },
   "jobFitHome": {
+    "fitReportsLink": "Rapports d'adéquation",
     "intro": "Les types de travail qui vous conviennent, les emplois qui en font partie et la façon d'y accéder.",
     "jobsLabel": "Emplois",
     "toolsLabel": "Outils"
@@ -254,6 +258,8 @@
     "orderOverall": "Adéquation globale",
     "orderPrism": "Adéquation PRISM",
     "scoringMethod": "Méthode de notation",
+    "showAll": "Afficher les {{n}} postes",
+    "showTop": "Afficher seulement les {{n}} premiers",
     "sortByGoals": "Trier selon mes objectifs",
     "title": "Vos correspondances de rôles"
   },
@@ -454,6 +460,7 @@
     "blueprintTitle": "Créer le blueprint d'un poste",
     "fitBody": "Votre profil PRISM face à ce blueprint, dimension par dimension : où vous êtes aligné, où vous ne l'êtes pas, et dans quelle mesure.",
     "fitTitle": "Voir l'adéquation",
+    "foldLabel": "À quoi cela sert-il ?",
     "heading": "À quoi sert Job Fit",
     "headingCareersJobs": "À quoi sert Carrières, emplois et salaire",
     "introEmphasis": "Un score d'adéquation est une comparaison, pas un verdict",
