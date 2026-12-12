@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExternalLink, FileSearch, Lock, ShieldCheck } from "lucide-react"
 import { getToken } from "@/lib/storage"
 import { DOCHUB_SEARCH_URL } from "@/constants/dochub"
+import { Prism } from "@/components/shared/Prism"
 
 /**
  * DocHub document-search launcher.
@@ -61,7 +62,7 @@ export default function DocumentSearch() {
               <Lock className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
               <span>
                 Super admins only. Every search re-checks your role with the platform.
-                Personal and individual PRISM files are never in this index.
+                Personal and individual <Prism /> files are never in this index.
               </span>
             </li>
             <li className="flex gap-3">
