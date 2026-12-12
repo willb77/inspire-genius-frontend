@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import {
@@ -143,6 +143,7 @@ export function AnswerInput({
   isSubmitting = false,
   placeholder,
   voice,
+  autoFocus = false,
 }: {
   value?: string
   onChange?: (next: string) => void
@@ -152,6 +153,8 @@ export function AnswerInput({
   placeholder?: string
   /** Omit it and there is no microphone button at all. */
   voice?: AnswerVoice
+  /** Focus the box on mount — used when the person asks for another go. */
+  autoFocus?: boolean
 }) {
   const { t } = useTranslation("directionPages")
   const blank = !value?.trim()
@@ -162,6 +165,7 @@ export function AnswerInput({
         value={value ?? ""}
         onChange={(e) => onChange?.(e.target.value)}
         disabled={disabled}
+        autoFocus={autoFocus}
         rows={5}
         aria-label={t("rehearse.yourAnswer", "Your answer")}
         placeholder={
@@ -267,11 +271,20 @@ export function AnswerInput({
  * two derived sentences, since it says the same finding. The self-advocacy line
  * is still rendered underneath unless that prose already quotes it — verbatim
  * either way.
+ *
+ * `covers` ("A strong answer here covers") renders only when the server sent a
+ * non-empty list; older turns have none and look exactly as they did. The
+ * "Try that one again" button renders only when the page passes `onRetry`,
+ * which it does only when the session says `canRetry: true`.
  */
 export function FeedbackPanel({
   feedback,
+  onRetry,
+  retryDisabled = false,
 }: {
   feedback?: RehearsalFeedback | null
+  onRetry?: () => void
+  retryDisabled?: boolean
 }) {
   const { t } = useTranslation("directionPages")
   if (!feedback) return null
@@ -283,6 +296,7 @@ export function FeedbackPanel({
     advocacy &&
     feedback.statement.includes(advocacy)
   )
+  const covers = (feedback.covers ?? []).map((c) => c?.trim()).filter((c): c is string => !!c)
 
   return (
     <Card className="border-primary/30 bg-primary/[0.03]">
@@ -312,8 +326,34 @@ export function FeedbackPanel({
           </p>
         )}
 
+        {covers.length > 0 && (
+          <div data-testid="rehearse-covers">
+            <h3 className="text-sm font-medium">
+              {t("rehearse.strongAnswerCovers", "A strong answer here covers")}
+            </h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
+              {covers.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {feedback.note && (
           <p className="text-xs text-muted-foreground/80">{feedback.note}</p>
+        )}
+
+        {onRetry && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRetry}
+            disabled={retryDisabled}
+          >
+            <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden />
+            {t("rehearse.tryThatOneAgain", "Try that one again")}
+          </Button>
         )}
       </CardContent>
     </Card>
@@ -337,6 +377,33 @@ function feedbackSpeech(feedback: RehearsalFeedback): string[] {
 /** The localStorage key for the read-aloud switch. Its own, not `meridian_voice`. */
 const READ_ALOUD_KEY = "rehearse_read_aloud"
 
+/** One question in the transcript, with every go at it in the order given. */
+type TranscriptGroup = {
+  index: number
+  question: RehearsalTurn["question"]
+  attempts: RehearsalTurn[]
+}
+
+/**
+ * Turns grouped by question, in the order each question was first answered. A
+ * retry is another turn on the same `index`; a turn with no `attempt` is
+ * attempt 1, so a transcript recorded before retries groups to one row each.
+ */
+function groupTurns(turns: RehearsalTurn[]): TranscriptGroup[] {
+  const groups: TranscriptGroup[] = []
+  const byIndex = new Map<number, TranscriptGroup>()
+  for (const turn of turns) {
+    let group = byIndex.get(turn.index)
+    if (!group) {
+      group = { index: turn.index, question: turn.question, attempts: [] }
+      byIndex.set(turn.index, group)
+      groups.push(group)
+    }
+    group.attempts.push(turn)
+  }
+  return groups
+}
+
 /** What has been answered so far, for someone who wants to look back over it. */
 function Transcript({ turns }: { turns: RehearsalTurn[] }) {
   const { t } = useTranslation("directionPages")
@@ -347,23 +414,37 @@ function Transcript({ turns }: { turns: RehearsalTurn[] }) {
         {t("rehearse.whatYouSaid", "What you said")}
       </h2>
       <ul className="space-y-3">
-        {turns.map((turn) => (
-          <li key={turn.index}>
+        {groupTurns(turns).map((group) => (
+          <li key={group.index} data-testid="rehearse-transcript-question">
             <Card>
               <CardContent className="space-y-2 p-4">
-                <p className="text-sm font-medium">{turn.question.prompt}</p>
-                {turn.answer ? (
-                  <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-                    {turn.answer}
-                  </p>
-                ) : (
-                  <p className="text-sm italic text-muted-foreground">
-                    {t("rehearse.youLeftThisOneBlank", "You left this one blank.")}
-                  </p>
-                )}
-                <p className="text-sm text-muted-foreground">
-                  {turn.feedback?.tryThis}
-                </p>
+                <p className="text-sm font-medium">{group.question.prompt}</p>
+                {group.attempts.map((turn) => (
+                  <Fragment key={`${turn.index}:${turn.attempt ?? 1}`}>
+                    {/* Labelled only when there was more than one go, so a
+                        single answer reads exactly as it always has. */}
+                    {group.attempts.length > 1 && (
+                      <p className="pt-1 text-xs font-medium text-muted-foreground">
+                        {t("rehearse.attemptN", {
+                          defaultValue: "Attempt {{n}}",
+                          n: turn.attempt ?? 1,
+                        })}
+                      </p>
+                    )}
+                    {turn.answer ? (
+                      <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                        {turn.answer}
+                      </p>
+                    ) : (
+                      <p className="text-sm italic text-muted-foreground">
+                        {t("rehearse.youLeftThisOneBlank", "You left this one blank.")}
+                      </p>
+                    )}
+                    <p className="text-sm text-muted-foreground">
+                      {turn.feedback?.tryThis}
+                    </p>
+                  </Fragment>
+                ))}
               </CardContent>
             </Card>
           </li>
@@ -466,6 +547,7 @@ export default function RehearsePage() {
     phase,
     session,
     currentQuestion,
+    lastTurn,
     lastFeedback,
     note,
     justDeleted,
@@ -529,18 +611,44 @@ export default function RehearsePage() {
     dictation.toggle()
   }
 
-  /* Clear the box once the server has moved the cursor on — never before. A
-     draft cleared optimistically is a draft lost when the write fails. */
+  /* "Try that one again". Offered ONLY when the server says `canRetry: true`
+     — an allowlist, so an engine that predates retries (absent flag) never
+     shows it. The question is the last one answered, read off the last turn;
+     the server picks the same one, since the request carries no question id.
+     Leaving retry mode puts back whatever was being typed for the current
+     question, held in `stashRef` meanwhile. */
+  const [retryRequested, setRetryRequested] = useState(false)
+  const stashRef = useRef("")
+  const retryTurn = session?.canRetry === true ? lastTurn : null
+  const retrying = retryRequested && !!retryTurn
+
+  /* Clear the box once the server has recorded the answer — never before. A
+     draft cleared optimistically is a draft lost when the write fails. A retry
+     records a turn without moving the cursor, so the turn count is watched as
+     well; that is also what ends retry mode once the retry has landed. */
   const cursor = session?.questionIndex ?? -1
   const rehearsalId = session?.rehearsalId ?? null
+  const turnCount = session?.turns.length ?? 0
   useEffect(() => {
-    setDraft("")
-  }, [cursor, rehearsalId])
+    setDraft(stashRef.current)
+    stashRef.current = ""
+    setRetryRequested(false)
+  }, [cursor, rehearsalId, turnCount])
+
+  /* The server withdrew the offer (a refused retry re-reads the session): leave
+     retry mode and put the current question's draft back. */
+  useEffect(() => {
+    if (retryRequested && !retryTurn) {
+      setDraft(stashRef.current)
+      stashRef.current = ""
+      setRetryRequested(false)
+    }
+  }, [retryRequested, retryTurn])
 
   /* No answer box, no microphone: stopping, finishing or deleting while the mic
      is open must not leave it listening behind a page that has nowhere to put
      the words. */
-  const answering = phase === "active" && !!currentQuestion
+  const answering = (phase === "active" && !!currentQuestion) || retrying
   useEffect(() => {
     if (!answering) stopDictation()
   }, [answering, stopDictation])
@@ -550,7 +658,24 @@ export default function RehearsePage() {
     // the NEXT question.
     stopDictation()
     acted()
-    answer(draft)
+    if (retrying) answer(draft, { retry: true })
+    else answer(draft)
+  }
+
+  const startRetry = () => {
+    // Words already heard belong to the current question, not this one.
+    stopDictation()
+    acted()
+    stashRef.current = draft
+    setDraft("")
+    setRetryRequested(true)
+  }
+
+  const cancelRetry = () => {
+    stopDictation()
+    setDraft(stashRef.current)
+    stashRef.current = ""
+    setRetryRequested(false)
   }
 
   const startRehearsal = (fresh?: boolean) => {
@@ -564,8 +689,10 @@ export default function RehearsePage() {
      speak() would cut the first off. Question only at the start; feedback only
      after the last answer. The key is the rehearsal and how many answers it
      holds, NOT the text, so Nova's later rewrite of the same feedback is shown
-     but never re-spoken, and "Stop here" (no new answer) repeats nothing. */
-  const turnCount = session?.turns.length ?? 0
+     but never re-spoken, and "Stop here" (no new answer) repeats nothing. A
+     retry adds a turn, so its feedback is spoken once too, followed by the
+     question that is on screen once it lands — the current one, not the one
+     just retried. */
   const questionText = phase === "active" ? currentQuestion?.prompt ?? null : null
   const showsTurn = (phase === "active" || phase === "complete") && !!rehearsalId
   const itemKey = showsTurn ? `${rehearsalId}:${turnCount}` : null
@@ -611,6 +738,50 @@ export default function RehearsePage() {
     )
 
   const toPrep = () => navigate(ROUTES.DIRECTION_SETTING.INTERVIEW)
+
+  const voice: AnswerVoice = {
+    supported: dictation.supported,
+    listening: dictation.listening,
+    blocked: micBlocked,
+    onToggle: toggleMic,
+  }
+
+  /** The previous question again, clearly marked as another go at it. */
+  const retryBox = retrying && retryTurn && session && (
+    <div className="space-y-4" data-testid="rehearse-retry">
+      <p className="text-xs font-medium text-primary">
+        {t("rehearse.anotherGo", "Another go at this one")}
+      </p>
+      <QuestionPrompt
+        index={retryTurn.index + 1}
+        total={session.questionCount}
+        question={retryTurn.question.prompt}
+        why={retryTurn.question.note}
+      />
+      <AnswerInput
+        key="retry"
+        autoFocus
+        value={draft}
+        onChange={setDraft}
+        onSubmit={submitAnswer}
+        isSubmitting={isAnswering}
+        voice={voice}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={cancelRetry}
+        disabled={isAnswering}
+      >
+        {phase === "active"
+          ? t("rehearse.backToCurrentQuestion", "Back to the current question")
+          : t("rehearse.neverMind", "Never mind")}
+      </Button>
+    </div>
+  )
+
+  const onRetry = retryTurn && !retrying ? startRetry : undefined
 
   return (
     <div className="space-y-6 p-6">
@@ -745,39 +916,43 @@ export default function RehearsePage() {
                 </p>
               )}
 
-              {currentQuestion ? (
-                <QuestionPrompt
-                  index={currentQuestion.index + 1}
-                  total={session.questionCount}
-                  question={currentQuestion.prompt}
-                  why={currentQuestion.note}
-                />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t("rehearse.thatSEveryQuestionIn", "That's every question in this set.")}
-                </p>
-              )}
+              {retryBox || (
+                <>
+                  {currentQuestion ? (
+                    <QuestionPrompt
+                      index={currentQuestion.index + 1}
+                      total={session.questionCount}
+                      question={currentQuestion.prompt}
+                      why={currentQuestion.note}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {t("rehearse.thatSEveryQuestionIn", "That's every question in this set.")}
+                    </p>
+                  )}
 
-              {currentQuestion && (
-                <AnswerInput
-                  value={draft}
-                  onChange={setDraft}
-                  onSubmit={submitAnswer}
-                  isSubmitting={isAnswering}
-                  voice={{
-                    supported: dictation.supported,
-                    listening: dictation.listening,
-                    blocked: micBlocked,
-                    onToggle: toggleMic,
-                  }}
-                />
+                  {currentQuestion && (
+                    <AnswerInput
+                      key="current"
+                      value={draft}
+                      onChange={setDraft}
+                      onSubmit={submitAnswer}
+                      isSubmitting={isAnswering}
+                      voice={voice}
+                    />
+                  )}
+                </>
               )}
 
               <p className="text-xs text-muted-foreground">{session.note}</p>
             </CardContent>
           </Card>
 
-          <FeedbackPanel feedback={lastFeedback} />
+          <FeedbackPanel
+            feedback={lastFeedback}
+            onRetry={onRetry}
+            retryDisabled={isAnswering}
+          />
 
           <div>
             <Button
@@ -850,7 +1025,17 @@ export default function RehearsePage() {
             </CardContent>
           </Card>
 
-          <FeedbackPanel feedback={lastFeedback} />
+          {retryBox && (
+            <Card>
+              <CardContent className="p-4">{retryBox}</CardContent>
+            </Card>
+          )}
+
+          <FeedbackPanel
+            feedback={lastFeedback}
+            onRetry={onRetry}
+            retryDisabled={isAnswering}
+          />
 
           <Transcript turns={session.turns} />
 

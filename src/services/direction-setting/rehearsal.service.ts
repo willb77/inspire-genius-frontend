@@ -27,7 +27,7 @@ import type {
  *
  *     POST /rehearsal/sessions             -> start, or resume an unfinished one
  *     GET  /rehearsal                      -> current session + the stage-12 artefact
- *     POST /rehearsal/sessions/{id}/answers-> answer; the feedback is in the reply
+ *     POST /rehearsal/sessions/{id}/answers-> answer (or retry); the feedback is in the reply
  *     POST /rehearsal/sessions/{id}/finish -> stop early, keeping what is there
  *     POST /rehearsal/sessions/{id}/sharing-> opt in / out of coach visibility
  *     DELETE /rehearsal/sessions/{id}      -> delete, and mean it
@@ -95,14 +95,21 @@ export async function startRehearsal(fresh = false) {
  *
  * 409 on a finished rehearsal — the server refuses rather than appending a turn
  * nobody would ever be shown.
+ *
+ * `retry: true` answers the LAST question answered again ("Try that one
+ * again"). Still no question id: the server picks the question, so a stale tab
+ * cannot aim a retry either. The cursor does not move. Sent only when retrying —
+ * a normal answer's body is exactly what it was before retries existed. 409 when
+ * the server will not take another go at it.
  */
 export async function answerRehearsalQuestion(
   rehearsalId: string,
-  answer: string
+  answer: string,
+  { retry = false }: { retry?: boolean } = {}
 ) {
   const { data } = await getApi().post<VerticalApiResponse<RehearsalAnswerResult>>(
     `${sessionUrl(rehearsalId)}/answers`,
-    { answer }
+    retry ? { answer, retry: true } : { answer }
   )
   return data
 }

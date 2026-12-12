@@ -143,8 +143,12 @@ export type UseRehearsalResult = {
   isSavingSharing: boolean
   /** Open a rehearsal. `fresh` starts a second one rather than resuming. */
   start: (fresh?: boolean) => void
-  /** Answer the current question. An empty string is a legitimate answer. */
-  answer: (text: string) => void
+  /**
+   * Answer the current question. An empty string is a legitimate answer.
+   * `{ retry: true }` answers the last question answered again instead — only
+   * offer it when `session.canRetry === true`; the server picks the question.
+   */
+  answer: (text: string, options?: AnswerOptions) => void
   /** Stop here, keeping what has been answered. Always allowed. */
   finish: () => void
   /** Opt this transcript in to — or back out of — coach visibility. */
@@ -155,12 +159,27 @@ export type UseRehearsalResult = {
   actionError: string | null
 }
 
+export type AnswerOptions = {
+  /** Another go at the last question answered. The cursor does not move. */
+  retry?: boolean
+}
+
+type AnswerVars = { text: string; retry: boolean }
+
 const statusOf = (error: unknown): number | undefined =>
   (error as AxiosError | null)?.response?.status
 
-/** Narration overrides are keyed per session, so a second rehearsal starts clean. */
-const narrationKey = (rehearsalId: string, turnIndex: number) =>
-  `${rehearsalId}:${turnIndex}`
+/**
+ * Narration overrides are keyed per session, question AND attempt, so a second
+ * rehearsal starts clean and a retry's rewrite can never land on — or be
+ * shadowed by — the first answer to the same question. A turn with no
+ * `attempt` is attempt 1.
+ */
+const narrationKey = (rehearsalId: string, turnIndex: number, attempt = 1) =>
+  `${rehearsalId}:${turnIndex}:${attempt}`
+
+/** The turn a narration job was started for, read off the answer response. */
+type NarrationTarget = { jobId: string; turnIndex: number; attempt: number }
 
 export function useRehearsal(
   { pollMs = REHEARSAL_POLL_MS }: UseRehearsalOptions = {}
@@ -174,7 +193,8 @@ export function useRehearsal(
     canRehearse: boolean
     note: string | null
   } | null>(null)
-  const [narrationJobId, setNarrationJobId] = useState<string | null>(null)
+  const [narrationTarget, setNarrationTarget] = useState<NarrationTarget | null>(null)
+  const narrationJobId = narrationTarget?.jobId ?? null
   const [narrations, setNarrations] = useState<Record<string, RehearsalFeedback>>({})
   const [gone, setGone] = useState(false)
   const [justDeleted, setJustDeleted] = useState(false)
@@ -224,7 +244,7 @@ export function useRehearsal(
       setGone(false)
       setJustDeleted(false)
       setActionError(null)
-      setNarrationJobId(null)
+      setNarrationTarget(null)
       setStartInfo({ canRehearse: data.canRehearse, note: data.note })
       // A brand new session must not inherit the previous one's rewrites.
       if (!data.resumed) setNarrations({})
@@ -236,25 +256,44 @@ export function useRehearsal(
   const answerMutation = useMutation<
     RehearsalAnswerResult | undefined,
     AxiosError,
-    string
+    AnswerVars
   >({
-    mutationFn: async (text) => {
+    mutationFn: async ({ text, retry }) => {
       if (!session) throw new Error("no rehearsal to answer")
-      return (await answerRehearsalQuestion(session.rehearsalId, text)).data
+      // The retry flag goes on the wire only when retrying: a normal answer is
+      // byte-for-byte the request it was before retries existed.
+      const res = retry
+        ? await answerRehearsalQuestion(session.rehearsalId, text, { retry: true })
+        : await answerRehearsalQuestion(session.rehearsalId, text)
+      return res.data
     },
     onSuccess: (data) => {
       if (!data) return
       setActionError(null)
       putSession(data.session)
-      // Start watching the optional rewrite. Nothing waits on it.
-      if (data.narrationJobId) setNarrationJobId(data.narrationJobId)
+      // Start watching the optional rewrite. Nothing waits on it. Remember which
+      // turn it is for, so its result lands on that attempt and no other.
+      if (data.narrationJobId) {
+        setNarrationTarget({
+          jobId: data.narrationJobId,
+          turnIndex: data.turn?.index ?? -1,
+          attempt: data.turn?.attempt ?? 1,
+        })
+      }
       if (data.session.status === "complete") refreshCompletion()
     },
-    onError: (error) => {
+    onError: (error, vars) => {
       const status = statusOf(error)
       if (status === 404) {
         setGone(true)
         putSession(null)
+        return
+      }
+      if (status === 409 && vars.retry) {
+        // The server will not take another go at this one (stopped early, or
+        // out of goes). Re-read the session so `canRetry` hides the control.
+        setActionError("That one can't be tried again here.")
+        void qc.invalidateQueries({ queryKey: rehearsalKeys.current })
         return
       }
       if (status === 409) {
@@ -328,7 +367,7 @@ export function useRehearsal(
     onSuccess: () => {
       setActionError(null)
       setStartInfo(null)
-      setNarrationJobId(null)
+      setNarrationTarget(null)
       setNarrations({})
       setJustDeleted(true)
       putSession(null)
@@ -372,9 +411,14 @@ export function useRehearsal(
     if (!rehearsalId || !narrationResult?.applied) return
     const { feedback, turnIndex } = narrationResult
     if (!feedback || typeof turnIndex !== "number") return
-    const key = narrationKey(rehearsalId, turnIndex)
+    // The engine's own attempt if it sends one; otherwise the attempt this job
+    // was started for (same question); otherwise a first answer.
+    const attempt =
+      narrationResult.attempt ??
+      (narrationTarget?.turnIndex === turnIndex ? narrationTarget.attempt : 1)
+    const key = narrationKey(rehearsalId, turnIndex, attempt)
     setNarrations((prev) => (prev[key] ? prev : { ...prev, [key]: feedback }))
-  }, [narrationResult, rehearsalId])
+  }, [narrationResult, narrationTarget, rehearsalId])
 
   const lastTurn = useMemo(() => {
     const turns = session?.turns ?? []
@@ -383,11 +427,14 @@ export function useRehearsal(
 
   const lastFeedback = useMemo(() => {
     if (!session || !lastTurn) return null
-    return (
-      narrations[narrationKey(session.rehearsalId, lastTurn.index)] ??
-      lastTurn.feedback ??
-      null
-    )
+    const warm = narrations[
+      narrationKey(session.rehearsalId, lastTurn.index, lastTurn.attempt ?? 1)
+    ]
+    if (!warm) return lastTurn.feedback ?? null
+    // The rewrite re-says the finding; it must not drop the coaching lines.
+    return warm.covers === undefined && lastTurn.feedback?.covers
+      ? { ...warm, covers: lastTurn.feedback.covers }
+      : warm
   }, [narrations, session, lastTurn])
 
   const start = useCallback(
@@ -399,9 +446,9 @@ export function useRehearsal(
   )
 
   const answer = useCallback(
-    (text: string) => {
+    (text: string, options?: AnswerOptions) => {
       if (!session || answerMutation.isPending) return
-      answerMutation.mutate(text)
+      answerMutation.mutate({ text, retry: options?.retry === true })
     },
     [answerMutation, session]
   )
