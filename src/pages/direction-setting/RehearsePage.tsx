@@ -7,6 +7,7 @@ import {
   Loader2,
   Lock,
   Mic,
+  MicOff,
   MessageSquareText,
   RotateCcw,
   Sparkles,
@@ -30,6 +31,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { ROUTES } from "@/constants/routes"
 import { useAdvanceJourney } from "@/hooks/direction-setting/useJourney"
 import { useRehearsal } from "@/hooks/direction-setting/useRehearsal"
+import { useSpeechDictation } from "@/hooks/interview/useSpeechDictation"
+import { ttsLanguage } from "@/lib/voiceLanguage"
 import type {
   RehearsalFeedback,
   RehearsalSession,
@@ -110,6 +113,19 @@ export function QuestionPrompt({
 }
 
 /**
+ * The microphone, as the answer box sees it. Owned by the page (which holds
+ * `useSpeechDictation`), so the page also knows when it is listening.
+ */
+export type AnswerVoice = {
+  /** False where the browser has no Web Speech API: the button is disabled, with a reason. */
+  supported: boolean
+  listening: boolean
+  /** Set only by the dictation hook's FATAL-error report (permission denied, no mic). */
+  blocked: boolean
+  onToggle: () => void
+}
+
+/**
  * The answer box.
  *
  * The submit button is **never disabled for an empty answer** — it changes what
@@ -124,6 +140,7 @@ export function AnswerInput({
   disabled = false,
   isSubmitting = false,
   placeholder,
+  voice,
 }: {
   value?: string
   onChange?: (next: string) => void
@@ -131,9 +148,12 @@ export function AnswerInput({
   disabled?: boolean
   isSubmitting?: boolean
   placeholder?: string
+  /** Omit it and there is no microphone button at all. */
+  voice?: AnswerVoice
 }) {
   const { t } = useTranslation("directionPages")
   const blank = !value?.trim()
+  const listening = !!voice?.listening
   return (
     <div className="space-y-2">
       <Textarea
@@ -143,8 +163,10 @@ export function AnswerInput({
         rows={5}
         aria-label={t("rehearse.yourAnswer", "Your answer")}
         placeholder={
-          placeholder ??
-          t("rehearse.answerPlaceholder", "Say it the way you'd actually say it — no need to polish.")
+          listening
+            ? t("rehearse.listening", "Listening…")
+            : placeholder ??
+              t("rehearse.answerPlaceholder", "Say it the way you'd actually say it — no need to polish.")
         }
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -161,13 +183,71 @@ export function AnswerInput({
             : t("rehearse.tryThisAnswer", "Try this answer")}
         </Button>
         {/* Voice is the obvious second input for a rehearsal — a spoken answer
-            is the thing being practised. Still a placed affordance rather than a
-            promise: there is no voice path for this stage yet. */}
-        <Button type="button" variant="outline" size="sm" disabled>
-          <Mic className="mr-1.5 h-4 w-4" aria-hidden />
-          {t("rehearse.answerOutLoud", "Answer out loud")}
-        </Button>
+            is the thing being practised. Review-then-send, as on the home tile
+            (R6-3): what is heard lands in the box above and is never sent on its
+            own; the person reads it, edits it, and presses the button. */}
+        {voice &&
+          (voice.supported ? (
+            <Button
+              type="button"
+              variant={listening ? "default" : "outline"}
+              size="sm"
+              onClick={voice.onToggle}
+              disabled={disabled}
+              aria-pressed={listening}
+              data-testid="rehearse-mic"
+            >
+              {listening ? (
+                <MicOff className="mr-1.5 h-4 w-4" aria-hidden />
+              ) : (
+                <Mic className="mr-1.5 h-4 w-4" aria-hidden />
+              )}
+              {listening
+                ? t("rehearse.micStop", "Stop listening")
+                : t("rehearse.answerOutLoud", "Answer out loud")}
+            </Button>
+          ) : (
+            <span
+              title={t("rehearse.micUnsupported", "Voice input isn't supported in this browser — please type your answer.")}
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled
+                aria-describedby="rehearse-mic-unsupported"
+                data-testid="rehearse-mic"
+              >
+                <MicOff className="mr-1.5 h-4 w-4" aria-hidden />
+                {t("rehearse.answerOutLoud", "Answer out loud")}
+              </Button>
+            </span>
+          ))}
       </div>
+      {voice && (
+        <span className="sr-only" role="status" aria-live="polite">
+          {listening ? t("rehearse.listening", "Listening…") : ""}
+        </span>
+      )}
+      {voice?.blocked && (
+        <p role="status" className="text-xs text-amber-800" data-testid="rehearse-mic-blocked">
+          {t("rehearse.micBlocked", "Microphone blocked — allow it in your browser settings.")}
+        </p>
+      )}
+      {voice &&
+        (voice.supported ? (
+          <p className="text-xs text-muted-foreground" data-testid="rehearse-mic-note">
+            {t("rehearse.micNote", "Voice typing uses your browser's speech service.")}
+          </p>
+        ) : (
+          <p
+            id="rehearse-mic-unsupported"
+            className="text-xs text-muted-foreground"
+            data-testid="rehearse-mic-unsupported"
+          >
+            {t("rehearse.micUnsupported", "Voice input isn't supported in this browser — please type your answer.")}
+          </p>
+        ))}
       {blank && !disabled && (
         <p className="text-xs text-muted-foreground">
           {t("rehearse.youCanSendThisBlank", "You can send this blank. Drawing one is an answer too, and it gets a reply rather than a complaint.")}
@@ -385,6 +465,24 @@ export default function RehearsePage() {
 
   const [draft, setDraft] = useState("")
 
+  /* Answering out loud (rehearse-voice, R6-3's wiring). A finished phrase is
+     appended to the draft and NEVER sent on its own: the person reviews it and
+     presses the button, exactly as for a typed answer. `micBlocked` is set only
+     by the hook's fatal-error report. The hook lives here, not in AnswerInput,
+     so the page knows `dictation.listening` — read-aloud must stay quiet while
+     the person is speaking. */
+  const [micBlocked, setMicBlocked] = useState(false)
+  const dictation = useSpeechDictation({
+    lang: ttsLanguage(),
+    onFinal: (chunk) => setDraft((prev) => (prev ? `${prev} ${chunk}` : chunk)),
+    onError: () => setMicBlocked(true),
+  })
+  const stopDictation = dictation.stop
+  const toggleMic = () => {
+    setMicBlocked(false)
+    dictation.toggle()
+  }
+
   /* Clear the box once the server has moved the cursor on — never before. A
      draft cleared optimistically is a draft lost when the write fails. */
   const cursor = session?.questionIndex ?? -1
@@ -392,6 +490,21 @@ export default function RehearsePage() {
   useEffect(() => {
     setDraft("")
   }, [cursor, rehearsalId])
+
+  /* No answer box, no microphone: stopping, finishing or deleting while the mic
+     is open must not leave it listening behind a page that has nowhere to put
+     the words. */
+  const answering = phase === "active" && !!currentQuestion
+  useEffect(() => {
+    if (!answering) stopDictation()
+  }, [answering, stopDictation])
+
+  const submitAnswer = () => {
+    // The mic stops on send: words heard after this would land in the box for
+    // the NEXT question.
+    stopDictation()
+    answer(draft)
+  }
 
   const skip = () =>
     advance.mutate(
@@ -552,8 +665,14 @@ export default function RehearsePage() {
                 <AnswerInput
                   value={draft}
                   onChange={setDraft}
-                  onSubmit={() => answer(draft)}
+                  onSubmit={submitAnswer}
                   isSubmitting={isAnswering}
+                  voice={{
+                    supported: dictation.supported,
+                    listening: dictation.listening,
+                    blocked: micBlocked,
+                    onToggle: toggleMic,
+                  }}
                 />
               )}
 

@@ -353,6 +353,11 @@
     "nothingCameToMind": "Nic nie przyszło mi do głowy",
     "tryThisAnswer": "Wypróbuj tę odpowiedź",
     "answerOutLoud": "Odpowiedz na głos",
+    "micStop": "Przestań słuchać",
+    "listening": "Słucham…",
+    "micBlocked": "Mikrofon zablokowany — zezwól na jego użycie w ustawieniach przeglądarki.",
+    "micUnsupported": "Ta przeglądarka nie obsługuje wprowadzania głosowego — wpisz swoją odpowiedź.",
+    "micNote": "Pisanie głosem korzysta z usługi rozpoznawania mowy w Twojej przeglądarce.",
     "youCanSendThisBlank": "Możesz wysłać pustą odpowiedź. Pusta odpowiedź to też odpowiedź i dostanie komentarz, a nie zarzut.",
     "onThatAnswer": "O tej odpowiedzi"
   },
