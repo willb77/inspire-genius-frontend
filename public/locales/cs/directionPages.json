@@ -355,6 +355,7 @@
     "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
     "micUnsupported": "Tento prohlížeč hlasové zadávání nepodporuje — napište svou odpověď.",
     "micNote": "Psaní hlasem využívá službu rozpoznávání řeči ve vašem prohlížeči.",
+    "readAloud": "Číst otázky a zpětnou vazbu nahlas",
     "youCanSendThisBlank": "Můžete odeslat prázdné pole. I prázdná odpověď je odpověď a dostane reakci, ne výtku.",
     "onThatAnswer": "K této odpovědi",
     "oneThingToTryNext": "Jedna věc na zkoušku příště",
