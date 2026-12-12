@@ -289,7 +289,12 @@
     "answerPlaceholder": "Dillo come lo diresti davvero: non serve rifinirlo.",
     "nothingCameToMind": "Non mi è venuto in mente nulla",
     "tryThisAnswer": "Prova questa risposta",
-    "answerOutLoud": "Rispondi a voce"
+    "answerOutLoud": "Rispondi a voce",
+    "micStop": "Interrompi l'ascolto",
+    "listening": "In ascolto…",
+    "micBlocked": "Microfono bloccato — consentilo nelle impostazioni del browser.",
+    "micUnsupported": "L'input vocale non è supportato da questo browser — scrivi la tua risposta.",
+    "micNote": "La dettatura vocale usa il servizio vocale del tuo browser."
   },
   "journey": {
     "needsLabel": {
