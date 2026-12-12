@@ -875,6 +875,12 @@ export type RehearsalFeedback = {
   note?: string
   /** Why a model rewrite was thrown away, when one was. */
   refusals?: string[]
+  /**
+   * "A strong answer here covers": two or three plain, deterministic lines on
+   * the shape interviewers listen for. Absent on turns recorded before the
+   * engine sent it; a surface renders nothing extra then.
+   */
+  covers?: string[]
 }
 
 /** One question, the answer given to it, and the feedback on that answer. */
@@ -884,6 +890,12 @@ export type RehearsalTurn = {
   answer: string
   feedback: RehearsalFeedback
   answeredAt?: string | null
+  /**
+   * Which go at this question the turn is: 1 for the first answer, 2+ for a
+   * "Try that one again". Absent on turns recorded before retries existed —
+   * read a missing value as 1, never as a distinct turn.
+   */
+  attempt?: number
 }
 
 /**
@@ -914,6 +926,13 @@ export type RehearsalSession = {
   createdAt?: string | null
   updatedAt?: string | null
   note: string
+  /**
+   * True when the server will accept `retry: true` on the last question
+   * answered. The engine computes it; a surface never derives it. Absent means
+   * NO: an engine that predates retries does not send it, so the retry control
+   * stays hidden on any tier that has not been deployed with it.
+   */
+  canRetry?: boolean
 }
 
 /**
@@ -976,6 +995,8 @@ export type RehearsalNarrationResult = {
   applied: boolean
   reason?: string
   turnIndex?: number
+  /** Which attempt at `turnIndex` was rewritten, when the engine says. */
+  attempt?: number
   feedback?: RehearsalFeedback
 }
 
