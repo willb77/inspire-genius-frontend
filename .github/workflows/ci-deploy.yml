@@ -82,8 +82,8 @@ jobs:
           # GitHub Secret. staging-b sets its own pair in .env.staging-b.
           echo "VITE_ASSET_LIBRARY_API=https://assets-dev.inspiresgenius.com" >> .env
           echo "VITE_ASSET_LIBRARY_TOOL_URL=https://ig-demo-public-videos.s3.amazonaws.com/library/index.html" >> .env
-          # DocHub document search (dev tier only; super-admin gated server-side). Non-secret URL.
-          # staging-b sets nothing, so the nav item stays hidden there.
+          # DocHub document search (dev tier; super-admin gated server-side). Non-secret URL.
+          # staging-b sets its own value in .env.staging-b.
           echo "VITE_DOCHUB_SEARCH_URL=https://y7mz8m50id.execute-api.us-east-1.amazonaws.com/app" >> .env
           echo "VITE_SENTRY_ENVIRONMENT=production" >> .env
           echo "VITE_APP_VERSION=${{ github.sha }}" >> .env

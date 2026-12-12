@@ -1,11 +1,11 @@
 /**
  * Where DocHub document search lives for THIS tier, or "" when the tier has none.
  *
- * Deliberately NO default. DocHub search is deployed on dev only; a default here would point
- * staging-b and stable super-admins at dev's service, where their token is rejected (each tier's
- * search verifies against its OWN platform). Unset → the nav item is not rendered and the
- * Document Search page says the tool is not available here. The dev value is injected by
- * .github/workflows/ci-deploy.yml; staging-b sets nothing, so it stays hidden there.
+ * Deliberately NO default. Each tier's DocHub verifies tokens against its OWN platform, so a
+ * default would point one tier's super-admins at another tier's service, where their token is
+ * rejected. Unset → the nav item is not rendered and the Document Search page says the tool is
+ * not available here. The dev value is injected by .github/workflows/ci-deploy.yml; staging-b
+ * (stable) sets its own in .env.staging-b.
  *
  * The variable has historically named the standalone page (`…/app`). Since the search runs
  * inside the SPA, only the API base is used — see `dochubApiBase`.
