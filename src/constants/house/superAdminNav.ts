@@ -15,6 +15,7 @@
  */
 import type { NavItemDef, NavSectionDef } from "@/components/shared/layout/SidebarScaffold"
 import { ROUTES } from "@/constants/routes"
+import { DOCHUB_SEARCH_URL } from "@/constants/dochub"
 import { INTAKE_PRESETS, intakePresetHref } from "@/constants/intake"
 import { plain } from "@/lib/house/glossary"
 import {
@@ -27,6 +28,7 @@ import {
   Building2,
   ClipboardList,
   Eye,
+  FileSearch,
   Filter,
   FolderOpen,
   GraduationCap,
@@ -133,6 +135,12 @@ export const HOUSE_SUPER_ADMIN_SECTIONS: NavSectionDef[] = [
       // Owner-only: SuperAdminLayout removes it for every other super-admin.
       { to: ROUTES.SUPER_ADMIN.DEV_TRAFFIC_REPORT, icon: Activity, label: "Dev traffic report" },
       { to: ROUTES.SUPER_ADMIN.ASSET_LIBRARY, icon: FolderOpen, label: "Asset library" },
+      // Document Search (DocHub): only on tiers where it is deployed (dev). Absent, not
+      // disabled, where VITE_DOCHUB_SEARCH_URL is unset, so every other tier's menu is
+      // unchanged. Same gate as SUPER_ADMIN_NAV_ITEMS in navigation.ts.
+      ...(DOCHUB_SEARCH_URL
+        ? [{ to: ROUTES.SUPER_ADMIN.DOCUMENT_SEARCH, icon: FileSearch, label: "Document Search" }]
+        : []),
       { to: ROUTES.SUPER_ADMIN.CURRICULUM, icon: GraduationCap, label: "Curriculum" },
       { to: ROUTES.SUPER_ADMIN.SETTINGS, icon: Settings, label: "Settings" },
     ],

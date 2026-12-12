@@ -152,7 +152,7 @@ export const ROUTES = {
      * the tool a verified super-admin session so the confidential tier unlocks.
      */
     ASSET_LIBRARY: "/super-admin/asset-library",
-    /** Launcher for the DocHub document-search page (dev only; hidden where VITE_DOCHUB_SEARCH_URL is unset). */
+    /** DocHub document search, in-app (dev only; hidden where VITE_DOCHUB_SEARCH_URL is unset). */
     DOCUMENT_SEARCH: "/super-admin/document-search",
     /** Interview Studio — custom / topic-generated scored interview. */
     INTERVIEW_STUDIO: "/super-admin/interview-studio",
