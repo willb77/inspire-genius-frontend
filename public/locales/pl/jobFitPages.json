@@ -75,8 +75,10 @@
     "domainBehavior": "Styl behawioralny"
   },
   "jobFitHome": {
+    "fitReportsLink": "Raporty dopasowania",
     "intro": "Rodzaje pracy, które do Ciebie pasują, stanowiska w nich i droga do nich.",
-    "jobsLabel": "Stanowiska"
+    "jobsLabel": "Stanowiska",
+    "toolsLabel": "Narzędzia"
   },
   "makeTargetCard": {
     "aGoal": "Cel",
@@ -109,6 +111,8 @@
     "orderOverall": "Dopasowanie ogólne",
     "orderPrism": "Dopasowanie PRISM",
     "scoringMethod": "Metoda oceny",
+    "showAll": "Pokaż wszystkie role ({{n}})",
+    "showTop": "Pokaż tylko pierwsze {{n}}",
     "sortByGoals": "Sortuj według moich celów",
     "title": "Twoje dopasowania do ról"
   },
@@ -303,7 +307,7 @@
     "payHeading": "Wynagrodzenie – {{area}}",
     "scoredAgainst": "Oceniono względem wzorca w wersji {{version}}",
     "notFound": "Ta rola nie jest dla Ciebie dostępna. Mogła zostać wycofana albo nie została opublikowana dla Twojej organizacji.",
-    "backToCareersJobs": "Wróć do sekcji Kariera i praca"
+    "backToCareersJobs": "Wróć do sekcji Kariera, praca i wynagrodzenie"
   },
   "fitFollowUpCard": {
     "ask": "Zapytaj",
@@ -353,11 +357,12 @@
     "blueprintTitle": "Stwórz blueprint roli",
     "fitBody": "Twój profil PRISM zestawiony z tym blueprintem, wymiar po wymiarze — gdzie się zgadzacie, gdzie nie i jak bardzo.",
     "fitTitle": "Zobacz dopasowanie",
+    "foldLabel": "Do czego to służy?",
     "heading": "Do czego służy Job Fit",
-    "headingCareersJobs": "Do czego służy sekcja Kariera i praca",
+    "headingCareersJobs": "Do czego służy sekcja Kariera, praca i wynagrodzenie",
     "introEmphasis": "Wynik dopasowania to porównanie, a nie wyrok",
     "introLead": "Job Fit porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
-    "introLeadCareersJobs": "Sekcja Kariera i praca porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
+    "introLeadCareersJobs": "Sekcja Kariera, praca i wynagrodzenie porównuje Twój sposób działania z tym, czego naprawdę wymaga rola, abyś mógł zobaczyć różnicę i coś z nią zrobić.",
     "introTail": "— niski wynik zwykle oznacza konkretny obszar rozwoju, który można nazwać, a nazwanie go jest sednem."
   },
   "fitSummaryCard": {
@@ -517,7 +522,10 @@
     "v2ExplainNextLevel": "— kolejny poziom w tej samej rodzinie stanowisk.",
     "v2Footnote": "Poziomy stanowisk i kody zawodów pochodzą z O*NET w takiej postaci, w jakiej są wczytane dla każdego stanowiska. Jeśli jakiegoś jeszcze nie ma w systemie, sekcja informuje o tym zamiast zgadywać.",
     "v2Intro": "Career Pathways zaczyna od stanowiska — tego, które wykonujesz obecnie, lub tego, z którego je otworzysz — i pokazuje, dokąd może prowadzić. Przy każdym stanowisku zobaczysz wymagane szkolenia lub kwalifikacje oraz miejsca, gdzie można je zdobyć; otwórz stanowisko, aby zobaczyć, jak pasuje do niego Twój profil.",
-    "whatThisIs": "Czym to jest"
+    "whatThisIs": "Czym to jest",
+    "noFamily": "To stanowisko nie jest jeszcze powiązane ze ścieżką kariery, więc nie możemy pokazać, dokąd prowadzi.",
+    "noFamilyMatches": "Zobacz dopasowane role",
+    "noFamilyFitJd": "Dopasuj opis stanowiska"
   },
   "pathwayTargets": {
     "alreadyTargets": "Cel już dotyczy tej roli —",
@@ -577,9 +585,9 @@
     "checkTheFit": "Sprawdź dopasowanie",
     "exploreCareers": "Poznaj zawody",
     "knowYourself": "Poznaj siebie",
-    "label": "Twoja ścieżka w sekcji Kariera i praca",
+    "label": "Twoja ścieżka w sekcji Kariera, praca i wynagrodzenie",
     "planTheRoute": "Zaplanuj drogę",
-    "stepOf": "Krok {{n}} z {{total}}"
+    "stepOf": "Krok {{n}}"
   },
   "noPrismState": {
     "matches": "Twoje dopasowania pojawią się, gdy Twój PRISM będzie zapisany. Dodaj lub ukończ PRISM, aby zobaczyć swoje dopasowanie do ról opublikowanych dla Ciebie.",

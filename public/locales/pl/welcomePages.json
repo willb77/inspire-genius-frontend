@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Sprawdzanie dostępu do ankiety PRISM…",
     "shareNotice": "Podczas zamawiania ankiety możesz zdecydować, czy udostępnić swoje wyniki: {{name}}. Nic nie zostanie udostępnione, jeśli nie zaznaczysz tej opcji.",
-    "takeSurvey": "Wypełnij ankietę PRISM"
+    "takeSurvey": "Wypełnij ankietę PRISM",
+    "shareNoticeConnected": "Możesz zobaczyć i zmienić to, co udostępniasz {{name}}, w Ustawienia → Udostępnianie."
   },
   "title": "Połącz się ze swoim praktykiem",
   "connecting": "Łączenie z Twoim praktykiem…",
   "connected": "Połączono z: {{name}}.",
   "nextSurvey": "Dalej: wypełnij ankietę PRISM.",
-  "goHome": "Przejdź do strony głównej"
+  "goHome": "Przejdź do strony głównej",
+  "share": {
+    "body": "Akceptując, udostępniasz swojemu praktykowi swoje cele, wyniki PRISM i oceny. Możesz to wyłączyć w dowolnym momencie w Ustawienia → Udostępnianie.",
+    "accept": "Zaakceptuj i połącz"
+  }
 }

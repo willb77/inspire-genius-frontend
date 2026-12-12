@@ -37,7 +37,10 @@
     "startDifferent": "Partir d'un autre poste",
     "startingFrom": "Point de départ :",
     "title": "Parcours de carrière",
-    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos"
+    "unavailableA": "Les suggestions de parcours ne sont pas encore disponibles. Explorez vos",
+    "noFamily": "Ce poste n'est pas encore lié à un parcours de carrière, nous ne pouvons donc pas montrer où il mène.",
+    "noFamilyMatches": "Voir vos postes correspondants",
+    "noFamilyFitJd": "Évaluer une description de poste"
   },
   "pathwayTargets": {
     "alreadyTargets": "Un objectif vise déjà ce rôle —",
@@ -197,7 +200,7 @@
     "unavailable": "Le détail de l'adéquation pour ce poste n'est pas disponible.",
     "v2Description": "Comment votre profil comportemental se compare aux dimensions que ce poste place en priorité.",
     "notFound": "Ce poste ne vous est pas accessible. Il a peut-être été retiré ou n'a pas été publié pour votre organisation.",
-    "backToCareersJobs": "Retour à Carrières et emplois"
+    "backToCareersJobs": "Retour à Carrières, emplois et salaire"
   },
   "gapsPage": {
     "topDomainLead": "Parmi vos correspondances, votre plus grand écart moyen se situe dans le domaine suivant :",
@@ -219,8 +222,10 @@
     "domainCoreTrait": "Traits fondamentaux"
   },
   "jobFitHome": {
+    "fitReportsLink": "Rapports d'adéquation",
     "intro": "Les types de travail qui vous conviennent, les emplois qui en font partie et la façon d'y accéder.",
-    "jobsLabel": "Emplois"
+    "jobsLabel": "Emplois",
+    "toolsLabel": "Outils"
   },
   "makeTargetCard": {
     "aGoal": "Un objectif",
@@ -253,6 +258,8 @@
     "orderOverall": "Adéquation globale",
     "orderPrism": "Adéquation PRISM",
     "scoringMethod": "Méthode de notation",
+    "showAll": "Afficher les {{n}} postes",
+    "showTop": "Afficher seulement les {{n}} premiers",
     "sortByGoals": "Trier selon mes objectifs",
     "title": "Vos correspondances de rôles"
   },
@@ -453,11 +460,12 @@
     "blueprintTitle": "Créer le blueprint d'un poste",
     "fitBody": "Votre profil PRISM face à ce blueprint, dimension par dimension : où vous êtes aligné, où vous ne l'êtes pas, et dans quelle mesure.",
     "fitTitle": "Voir l'adéquation",
+    "foldLabel": "À quoi cela sert-il ?",
     "heading": "À quoi sert Job Fit",
-    "headingCareersJobs": "À quoi sert Carrières et emplois",
+    "headingCareersJobs": "À quoi sert Carrières, emplois et salaire",
     "introEmphasis": "Un score d'adéquation est une comparaison, pas un verdict",
     "introLead": "Job Fit compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
-    "introLeadCareersJobs": "Carrières et emplois compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
+    "introLeadCareersJobs": "Carrières, emplois et salaire compare votre fonctionnement à ce qu'un poste exige réellement, afin que vous voyiez l'écart et puissiez agir.",
     "introTail": "— un score faible révèle généralement un axe de progression précis et identifiable, et c'est justement l'objectif de l'identifier."
   },
   "fitSummaryCard": {
@@ -577,9 +585,9 @@
     "checkTheFit": "Vérifier l'adéquation",
     "exploreCareers": "Explorer les métiers",
     "knowYourself": "Se connaître",
-    "label": "Votre parcours dans Carrières et emplois",
+    "label": "Votre parcours dans Carrières, emplois et salaire",
     "planTheRoute": "Tracer le parcours",
-    "stepOf": "Étape {{n}} sur {{total}}"
+    "stepOf": "Étape {{n}}"
   },
   "noPrismState": {
     "matches": "Vos correspondances apparaîtront dès que votre PRISM sera enregistré. Ajoutez ou complétez votre PRISM pour voir votre adéquation avec les postes publiés pour vous.",

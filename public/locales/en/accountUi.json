@@ -212,7 +212,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Connect",
     "thatCodeCouldNotBeUsed": "That code could not be used. Please try again.",
-    "youAreNowConnectedTo": "You are now connected to {{name}}."
+    "youAreNowConnectedTo": "You are now connected to {{name}}.",
+    "sharesWith": "Connecting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing."
   },
   "privacySettings": {
     "theExportCameBackEmptyPlease": "The export came back empty. Please try again.",
@@ -407,7 +408,9 @@
     "accept": "Accept",
     "acceptAria": "Accept the invitation from {{name}}",
     "accepted": "You are now connected to {{name}}.",
-    "failed": "That invitation could not be accepted. It may have expired or already been used."
+    "failed": "That invitation could not be accepted. It may have expired or already been used.",
+    "bodyShare": "A practitioner invited you by email. Accept to connect your account to theirs.",
+    "sharesWith": "Accepting shares your goals, PRISM results and assessments with {{name}}. You can turn this off at any time in Settings → Sharing."
   },
   "profilePills": {
     "ariaLabel": "Your profile",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "Prep Me is part of Lumen, which isn't on your account.",
     "history": "History",
     "documents": "Documents",
+    "audioOn": "Read replies aloud",
+    "audioOff": "Stop reading replies aloud",
     "historyHeading": "Earlier conversations",
     "historyLoading": "Loading your conversations…",
     "historyError": "Couldn't load your conversations. Try again later.",
@@ -470,11 +475,19 @@
     "inputLabel": "Message Meridian",
     "placeholder": "Type a message to Meridian…",
     "send": "Send",
-    "openFullChat": "Open full chat"
+    "openFullChat": "Open full chat",
+    "micStart": "Type by voice",
+    "micStop": "Stop voice typing",
+    "micUnsupported": "Voice input isn't supported in this browser — please type.",
+    "listening": "Listening…",
+    "micBlocked": "Microphone blocked — allow it in your browser settings.",
+    "micNote": "Voice typing uses your browser's speech service."
   },
   "homeStudioPills": {
     "ariaLabel": "Studios",
     "practiceRole": "Practice a Role/Interview",
+    "careersJobsSalary": "Careers, Jobs & Salary",
+    "more": "More",
     "checkingAccess": "Checking your access…",
     "selfPortraitNotEntitled": "Self Portrait is part of Lumen, which isn't on your account."
   },

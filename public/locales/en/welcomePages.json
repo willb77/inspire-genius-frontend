@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Checking your PRISM survey access…",
     "shareNotice": "When you request your survey you can choose to share your results with {{name}}. Nothing is shared unless you tick that option.",
-    "takeSurvey": "Take your PRISM survey"
+    "takeSurvey": "Take your PRISM survey",
+    "shareNoticeConnected": "You can see and change what you share with {{name}} in Settings → Sharing."
   },
   "title": "Connect to your practitioner",
   "connecting": "Connecting you to your practitioner…",
   "connected": "You're now connected to {{name}}.",
   "nextSurvey": "Next: take your PRISM survey.",
-  "goHome": "Go to your home page"
+  "goHome": "Go to your home page",
+  "share": {
+    "body": "Accepting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing.",
+    "accept": "Accept and connect"
+  }
 }

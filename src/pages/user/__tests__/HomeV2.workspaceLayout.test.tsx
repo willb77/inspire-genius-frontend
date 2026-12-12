@@ -9,7 +9,7 @@
  * row's own position and green states are now asserted where it lives, in
  * `home/__tests__/HomeWorkspace.test.tsx`.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -79,7 +79,7 @@ jest.mock("@/components/prism/ReplacePrismDataButton", () => ({
 }));
 
 import HomeV2 from "@/pages/user/HomeV2";
-import { setHomeChoice } from "@/pages/user/home/homeChoice";
+import { getHomeChoice, setHomeChoice } from "@/pages/user/home/homeChoice";
 
 function wrap() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -181,41 +181,24 @@ describe("HomeV2 — home_workspace_layout switch (HOME-1, Dec 2026)", () => {
   });
 });
 
-// HOME-9 (Dec 2026): the person's New Home / Today's Home choice, once the
-// switch is on. Mutation-tested: dropping the `status === "on"` half of the
-// toggle's visibility, or the choice half of useHomeWorkspaceSelected, fails.
-describe("HomeV2 — New Home / Today's Home toggle (HOME-9, Dec 2026)", () => {
+// HS-5 (Dec 2026): the New Home / Today's Home toggle is gone and a "today"
+// choice stored by it is inert. Mutation-tested: making useHomeWorkspaceSelected
+// honour the stored choice again fails the stored-"today" cases.
+describe("HomeV2 — no Home toggle; stored 'today' choice is inert (HS-5)", () => {
   beforeEach(() => {
     localStorage.clear();
-    setHomeChoice("new");
   });
   afterEach(() => {
     localStorage.clear();
     setHomeChoice("new");
   });
 
-  it("on, default choice: the Workspace layout (the toggle lives inside it)", async () => {
+  it.each(["new", "today"] as const)("on, stored '%s': the Workspace layout, no toggle", async (choice) => {
     mockWorkspaceSwitch.mockReturnValue("on");
+    setHomeChoice(choice);
     wrap();
     expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
-    expect(screen.queryByTestId("home-version-toggle")).toBeNull(); // stubbed layout
-  });
-
-  it("on, chose today's Home: today's Home with the toggle, current side Today's", () => {
-    mockWorkspaceSwitch.mockReturnValue("on");
-    setHomeChoice("today");
-    wrap();
-    expectTodaysHomeControls();
-    expect(screen.getByTestId("home-version-toggle")).toBeInTheDocument();
-    expect(screen.getByTestId("home-version-toggle-today")).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("on, chose today's Home, then New Home: back to the Workspace layout", async () => {
-    mockWorkspaceSwitch.mockReturnValue("on");
-    setHomeChoice("today");
-    wrap();
-    fireEvent.click(screen.getByTestId("home-version-toggle-new"));
-    expect(await screen.findByTestId("home-workspace-stub")).toBeInTheDocument();
+    expect(screen.queryByTestId("home-version-toggle")).toBeNull();
   });
 
   it.each(["off", "loading"] as const)("%s, even with 'today' stored: today's Home and NO toggle", (state) => {
@@ -232,21 +215,11 @@ describe("HomeV2 — New Home / Today's Home toggle (HOME-9, Dec 2026)", () => {
     expect(screen.queryByTestId("home-version-toggle")).toBeNull();
   });
 
-  it.each(["super-admin", "manager", "practitioner"])("on, role %s, chose today's: today's Home with the toggle", (role) => {
-    mockWorkspaceSwitch.mockReturnValue("on");
-    mockRole.role = role;
-    setHomeChoice("today");
-    wrap();
-    expectTodaysHomeControls();
-    expect(screen.getByTestId("home-version-toggle")).toBeInTheDocument();
-  });
-
-  it("the choice never touches new_user_surfaces", () => {
+  it("the stored choice is not deleted", () => {
     mockWorkspaceSwitch.mockReturnValue("on");
     setHomeChoice("today");
     wrap();
-    fireEvent.click(screen.getByTestId("home-version-toggle-new"));
-    expect(localStorage.getItem("new_user_surfaces")).toBeNull();
+    expect(getHomeChoice()).toBe("today");
   });
 });
 

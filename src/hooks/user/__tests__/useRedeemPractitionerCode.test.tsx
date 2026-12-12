@@ -21,6 +21,16 @@ describe("useRedeemPractitionerCode", () => {
       out = await result.current.mutateAsync("ABCDEFGHJ")
     })
     expect(out).toEqual({ practitionerName: "Alice Able" })
-    expect(redeemPractitionerCode).toHaveBeenCalledWith("ABCDEFGHJ")
+    // Without the P-C acknowledgement the call is today's: nothing shared.
+    expect(redeemPractitionerCode).toHaveBeenCalledWith("ABCDEFGHJ", false)
+  })
+
+  it("passes the P-C acknowledgement only when built with it", async () => {
+    ;(redeemPractitionerCode as jest.Mock).mockResolvedValue({ practitionerName: "Alice Able" })
+    const { result } = renderHook(() => useRedeemPractitionerCode(true), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync("ABCDEFGHJ")
+    })
+    expect(redeemPractitionerCode).toHaveBeenLastCalledWith("ABCDEFGHJ", true)
   })
 })

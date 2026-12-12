@@ -45,7 +45,6 @@
  */
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { HomeVersionToggle } from "@/components/home/HomeVersionToggle"
 import UserLayout from "@/layouts/UserLayout"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -66,7 +65,7 @@ import { SelfBehavioralProfile } from "@/components/home/SelfBehavioralProfile"
 import MyGapsSection from "@/components/user/development/MyGapsSection"
 import MyLearningSection from "@/components/user/development/MyLearningSection"
 import MyMilestonesSection from "@/components/user/development/MyMilestonesSection"
-import MyPrismReadingSection from "@/components/user/development/MyPrismReadingSection"
+import HomePrismIndex from "@/components/home/HomePrismIndex"
 import MyReviewsSection from "@/components/user/development/MyReviewsSection"
 import { VIDEOS, VIDEO_TITLE_KEYS } from "@/pages/user/home/homeContent"
 import {
@@ -141,7 +140,7 @@ function HomeWorkspaceBody(): JSX.Element {
         <section aria-labelledby="home-ws-behavioral-heading" data-testid="home-workspace-behavioral">
           <SelfBehavioralProfile name={name} />
         </section>
-        <MyPrismReadingSection />
+        <HomePrismIndex />
       </>
     ),
     "goals-roadmap": (
@@ -160,8 +159,6 @@ function HomeWorkspaceBody(): JSX.Element {
 
   return (
     <div className="-mt-1 space-y-3 md:-mt-3" data-testid="home-workspace">
-      {/* HOME-9: only reachable with the switch on; back to today's Home. */}
-      <HomeVersionToggle current="new" />
       {/* Persistent header — the Studio header's layout, self content. */}
       <header data-testid="home-workspace-header" className={cn("border bg-white p-4", sk.radius, sk.border200)}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -188,13 +185,13 @@ function HomeWorkspaceBody(): JSX.Element {
             <HomeVideosMenu videos={videos} />
           </div>
         </div>
+
+        {/* HS-1: ONE tile — the five profile pills (HOME-1) under the greeting,
+            then the Studio pills as one full-width row (HOME-8; wraps below lg). */}
+        <ProfilePills className="mt-4" />
+        <hr className={cn("my-3 border-t", sk.border200)} data-testid="home-workspace-tile-divider" />
+        <HomeStudioPills variant="row" />
       </header>
-
-      {/* The five profile pills (HOME-1) — pills only, no strip. */}
-      <ProfilePills />
-
-      {/* HOME-8: the Studio pills as one full-width row (wraps below lg). */}
-      <HomeStudioPills variant="row" />
 
       {/* Tabs and the left tile's heading sit ABOVE the tile row, so the
           left tile and the Meridian tile start on the same line. */}

@@ -37,8 +37,15 @@ jest.mock("react-router-dom", () => ({
 }))
 
 const mockClaim = jest.fn()
+// P-C: the share-on-connect read; the service never rejects (a failure reads false).
+const mockShare = jest.fn()
+const claimAcks: boolean[] = []
 jest.mock("@/services/practitioner-invites/clientInvites.service", () => ({
-  claimClientInvite: (t: string) => mockClaim(t),
+  claimClientInvite: (t: string, ack: boolean) => {
+    claimAcks.push(ack)
+    return mockClaim(t)
+  },
+  getShareOnConnect: () => mockShare(),
 }))
 let accessValue: { isLoading: boolean; data?: { allowed: boolean } }
 jest.mock("@/hooks/prism/usePrismRequestAccess", () => ({
@@ -64,6 +71,8 @@ beforeEach(() => {
   sessionStorage.clear()
   localStorage.clear()
   accessValue = { isLoading: false, data: { allowed: true } }
+  mockShare.mockResolvedValue({ shareOnConnect: false })
+  claimAcks.length = 0
 })
 
 describe("PractitionerWelcome (S7)", () => {
@@ -143,5 +152,63 @@ describe("PractitionerWelcome (S7)", () => {
     renderPage()
     expect(screen.getByText(NO_INVITE_MESSAGE)).toBeInTheDocument()
     await waitFor(() => expect(mockClaim).not.toHaveBeenCalled())
+    // Nothing to claim, so the share read is not made either.
+    expect(mockShare).not.toHaveBeenCalled()
+  })
+
+  // ── P-C: sharing on connect ─────────────────────────────────────────
+
+  it("P-C off: claims automatically as today, without the acknowledgement", async () => {
+    sessionStorage.setItem(INVITE_STORAGE_KEY, TOKEN)
+    mockClaim.mockResolvedValue({ outcome: "claimed", practitionerName: "Dr P" })
+    renderPage()
+    expect(await screen.findByText(/You're now connected to Dr P\./)).toBeInTheDocument()
+    expect(claimAcks).toEqual([false])
+    expect(screen.queryByTestId("practitioner-welcome-share")).toBeNull()
+  })
+
+  it("P-C: does not claim before the share answer is known", async () => {
+    sessionStorage.setItem(INVITE_STORAGE_KEY, TOKEN)
+    let resolveShare: (v: { shareOnConnect: boolean }) => void = () => {}
+    mockShare.mockReturnValue(new Promise((r) => (resolveShare = r)))
+    mockClaim.mockResolvedValue({ outcome: "claimed", practitionerName: "Dr P" })
+    renderPage()
+    expect(screen.getByText(/Connecting you to your practitioner/)).toBeInTheDocument()
+    await waitFor(() => expect(mockShare).toHaveBeenCalled())
+    expect(mockClaim).not.toHaveBeenCalled()
+    resolveShare({ shareOnConnect: false })
+    expect(await screen.findByText(/You're now connected to Dr P\./)).toBeInTheDocument()
+    expect(mockClaim).toHaveBeenCalledTimes(1)
+  })
+
+  it("P-C on: discloses before the click, claims only on Accept, once, with the acknowledgement", async () => {
+    sessionStorage.setItem(INVITE_STORAGE_KEY, TOKEN)
+    mockShare.mockResolvedValue({ shareOnConnect: true })
+    mockClaim.mockResolvedValue({ outcome: "claimed", practitionerName: "Dr P" })
+    renderPage(true)
+    const card = await screen.findByTestId("practitioner-welcome-share")
+    expect(card).toHaveTextContent(
+      "Accepting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing.",
+    )
+    expect(screen.queryByText(/Connecting you to your practitioner/)).toBeNull()
+    expect(mockClaim).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("button", { name: "Accept and connect" }))
+    expect(await screen.findByText(/You're now connected to Dr P\./)).toBeInTheDocument()
+    expect(mockClaim).toHaveBeenCalledTimes(1)
+    expect(claimAcks).toEqual([true])
+    // The PRISM step no longer says "nothing is shared".
+    expect(screen.queryByText(/Nothing is shared unless you tick that option/)).toBeNull()
+    expect(screen.getByText("You can see and change what you share with Dr P in Settings → Sharing.")).toBeInTheDocument()
+  })
+
+  it("P-C on: going home instead claims nothing and keeps the invite", async () => {
+    sessionStorage.setItem(INVITE_STORAGE_KEY, TOKEN)
+    mockShare.mockResolvedValue({ shareOnConnect: true })
+    renderPage()
+    await screen.findByTestId("practitioner-welcome-share")
+    await userEvent.click(screen.getByRole("button", { name: /go to your home page/i }))
+    expect(mockNavigate).toHaveBeenCalledWith("/home")
+    expect(mockClaim).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem(INVITE_STORAGE_KEY)).toBe(TOKEN)
   })
 })

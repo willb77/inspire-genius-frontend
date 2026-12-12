@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * CX-5 link — the Careers and Jobs page (JF-8) offers ONE way into the Career
+ * CX-5 link — the Careers, Jobs & Salary page (JF-8) offers ONE way into the Career
  * Exploration exercise, and only while the server's `career_exercise` switch
  * says on for the signed-in person.
  *
@@ -40,7 +40,8 @@ jest.mock("@/services/career-exercise/counselor.service", () => ({
 
 let mockDiscoveryAccess = true
 jest.mock("@/verticals/core", () => ({
-  useVerticalAccess: () => ({ hasAccess: mockDiscoveryAccess, isLoading: false, enabledVerticals: [] }),
+  // Key-aware (HS-4): only Discovery is granted, so the Direction Setting Tools group stays out and the goldens are untouched.
+  useVerticalAccess: (key: string) => ({ hasAccess: key === "career-discovery" && mockDiscoveryAccess, isLoading: false, enabledVerticals: [] }),
 }))
 jest.mock("@/pages/job-fit/MatchesPage", () => ({ __esModule: true, default: () => <p>JOBS-LIST</p> }))
 jest.mock("@/pages/job-fit/FavoritesList", () => ({ FavoritesList: () => <p>FAVORITES</p> }))
@@ -89,7 +90,7 @@ beforeEach(() => {
   mockDiscoveryAccess = true
 })
 
-describe("CX-5 link — switch off / loading / failed: the Careers and Jobs page is today's page", () => {
+describe("CX-5 link — switch off / loading / failed: the Careers, Jobs & Salary page is today's page", () => {
   test.each(OFF_CASES)("$name", async ({ name, answer, entitled }) => {
     switchAnswer = answer
     mockDiscoveryAccess = entitled
@@ -108,7 +109,7 @@ describe("CX-5 link — switch off / loading / failed: the Careers and Jobs page
   test("the goldens are populated (a vacuous golden proves nothing)", () => {
     for (const { name } of OFF_CASES) {
       const html = fs.readFileSync(path.join(DIR, `${name}.html`), "utf8")
-      expect(html).toContain("Careers and Jobs")
+      expect(html).toContain("Careers, Jobs &amp; Salary")
       expect(html).toContain("JOBS-LIST")
       expect(html).toContain("Career Pathway")
     }

@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  *
- * JF-1 — the Careers and Jobs surfaces say "growth area" and "blueprint".
+ * JF-1 — the Careers, Jobs & Salary surfaces say "growth area" and "blueprint".
  *
  * A static guard over the source: it parses every file on the JF-1 surfaces
  * (Job Fit pages, the shared fit components, the fit report export, the
@@ -93,7 +93,7 @@ function offenders(fileName: string, source: string): string[] {
     .map(({ at, text }) => `${at}  ${JSON.stringify(text.trim().slice(0, 100))}`)
 }
 
-describe("JF-1 — no user-visible 'gap' or 'benchmark' on the Careers and Jobs surfaces", () => {
+describe("JF-1 — no user-visible 'gap' or 'benchmark' on the Careers, Jobs & Salary surfaces", () => {
   const files = SURFACES.flatMap(sourceFiles)
 
   it("walks a real, non-trivial set of files (a guard over nothing cannot fail)", () => {

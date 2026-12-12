@@ -13,7 +13,7 @@
       "Tools": "Narzędzia",
       "My_Workspace": "Moja przestrzeń robocza",
       "My_own_tools": "Moje własne narzędzia",
-      "Careers_and_Jobs": "Kariera i praca",
+      "Careers_Jobs_Salary": "Kariera, praca i wynagrodzenie",
       "Career_Education_Discovery": "Odkrywanie kariery i edukacji",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -119,7 +119,6 @@
       "Intake": "Przyjęcie",
       "Interview_Studio": "Studio rozmów",
       "Interview_prep": "Przygotowanie do rozmowy",
-      "Job_matches": "Dopasowane oferty pracy",
       "Knowledge": "Wiedza",
       "Knowledge_Base": "Baza wiedzy",
       "Live_Interview": "Rozmowa na żywo",
@@ -159,7 +158,6 @@
       "Career_Studio": "Career Studio",
       "PRISM_Exam": "Egzamin PRISM",
       "Talent_Studio": "Studio talentów",
-      "Careers_and_Jobs": "Kariera i praca",
       "Career_Education_Discovery": "Odkrywanie kariery i edukacji",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -177,7 +175,9 @@
       "Discovery": "Odkrywanie",
       "Who_can_see_them": "Kto może je zobaczyć",
       "My_Profile_Home": "Mój profil/Strona główna",
-      "Career_Areas_and_Salary": "Obszary kariery i wynagrodzenie"
+      "Career_Areas_and_Salary": "Obszary kariery i wynagrodzenie",
+      "Who_sees_my_goals": "Kto widzi moje cele",
+      "Careers_Jobs_Salary": "Kariera, praca i wynagrodzenie"
     },
     "descriptions": {
       "My_Profile": "Twoje wyniki PRISM, CV i biografia — materiał, z którego korzysta wszystko inne tutaj.",
@@ -279,7 +279,7 @@
     "start": "Rozpocznij",
     "startDetail": "Poprowadzimy Cię krok po kroku od „nie wiem, czym powinnam/powinienem się zajmować” do roli, o którą warto zabiegać, i planu, jak do niej dojść. Działaj we własnym tempie — każdy krok jest zapisywany.",
     "startLead": "Nie wiesz, co dalej? Zacznij tutaj.",
-    "step": "Krok {{position}} z {{total}}",
+    "step": "Krok {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -657,7 +657,7 @@
     "intro": "Znajdź, poznaj i zatrzymaj ludzi, na których polega Twój zespół. Każdy krok otwiera stronę, którą już masz.",
     "stages": {
       "careers": {
-        "title": "Kariera i praca",
+        "title": "Kariera, praca i wynagrodzenie",
         "hint": "Porównaj swój profil z tym, czego wymaga stanowisko."
       },
       "roles": {

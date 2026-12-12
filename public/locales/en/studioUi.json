@@ -438,7 +438,16 @@
       "weCanTShowYour": "We can't show your reading.",
       "scalesOnFile": "{{coverage}} scales on file",
       "fromAnOlderRecord": "From an older record",
-      "yourQuadrantMeans": "Your quadrant means"
+      "yourQuadrantMeans": "Your quadrant means",
+      "behavioralMap": "PRISM behavioral map",
+      "showScores": "Show scores",
+      "scaleCount": "{{n}} scales",
+      "valueCount": "{{n}} values",
+      "scoreCount_one": "{{count}} score",
+      "scoreCount_other": "{{count}} scores",
+      "indexIntro": "How you prefer to think and work. Tap a section to read it.",
+      "openFullReading": "Open full reading",
+      "strongest": "Strongest: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Agreed with this goal",

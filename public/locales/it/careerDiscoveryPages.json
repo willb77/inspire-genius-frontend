@@ -76,6 +76,7 @@
   "eduNoSchools": "Nessuna scuola trovata",
   "skillsYourSkills": "Le tue competenze",
   "stateDone": "Completato",
+  "stateSeen": "Visto",
   "stateInProgress": "In corso",
   "stateNotStarted": "Non iniziato",
   "stateSkipped": "Saltato",
@@ -224,6 +225,7 @@
   "houseCostLast": "Apri l'ultima che hai guardato",
   "houseCostTitle": "Scegli prima una scuola",
   "houseNavDegreePlan": "Piano di laurea",
+  "houseNavAllSteps": "Tutti i passaggi",
   "journeyAgeLead": "Scopri quali carriere si adattano al tuo modo di essere, quanto pagano e quale formazione ti porta lì. Inizia con una domanda.",
   "journeyAgeQuestion": "In che anno sei nato?",
   "journeyAgeTitle": "Scoperta di carriera e istruzione",
@@ -232,8 +234,6 @@
   "journeyContinue": "Continua",
   "journeyErrBirthYear": "Inserisci l'anno in cui sei nato.",
   "journeyGoTo": "Vai a {{name}}",
-  "journeyLeadNine": "Nove passi da chi sei a un piano. Falli in qualsiasi ordine e torna quando vuoi.",
-  "journeyLeadTen": "Dieci passi da chi sei a un piano. Falli in qualsiasi ordine e torna quando vuoi.",
   "journeyNext": "Prossimo: {{name}}",
   "journeyTitle": "Il tuo percorso di scoperta",
   "learnChooseState": "Scegli prima uno stato qui sopra. L'elenco è organizzato per stato.",
@@ -279,5 +279,9 @@
   "payLocalLoading": "Caricamento delle retribuzioni in {{state}}",
   "payStateLabel": "Retribuzione nel tuo stato (o in qualsiasi altro)",
   "payStateNote": "Usato solo per cercare la retribuzione. Non viene salvato.",
-  "payUnitedStates": "Stati Uniti"
+  "payUnitedStates": "Stati Uniti",
+  "journeyLead": "I passi da chi sei a un piano. Falli in qualsiasi ordine e torna quando vuoi.",
+  "dpNoCatalogTitle": "Nessuna scuola ha ancora pubblicato il proprio catalogo",
+  "dpNoCatalogBody": "Un piano corso per corso si basa sul catalogo pubblicato di una scuola, e qui non ce n'è ancora nessuno. Nel frattempo, questi possono aiutarti:",
+  "dpNoCatalogSchools": "Trova scuole per stato"
 }

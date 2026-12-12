@@ -338,6 +338,8 @@
     "orderOverall": "Affinità complessiva",
     "orderPrism": "Affinità PRISM",
     "scoringMethod": "Metodo di punteggio",
+    "showAll": "Mostra tutti i {{n}} ruoli",
+    "showTop": "Mostra solo i primi {{n}}",
     "sortByGoals": "Ordina per i miei obiettivi",
     "title": "Le tue corrispondenze di ruolo"
   },
@@ -427,7 +429,7 @@
     "unavailable": "Il dettaglio della compatibilità per questo ruolo non è disponibile.",
     "v2Description": "Come si confronta il tuo profilo comportamentale con le dimensioni che questo ruolo mette al primo posto.",
     "notFound": "Questo ruolo non è disponibile per te. Potrebbe essere stato ritirato o non essere stato pubblicato per la tua organizzazione.",
-    "backToCareersJobs": "Torna a Carriere e lavoro"
+    "backToCareersJobs": "Torna a Carriere, lavori e stipendio"
   },
   "fitFollowUpCard": {
     "ask": "Chiedi",
@@ -477,11 +479,12 @@
     "blueprintTitle": "Crea il blueprint di un ruolo",
     "fitBody": "Il tuo profilo PRISM a confronto con quel blueprint, dimensione per dimensione: dove coincidi, dove no e di quanto.",
     "fitTitle": "Scopri la compatibilità",
+    "foldLabel": "A cosa serve?",
     "heading": "A cosa serve Job Fit",
-    "headingCareersJobs": "A cosa serve Carriere e lavoro",
+    "headingCareersJobs": "A cosa serve Carriere, lavori e stipendio",
     "introEmphasis": "Un punteggio di compatibilità è un confronto, non un verdetto",
     "introLead": "Job Fit confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
-    "introLeadCareersJobs": "Carriere e lavoro confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
+    "introLeadCareersJobs": "Carriere, lavori e stipendio confronta come sei fatto con ciò che un ruolo richiede davvero, così puoi vedere la differenza e agire.",
     "introTail": "— un punteggio basso di solito indica un'area di crescita specifica e definibile, e definirla è proprio lo scopo."
   },
   "fitSummaryCard": {
@@ -510,8 +513,10 @@
     "domainCoreTrait": "Tratti fondamentali"
   },
   "jobFitHome": {
+    "fitReportsLink": "Report di corrispondenza",
     "intro": "I tipi di lavoro adatti a te, i ruoli al loro interno e come arrivarci.",
-    "jobsLabel": "Lavori"
+    "jobsLabel": "Lavori",
+    "toolsLabel": "Strumenti"
   },
   "pathwayCredentials": {
     "educationHeading": "Istruzione tipica (O*NET)",
@@ -564,7 +569,10 @@
     "v2ExplainNextLevel": "— il livello successivo nella stessa famiglia professionale.",
     "v2Footnote": "I livelli dei lavori e i codici delle professioni provengono da O*NET così come sono caricati per ogni lavoro. Dove non sono ancora disponibili, la sezione lo indica invece di tirare a indovinare.",
     "v2Intro": "Percorsi di carriera parte da un lavoro, quello che svolgi ora o quello da cui l'hai aperto, e mostra dove può portare. Ogni lavoro indica la formazione o le qualifiche richieste e dove ottenerle; apri un lavoro per vedere quanto il tuo profilo si adatta.",
-    "whatThisIs": "Di cosa si tratta"
+    "whatThisIs": "Di cosa si tratta",
+    "noFamily": "Questo ruolo non è ancora collegato a un percorso di carriera, quindi non possiamo mostrare dove porta.",
+    "noFamilyMatches": "Vedi le tue corrispondenze di ruolo",
+    "noFamilyFitJd": "Valuta una descrizione di ruolo"
   },
   "managerFitViews": {
     "title": "Chi ha consultato la tua compatibilità",
@@ -577,9 +585,9 @@
     "checkTheFit": "Verifica l'idoneità",
     "exploreCareers": "Esplora le carriere",
     "knowYourself": "Conosci te stesso",
-    "label": "Il tuo percorso in Carriere e lavoro",
+    "label": "Il tuo percorso in Carriere, lavori e stipendio",
     "planTheRoute": "Pianifica il percorso",
-    "stepOf": "Passo {{n}} di {{total}}"
+    "stepOf": "Passo {{n}}"
   },
   "noPrismState": {
     "matches": "Le tue corrispondenze compaiono quando il tuo PRISM è registrato. Aggiungi o completa il tuo PRISM per vedere la tua compatibilità con i ruoli pubblicati per te.",

@@ -126,7 +126,7 @@ describe("no PRISM on file, server sends an English note, reader is in Spanish",
     expect(text()).not.toContain(SERVER_NOTE)
   })
 
-  it("Careers and Jobs, fields section, shows the translated line, not the note", () => {
+  it("Careers, Jobs & Salary, fields section, shows the translated line, not the note", () => {
     ;(useDiscoveryCareers as jest.Mock).mockReturnValue(careersQuery({ families: [], note: SERVER_NOTE }))
     wrap(<JobFitHome />)
     expect(text()).toContain(es.fieldsEmpty)

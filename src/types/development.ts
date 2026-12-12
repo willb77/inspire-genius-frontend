@@ -101,6 +101,10 @@ export type FullPrismScale = {
   label: string
   group: string
   scores: Record<string, number>
+  /** What this scale measures, in a short phrase. Optional: older backends omit it. */
+  measures?: string | null
+  /** Meaning of the person's band on this scale. Null for non-trait scales; absent on older backends. */
+  band?: { label: string; meaning: string } | null
 }
 
 /**

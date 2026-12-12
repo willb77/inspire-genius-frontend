@@ -268,7 +268,7 @@
     "unavailable": "This role's fit breakdown isn't available.",
     "v2Description": "How your behavioral profile compares with the dimensions this role puts first.",
     "notFound": "This job isn't available to you. It may have been withdrawn or not published to your organization.",
-    "backToCareersJobs": "Back to Careers and Jobs"
+    "backToCareersJobs": "Back to Careers, Jobs & Salary"
   },
   "fitFollowUpCard": {
     "ask": "Ask",
@@ -318,11 +318,12 @@
     "blueprintTitle": "Blueprint a role",
     "fitBody": "Your PRISM profile against that blueprint, dimension by dimension — where you line up, where you don't, and by how much.",
     "fitTitle": "See the fit",
+    "foldLabel": "What is this for?",
     "heading": "What Job Fit is for",
-    "headingCareersJobs": "What Careers and Jobs is for",
+    "headingCareersJobs": "What Careers, Jobs & Salary is for",
     "introEmphasis": "A fit score is a comparison, not a verdict",
     "introLead": "Job Fit compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
-    "introLeadCareersJobs": "Careers and Jobs compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
+    "introLeadCareersJobs": "Careers, Jobs & Salary compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
     "introTail": "— a low one usually means a specific, nameable growth area, and naming it is the point."
   },
   "fitSummaryCard": {
@@ -351,8 +352,10 @@
     "domainCoreTrait": "Core traits"
   },
   "jobFitHome": {
+    "fitReportsLink": "Fit reports",
     "intro": "The kinds of work that suit you, the jobs in them, and the way in.",
-    "jobsLabel": "Jobs"
+    "jobsLabel": "Jobs",
+    "toolsLabel": "Tools"
   },
   "makeTargetCard": {
     "aGoal": "A goal",
@@ -385,6 +388,8 @@
     "orderOverall": "Overall fit",
     "orderPrism": "PRISM fit",
     "scoringMethod": "Scoring method",
+    "showAll": "Show all {{n}} roles",
+    "showTop": "Show top {{n}} only",
     "sortByGoals": "Sort by my goals",
     "title": "Your Role Matches"
   },
@@ -486,7 +491,10 @@
     "v2ExplainNextLevel": "— the next level up in the same job family.",
     "v2Footnote": "Job levels and occupation codes come from O*NET as they are loaded for each job. Where one isn't on file yet, the section says so rather than guessing.",
     "v2Intro": "Career Pathways starts from a job — the one you do now, or the job you opened it from — and shows where it can lead. Each job shows the training or credentials it asks for and where to get them; open a job to see how your profile fits it.",
-    "whatThisIs": "What this is"
+    "whatThisIs": "What this is",
+    "noFamily": "This job isn't linked to a career pathway yet, so we can't show where it leads.",
+    "noFamilyMatches": "See your role matches",
+    "noFamilyFitJd": "Fit a JD"
   },
   "pathwayTargets": {
     "alreadyTargets": "A goal already targets this role —",
@@ -577,9 +585,9 @@
     "checkTheFit": "Check the fit",
     "exploreCareers": "Explore careers",
     "knowYourself": "Know yourself",
-    "label": "Your Careers and Jobs journey",
+    "label": "Your Careers, Jobs & Salary journey",
     "planTheRoute": "Plan the route",
-    "stepOf": "Step {{n}} of {{total}}"
+    "stepOf": "Step {{n}}"
   },
   "noPrismState": {
     "matches": "Your matches appear once your PRISM is on file. Add or complete your PRISM to see how you fit the jobs published to you.",

@@ -83,7 +83,7 @@ export function jobFitToolsForRole(role: UserRole): NavItemDef[] {
 }
 
 /** JF-8 (D6) — the page and menu name. The `job-fit` key, routes and entitlement stay. */
-export const CAREERS_AND_JOBS_LABEL = "Careers and Jobs"
+export const CAREERS_AND_JOBS_LABEL = "Careers, Jobs & Salary"
 
 /** JF-8 — where Careers and Jobs lives (a child of the Job Fit vertical). */
 export const CAREERS_AND_JOBS_PATH = `${ROUTES.JOB_FIT.BASE}/home`
@@ -157,21 +157,26 @@ export const JOB_BLUEPRINT_TOOLS: NavItemDef[] = [
 export const DIRECTION_SETTING_TOOLS: NavItemDef[] = [
   { to: ROUTES.DIRECTION_SETTING.JOURNEY, icon: RouteIcon, label: "My journey" },
   { to: ROUTES.DIRECTION_SETTING.PORTRAIT, icon: UserRoundSearch, label: "Who I am" },
-  { to: ROUTES.DIRECTION_SETTING.CAREERS, icon: Compass, label: "Career areas" },
-  // Salary (stage 4) and Alignment (stage 6) were routed but reachable only
-  // from a Journey-map tile. They sit here in journey order so the menu is the
-  // map's stage list, not a subset of it (DS-0, 2026-10-20). Visibility only:
-  // both pages were already routed and enterable by URL.
-  { to: ROUTES.DIRECTION_SETTING.SALARY, icon: Banknote, label: "What it pays" },
   { to: ROUTES.DIRECTION_SETTING.GOALS, icon: Target, label: "My goals" },
   { to: ROUTES.DIRECTION_SETTING.ALIGNMENT, icon: Scale, label: "Goals vs wiring" },
-  { to: ROUTES.DIRECTION_SETTING.MATCHES, icon: ScanSearch, label: "Job matches" },
+  { to: ROUTES.DIRECTION_SETTING.CAREERS, icon: Compass, label: "Career areas" },
+  // Salary (stage 4) was routed but reachable only from a Journey-map tile. It
+  // sits beside Career areas (DS-0, 2026-10-20). Visibility only: the page was
+  // already routed and enterable by URL.
+  { to: ROUTES.DIRECTION_SETTING.SALARY, icon: Banknote, label: "What it pays" },
+  // 2026-12-07 (owner): the Careers and Jobs vertical's own entries now sit in
+  // My Journey, in place of Direction Setting's "Job matches" (that page and
+  // route are unchanged; only this menu/pill entry was withdrawn). These three
+  // are NOT entitlement-gated here — a Direction Setting user without the
+  // `job-fit` entitlement is sent home by RequireVertical if they follow one.
+  CAREERS_AND_JOBS_ENTRY,
+  { to: ROUTES.JOB_FIT.TARGET, icon: Sparkles, label: "Fit a JD" },
+  { to: ROUTES.JOB_FIT.COACH, icon: MessagesSquare, label: "Coaching" },
   { to: ROUTES.DIRECTION_SETTING.PLAN, icon: ClipboardList, label: "My plan" },
   { to: ROUTES.DIRECTION_SETTING.INTERVIEW, icon: ClipboardCheck, label: "Interview prep" },
   // Rehearse had no nav entry, and its only other way in was a button on the
-  // Interview page gated behind a guide that was never persisted — so the
-  // stage was unreachable in practice. It stands on its own: preparing and
-  // practising are different sittings, usually on different days.
+  // Interview page gated behind a guide that was never persisted. It stands on
+  // its own: preparing and practising are different sittings.
   { to: ROUTES.DIRECTION_SETTING.REHEARSE, icon: MessagesSquare, label: "Practise answers" },
 ]
 

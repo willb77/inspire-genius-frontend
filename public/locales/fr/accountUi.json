@@ -398,7 +398,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Se connecter",
     "thatCodeCouldNotBeUsed": "Ce code n'a pas pu être utilisé. Veuillez réessayer.",
-    "youAreNowConnectedTo": "Vous êtes maintenant connecté à {{name}}."
+    "youAreNowConnectedTo": "Vous êtes maintenant connecté à {{name}}.",
+    "sharesWith": "En vous connectant, vous partagez vos objectifs, vos résultats PRISM et vos évaluations avec votre praticien. Vous pouvez désactiver ce partage à tout moment dans Paramètres → Partage."
   },
   "practitionerInvitationsCard": {
     "title": "Invitations de praticiens",
@@ -407,7 +408,9 @@
     "accept": "Accepter",
     "acceptAria": "Accepter l'invitation de {{name}}",
     "accepted": "Vous êtes maintenant connecté à {{name}}.",
-    "failed": "Cette invitation n'a pas pu être acceptée. Elle a peut-être expiré ou déjà été utilisée."
+    "failed": "Cette invitation n'a pas pu être acceptée. Elle a peut-être expiré ou déjà été utilisée.",
+    "bodyShare": "Un praticien vous a invité par e-mail. Acceptez pour relier votre compte au sien.",
+    "sharesWith": "En acceptant, vous partagez vos objectifs, vos résultats PRISM et vos évaluations avec {{name}}. Vous pouvez désactiver ce partage à tout moment dans Paramètres → Partage."
   },
   "profilePills": {
     "ariaLabel": "Votre profil",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "« Me préparer » fait partie de Lumen, qui n'est pas inclus dans votre compte.",
     "history": "Historique",
     "documents": "Mes documents",
+    "audioOn": "Lire les réponses à voix haute",
+    "audioOff": "Arrêter la lecture des réponses à voix haute",
     "historyHeading": "Conversations précédentes",
     "historyLoading": "Chargement de vos conversations…",
     "historyError": "Impossible de charger vos conversations. Réessayez plus tard.",
@@ -470,9 +475,17 @@
     "inputLabel": "Envoyer un message à Meridian",
     "placeholder": "Écrivez un message à Meridian…",
     "send": "Envoyer",
-    "openFullChat": "Ouvrir la conversation complète"
+    "openFullChat": "Ouvrir la conversation complète",
+    "micStart": "Dicter à la voix",
+    "micStop": "Arrêter la dictée vocale",
+    "micUnsupported": "La saisie vocale n'est pas prise en charge par ce navigateur — veuillez écrire votre message.",
+    "listening": "Écoute en cours…",
+    "micBlocked": "Microphone bloqué — autorisez-le dans les paramètres de votre navigateur.",
+    "micNote": "La dictée vocale utilise le service vocal de votre navigateur."
   },
   "homeStudioPills": {
+    "careersJobsSalary": "Carrières, emplois et salaires",
+    "more": "Plus",
     "ariaLabel": "Les studios",
     "practiceRole": "S'exercer à un rôle/entretien",
     "checkingAccess": "Vérification de votre accès…",

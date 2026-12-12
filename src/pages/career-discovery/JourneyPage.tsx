@@ -83,11 +83,9 @@ export default function JourneyPage() {
     <div className="space-y-6">
       <StageHeader
         title={t("journeyTitle", "Your discovery journey")}
-        lead={
-          merged
-            ? t("journeyLeadNine", "Nine steps from who you are to a plan. Do them in any order and come back any time.")
-            : t("journeyLeadTen", "Ten steps from who you are to a plan. Do them in any order and come back any time.")
-        }
+        // No count: the menu above also carries Degree plan, which is a page and
+        // not a step, so a number here would not match the pills (CSA 2026-12-09).
+        lead={t("journeyLead", "The steps from who you are to a plan. Do them in any order and come back any time.")}
       />
       <NextCard journey={journey} />
       <ol className="grid gap-3 md:grid-cols-2">
@@ -100,7 +98,7 @@ export default function JourneyPage() {
                     {i + 1}. {s.name}
                   </Link>
                   <Badge variant={s.state === "complete" ? "default" : "outline"}>
-                    {s.available ? stateLabels(t)[s.state ?? "not_started"] : t("journeyComingNext", "Coming next")}
+                    {s.available ? stateLabels(t, s.id)[s.state ?? "not_started"] : t("journeyComingNext", "Coming next")}
                   </Badge>
                 </div>
                 <p className="text-muted-foreground">{s.question}</p>

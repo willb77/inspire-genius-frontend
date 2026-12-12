@@ -41,7 +41,7 @@ describe("RM-7 — isItemActive", () => {
     // Anything else that grows one must be added here on purpose.
     expect(rows.filter((r) => r.activePaths).map((r) => r.to)).toEqual(["/practitioner/home?view=overview"])
     // FE-TS-CJ-SUB: the only static rows carrying activeExcept are the three
-    // Talent Studio "Careers and Jobs" rows (not lit on their four sub-pages).
+    // Talent Studio "Careers, Jobs & Salary" rows (not lit on their four sub-pages).
     expect(
       rows
         .filter((r) => r.activeExcept)

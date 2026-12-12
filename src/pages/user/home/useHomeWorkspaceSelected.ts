@@ -1,5 +1,4 @@
 import { useHomeWorkspaceLayoutStatus } from "@/hooks/switches/useHomeWorkspaceLayoutEnabled"
-import { useHomeChoice } from "@/pages/user/home/homeChoice"
 
 /**
  * HOME-5 (Dec 2026 Home Workspace) — which Home a caller gets.
@@ -21,10 +20,9 @@ import { useHomeChoice } from "@/pages/user/home/homeChoice"
  * everyone it serves.
  */
 export function useHomeWorkspaceSelected(): boolean {
-  // HOME-9: the switch OFFERS the Workspace layout; the person may still choose
-  // today's Home (per browser). The choice only ever narrows what the switch
-  // allows — it cannot turn the layout on where the switch is off.
-  const status = useHomeWorkspaceLayoutStatus()
-  const choice = useHomeChoice()
-  return status === "on" && choice !== "today"
+  // HS-5: the New Home / Today's Home toggle is gone, so the switch alone
+  // decides. A "today" choice stored in the browser by the old toggle is
+  // deliberately ignored (and not deleted); /home/classic is the way to
+  // classic Home.
+  return useHomeWorkspaceLayoutStatus() === "on"
 }

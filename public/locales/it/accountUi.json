@@ -330,7 +330,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Collega",
     "thatCodeCouldNotBeUsed": "Impossibile usare quel codice. Riprova.",
-    "youAreNowConnectedTo": "Ora sei collegato a {{name}}."
+    "youAreNowConnectedTo": "Ora sei collegato a {{name}}.",
+    "sharesWith": "Collegandoti, condividi i tuoi obiettivi, i tuoi risultati PRISM e le tue valutazioni con il tuo professionista. Puoi disattivarlo in qualsiasi momento in Impostazioni → Condivisione."
   },
   "correctionModal": {
     "correctionSubmittedThankYou": "Correzione inviata. Grazie!",
@@ -407,7 +408,9 @@
     "accept": "Accetta",
     "acceptAria": "Accetta l'invito di {{name}}",
     "accepted": "Ora sei collegato a {{name}}.",
-    "failed": "Non è stato possibile accettare l'invito. Potrebbe essere scaduto o già usato."
+    "failed": "Non è stato possibile accettare l'invito. Potrebbe essere scaduto o già usato.",
+    "bodyShare": "Un professionista ti ha invitato via email. Accetta per collegare il tuo account al suo.",
+    "sharesWith": "Accettando, condividi i tuoi obiettivi, i tuoi risultati PRISM e le tue valutazioni con {{name}}. Puoi disattivarlo in qualsiasi momento in Impostazioni → Condivisione."
   },
   "profilePills": {
     "ariaLabel": "Il tuo profilo",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "Preparami fa parte di Lumen, che non è incluso nel tuo account.",
     "history": "Cronologia",
     "documents": "Documenti",
+    "audioOn": "Leggi le risposte ad alta voce",
+    "audioOff": "Smetti di leggere le risposte ad alta voce",
     "historyHeading": "Conversazioni precedenti",
     "historyLoading": "Caricamento delle tue conversazioni…",
     "historyError": "Impossibile caricare le tue conversazioni. Riprova più tardi.",
@@ -470,9 +475,17 @@
     "inputLabel": "Scrivi a Meridian",
     "placeholder": "Scrivi un messaggio a Meridian…",
     "send": "Invia",
-    "openFullChat": "Apri la chat completa"
+    "openFullChat": "Apri la chat completa",
+    "micStart": "Scrivi con la voce",
+    "micStop": "Interrompi la dettatura vocale",
+    "micUnsupported": "L'input vocale non è supportato da questo browser — scrivi il tuo messaggio.",
+    "listening": "In ascolto…",
+    "micBlocked": "Microfono bloccato — consentilo nelle impostazioni del browser.",
+    "micNote": "La dettatura vocale usa il servizio vocale del tuo browser."
   },
   "homeStudioPills": {
+    "careersJobsSalary": "Carriere, lavori e stipendi",
+    "more": "Altro",
     "ariaLabel": "Studi",
     "practiceRole": "Esercitati in un ruolo/colloquio",
     "checkingAccess": "Verifica del tuo accesso…",

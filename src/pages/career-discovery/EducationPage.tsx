@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import {
   discoveryErrorMessage,
@@ -16,6 +17,9 @@ import { ProgramsAtSchool } from "./ProgramsAtSchool"
 import { useDiscoveryContext } from "./discoveryContext"
 import { isHouseStyleOn } from "@/lib/house/areaSwitch"
 import { learningBlockOf, learningOf, LEARNING_TITLE, type LearningMark } from "@/lib/career-discovery/learningSection"
+import { dedupeSchools } from "@/lib/career-discovery/dedupeListing"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { ChevronDown } from "lucide-react"
 import { LearningButtons, LocalOptions } from "./LearningParts"
 
 /**
@@ -47,6 +51,8 @@ function EducationPaths({
   const { data, isLoading, isError, error } = useDiscoveryEducation(enabled)
   const [state, setState] = useState("")
   const [query, setQuery] = useState<SchoolsQuery | null>(null)
+  // QW9: the first career area is open, the rest are closed until asked for.
+  const [openIds, setOpenIds] = useState<Set<string> | null>(null)
 
   if (isLoading) return <DiscoveryLoading label={t("eduLoading", "Working out education paths")} />
   if (isError || !data) return <DiscoveryError message={discoveryErrorMessage(error)} />
@@ -92,6 +98,13 @@ function EducationPaths({
 
   // House style: a greyed-out button always says why, beside it.
   const house = isHouseStyleOn("career-education")
+  const openSet = openIds ?? new Set(data.paths.slice(0, 1).map((p) => p.id))
+  const toggle = (id: string, next: boolean) => {
+    const cur = new Set(openSet)
+    if (next) cur.add(id)
+    else cur.delete(id)
+    setOpenIds(cur)
+  }
   const choose = (path: EducationPath, level: number) =>
     setQuery({ cip: path.field.code, level, state })
 
@@ -126,16 +139,25 @@ function EducationPaths({
       <ol className="space-y-4">
         {data.paths.map((p) => (
           <li key={p.id}>
+            <Collapsible open={openSet.has(p.id)} onOpenChange={(o) => toggle(p.id, o)}>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">{p.field.title}</CardTitle>
-                <p className="text-xs text-muted-foreground">
-                  {p.careerArea}
-                  {p.fit !== null
-                    ? ` · ${t("eduNaturalFit", { defaultValue: "{{percent}}% natural fit", percent: Math.round(p.fit) })}`
-                    : ""}
-                </p>
+                <CollapsibleTrigger asChild>
+                  <button type="button" className="flex w-full items-start justify-between gap-2 text-left">
+                    <span>
+                      <CardTitle className="text-base">{p.field.title}</CardTitle>
+                      <span className="block text-xs text-muted-foreground">
+                        {p.careerArea}
+                        {p.fit !== null
+                          ? ` · ${t("eduNaturalFit", { defaultValue: "{{percent}}% natural fit", percent: Math.round(p.fit) })}`
+                          : ""}
+                      </span>
+                    </span>
+                    <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 transition-transform", openSet.has(p.id) && "rotate-180")} aria-hidden="true" />
+                  </button>
+                </CollapsibleTrigger>
               </CardHeader>
+              <CollapsibleContent>
               <CardContent className="space-y-3 text-sm">
                 <p>{p.why}</p>
                 {p.notes.map((n) => (
@@ -167,7 +189,9 @@ function EducationPaths({
                 ) : null}
                 {block ? <LocalOptions path={p} state={state} block={block} /> : null}
               </CardContent>
+              </CollapsibleContent>
             </Card>
+            </Collapsible>
           </li>
         ))}
       </ol>
@@ -199,21 +223,23 @@ function SchoolList({ query, costOn }: { query: SchoolsQuery; costOn: boolean })
       </NoticeCard>
     )
   }
+  // QW6: the same institution listed twice is shown once (display only).
+  const list = dedupeSchools(data.schools, query.state)
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        {data.total !== null && data.total > data.schools.length
+        {data.total !== null && data.total > list.length
           ? t("eduSchoolsShowing", {
               defaultValue: "Showing {{shown}} of {{total}} schools, A to Z.",
-              shown: data.schools.length,
+              shown: list.length,
               total: data.total,
             })
-          : data.schools.length === 1
-            ? t("eduSchoolsOne", { defaultValue: "{{shown}} school, A to Z.", shown: data.schools.length })
-            : t("eduSchoolsMany", { defaultValue: "{{shown}} schools, A to Z.", shown: data.schools.length })}
+          : list.length === 1
+            ? t("eduSchoolsOne", { defaultValue: "{{shown}} school, A to Z.", shown: list.length })
+            : t("eduSchoolsMany", { defaultValue: "{{shown}} schools, A to Z.", shown: list.length })}
       </p>
       <ul className="space-y-1">
-        {data.schools.map((s) => (
+        {list.map((s) => (
           <li key={`${s.id ?? s.name}`}>
             {s.url ? (
               <a className="underline" href={href(s.url)} target="_blank" rel="noopener noreferrer">

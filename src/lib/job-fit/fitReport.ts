@@ -436,7 +436,7 @@ function buildFitReportHtmlV2({ data, pct, v2 }: { data: FitDetail; pct: number;
     th{background:#0D9488;color:#fff}
     .note{margin-top:24px;color:#6b7280;font-size:11px}
   </style></head><body>
-    <h1>Careers and Jobs — ${esc(data.roleTitle)}</h1>
+    <h1>Careers, Jobs & Salary — ${esc(data.roleTitle)}</h1>
     <h2>${tFit}</h2>
     <div class="pct">${pct}% <span style="font-size:16px;color:#6b7280">fit</span></div>
     ${partial ? `<p style="color:#b45309;font-size:12px">${esc(partial)}</p>` : ""}

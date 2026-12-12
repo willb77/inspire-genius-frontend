@@ -609,6 +609,18 @@
     "asOf": ", au {{asOf}}",
     "sMyFitHadNo": "My fit de {{memberName}} ne contenait aucun poste publié à comparer."
   },
+  "fitOverlay": {
+    "description": "Le blueprint du poste et les comportements PRISM de {{memberName}}, côte à côte.",
+    "coverage": "Le score repose sur {{evaluated}} dimensions sur {{total}}.",
+    "loading": "Chargement du blueprint du poste…",
+    "notVisible": "Le blueprint de ce poste appartient à une autre organisation et ne peut donc pas être ouvert depuis votre pratique. Le score de correspondance ci-dessus n'est pas affecté.",
+    "failed": "Le blueprint du poste n'a pas pu être chargé. Veuillez réessayer dans un instant.",
+    "notShared": "{{memberName}} n'a pas partagé son profil PRISM avec vous ; seule la forme du poste est donc tracée.",
+    "behaviours": "Comportements",
+    "aptitudes": "Aptitudes",
+    "coreTraits": "Traits fondamentaux",
+    "columns": "Colonnes : référence du poste, puis {{memberName}}. Les aptitudes et les traits fondamentaux n'ont pas de valeur client ici ; le graphique et la deuxième colonne couvrent les huit comportements PRISM."
+  },
   "gapAnalysisPanel": {
     "gapClosedWithALearning": "Écart {{competency}} comblé, avec un élément d'apprentissage{{value}} dans le plan.",
     "analyzeGapsAgainstATarget": "Analysez les écarts par rapport à un poste cible.",

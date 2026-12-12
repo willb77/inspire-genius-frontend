@@ -1,10 +1,16 @@
 /**
- * HOME-5 — the Studio pill row on the Workspace Home (Dec 2026 Home Workspace,
- * IG_Home_Redesign_Plan §7).
+ * HOME-5 / HS-2 (2026-12-08) — the Studio pill row on the Workspace Home
+ * (Dec 2026 Home Workspace, IG_Home_Redesign_Plan §7).
  *
- *   Goals Studio · Employment & Education · Practice a Role/Interview ·
- *   Self Portrait · My development · Résumé Writer · Document Library ·
- *   [Direction Setting]
+ *   Employment & Education · [Careers, Jobs & Salary] ·
+ *   Practice a Role/Interview · Résumé Writer · More
+ *   More: Self Portrait · My development · Document Library
+ *
+ * HS-2 trimmed the row to four pills plus a "More" menu so it fits at lg
+ * without sideways scrolling. Goals Studio left the row (the menu's My Goals
+ * reaches it) and so did Direction Setting (My Journey in the menu reaches it).
+ * Careers, Jobs & Salary is new and shows under exactly the conditions the
+ * menu shows the job-fit workspace vertical.
  *
  * Every pill reads the definition its destination already has, so a route or
  * a label is written down once:
@@ -32,12 +38,18 @@
 import { useMemo, type ComponentType, type JSX, type SVGProps } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { Lock, Map as MapIcon } from "lucide-react"
+import { Briefcase, ChevronDown, Lock, Map as MapIcon } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { CAREERS_AND_JOBS_PATH } from "@/constants/vertical-subnav"
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/constants/routes"
 import {
   DOCUMENT_LIBRARY_ITEM,
-  GOALS_STUDIO_ITEM,
   MY_DEVELOPMENT_ITEM,
   RESUME_WRITER_ITEM,
   ROLE_PLAY_ITEM,
@@ -102,7 +114,7 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
   const workspaceVerticals = useWorkspaceVerticalItems()
 
   const pills = useMemo((): StudioPill[] => {
-    const nav = (key: string, item: typeof GOALS_STUDIO_ITEM, label?: string): StudioPill => ({
+    const nav = (key: string, item: typeof MY_DEVELOPMENT_ITEM, label?: string): StudioPill => ({
       key,
       to: item.to,
       icon: item.icon,
@@ -111,20 +123,48 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
     })
 
     const out: StudioPill[] = [
-      nav("goals-studio", GOALS_STUDIO_ITEM),
       {
         key: "employment-education",
         to: ROUTES.MY_ROADMAP,
         icon: MapIcon,
         label: tu("myRoadmap.title", "Employment and Education"),
       },
+    ]
+
+    // Careers, Jobs & Salary: the menu's job-fit workspace row, when the menu
+    // would show it (hidden when absent, locked when disabled).
+    const jfHome = getVertical("job-fit")?.homePath
+    const jf = workspaceVerticals.find((v) => v.to === jfHome || v.to === CAREERS_AND_JOBS_PATH)
+    if (jf) {
+      out.push({
+        key: "careers-jobs-salary",
+        to: jf.to,
+        icon: jf.icon ?? Briefcase,
+        label: t("homeStudioPills.careersJobsSalary", { defaultValue: "Careers, Jobs & Salary" }),
+        ...(jf.disabled ? { lockedReason: jf.disabledReason ?? WORKSPACE_ITEM_UNAVAILABLE_REASON } : {}),
+      })
+    }
+
+    out.push(
       nav(
         "practice-role",
         ROLE_PLAY_ITEM,
         t("homeStudioPills.practiceRole", { defaultValue: "Practice a Role/Interview" }),
       ),
-    ]
+      nav("resume-writer", RESUME_WRITER_ITEM),
+    )
+    return out
+  }, [t, ts, tu, workspaceVerticals])
 
+  const more = useMemo((): StudioPill[] => {
+    const nav = (key: string, item: typeof MY_DEVELOPMENT_ITEM): StudioPill => ({
+      key,
+      to: item.to,
+      icon: item.icon,
+      label: translateNavLabel(ts, "items", item.label),
+      ...(item.state ? { state: item.state } : {}),
+    })
+    const out: StudioPill[] = []
     if (SELF_PORTRAIT) {
       const vertical = SELF_PORTRAIT.vertical
       const forcedOff = vertical !== null && isVerticalForceDisabled(vertical)
@@ -147,27 +187,10 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
         ...(lockedReason ? { lockedReason } : {}),
       })
     }
-
-    out.push(
-      nav("my-development", MY_DEVELOPMENT_ITEM),
-      nav("resume-writer", RESUME_WRITER_ITEM),
-      nav("document-library", DOCUMENT_LIBRARY_ITEM),
-    )
-
-    // Direction Setting: the menu's row, verbatim, when the menu would show it.
-    const dsHome = getVertical("direction-setting")?.homePath
-    const ds = dsHome ? workspaceVerticals.find((v) => v.to === dsHome) : undefined
-    if (ds) {
-      out.push({
-        key: "direction-setting",
-        to: ds.to,
-        icon: ds.icon,
-        label: translateNavLabel(ts, "items", ds.label),
-        ...(ds.disabled ? { lockedReason: ds.disabledReason ?? WORKSPACE_ITEM_UNAVAILABLE_REASON } : {}),
-      })
-    }
+    out.push(nav("my-development", MY_DEVELOPMENT_ITEM), nav("document-library", DOCUMENT_LIBRARY_ITEM))
     return out
-  }, [t, ts, tu, td, entitled, entitlementLoading, workspaceVerticals])
+  }, [t, ts, td, entitled, entitlementLoading])
+
 
   return (
     <nav
@@ -208,6 +231,46 @@ export function HomeStudioPills({ className, variant = "wrap" }: HomeStudioPills
           </Link>
         ),
       )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            data-testid="home-studio-pill-more"
+            aria-label={t("homeStudioPills.more", { defaultValue: "More" })}
+            className={cn(PILL, "border-ig-line bg-ig-surface text-ig-ink hover:bg-ig-page", row && ROW_PILL)}
+          >
+            <span>{t("homeStudioPills.more", { defaultValue: "More" })}</span>
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {more.map(({ key, label, to, icon: Icon, lockedReason, state }) =>
+            lockedReason ? (
+              <DropdownMenuItem
+                key={key}
+                disabled
+                data-testid={`home-studio-more-${key}`}
+                title={lockedReason}
+                className="flex-col items-start gap-0.5"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {label}
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="sr-only">{lockedReason}</span>
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem key={key} asChild data-testid={`home-studio-more-${key}`}>
+                <Link to={to} state={state}>
+                  <Icon className="h-4 w-4 text-ig-accent" aria-hidden="true" />
+                  {label}
+                </Link>
+              </DropdownMenuItem>
+            ),
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </nav>
   )
 }

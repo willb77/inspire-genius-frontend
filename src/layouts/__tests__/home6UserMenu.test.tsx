@@ -91,11 +91,14 @@ import {
   getUserNavItems,
   getUserWorkspaceNavItems,
   MY_PROFILE_SUB_LINKS,
+  NAV_ITEMS_BY_ROLE,
   USER_WORKSPACE_DESCRIPTIONS,
   USER_WORKSPACE_FOOTER_ITEMS,
+  USER_WORKSPACE_GOALS_LINKS,
+  USER_WORKSPACE_JOURNEY_LINKS,
 } from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
-import { DIRECTION_SETTING_TOOLS } from "@/constants/vertical-subnav"
+import { CAREERS_AND_JOBS_PATH, DIRECTION_SETTING_TOOLS, verticalSubNavItems } from "@/constants/vertical-subnav"
 import { GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
 import { isItemActive } from "@/components/shared/layout/navActive"
 import fs from "node:fs"
@@ -303,30 +306,53 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
   const row = (label: string) => getUserWorkspaceNavItems().find((i) => i.label === label)!
   const pairs = (items: NavItemDef[] = []) => items.map((i) => [i.label, i.to])
 
-  it("My Journey's sub-links are the Direction Setting pill bar, from the same list the page renders", () => {
+  it("My Journey's sub-links are the sidebar-only pair (HS-3), NOT the Direction Setting pill bar", () => {
     const journey = row("My Journey")
-    expect(journey.children).toBe(DIRECTION_SETTING_TOOLS)
-    expect(labels(journey.children!)).toEqual([
-      "My journey", "Who I am", "Career areas", "What it pays", "My goals",
-      "Goals vs wiring", "Job matches", "My plan", "Interview prep", "Practise answers",
+    expect(journey.children).toBe(USER_WORKSPACE_JOURNEY_LINKS)
+    expect(journey.children).not.toBe(DIRECTION_SETTING_TOOLS)
+    expect(pairs(journey.children)).toEqual([
+      ["My journey", ROUTES.DIRECTION_SETTING.JOURNEY],
+      ["Careers, Jobs & Salary", CAREERS_AND_JOBS_PATH],
     ])
-    // Lit on every Direction Setting page, and opens there.
+    // Lit on every Direction Setting page except Goals vs wiring (a My Goals link), and opens there.
     expect(journey.activePrefix).toBe(ROUTES.DIRECTION_SETTING.BASE)
+    expect(journey.activeExcept).toEqual([ROUTES.DIRECTION_SETTING.ALIGNMENT])
     expect(journey.expandWhenActive).toBe(true)
   })
 
-  it("My Goals' sub-links are Goals Studio's pills (the shared list), in order", () => {
+  it("My Goals' sub-links are the sidebar-only four (HS-3), NOT Goals Studio's pills", () => {
     const goals = row("My Goals")
-    expect(pairs(goals.children)).toEqual(GOALS_STUDIO_HOUSE_PILLS.map((p) => [p.label, p.to]))
+    expect(goals.children).toBe(USER_WORKSPACE_GOALS_LINKS)
     expect(pairs(goals.children)).toEqual([
       ["My goals", ROUTES.MY_GOALS.BASE],
       ["Talk it through", ROUTES.MY_GOALS.INTERVIEW],
-      ["Overview", ROUTES.MY_GOALS.OVERVIEW],
-      ["Discovery", ROUTES.MY_GOALS.DISCOVERY],
-      ["Who can see them", ROUTES.MY_GOALS.SHARING],
+      ["Goals vs wiring", ROUTES.DIRECTION_SETTING.ALIGNMENT],
+      ["Who sees my goals", ROUTES.MY_GOALS.SHARING],
     ])
+    // The page's own pills are untouched.
+    expect(GOALS_STUDIO_HOUSE_PILLS.map((p) => p.label)).toEqual(["My goals", "Talk it through", "Overview", "Discovery", "Who can see them"])
     expect(goals.activePrefix).toBe(ROUTES.MY_GOALS.BASE)
     expect(goals.expandWhenActive).toBe(true)
+  })
+
+  it("on Goals vs wiring exactly one row is lit: the My Goals child, not My Journey", () => {
+    const path = ROUTES.DIRECTION_SETTING.ALIGNMENT
+    const journey = row("My Journey")
+    const goals = row("My Goals")
+    expect(isItemActive(path, journey)).toBe(false)
+    expect(journey.children!.some((c) => isItemActive(path, c))).toBe(false)
+    expect(goals.children!.filter((c) => isItemActive(path, c)).map((c) => c.label)).toEqual(["Goals vs wiring"])
+    // My Journey still lights on its other pages.
+    expect(isItemActive(ROUTES.DIRECTION_SETTING.JOURNEY, journey)).toBe(true)
+    expect(isItemActive(ROUTES.DIRECTION_SETTING.PLAN, journey)).toBe(true)
+  })
+
+  it("a manager's menu is unchanged by HS-3: Direction Setting is still the full pill list, and the sidebar-only lists are not in it", () => {
+    expect(verticalSubNavItems("direction-setting", "manager")!.items).toBe(DIRECTION_SETTING_TOOLS)
+    expect(DIRECTION_SETTING_TOOLS).toHaveLength(12)
+    const all = JSON.stringify(NAV_ITEMS_BY_ROLE.manager.map((i) => [i.label, i.to, (i.children ?? []).map((c) => c.to)]))
+    expect(all).not.toContain("Who sees my goals")
+    expect(all).not.toContain("Careers, Jobs & Salary")
   })
 
   it("the merged row goes to /home, keeps the profile's one navigating sub-link, and is active on the profile page too", () => {
@@ -369,7 +395,7 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
     })
   })
 
-  it("workspace mode on a Direction Setting page: the DS links appear once (under My Journey), not twice", () => {
+  it("workspace mode on a Direction Setting page: no separate DS section; My journey appears once (under My Journey), Who I am not at all (HS-3)", () => {
     mockStatus = "on"
     const { result } = renderHook(() => useVerticalPageSections("direction-setting", "user"))
     const sections = result.current
@@ -377,8 +403,12 @@ describe("HOME-9 — My Journey, sub-links from each page's pills, hover text", 
     expect(sections.some((s) => s.label === "Direction Setting")).toBe(false)
     const dsRoutes = sections
       .flatMap((s) => s.items.flatMap((i) => [i, ...(i.children ?? [])]))
-      .filter((i) => i.to === ROUTES.DIRECTION_SETTING.PORTRAIT)
-    expect(dsRoutes).toHaveLength(1)
+      .filter((i) => i.to === ROUTES.DIRECTION_SETTING.JOURNEY)
+    // The row and its sub-link share the path, so "once" is the row plus its one sub-link.
+    expect(dsRoutes.map((i) => i.label)).toEqual(["My Journey", "My journey"])
+    // HS-3: the Direction Setting pages left the sidebar subset; they live on the page pills.
+    const portrait = sections.flatMap((s) => s.items.flatMap((i) => [i, ...(i.children ?? [])])).filter((i) => i.to === ROUTES.DIRECTION_SETTING.PORTRAIT)
+    expect(portrait).toHaveLength(0)
   })
 
   it("workspace mode on another vertical keeps that vertical's own section (control)", () => {

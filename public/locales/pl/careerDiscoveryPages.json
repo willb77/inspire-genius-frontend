@@ -78,6 +78,7 @@
   "houseCostLast": "Otwórz ostatnią, którą oglądano",
   "houseCostTitle": "Najpierw wybierz szkołę",
   "houseNavDegreePlan": "Plan studiów",
+  "houseNavAllSteps": "Wszystkie kroki",
   "journeyAgeLead": "Sprawdź, jakie zawody pasują do Twojego sposobu działania, ile się w nich zarabia i jaka edukacja do nich prowadzi. Zacznij od jednego pytania.",
   "journeyAgeQuestion": "W którym roku się urodziłeś/urodziłaś?",
   "journeyAgeTitle": "Odkrywanie kariery i edukacji",
@@ -86,8 +87,6 @@
   "journeyContinue": "Dalej",
   "journeyErrBirthYear": "Podaj rok urodzenia.",
   "journeyGoTo": "Przejdź do: {{name}}",
-  "journeyLeadNine": "Dziewięć kroków od tego, kim jesteś, do planu. Wykonuj je w dowolnej kolejności i wracaj, kiedy chcesz.",
-  "journeyLeadTen": "Dziesięć kroków od tego, kim jesteś, do planu. Wykonuj je w dowolnej kolejności i wracaj, kiedy chcesz.",
   "journeyNext": "Dalej: {{name}}",
   "journeyTitle": "Twoja droga odkrywania",
   "learnChooseState": "Najpierw wybierz stan powyżej. Pozycje są wymienione według stanów.",
@@ -188,6 +187,7 @@
   "dpCatalogYear": "Katalog {{year}}",
   "skillsYourSkills": "Twoje umiejętności",
   "stateDone": "Ukończone",
+  "stateSeen": "Obejrzane",
   "stateInProgress": "W toku",
   "stateNotStarted": "Nierozpoczęte",
   "stateSkipped": "Pominięte",
@@ -279,5 +279,9 @@
   "payLocalLoading": "Wczytywanie wynagrodzeń: {{state}}",
   "payStateLabel": "Wynagrodzenie w Twoim stanie (lub dowolnym innym)",
   "payStateNote": "Używane tylko do sprawdzenia wynagrodzenia. Nie jest zapisywane.",
-  "payUnitedStates": "Stany Zjednoczone"
+  "payUnitedStates": "Stany Zjednoczone",
+  "journeyLead": "Kroki od tego, kim jesteś, do planu. Wykonuj je w dowolnej kolejności i wracaj, kiedy chcesz.",
+  "dpNoCatalogTitle": "Żadna szkoła nie opublikowała jeszcze swojego katalogu",
+  "dpNoCatalogBody": "Plan kurs po kursie powstaje na podstawie opublikowanego katalogu szkoły, a żaden nie jest tu jeszcze dostępny. W międzyczasie mogą pomóc te opcje:",
+  "dpNoCatalogSchools": "Znajdź uczelnie według stanu"
 }

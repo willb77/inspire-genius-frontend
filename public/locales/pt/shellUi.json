@@ -71,7 +71,7 @@
     "start": "Começar",
     "startDetail": "Um caminho guiado que vai de “não sei o que devo fazer” até um cargo que vale a pena buscar e um plano para chegar lá. Vá no seu ritmo — cada etapa é salva.",
     "startLead": "Não sabe qual é o próximo passo? Comece aqui.",
-    "step": "Etapa {{position}} de {{total}}",
+    "step": "Etapa {{position}}",
     "title": "Direction Setting"
   },
   "rightPanel": {
@@ -138,7 +138,6 @@
       "Intake": "Triagem inicial",
       "Interview_Studio": "Interview Studio",
       "Interview_prep": "Preparação para entrevistas",
-      "Job_matches": "Vagas compatíveis",
       "Knowledge": "Conhecimento",
       "Knowledge_Base": "Base de conhecimento",
       "Live_Interview": "Entrevista ao vivo",
@@ -257,7 +256,6 @@
       "Career_Studio": "Career Studio",
       "PRISM_Exam": "Exame PRISM",
       "Talent_Studio": "Estúdio de talentos",
-      "Careers_and_Jobs": "Carreiras e empregos",
       "Career_Education_Discovery": "Descoberta de Carreira e Formação",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -275,7 +273,9 @@
       "Discovery": "Descoberta",
       "Who_can_see_them": "Quem pode vê-los",
       "My_Profile_Home": "Meu perfil/Início",
-      "Career_Areas_and_Salary": "Áreas de carreira e salário"
+      "Career_Areas_and_Salary": "Áreas de carreira e salário",
+      "Who_sees_my_goals": "Quem vê minhas metas",
+      "Careers_Jobs_Salary": "Carreiras, empregos e salário"
     },
     "sections": {
       "AI_coaches": "Coaches de IA",
@@ -290,7 +290,7 @@
       "Tools": "Ferramentas",
       "My_Workspace": "Meu espaço de trabalho",
       "My_own_tools": "Minhas próprias ferramentas",
-      "Careers_and_Jobs": "Carreiras e empregos",
+      "Careers_Jobs_Salary": "Carreiras, empregos e salário",
       "Career_Education_Discovery": "Descoberta de Carreira e Formação",
       "Direction_Setting": "Direction Setting",
       "GRANT": "GRANT",
@@ -657,7 +657,7 @@
     "intro": "Encontre, entreviste e mantenha as pessoas de quem sua equipe depende. Cada etapa abre uma página que você já tem.",
     "stages": {
       "careers": {
-        "title": "Carreiras e empregos",
+        "title": "Carreiras, empregos e salário",
         "hint": "Compare como você é com o que um cargo exige."
       },
       "roles": {

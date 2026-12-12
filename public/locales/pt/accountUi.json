@@ -212,7 +212,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Conectar",
     "thatCodeCouldNotBeUsed": "Não foi possível usar esse código. Tente novamente.",
-    "youAreNowConnectedTo": "Você agora está conectado a {{name}}."
+    "youAreNowConnectedTo": "Você agora está conectado a {{name}}.",
+    "sharesWith": "Ao se conectar, você compartilha suas metas, seus resultados do PRISM e suas avaliações com seu profissional. Você pode desativar isso a qualquer momento em Configurações → Compartilhamento."
   },
   "privacySettings": {
     "theExportCameBackEmptyPlease": "A exportação voltou vazia. Tente novamente.",
@@ -407,7 +408,9 @@
     "accept": "Aceitar",
     "acceptAria": "Aceitar o convite de {{name}}",
     "accepted": "Agora você está conectado a {{name}}.",
-    "failed": "Não foi possível aceitar esse convite. Ele pode ter expirado ou já ter sido usado."
+    "failed": "Não foi possível aceitar esse convite. Ele pode ter expirado ou já ter sido usado.",
+    "bodyShare": "Um profissional convidou você por e-mail. Aceite para conectar sua conta à dele.",
+    "sharesWith": "Ao aceitar, você compartilha suas metas, seus resultados do PRISM e suas avaliações com {{name}}. Você pode desativar isso a qualquer momento em Configurações → Compartilhamento."
   },
   "profilePills": {
     "ariaLabel": "Seu perfil",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "Preparar-me faz parte do Lumen, que não está na sua conta.",
     "history": "Histórico",
     "documents": "Documentos",
+    "audioOn": "Ler as respostas em voz alta",
+    "audioOff": "Parar de ler as respostas em voz alta",
     "historyHeading": "Conversas anteriores",
     "historyLoading": "Carregando suas conversas…",
     "historyError": "Não foi possível carregar suas conversas. Tente novamente mais tarde.",
@@ -470,9 +475,17 @@
     "inputLabel": "Enviar mensagem ao Meridian",
     "placeholder": "Digite uma mensagem para o Meridian…",
     "send": "Enviar",
-    "openFullChat": "Abrir o chat completo"
+    "openFullChat": "Abrir o chat completo",
+    "micStart": "Digitar por voz",
+    "micStop": "Parar a digitação por voz",
+    "micUnsupported": "A entrada de voz não é compatível com este navegador — digite sua mensagem.",
+    "listening": "Ouvindo…",
+    "micBlocked": "Microfone bloqueado — permita o acesso nas configurações do seu navegador.",
+    "micNote": "A digitação por voz usa o serviço de fala do seu navegador."
   },
   "homeStudioPills": {
+    "careersJobsSalary": "Carreiras, empregos e salários",
+    "more": "Mais",
     "ariaLabel": "Estúdios",
     "practiceRole": "Praticar uma função/entrevista",
     "checkingAccess": "Verificando seu acesso…",

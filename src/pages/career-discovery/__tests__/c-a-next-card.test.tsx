@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * Careers and Jobs Phase C-a — the Next card above every Discovery page.
+ * Careers, Jobs & Salary Phase C-a — the Next card above every Discovery page.
  * CSA: docs/analysis/2026-11-25-careers-jobs-c-a-next-card-build-csa.md (monorepo).
  *
  * Tries to disprove (CSA guards 1-8):
@@ -12,7 +12,7 @@
  *  4. the journey page shows two cards with the switch on;
  *  5. the card shows on the page it links to (D-a);
  *  6. with Who folded into About, the link goes to Who instead of About;
- *  7. a Careers and Jobs page makes a Discovery request;
+ *  7. a Careers, Jobs & Salary page makes a Discovery request;
  *  8. the card is missing under house style, or on degree-plan (D-b);
  *  and that extracting the card changed the journey page's DOM (snapshot).
  */
@@ -172,19 +172,27 @@ describe("switch on", () => {
     mockFlow = true
   })
 
-  test.each(["about", "careers", "plan"])("the card shows above %s, with the server's next stage", async (page) => {
+  // CSA 2026-12-09 next-banner: the card names the step AFTER the page. Plan is
+  // last, so it wraps to the server's first unfinished step (goals in this fixture).
+  test.each([
+    ["about", "who"],
+    ["careers", "pays"],
+    ["plan", "goals"],
+  ])("the card shows above %s, naming the step after it: %s", async (page, next) => {
     renderAt(`${CD}/${page}`)
     expect(await screen.findByText(`PAGE:${page}`)).toBeInTheDocument()
     expect(card()).toHaveLength(1)
-    expect(screen.getByText("Next: Stage goals")).toBeInTheDocument()
-    expect(screen.getByText("Question for goals?")).toBeInTheDocument()
-    expect(cardLink()).toHaveAttribute("href", `${CD}/goals`)
+    expect(screen.getByText(`Next: Stage ${next}`)).toBeInTheDocument()
+    // QW4: one slim line above Discovery pages — the question is not repeated here.
+    expect(screen.queryByText(`Question for ${next}?`)).not.toBeInTheDocument()
+    expect(screen.getByText(`Next: Stage ${next}`).closest("[data-slot=card]")).toBeNull()
+    expect(cardLink()).toHaveAttribute("href", `${CD}/${next}`)
   })
 
   test("the card sits above the page, not inside it", async () => {
     renderAt(`${CD}/about`)
     const page = await screen.findByText("PAGE:about")
-    const title = screen.getByText("Next: Stage goals")
+    const title = screen.getByText("Next: Stage who")
     expect(title.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
@@ -240,27 +248,38 @@ describe("switch on", () => {
     expect(card()).toHaveLength(1)
   })
 
-  test("guard 5 (D-a): no card on the page it links to", async () => {
+  test("guard 5 (D-a): the card never links to the page it sits on", async () => {
     renderAt(`${CD}/goals`)
     expect(await screen.findByText("PAGE:goals")).toBeInTheDocument()
+    expect(card()).toHaveLength(1)
+    expect(cardLink()).not.toHaveAttribute("href", `${CD}/goals`)
+    expect(cardLink()).toHaveAttribute("href", `${CD}/alignment`)
+  })
+
+  test("guard 5 (D-a): nothing after this page and it is the only unfinished one, no card", async () => {
+    const list = stages().map((s) => (s.id === "plan" ? s : { ...s, state: "complete" as const }))
+    m.getDiscoveryJourney.mockReturnValue(ok(journey({ stages: list, nextAction: { ...list[9], id: "plan" } })) as never)
+    renderAt(`${CD}/plan`)
+    expect(await screen.findByText("PAGE:plan")).toBeInTheDocument()
     expect(card()).toHaveLength(0)
   })
 
-  test("guard 6: with Who folded into About, the card names and links About", async () => {
+  test("guard 6: with Who folded into About, careers is followed by pays, never by Who or About", async () => {
     const list = stages(true)
     m.getDiscoveryJourney.mockReturnValue(ok(journey({ stages: list, nextAction: { ...list[2], id: "who" } })) as never)
     renderAt(`${CD}/careers`)
     expect(await screen.findByText("PAGE:careers")).toBeInTheDocument()
-    expect(screen.getByText("Next: Stage about")).toBeInTheDocument()
-    expect(cardLink()).toHaveAttribute("href", `${CD}/about`)
+    expect(screen.getByText("Next: Stage pays")).toBeInTheDocument()
+    expect(cardLink()).toHaveAttribute("href", `${CD}/pays`)
   })
 
-  test("guard 6 with D-a: folded Who, on the About page, no card", async () => {
+  test("guard 6 with D-a: folded Who, on the About page, the card names careers, not Who", async () => {
     const list = stages(true)
     m.getDiscoveryJourney.mockReturnValue(ok(journey({ stages: list, nextAction: { ...list[2], id: "who" } })) as never)
     renderAt(`${CD}/about`)
     expect(await screen.findByText("PAGE:about")).toBeInTheDocument()
-    expect(card()).toHaveLength(0)
+    expect(screen.getByText("Next: Stage careers")).toBeInTheDocument()
+    expect(screen.queryByText(/Stage who/)).toBeNull()
   })
 
   test("D-b: the card shows on degree-plan", async () => {
@@ -277,7 +296,7 @@ describe("switch on", () => {
     expect(card()).toHaveLength(1)
   })
 
-  test("guard 7: a Careers and Jobs page makes no Discovery request", async () => {
+  test("guard 7: a Careers, Jobs & Salary page makes no Discovery request", async () => {
     renderAt(`${JF}/matches`)
     expect(await screen.findByText("PAGE:jf-matches")).toBeInTheDocument()
     expect(m.getDiscoveryStatus).not.toHaveBeenCalled()

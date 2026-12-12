@@ -21,7 +21,16 @@
       "weCanTShowYour": "Não conseguimos mostrar sua leitura.",
       "scalesOnFile": "{{coverage}} escalas registradas",
       "fromAnOlderRecord": "De um registro mais antigo",
-      "yourQuadrantMeans": "Suas médias por quadrante"
+      "yourQuadrantMeans": "Suas médias por quadrante",
+      "behavioralMap": "Mapa comportamental PRISM",
+      "showScores": "Mostrar pontuações",
+      "scaleCount": "{{n}} escalas",
+      "valueCount": "{{n}} valores",
+      "scoreCount_one": "{{count}} pontuação",
+      "scoreCount_other": "{{count}} pontuações",
+      "indexIntro": "Como você prefere pensar e trabalhar. Toque numa seção para lê-la.",
+      "openFullReading": "Abrir a leitura completa",
+      "strongest": "Mais forte: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Concordou com esta meta",

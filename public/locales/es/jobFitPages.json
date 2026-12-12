@@ -30,6 +30,8 @@
     "orderOverall": "Compatibilidad global",
     "orderPrism": "Compatibilidad PRISM",
     "scoringMethod": "Método de puntuación",
+    "showAll": "Mostrar los {{n}} puestos",
+    "showTop": "Mostrar solo los primeros {{n}}",
     "sortByGoals": "Ordenar por mis metas",
     "title": "Tus coincidencias de puestos"
   },
@@ -131,7 +133,10 @@
     "v2ExplainNextLevel": "— el siguiente nivel dentro de la misma familia de puestos.",
     "v2Footnote": "Los niveles de puesto y los códigos de ocupación proceden de O*NET tal como se cargan para cada puesto. Cuando aún no hay uno registrado, la sección lo indica en lugar de adivinar.",
     "v2Intro": "Trayectorias profesionales parte de un puesto —el que desempeñas ahora o aquel desde el que lo abriste— y muestra adónde puede llevar. Cada puesto indica la formación o las credenciales que exige y dónde obtenerlas; abre un puesto para ver cómo encaja tu perfil.",
-    "whatThisIs": "Qué es esto"
+    "whatThisIs": "Qué es esto",
+    "noFamily": "Este puesto aún no está vinculado a una trayectoria profesional, por lo que no podemos mostrar hacia dónde conduce.",
+    "noFamilyMatches": "Ver tus coincidencias de puestos",
+    "noFamilyFitJd": "Ajustar una descripción de puesto"
   },
   "pathwayTargets": {
     "alreadyTargets": "Un objetivo ya apunta a este rol —",
@@ -354,11 +359,12 @@
     "blueprintTitle": "Crea el blueprint de un rol",
     "fitBody": "Tu perfil PRISM frente a ese blueprint, dimensión por dimensión: dónde coincides, dónde no y en qué medida.",
     "fitTitle": "Mira el ajuste",
+    "foldLabel": "¿Para qué sirve?",
     "heading": "Para qué sirve Job Fit",
-    "headingCareersJobs": "Para qué sirve Carreras y empleos",
+    "headingCareersJobs": "Para qué sirve Carreras, empleos y salario",
     "introEmphasis": "Una puntuación de ajuste es una comparación, no un veredicto",
     "introLead": "Job Fit compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
-    "introLeadCareersJobs": "Carreras y empleos compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
+    "introLeadCareersJobs": "Carreras, empleos y salario compara cómo eres con lo que un rol realmente exige, para que veas la diferencia y puedas actuar.",
     "introTail": "— una puntuación baja suele indicar un área de crecimiento concreta y identificable, y identificarla es precisamente el objetivo."
   },
   "fitSummaryCard": {
@@ -387,8 +393,10 @@
     "domainCoreTrait": "Rasgos centrales"
   },
   "jobFitHome": {
+    "fitReportsLink": "Informes de ajuste",
     "intro": "Los tipos de trabajo que te convienen, los empleos que incluyen y el camino para llegar.",
-    "jobsLabel": "Empleos"
+    "jobsLabel": "Empleos",
+    "toolsLabel": "Herramientas"
   },
   "blueprintStudio": {
     "allRemoved": "Se eliminaron todos los nodos. Empieza de nuevo para redactar un nuevo blueprint.",
@@ -556,7 +564,7 @@
     "unavailable": "El desglose de ajuste de este puesto no está disponible.",
     "v2Description": "Cómo se compara tu perfil de comportamiento con las dimensiones que este puesto prioriza.",
     "notFound": "Este puesto no está disponible para ti. Puede que se haya retirado o que no se haya publicado para tu organización.",
-    "backToCareersJobs": "Volver a Carreras y empleos"
+    "backToCareersJobs": "Volver a Carreras, empleos y salario"
   },
   "fitFollowUpCard": {
     "ask": "Preguntar",
@@ -577,9 +585,9 @@
     "checkTheFit": "Comprueba el encaje",
     "exploreCareers": "Explora carreras",
     "knowYourself": "Conócete",
-    "label": "Tu recorrido en Carreras y empleos",
+    "label": "Tu recorrido en Carreras, empleos y salario",
     "planTheRoute": "Planifica la ruta",
-    "stepOf": "Paso {{n}} de {{total}}"
+    "stepOf": "Paso {{n}}"
   },
   "noPrismState": {
     "matches": "Tus coincidencias aparecerán cuando tu PRISM esté registrado. Añade o completa tu PRISM para ver tu ajuste con los puestos publicados para ti.",

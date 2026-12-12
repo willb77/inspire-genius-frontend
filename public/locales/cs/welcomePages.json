@@ -9,11 +9,16 @@
   "prism": {
     "checking": "Ověřujeme Váš přístup k dotazníku PRISM…",
     "shareNotice": "Při vyžádání dotazníku se můžete rozhodnout sdílet své výsledky s uživatelem {{name}}. Pokud tuto možnost nezaškrtnete, nic se nesdílí.",
-    "takeSurvey": "Vyplňte dotazník PRISM"
+    "takeSurvey": "Vyplňte dotazník PRISM",
+    "shareNoticeConnected": "To, co sdílíte s {{name}}, můžete zobrazit a změnit v Nastavení → Sdílení."
   },
   "title": "Propojení s Vaším odborníkem",
   "connecting": "Propojujeme Vás s Vaším odborníkem…",
   "connected": "Nyní jste propojeni s uživatelem {{name}}.",
   "nextSurvey": "Další krok: vyplňte dotazník PRISM.",
-  "goHome": "Přejít na domovskou stránku"
+  "goHome": "Přejít na domovskou stránku",
+  "share": {
+    "body": "Přijetím sdílíte své cíle, výsledky PRISM a hodnocení se svým praktikem. Kdykoli to můžete vypnout v Nastavení → Sdílení.",
+    "accept": "Přijmout a propojit"
+  }
 }

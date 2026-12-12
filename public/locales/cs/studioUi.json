@@ -21,7 +21,18 @@
       "weCanTShowYour": "Vaše hodnocení nelze zobrazit.",
       "scalesOnFile": "Počet uložených škál: {{coverage}}",
       "fromAnOlderRecord": "Ze staršího záznamu",
-      "yourQuadrantMeans": "Co znamená Váš kvadrant"
+      "yourQuadrantMeans": "Co znamená Váš kvadrant",
+      "behavioralMap": "Behaviorální mapa PRISM",
+      "showScores": "Zobrazit skóre",
+      "scaleCount": "Škál: {{n}}",
+      "valueCount": "Hodnot: {{n}}",
+      "scoreCount_one": "{{count}} skóre",
+      "scoreCount_few": "{{count}} skóre",
+      "scoreCount_many": "{{count}} skóre",
+      "scoreCount_other": "{{count}} skóre",
+      "indexIntro": "Jak rád přemýšlíš a pracuješ. Klepnutím na sekci si ji přečteš.",
+      "openFullReading": "Otevřít celé čtení",
+      "strongest": "Nejsilnější: {{label}}"
     },
     "developmentMyReviewsSection": {
       "agreedWithThisGoal": "Souhlasí s tímto cílem",

@@ -54,6 +54,7 @@
   "houseCostLast": "Ouvrir le dernier consulté",
   "houseCostTitle": "Choisissez d'abord un établissement",
   "houseNavDegreePlan": "Plan d'études",
+  "houseNavAllSteps": "Toutes les étapes",
   "journeyAgeLead": "Découvrez quelles carrières correspondent à votre profil, leur rémunération et les études qui y mènent. Commencez par une question.",
   "journeyAgeQuestion": "En quelle année êtes-vous né(e) ?",
   "journeyAgeTitle": "Découverte des carrières et des études",
@@ -157,6 +158,7 @@
   "skillsYourResume": "votre CV",
   "skillsYourSkills": "Vos compétences",
   "stateDone": "Terminé",
+  "stateSeen": "Vu",
   "stateInProgress": "En cours",
   "stateNotStarted": "Non commencé",
   "stateSkipped": "Ignoré",
@@ -208,8 +210,6 @@
   "journeyContinue": "Continuer",
   "journeyErrBirthYear": "Saisissez votre année de naissance.",
   "journeyGoTo": "Aller à {{name}}",
-  "journeyLeadNine": "Neuf étapes pour passer de qui vous êtes à un plan. Faites-les dans l'ordre de votre choix et revenez quand vous voulez.",
-  "journeyLeadTen": "Dix étapes pour passer de qui vous êtes à un plan. Faites-les dans l'ordre de votre choix et revenez quand vous voulez.",
   "journeyNext": "Suivant : {{name}}",
   "journeyTitle": "Votre parcours de découverte",
   "learnChooseState": "Choisissez d'abord un État ci-dessus. Ces éléments sont classés par État.",
@@ -279,5 +279,9 @@
   "payLocalLoading": "Chargement des salaires en {{state}}",
   "payStateLabel": "Salaire dans votre État (ou un autre)",
   "payStateNote": "Utilisé uniquement pour consulter le salaire. Il n'est pas enregistré.",
-  "payUnitedStates": "États-Unis"
+  "payUnitedStates": "États-Unis",
+  "journeyLead": "Les étapes pour passer de qui vous êtes à un plan. Faites-les dans l'ordre de votre choix et revenez quand vous voulez.",
+  "dpNoCatalogTitle": "Aucun établissement n'a encore publié son catalogue",
+  "dpNoCatalogBody": "Un plan cours par cours repose sur le catalogue publié d'un établissement, et aucun n'est encore disponible ici. En attendant, ceci peut vous aider :",
+  "dpNoCatalogSchools": "Trouver des établissements par État"
 }

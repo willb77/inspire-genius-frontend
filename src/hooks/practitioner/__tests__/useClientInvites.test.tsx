@@ -6,7 +6,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import {
   clientInvitesKey,
+  shareOnConnectKey,
+  useAcceptInviteForMe,
   useClaimClientInvite,
+  useShareOnConnect,
   useClientInvites,
   useCreateClientInvite,
   useRevokeClientInvite,
@@ -19,8 +22,12 @@ const mockList = jest.fn()
 const mockCreate = jest.fn()
 const mockRevoke = jest.fn()
 const mockRotate = jest.fn()
+const mockAcceptForMe = jest.fn()
+const mockShare = jest.fn()
 jest.mock("@/services/practitioner-invites/clientInvites.service", () => ({
-  claimClientInvite: (t: string) => mockClaim(t),
+  claimClientInvite: (...a: unknown[]) => mockClaim(...a),
+  acceptInviteForMe: (...a: unknown[]) => mockAcceptForMe(...a),
+  getShareOnConnect: () => mockShare(),
   listClientInvites: () => mockList(),
   createClientInvite: (id: string) => mockCreate(id),
   revokeClientInvite: (id: string) => mockRevoke(id),
@@ -49,7 +56,8 @@ describe("useClaimClientInvite", () => {
     await act(async () => {
       await result.current.mutateAsync(TOKEN)
     })
-    expect(mockClaim).toHaveBeenCalledWith(TOKEN)
+    // Without the P-C acknowledgement the claim is today's: nothing shared.
+    expect(mockClaim).toHaveBeenCalledWith(TOKEN, false)
     expect(sessionStorage.getItem(INVITE_STORAGE_KEY)).toBeNull()
   })
 
@@ -105,5 +113,36 @@ describe("practitioner hooks", () => {
     expect(mockRotate).toHaveBeenCalledWith("i-1")
     expect(spy).toHaveBeenCalledTimes(3)
     expect(spy).toHaveBeenCalledWith({ queryKey: clientInvitesKey })
+  })
+})
+
+describe("P-C: sharing on connect", () => {
+  it("passes the acknowledgement the hooks were built with", async () => {
+    mockClaim.mockResolvedValue({ outcome: "claimed", practitionerName: "Dr P" })
+    mockAcceptForMe.mockResolvedValue({ practitionerName: "Dr P" })
+    const qc = new QueryClient()
+    const { result } = renderHook(
+      () => ({ claim: useClaimClientInvite(true), accept: useAcceptInviteForMe(true), plain: useAcceptInviteForMe() }),
+      { wrapper: wrapper(qc) },
+    )
+    await act(async () => {
+      await result.current.claim.mutateAsync(TOKEN)
+      await result.current.accept.mutateAsync("e1")
+      await result.current.plain.mutateAsync("e2")
+    })
+    expect(mockClaim).toHaveBeenCalledWith(TOKEN, true)
+    expect(mockAcceptForMe).toHaveBeenCalledWith("e1", true)
+    expect(mockAcceptForMe).toHaveBeenCalledWith("e2", false)
+  })
+
+  it("reads share-on-connect only when enabled", async () => {
+    mockShare.mockResolvedValue({ shareOnConnect: true })
+    const qc = new QueryClient()
+    const off = renderHook(() => useShareOnConnect(false), { wrapper: wrapper(qc) })
+    expect(off.result.current.fetchStatus).toBe("idle")
+    expect(mockShare).not.toHaveBeenCalled()
+    const on = renderHook(() => useShareOnConnect(), { wrapper: wrapper(qc) })
+    await waitFor(() => expect(on.result.current.data).toEqual({ shareOnConnect: true }))
+    expect(qc.getQueryData(shareOnConnectKey)).toEqual({ shareOnConnect: true })
   })
 })

@@ -398,7 +398,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Połącz",
     "thatCodeCouldNotBeUsed": "Nie można użyć tego kodu. Spróbuj ponownie.",
-    "youAreNowConnectedTo": "Połączono z: {{name}}."
+    "youAreNowConnectedTo": "Połączono z: {{name}}.",
+    "sharesWith": "Łącząc się, udostępniasz swojemu praktykowi swoje cele, wyniki PRISM i oceny. Możesz to wyłączyć w dowolnym momencie w Ustawienia → Udostępnianie."
   },
   "practitionerInvitationsCard": {
     "title": "Zaproszenia od praktyków",
@@ -407,7 +408,9 @@
     "accept": "Akceptuj",
     "acceptAria": "Zaakceptuj zaproszenie od {{name}}",
     "accepted": "Jesteś teraz połączony(-a) z {{name}}.",
-    "failed": "Nie udało się zaakceptować zaproszenia. Mogło wygasnąć lub zostać już użyte."
+    "failed": "Nie udało się zaakceptować zaproszenia. Mogło wygasnąć lub zostać już użyte.",
+    "bodyShare": "Praktyk zaprosił Cię e-mailem. Zaakceptuj, aby połączyć swoje konto z jego kontem.",
+    "sharesWith": "Akceptując, udostępniasz {{name}} swoje cele, wyniki PRISM i oceny. Możesz to wyłączyć w dowolnym momencie w Ustawienia → Udostępnianie."
   },
   "profilePills": {
     "ariaLabel": "Twój profil",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "„Przygotuj mnie” jest częścią Lumen, którego nie ma na Twoim koncie.",
     "history": "Historia",
     "documents": "Dokumenty",
+    "audioOn": "Czytaj odpowiedzi na głos",
+    "audioOff": "Przestań czytać odpowiedzi na głos",
     "historyHeading": "Wcześniejsze rozmowy",
     "historyLoading": "Wczytywanie rozmów…",
     "historyError": "Nie udało się wczytać rozmów. Spróbuj ponownie później.",
@@ -470,9 +475,17 @@
     "inputLabel": "Wiadomość do Meridian",
     "placeholder": "Napisz wiadomość do Meridian…",
     "send": "Wyślij",
-    "openFullChat": "Otwórz pełny czat"
+    "openFullChat": "Otwórz pełny czat",
+    "micStart": "Pisz głosem",
+    "micStop": "Zatrzymaj pisanie głosem",
+    "micUnsupported": "Ta przeglądarka nie obsługuje wprowadzania głosowego — wpisz wiadomość.",
+    "listening": "Słucham…",
+    "micBlocked": "Mikrofon zablokowany — zezwól na jego użycie w ustawieniach przeglądarki.",
+    "micNote": "Pisanie głosem korzysta z usługi rozpoznawania mowy w Twojej przeglądarce."
   },
   "homeStudioPills": {
+    "careersJobsSalary": "Kariera, praca i wynagrodzenia",
+    "more": "Więcej",
     "ariaLabel": "Studia",
     "practiceRole": "Ćwicz rolę/rozmowę",
     "checkingAccess": "Sprawdzanie dostępu…",

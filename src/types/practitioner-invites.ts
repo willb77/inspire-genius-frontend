@@ -83,3 +83,21 @@ export type InviteForMe = {
 }
 
 export type InvitesForMeState = { enabled: boolean; invites: InviteForMe[] }
+
+/** P-C: connecting shares goals, PRISM results and assessments (`GET /share-on-connect`). */
+export type ShareOnConnectState = { shareOnConnect: boolean }
+
+/**
+ * One client's result in a bulk email send. `connected`, `no_email` and
+ * `client_max` are the server's own refusals (409, 422, 429 for the per-client
+ * cap); `daily_limit` is the practitioner's 24-hour bound (429), after which
+ * the rest of the run is not attempted.
+ */
+export type BulkInviteOutcome =
+  | "sent"
+  | "already_sent"
+  | "no_email"
+  | "connected"
+  | "client_max"
+  | "failed"
+  | "daily_limit"

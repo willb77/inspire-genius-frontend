@@ -1,7 +1,6 @@
 import type { NavItemDef } from "@/components/shared/layout/SidebarScaffold"
 import type { UserRole, RoleConfig } from "@/types/roles"
-import { CAREERS_AND_JOBS_LABEL, DIRECTION_SETTING_COMPACT_TOOLS, DIRECTION_SETTING_TOOLS, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
-import { GOALS_STUDIO_COMPACT_PILLS, GOALS_STUDIO_HOUSE_PILLS } from "@/constants/goals-studio-nav"
+import { CAREERS_AND_JOBS_LABEL, CAREERS_AND_JOBS_PATH, JOB_FIT_TOOLS } from "@/constants/vertical-subnav"
 import { CAREERS_SUB_SEGMENT, EMBED_SEGMENT, TALENT_STUDIO_EMBED_BASE } from "@/components/talent-studio/embed/embedRebase"
 import { ROUTES } from "@/constants/routes"
 import { DOCHUB_SEARCH_URL } from "@/constants/dochub"
@@ -53,6 +52,9 @@ import {
   PieChart,
   Dna,
   Compass,
+  Scale,
+  Route as RouteIcon,
+  MessageCircle,
 } from "lucide-react"
 
 /**
@@ -263,14 +265,21 @@ export function getUserNavItems(agentEngineEnabled: boolean): NavItemDef[] {
  * HOME-9 (owner, 2026-12-05): My Roadmap's row became **My Journey** (the
  * Direction Setting journey; /my/roadmap stays routed and is still reached from
  * Home's "Employment and Education" pill). My Profile, My Goals and My Journey
- * each carry a hover description and, as sub-links, the pills of their own page
- * — from the SAME lists those pages render (`DIRECTION_SETTING_TOOLS`,
- * `GOALS_STUDIO_HOUSE_PILLS`, {@link MY_PROFILE_SUB_LINKS}). A row's sub-links
- * open while it or one of them is the page you are on (`expandWhenActive`).
- * Direction Setting is entitlement-gated: an un-entitled user who follows My
- * Journey is redirected to /home by `RequireVertical`.
+ * each carry a hover description and, as sub-links, a short list of their own
+ * (see below). A row's sub-links open while it or one of them is the page you
+ * are on (`expandWhenActive`). Direction Setting is entitlement-gated: an
+ * un-entitled user who follows My Journey is redirected to /home by
+ * `RequireVertical`.
+ *
+ * HS-3 (owner, 2026-12-08): the My Goals and My Journey sub-links are a
+ * DELIBERATE SUBSET, no longer the page pill lists. They come from
+ * {@link USER_WORKSPACE_GOALS_LINKS} and {@link USER_WORKSPACE_JOURNEY_LINKS}
+ * (same for the compact and non-compact variants). The page pill rows
+ * (`GOALS_STUDIO_*_PILLS`, `DIRECTION_SETTING_TOOLS`) are unchanged and still
+ * list everything.
  */
-export function getUserWorkspaceNavItems(compactGoals = false): NavItemDef[] {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- HS-3: both `goals_compact_layout` variants now share one sidebar list; the parameter stays so `useUserMenu`'s two memoised variants and their callers are untouched.
+export function getUserWorkspaceNavItems(_compactGoals = false): NavItemDef[] {
   return [
     // Owner, 2026-12-06 ("menu merge go, /home, move it"): Home and My Profile are
     // one row. It goes to /home; it is also active on the profile page, which has
@@ -290,21 +299,48 @@ export function getUserWorkspaceNavItems(compactGoals = false): NavItemDef[] {
       activePrefix: ROUTES.MY_GOALS.BASE,
       description: USER_WORKSPACE_DESCRIPTIONS.goals,
       expandWhenActive: true,
-      // GS-1: the sub-links follow the page's pills (`goals_compact_layout`).
-      children: (compactGoals ? GOALS_STUDIO_COMPACT_PILLS : GOALS_STUDIO_HOUSE_PILLS).map(({ to, icon, label }) => ({ to, icon, label })),
+      // HS-3: a sidebar-only list; the same for both `goals_compact_layout` variants.
+      children: USER_WORKSPACE_GOALS_LINKS,
     },
     {
       to: ROUTES.DIRECTION_SETTING.JOURNEY,
       icon: Compass,
       label: "My Journey",
       activePrefix: ROUTES.DIRECTION_SETTING.BASE,
+      // HS-3: Goals vs wiring is a My Goals sub-link but lives under the Direction
+      // Setting prefix; without this, My Journey would light up beside it.
+      activeExcept: [ROUTES.DIRECTION_SETTING.ALIGNMENT],
       description: USER_WORKSPACE_DESCRIPTIONS.journey,
       expandWhenActive: true,
-      // DS-2.careers-salary: the sub-links follow the page's pills (`goals_compact_layout`).
-      children: compactGoals ? DIRECTION_SETTING_COMPACT_TOOLS : DIRECTION_SETTING_TOOLS,
+      // HS-3: a sidebar-only list; the same for both `goals_compact_layout` variants.
+      children: USER_WORKSPACE_JOURNEY_LINKS,
     },
   ]
 }
+
+/**
+ * HS-3 (owner, 2026-12-08): the My Goals sub-links in the `user` workspace menu.
+ * Sidebar-only — NOT the Goals Studio page pills. "Goals vs wiring" is a
+ * Direction Setting page, listed here because it compares goals to wiring.
+ */
+export const USER_WORKSPACE_GOALS_LINKS: NavItemDef[] = [
+  { to: ROUTES.MY_GOALS.BASE, icon: Flag, label: "My goals" },
+  { to: ROUTES.MY_GOALS.INTERVIEW, icon: MessageCircle, label: "Talk it through" },
+  { to: ROUTES.DIRECTION_SETTING.ALIGNMENT, icon: Scale, label: "Goals vs wiring" },
+  { to: ROUTES.MY_GOALS.SHARING, icon: Eye, label: "Who sees my goals" },
+]
+
+/** HS-3: the label of the Careers and Jobs link under My Journey. */
+export const USER_WORKSPACE_CAREERS_LABEL = "Careers, Jobs & Salary"
+
+/**
+ * HS-3: the My Journey sub-links in the `user` workspace menu. Sidebar-only —
+ * NOT `DIRECTION_SETTING_TOOLS`, which still feeds the page pill row.
+ */
+export const USER_WORKSPACE_JOURNEY_LINKS: NavItemDef[] = [
+  { to: ROUTES.DIRECTION_SETTING.JOURNEY, icon: RouteIcon, label: "My journey" },
+  { to: CAREERS_AND_JOBS_PATH, icon: Compass, label: USER_WORKSPACE_CAREERS_LABEL },
+]
 
 /**
  * HOME-9 (owner, 2026-12-05): the hover text on the three workspace rows. The

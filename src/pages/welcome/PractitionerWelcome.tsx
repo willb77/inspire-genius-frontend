@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { PrismRequestApprovalNotice } from "@/components/prism/PrismRequestApprovalNotice"
 import { useAuth } from "@/context/useAuth"
-import { useClaimClientInvite } from "@/hooks/practitioner/useClientInvites"
+import { useClaimClientInvite, useShareOnConnect } from "@/hooks/practitioner/useClientInvites"
 import { usePrismRequestAccess } from "@/hooks/prism/usePrismRequestAccess"
 import { readStoredInvite } from "@/lib/practitionerInvite"
 import { HOME_ROUTE_BY_ROLE } from "@/constants/navigation"
@@ -41,7 +41,13 @@ const FAILURE_KEY: Record<Exclude<ClaimOutcome["outcome"], "claimed">, string> =
   error: "messages.claimError",
 }
 
-function PrismNextStep({ practitionerName }: { practitionerName: string }) {
+function PrismNextStep({
+  practitionerName,
+  sharedOnConnect = false,
+}: {
+  practitionerName: string
+  sharedOnConnect?: boolean
+}) {
   const { t } = useTranslation("welcomePages")
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -70,7 +76,9 @@ function PrismNextStep({ practitionerName }: { practitionerName: string }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        {t("prism.shareNotice", { defaultValue: "When you request your survey you can choose to share your results with {{name}}. Nothing is shared unless you tick that option.", name: practitionerName })}
+        {sharedOnConnect
+          ? t("prism.shareNoticeConnected", { defaultValue: "You can see and change what you share with {{name}} in Settings → Sharing.", name: practitionerName })
+          : t("prism.shareNotice", { defaultValue: "When you request your survey you can choose to share your results with {{name}}. Nothing is shared unless you tick that option.", name: practitionerName })}
       </p>
       <Button type="button" className="min-h-11" onClick={() => navigate(ROUTES.PRISM_ASSESSMENT)}>
         <ClipboardList className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -82,7 +90,9 @@ function PrismNextStep({ practitionerName }: { practitionerName: string }) {
 
 /**
  * S7 — `/welcome/practitioner`. Claims the invite token that `/signup#invite=`
- * left in sessionStorage, once, on the first authenticated load. The token is
+ * left in sessionStorage, once, on the first authenticated load — unless P-C's
+ * sharing on connect applies to this account, in which case the page first says
+ * what accepting shares and claims only on "Accept and connect". The token is
  * cleared whatever the claim comes to (the hook does it), and the page says
  * plainly what happened. A refused link is a neutral message here — never a
  * redirect to /login.
@@ -91,14 +101,22 @@ export default function PractitionerWelcome() {
   const { t } = useTranslation("welcomePages")
   const navigate = useNavigate()
   const { user } = useAuth()
-  const claim = useClaimClientInvite()
   const started = useRef(false)
   const [hadInvite] = useState(() => readStoredInvite() !== null)
+  // P-C: does connecting share goals, PRISM results and assessments? Asked
+  // before the claim. True → the page discloses it and waits for a click, and
+  // that claim carries the acknowledgement. False (or a failed read) → today's
+  // automatic claim, which shares nothing.
+  const share = useShareOnConnect(hadInvite)
+  const shareKnown = share.data !== undefined
+  const shareOnConnect = share.data?.shareOnConnect === true
+  const claim = useClaimClientInvite(shareOnConnect)
+  const [accepted, setAccepted] = useState(false)
   // Held in local state rather than read off the mutation, so the outcome
   // survives a remount of the observer (React StrictMode re-runs effects).
   const [result, setResult] = useState<ClaimOutcome | null>(null)
 
-  useEffect(() => {
+  function startClaim() {
     if (started.current) return
     const token = readStoredInvite()
     if (!token) return
@@ -107,13 +125,20 @@ export default function PractitionerWelcome() {
       .mutateAsync(token)
       .then(setResult)
       .catch(() => setResult({ outcome: "error" }))
-    // Run once per mount: the ref above is the once-guard.
+  }
+
+  useEffect(() => {
+    // Sharing on: nothing is claimed until the click below.
+    if (!shareKnown || shareOnConnect) return
+    startClaim()
+    // Runs once the share answer is known; the ref in startClaim is the once-guard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [shareKnown, shareOnConnect])
 
   const role = (user?.role ?? "").toLowerCase()
   const home = isUserRole(role) ? HOME_ROUTE_BY_ROLE[role] : ROUTES.HOME
-  const waiting = hadInvite && result === null
+  const awaitingAccept = hadInvite && shareOnConnect && !accepted && result === null
+  const waiting = hadInvite && result === null && !awaitingAccept
 
   return (
     <UserLayout>
@@ -127,6 +152,37 @@ export default function PractitionerWelcome() {
               <Button type="button" variant="outline" className="min-h-11" onClick={() => navigate(home)}>
                 {t("goHome", { defaultValue: "Go to your home page" })}
               </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {awaitingAccept && (
+          <Card data-testid="practitioner-welcome-share">
+            <CardContent className="space-y-4 pt-6">
+              <p id="practitioner-welcome-share-text" className="text-sm">
+                {withPrism(
+                  t("share.body", {
+                    defaultValue:
+                      "Accepting shares your goals, PRISM results and assessments with your practitioner. You can turn this off at any time in Settings → Sharing.",
+                  }),
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  className="min-h-11"
+                  aria-describedby="practitioner-welcome-share-text"
+                  onClick={() => {
+                    setAccepted(true)
+                    startClaim()
+                  }}
+                >
+                  {t("share.accept", { defaultValue: "Accept and connect" })}
+                </Button>
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => navigate(home)}>
+                  {t("goHome", { defaultValue: "Go to your home page" })}
+                </Button>
+              </div>
             </CardContent>
           </Card>
         )}
@@ -148,7 +204,7 @@ export default function PractitionerWelcome() {
               <CardDescription>{withPrism(t("nextSurvey", { defaultValue: "Next: take your PRISM survey." }))}</CardDescription>
             </CardHeader>
             <CardContent>
-              <PrismNextStep practitionerName={result.practitionerName} />
+              <PrismNextStep practitionerName={result.practitionerName} sharedOnConnect={accepted} />
             </CardContent>
           </Card>
         )}

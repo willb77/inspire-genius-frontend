@@ -103,7 +103,7 @@ describe("JF-8 — menus with job_fit_v2 off are today's", () => {
 })
 
 describe("JF-8 — the Job Fit menu with job_fit_v2 on", () => {
-  it("opens on Careers and Jobs and drops the two pages folded into it", () => {
+  it("opens on Careers, Jobs & Salary and drops the two pages folded into it", () => {
     const manager = jobFitToolsFor("manager", true)
     expect(manager[0]).toMatchObject({ label: CAREERS_AND_JOBS_LABEL, to: CAREERS_AND_JOBS_PATH })
     expect(CAREERS_AND_JOBS_PATH).toBe("/vertical/job-fit/home")

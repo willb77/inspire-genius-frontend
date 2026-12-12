@@ -91,7 +91,8 @@
     "abcDefGhj": "ABC-DEF-GHJ",
     "connect": "Propojit",
     "thatCodeCouldNotBeUsed": "Tento kód nelze použít. Zkuste to prosím znovu.",
-    "youAreNowConnectedTo": "Nyní jste propojeni s {{name}}."
+    "youAreNowConnectedTo": "Nyní jste propojeni s {{name}}.",
+    "sharesWith": "Propojením sdílíte své cíle, výsledky PRISM a hodnocení se svým praktikem. Kdykoli to můžete vypnout v Nastavení → Sdílení."
   },
   "privacySettings": {
     "theExportCameBackEmptyPlease": "Export je prázdný. Zkuste to prosím znovu.",
@@ -407,7 +408,9 @@
     "accept": "Přijmout",
     "acceptAria": "Přijmout pozvánku od {{name}}",
     "accepted": "Nyní jste propojeni s {{name}}.",
-    "failed": "Pozvánku se nepodařilo přijmout. Možná vypršela nebo již byla použita."
+    "failed": "Pozvánku se nepodařilo přijmout. Možná vypršela nebo již byla použita.",
+    "bodyShare": "Praktik vás pozval e-mailem. Přijměte pozvánku a propojte svůj účet s jeho.",
+    "sharesWith": "Přijetím sdílíte své cíle, výsledky PRISM a hodnocení s {{name}}. Kdykoli to můžete vypnout v Nastavení → Sdílení."
   },
   "profilePills": {
     "ariaLabel": "Váš profil",
@@ -456,6 +459,8 @@
     "prepMeNotEntitled": "„Připrav mě“ je součástí Lumen, který na vašem účtu není.",
     "history": "Historie",
     "documents": "Dokumenty",
+    "audioOn": "Číst odpovědi nahlas",
+    "audioOff": "Přestat číst odpovědi nahlas",
     "historyHeading": "Dřívější konverzace",
     "historyLoading": "Načítání konverzací…",
     "historyError": "Konverzace se nepodařilo načíst. Zkuste to prosím později.",
@@ -470,9 +475,17 @@
     "inputLabel": "Zpráva pro Meridian",
     "placeholder": "Napište zprávu pro Meridian…",
     "send": "Odeslat",
-    "openFullChat": "Otevřít celý chat"
+    "openFullChat": "Otevřít celý chat",
+    "micStart": "Psát hlasem",
+    "micStop": "Zastavit psaní hlasem",
+    "micUnsupported": "Tento prohlížeč hlasové zadávání nepodporuje — napište zprávu.",
+    "listening": "Poslouchám…",
+    "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
+    "micNote": "Psaní hlasem využívá službu rozpoznávání řeči ve vašem prohlížeči."
   },
   "homeStudioPills": {
+    "careersJobsSalary": "Kariéra, práce a platy",
+    "more": "Více",
     "ariaLabel": "Studia",
     "practiceRole": "Procvičit roli/pohovor",
     "checkingAccess": "Ověřujeme váš přístup…",

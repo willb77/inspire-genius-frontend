@@ -310,6 +310,18 @@
     "asOf": ", a fecha de {{asOf}}",
     "sMyFitHadNo": "El My fit de {{memberName}} no tenía roles publicados con los que comparar."
   },
+  "fitOverlay": {
+    "description": "El blueprint del puesto y los comportamientos PRISM de {{memberName}}, lado a lado.",
+    "coverage": "La puntuación se basa en {{evaluated}} de {{total}} dimensiones.",
+    "loading": "Cargando el blueprint del puesto…",
+    "notVisible": "El blueprint de este puesto pertenece a otra organización, por lo que no se puede abrir desde su práctica. La puntuación de coincidencia anterior no cambia.",
+    "failed": "No se pudo cargar el blueprint del puesto. Inténtelo de nuevo en un momento.",
+    "notShared": "{{memberName}} no ha compartido su perfil PRISM con usted, por lo que solo se dibuja la forma del puesto.",
+    "behaviours": "Comportamientos",
+    "aptitudes": "Aptitudes",
+    "coreTraits": "Rasgos centrales",
+    "columns": "Columnas: referencia del puesto y luego {{memberName}}. Las aptitudes y los rasgos centrales no tienen valor del cliente aquí; el gráfico y la segunda columna cubren los ocho comportamientos PRISM."
+  },
   "gapAnalysisPanel": {
     "gapClosedWithALearning": "Brecha de {{competency}} cerrada, con un elemento de aprendizaje{{value}} en el plan.",
     "analyzeGapsAgainstATarget": "Analiza las brechas frente a un rol objetivo.",

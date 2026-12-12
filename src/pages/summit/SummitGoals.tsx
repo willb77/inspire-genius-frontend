@@ -553,7 +553,7 @@ export default function SummitGoals() {
           to={ROUTES.DIRECTION_SETTING.GOALS}
           className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0E5F6B]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {t("goals.backJourney", { defaultValue: "Back to your journey (step 5)" })}
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {t("goals.backJourney", { defaultValue: "Back to your journey" })}
         </Link>
       )}
       <PageHead

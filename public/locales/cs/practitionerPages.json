@@ -548,5 +548,28 @@
       "start_in_past": "Tento čas začátku už uplynul.",
       "extraction_unavailable": "Podrobnosti se mi teď nepodařilo přečíst. Vyplňte formulář ručně nebo to zkuste znovu."
     }
+  },
+  "bulkInvite": {
+    "selectAll": "Vybrat všechny způsobilé",
+    "clear": "Zrušit výběr",
+    "button": "Poslat pozvánku e-mailem vybraným ({{count}})",
+    "colSelect": "Vybrat",
+    "selectAria": "Vybrat: {{name}}",
+    "confirmTitle": "Odeslat pozvánky e-mailem ({{count}})?",
+    "confirmBody": "Každý z uvedených lidí dostane od vás e-mail přes InspiresGenius a musí jej přijmout, aby se propojil. E-mail neobsahuje žádný soukromý odkaz. Klienti dostávají e-mail jeden po druhém a pokud dosáhnete denního limitu, zbývajícím se neodešle.",
+    "willEmail": "Dostanou e-mail ({{count}})",
+    "willSkip": "Přeskočeni ({{count}})",
+    "confirm": "Odeslat e-maily ({{count}})",
+    "sending": "Odesílání pozvánek…",
+    "resultsTitle": "Výsledky pozvánek",
+    "resultsBody": "Každý, kdo e-mail dostal, musí pozvánku přijmout, než bude propojen.",
+    "close": "Zavřít",
+    "sent": "E-mail odeslán",
+    "alreadySent": "Dnes už e-mail dostal(a)",
+    "noEmail": "Bez e-mailové adresy",
+    "connected": "Již propojen",
+    "clientMax": "Již dostal(a) maximální povolený počet pozvánek",
+    "failed": "Selhalo",
+    "dailyLimit": "Dosažen denní limit"
   }
 }

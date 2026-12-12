@@ -19,7 +19,7 @@ import { useProfileMerged } from "@/hooks/career-discovery/useProfileMerged"
 import { CareersJobsPhaseStrip } from "@/pages/job-fit/PhaseStrip"
 import { useCareersJobsFlow } from "@/hooks/careers-jobs/useCareersJobsFlow"
 import { NextCard } from "./NextCard"
-import { nextStageRoute } from "@/lib/career-discovery/nextStage"
+import { nextStageRoute, stageIdForPath } from "@/lib/career-discovery/nextStage"
 
 /**
  * Career & Education Discovery's pathless layout: the in-vertical nav, then
@@ -119,14 +119,17 @@ function Gate() {
   const context: DiscoveryContext = { journey: j }
   // Phase C-a (CSA 2026-11-25 C-a build): only here, after every refusal above,
   // the server's Next card above the page. Not on the journey page (it has its
-  // own), not on the page the card links to (D-a); on degree-plan too (D-b).
-  const nextRoute = nextStageRoute(j)
+  // own), not on the page the card links to (D-a); on degree-plan too (D-b). It
+  // names the step AFTER this page (CSA 2026-12-09 next-banner), not the first
+  // unfinished one.
+  const currentStage = stageIdForPath(pathname)
+  const nextRoute = nextStageRoute(j, currentStage)
   const showCard = flowOn && !onJourney && nextRoute !== null && pathname !== nextRoute
   return (
     <>
       {showCard ? (
-        <div className="mb-6">
-          <NextCard journey={j} />
+        <div className="mb-4">
+          <NextCard journey={j} after={currentStage} slim />
         </div>
       ) : null}
       <Outlet context={context} />
