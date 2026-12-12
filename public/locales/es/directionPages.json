@@ -122,6 +122,7 @@
     "micBlocked": "Micrófono bloqueado: permítelo en la configuración de tu navegador.",
     "micUnsupported": "La entrada de voz no es compatible con este navegador: escribe tu respuesta.",
     "micNote": "El dictado por voz usa el servicio de voz de tu navegador.",
+    "readAloud": "Leer en voz alta las preguntas y los comentarios",
     "youCanSendThisBlank": "Puedes enviar esto en blanco. Dejarlo en blanco también es una respuesta, y recibirá una réplica, no una queja.",
     "onThatAnswer": "Sobre esa respuesta",
     "oneThingToTryNext": "Algo para probar la próxima vez",

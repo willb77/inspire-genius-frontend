@@ -294,7 +294,8 @@
     "listening": "In ascolto…",
     "micBlocked": "Microfono bloccato — consentilo nelle impostazioni del browser.",
     "micUnsupported": "L'input vocale non è supportato da questo browser — scrivi la tua risposta.",
-    "micNote": "La dettatura vocale usa il servizio vocale del tuo browser."
+    "micNote": "La dettatura vocale usa il servizio vocale del tuo browser.",
+    "readAloud": "Leggi ad alta voce domande e riscontri"
   },
   "journey": {
     "needsLabel": {

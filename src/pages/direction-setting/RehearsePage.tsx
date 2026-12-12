@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import {
@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  Volume2,
 } from "lucide-react"
 import {
   AlertDialog,
@@ -32,6 +33,7 @@ import { ROUTES } from "@/constants/routes"
 import { useAdvanceJourney } from "@/hooks/direction-setting/useJourney"
 import { useRehearsal } from "@/hooks/direction-setting/useRehearsal"
 import { useSpeechDictation } from "@/hooks/interview/useSpeechDictation"
+import { MERIDIAN_VOICE, useTTS } from "@/hooks/useTTS"
 import { ttsLanguage } from "@/lib/voiceLanguage"
 import type {
   RehearsalFeedback,
@@ -318,6 +320,23 @@ export function FeedbackPanel({
   )
 }
 
+/**
+ * What read-aloud says for one piece of feedback: the same substance
+ * `FeedbackPanel` shows, decided by the same rules, so the voice cannot say
+ * something the screen does not. Not the small-print `note`, and no headings.
+ */
+function feedbackSpeech(feedback: RehearsalFeedback): string[] {
+  const warm = feedback.phrasing === "specialist" && !!feedback.statement.trim()
+  const advocacy = feedback.youAlreadyHave?.trim() || null
+  const advocacyInProse = !!(warm && advocacy && feedback.statement.includes(advocacy))
+  const parts = warm ? [feedback.statement] : [feedback.noticed, feedback.tryThis]
+  if (advocacy && !advocacyInProse) parts.push(advocacy)
+  return parts.map((p) => p?.trim()).filter((p): p is string => !!p)
+}
+
+/** The localStorage key for the read-aloud switch. Its own, not `meridian_voice`. */
+const READ_ALOUD_KEY = "rehearse_read_aloud"
+
 /** What has been answered so far, for someone who wants to look back over it. */
 function Transcript({ turns }: { turns: RehearsalTurn[] }) {
   const { t } = useTranslation("directionPages")
@@ -478,8 +497,35 @@ export default function RehearsePage() {
     onError: () => setMicBlocked(true),
   })
   const stopDictation = dictation.stop
+
+  /* Read-aloud (rehearse-voice PR 2, R6-2's shape). Off unless the stored value
+     is exactly "true", so an absent key is OFF. Meridian's voice. */
+  const [readAloud, setReadAloud] = useState(() => {
+    try { return localStorage.getItem(READ_ALOUD_KEY) === "true" } catch { return false }
+  })
+  const { speak, stop: stopSpeaking } = useTTS({ voice: MERIDIAN_VOICE })
+  /** The key of the last item spoken (or consumed silently while the mic was open). */
+  const spokenRef = useRef<string | null>(null)
+  /* Nothing is spoken until the person has DONE something on this page — a
+     session already open at load is not read out unprompted (browsers block
+     audio without a gesture, so it would be silent or erratic anyway). It is
+     read when they press the toggle, or the next item after they act. */
+  const actedRef = useRef(false)
+  const acted = () => {
+    actedRef.current = true
+  }
+
+  const toggleReadAloud = (next: boolean) => {
+    acted()
+    setReadAloud(next)
+    try { localStorage.setItem(READ_ALOUD_KEY, String(next)) } catch { /* storage unavailable */ }
+    if (!next) stopSpeaking()
+  }
+
   const toggleMic = () => {
     setMicBlocked(false)
+    // Starting the mic silences the voice: nobody can answer over it.
+    if (!dictation.listening) stopSpeaking()
     dictation.toggle()
   }
 
@@ -503,8 +549,58 @@ export default function RehearsePage() {
     // The mic stops on send: words heard after this would land in the box for
     // the NEXT question.
     stopDictation()
+    acted()
     answer(draft)
   }
+
+  const startRehearsal = (fresh?: boolean) => {
+    acted()
+    if (fresh) start(true)
+    else start()
+  }
+
+  /* One item per turn, ONE utterance: the feedback on the answer just given,
+     then the next question — they arrive in the same render, and a second
+     speak() would cut the first off. Question only at the start; feedback only
+     after the last answer. The key is the rehearsal and how many answers it
+     holds, NOT the text, so Nova's later rewrite of the same feedback is shown
+     but never re-spoken, and "Stop here" (no new answer) repeats nothing. */
+  const turnCount = session?.turns.length ?? 0
+  const questionText = phase === "active" ? currentQuestion?.prompt ?? null : null
+  const showsTurn = (phase === "active" || phase === "complete") && !!rehearsalId
+  const itemKey = showsTurn ? `${rehearsalId}:${turnCount}` : null
+  const itemText = showsTurn
+    ? [...(lastFeedback ? feedbackSpeech(lastFeedback) : []), ...(questionText ? [questionText] : [])].join("\n\n")
+    : ""
+  const listening = dictation.listening
+  useEffect(() => {
+    if (!readAloud || !actedRef.current || !itemKey || !itemText) return
+    if (spokenRef.current === itemKey) return
+    spokenRef.current = itemKey
+    // While the person is speaking, the item is consumed silently — not queued
+    // to blurt out when the mic stops.
+    if (listening) return
+    void speak(itemText)
+  }, [readAloud, itemKey, itemText, listening, speak])
+
+  // Stop on unmount only; `stop` may change identity between renders.
+  const stopSpeakingRef = useRef(stopSpeaking)
+  stopSpeakingRef.current = stopSpeaking
+  useEffect(() => () => stopSpeakingRef.current(), [])
+
+  const readAloudToggle = (
+    <div className="flex items-center gap-2">
+      <Switch
+        id="rehearse-read-aloud"
+        checked={readAloud}
+        onCheckedChange={toggleReadAloud}
+      />
+      <label htmlFor="rehearse-read-aloud" className="flex items-center gap-1.5 text-sm">
+        <Volume2 className="h-4 w-4 text-muted-foreground" aria-hidden />
+        {t("rehearse.readAloud", "Read questions and feedback aloud")}
+      </label>
+    </div>
+  )
 
   const skip = () =>
     advance.mutate(
@@ -562,7 +658,7 @@ export default function RehearsePage() {
             <p className="text-sm text-muted-foreground">
               {t("rehearse.itWasEitherDeletedOr", "It was either deleted or it aged out. There's nothing to recover — and starting a new one takes a minute.")}
             </p>
-            <Button type="button" onClick={() => start(true)} disabled={isStarting}>
+            <Button type="button" onClick={() => startRehearsal(true)} disabled={isStarting}>
               {isStarting && (
                 <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
               )}
@@ -612,7 +708,7 @@ export default function RehearsePage() {
               {t("rehearse.youLlGetAHandful", "You'll get a handful of questions drawn from your own prep sheet, one at a time. Answer each one the way you'd actually say it, and you'll get a note back — what's there, and one thing to try next time. Nothing is scored, and you can stop after any question.")}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button type="button" onClick={() => start()} disabled={isStarting}>
+              <Button type="button" onClick={() => startRehearsal()} disabled={isStarting}>
                 {isStarting && (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
                 )}
@@ -637,6 +733,7 @@ export default function RehearsePage() {
 
       {phase === "active" && session && (
         <>
+          {readAloudToggle}
           <Card>
             <CardContent className="space-y-4 p-4">
               {session.roleTitle && (
@@ -709,6 +806,7 @@ export default function RehearsePage() {
 
       {phase === "complete" && session && (
         <>
+          {readAloudToggle}
           <Card>
             <CardContent className="space-y-3 p-6">
               <p className="text-sm font-medium">{t("rehearse.thatSThePracticeDone", "That's the practice done.")}</p>
@@ -730,7 +828,7 @@ export default function RehearsePage() {
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button
                   type="button"
-                  onClick={() => start(true)}
+                  onClick={() => startRehearsal(true)}
                   disabled={isStarting}
                 >
                   {isStarting ? (

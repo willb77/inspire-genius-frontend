@@ -418,6 +418,7 @@
     "micBlocked": "Microphone bloqué — autorisez-le dans les paramètres de votre navigateur.",
     "micUnsupported": "La saisie vocale n'est pas prise en charge par ce navigateur — veuillez écrire votre réponse.",
     "micNote": "La dictée vocale utilise le service vocal de votre navigateur.",
+    "readAloud": "Lire les questions et les retours à voix haute",
     "youCanSendThisBlank": "Vous pouvez envoyer ceci vide. Tirer un blanc est aussi une réponse, et elle reçoit une réponse plutôt qu'un reproche.",
     "onThatAnswer": "Sur cette réponse",
     "oneThingToTryNext": "Une chose à essayer la prochaine fois",
