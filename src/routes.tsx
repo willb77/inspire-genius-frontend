@@ -108,6 +108,7 @@ const OrganizationView = React.lazy(() => import("@/pages/super-admin/Organizati
 const OrganizationActivity = React.lazy(() => import("@/pages/super-admin/OrganizationActivity"));
 const UserCoaches = React.lazy(() => import("@/pages/super-admin/UserCoaches"));
 const AssetLibrary = React.lazy(() => import("@/pages/super-admin/AssetLibrary"));
+const DocumentSearch = React.lazy(() => import("@/pages/super-admin/DocumentSearch"));
 const AssetOpen = React.lazy(() => import("@/pages/super-admin/AssetOpen"));
 const RlhfTraining = React.lazy(() => import("@/pages/super-admin/RlhfTraining"));
 const DevTrafficReport = React.lazy(() => import("@/pages/super-admin/DevTrafficReport"));
@@ -659,6 +660,7 @@ export const routes: RouteObject[] = [
       // removed and old bookmarks open Analytics.
       { path: "/super-admin/project-log", element: <Navigate to="/super-admin/analytics" replace /> },
       { path: "/super-admin/asset-library", element: withSuspense(<AssetLibrary />) },
+      { path: "/super-admin/document-search", element: withSuspense(<DocumentSearch />) },
       { path: "/super-admin/rlhf-training", element: withSuspense(<RlhfTraining />) },
       { path: "/super-admin/dev-traffic-report", element: withSuspense(<DevTrafficReport />) },
       { path: "/super-admin/broadcast-alert", element: withSuspense(<BroadcastAlert />) },
