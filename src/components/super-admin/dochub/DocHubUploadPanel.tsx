@@ -14,7 +14,7 @@ import {
   type DocHubError,
   type DocHubUploadsConfig,
 } from "@/services/super-admin/dochub.service"
-import { uploadErrorText } from "./uploadText"
+import { formatBytes, uploadErrorText } from "./uploadText"
 
 const schema = z.object({
   category: z.string().min(1, "Pick a category"),
@@ -23,8 +23,8 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-function ErrorNote({ error, maxMb }: { error: DocHubError; maxMb: number }) {
-  const t = uploadErrorText(error, maxMb)
+function ErrorNote({ error, maxBytes }: { error: DocHubError; maxBytes: number }) {
+  const t = uploadErrorText(error, maxBytes)
   return (
     <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
       <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
@@ -47,7 +47,6 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
   const [fileError, setFileError] = useState<DocHubError | null>(null)
   const [progress, setProgress] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
-  const maxMb = Math.floor(config.maxBytes / (1024 * 1024))
   const categories = config.categories
   const noCategories = config.categoriesUnavailable || categories.length === 0
 
@@ -59,6 +58,9 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
   const category = form.watch("category")
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
+    // Never reset a transfer in flight: reset() detaches the observer without cancelling the
+    // storage POST, so the first upload would lose its completion feedback and onSuccess.
+    if (upload.isPending) return
     const f = e.target.files?.[0] ?? null
     upload.reset()
     setProgress(0)
@@ -73,7 +75,7 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
   }
 
   const onSubmit = form.handleSubmit((values) => {
-    if (!file) return
+    if (!file || upload.isPending) return
     setProgress(0)
     upload.mutate(
       { input: { file, category: values.category, attested: values.attested }, onProgress: setProgress },
@@ -96,7 +98,7 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
       </h2>
       <p className="text-sm text-muted-foreground">
         Uploads are published to this search immediately, under your name. Accepted:{" "}
-        {config.types.join(", ")}; up to {maxMb} MB.
+        {config.types.join(", ")}; up to {formatBytes(config.maxBytes)}.
       </p>
 
       {noCategories ? (
@@ -113,6 +115,7 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
                 id="dochub-upload-file"
                 ref={fileInput}
                 type="file"
+                disabled={upload.isPending}
                 accept={config.types.map((t) => `.${t}`).join(",")}
                 onChange={onFile}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5 file:text-sm"
@@ -154,8 +157,8 @@ export function DocHubUploadPanel({ config }: { config: DocHubUploadsConfig }) {
             </Label>
           </div>
 
-          {fileError ? <ErrorNote error={fileError} maxMb={maxMb} /> : null}
-          {upload.isError ? <ErrorNote error={upload.error} maxMb={maxMb} /> : null}
+          {fileError ? <ErrorNote error={fileError} maxBytes={config.maxBytes} /> : null}
+          {upload.isError ? <ErrorNote error={upload.error} maxBytes={config.maxBytes} /> : null}
 
           {upload.isPending ? (
             <div role="status" className="space-y-1 text-sm text-muted-foreground">

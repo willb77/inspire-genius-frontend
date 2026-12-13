@@ -29,6 +29,8 @@ let routes: Record<string, Reply> = {}
 let calls: Array<{ method: string; path: string; data: unknown }> = []
 let storageCalls: unknown[] = []
 let storageReply: Reply = { status: 204, data: "" }
+// When set, the storage POST waits on this promise (an upload still in flight).
+let storageGate: Promise<void> | null = null
 
 const UPLOADS_ON = {
   enabled: true,
@@ -88,6 +90,7 @@ beforeEach(() => {
   calls = []
   storageCalls = []
   storageReply = { status: 204, data: "" }
+  storageGate = null
   getToken.mockReset().mockResolvedValue("FAKE-TOKEN-page-u7")
   routes = {
     "GET /whoami": { status: 200, data: { ok: true, email: "sa@example.com", uploads: UPLOADS_ON } },
@@ -112,6 +115,7 @@ beforeEach(() => {
   }
   dochubStorageApi.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     storageCalls.push(config.data)
+    if (storageGate) await storageGate
     const r = storageReply
     if (r === "network") throw new AxiosError("Network Error", "ERR_NETWORK", config, {})
     const response: AxiosResponse = { data: r.data, status: r.status, statusText: "", headers: {}, config }
@@ -342,5 +346,53 @@ describe("docNavigation.download", () => {
     }
     expect(clicks).toEqual(["https://files.example.test/A.pdf?sig=1"])
     expect(document.querySelector('a[href^="https://files.example.test"]')).toBeNull()
+  })
+})
+
+describe("DocumentSearch — fix-ups (CodeRabbit on #978)", () => {
+  it("keeps an upload in flight: the file input is disabled, a change is ignored, and success still renders", async () => {
+    let release: () => void = () => {}
+    storageGate = new Promise<void>((r) => {
+      release = r
+    })
+    await readyUploadForm()
+    pickFile(fileOf("Brief.pdf", 10))
+    fireEvent.change(uploadCategory(), { target: { value: "plans" } })
+    fireEvent.click(screen.getByRole("checkbox"))
+    const button = screen.getByRole("button", { name: "Upload" })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    await screen.findByText(/Uploading…/)
+    await waitFor(() => expect(storageCalls).toHaveLength(1))
+    const input = screen.getByLabelText("File")
+    expect(input).toBeDisabled()
+    // A change event that slips through (programmatic, or a race) must not reset the transfer.
+    fireEvent.change(input, { target: { files: [fileOf("Other.pdf", 10)] } })
+    release()
+    expect(await screen.findByText(/It is being checked now/)).toBeInTheDocument()
+    expect(called("POST", "/uploads/init")).toHaveLength(1)
+  })
+
+  it("re-submitting the same search fetches fresh results", async () => {
+    renderPage()
+    await screen.findByRole("link", { name: "Library Plan.docx" })
+    expect(called("GET", "/search")).toHaveLength(1)
+    fireEvent.click(screen.getByRole("button", { name: "Search" }))
+    await waitFor(() => expect(called("GET", "/search")).toHaveLength(2))
+  })
+
+  it("an uploads list that is already published on first load does not re-run the search", async () => {
+    renderPage()
+    await screen.findByTestId("upload-u-pub")
+    await new Promise((r) => setTimeout(r, 50))
+    expect(called("GET", "/search")).toHaveLength(1)
+  })
+
+  it("shows a sub-megabyte limit without truncating it to 0 MB", async () => {
+    routes["GET /whoami"] = { status: 200, data: { ok: true, email: "a", uploads: { ...UPLOADS_ON, maxBytes: 1000 } } }
+    await readyUploadForm()
+    expect(screen.getByText(/up to 1000 bytes\./)).toBeInTheDocument()
+    pickFile(fileOf("Brief.pdf", 1001))
+    expect(await screen.findByText(/The limit is 1000 bytes\./)).toBeInTheDocument()
   })
 })

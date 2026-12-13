@@ -56,6 +56,12 @@ type FormValues = z.infer<typeof schema>
 
 const EMPTY: FormValues = { q: "", category: "", type: "", author: "", since: "", until: "" }
 
+const PARAM_KEYS = Object.keys(EMPTY) as Array<keyof FormValues>
+
+function sameParams(a: DocHubSearchParams, b: DocHubSearchParams): boolean {
+  return PARAM_KEYS.every((k) => (a[k] ?? "") === (b[k] ?? ""))
+}
+
 /** Open links only for real https URLs from the API; anything else renders as plain text. */
 function safeHref(url: string | undefined): string | null {
   return typeof url === "string" && url.startsWith("https://") ? url : null
@@ -133,7 +139,7 @@ function UploadedResultRow({ result }: { result: DocHubResult }) {
   const id = result.id ?? ""
   const meta = [result.category, result.type, result.date].filter(Boolean).join(" · ")
   const uploaded = result.uploadedBy ? `Uploaded by ${result.uploadedBy}` : "Uploaded"
-  const err = open.isError ? uploadErrorText(open.error, 0) : null
+  const err = open.isError ? uploadErrorText(open.error) : null
   return (
     <li className="rounded-md border bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -196,7 +202,12 @@ export default function DocumentSearch() {
   const search = useDocHubSearch(available && whoami.isSuccess ? submitted : null)
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: EMPTY })
-  const onSubmit = form.handleSubmit((values) => setSubmitted({ ...values }))
+  // Same filters as the last search ⇒ the query key would not change, so ask for fresh results
+  // explicitly; otherwise pressing Search after an upload is published would show nothing new.
+  const onSubmit = form.handleSubmit((values) => {
+    if (sameParams(values, submitted)) void search.refetch()
+    else setSubmitted({ ...values })
+  })
   const errors = form.formState.errors
   // Present only when DocHub's /whoami carries an enabled `uploads` block; null hides every
   // upload control, so with the flag off this page is exactly what it was.

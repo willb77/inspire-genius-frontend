@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import {
   useMutation,
   useQuery,
@@ -35,6 +36,8 @@ export const dochubKeys = {
 
 /** Statuses the ingest Lambda has not finished with yet; the list polls while any row has one. */
 const IN_FLIGHT = new Set(["initiated", "ingesting"])
+/** Statuses that appear in search results (the ingest Lambda's INDEXED_STATUSES). */
+const SEARCHABLE = new Set(["published", "no_text"])
 const POLL_MS = 5_000
 
 export function useDocHubWhoami(enabled: boolean): UseQueryResult<DocHubWhoami, DocHubError> {
@@ -60,9 +63,25 @@ export function useDocHubSearch(
   })
 }
 
-/** GET /uploads; enabled only when /whoami says uploads are on. Polls while ingest is running. */
+/**
+ * The ids whose status entered `published` or `no_text` between two snapshots of the list. A row
+ * that is newly present in that state counts; one already in it does not. No previous snapshot
+ * (the first load) ⇒ nothing changed, so an already-published list never triggers a refresh.
+ */
+export function newlySearchable(prev: DocHubUpload[] | null, next: DocHubUpload[]): string[] {
+  if (prev === null) return []
+  const before = new Map(prev.map((u) => [u.id, u.status]))
+  return next.filter((u) => SEARCHABLE.has(u.status) && before.get(u.id) !== u.status).map((u) => u.id)
+}
+
+/**
+ * GET /uploads; enabled only when /whoami says uploads are on. Polls while ingest is running.
+ * When a row becomes searchable (ingest finished), the search results are refreshed: finishing
+ * the storage POST is too early for that, because ingest has not run yet.
+ */
 export function useDocHubUploads(enabled: boolean): UseQueryResult<DocHubUpload[], DocHubError> {
-  return useQuery<DocHubUpload[], DocHubError>({
+  const qc = useQueryClient()
+  const result = useQuery<DocHubUpload[], DocHubError>({
     queryKey: dochubKeys.uploads(),
     queryFn: dochubListUploads,
     enabled,
@@ -70,6 +89,15 @@ export function useDocHubUploads(enabled: boolean): UseQueryResult<DocHubUpload[
     refetchInterval: (query) =>
       (query.state.data ?? []).some((u) => IN_FLIGHT.has(u.status)) ? POLL_MS : false,
   })
+  const previous = useRef<DocHubUpload[] | null>(null)
+  const data = result.data
+  useEffect(() => {
+    if (!data) return
+    const changed = newlySearchable(previous.current, data)
+    previous.current = data
+    if (changed.length > 0) void qc.invalidateQueries({ queryKey: [...dochubKeys.all, "search"] })
+  }, [data, qc])
+  return result
 }
 
 export interface DocHubUploadVars {

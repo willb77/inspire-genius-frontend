@@ -19,7 +19,7 @@ function formatDate(seconds: number | null): string {
   return new Date(seconds * 1000).toISOString().slice(0, 10)
 }
 
-function UploadRow({ upload, maxMb }: { upload: DocHubUpload; maxMb: number }) {
+function UploadRow({ upload, maxBytes }: { upload: DocHubUpload; maxBytes: number }) {
   const [confirming, setConfirming] = useState(false)
   const unpublish = useDocHubUnpublish()
   const s = describeUploadStatus(upload.status, upload.reason)
@@ -65,7 +65,7 @@ function UploadRow({ upload, maxMb }: { upload: DocHubUpload; maxMb: number }) {
 
       {unpublish.isError ? (
         <p role="alert" className="mt-2 text-xs text-destructive">
-          {uploadErrorText(unpublish.error, maxMb).title}. {uploadErrorText(unpublish.error, maxMb).body}
+          {uploadErrorText(unpublish.error, maxBytes).title}. {uploadErrorText(unpublish.error, maxBytes).body}
         </p>
       ) : null}
       {unpublish.isSuccess && unpublish.data.recompactPending ? (
@@ -80,7 +80,6 @@ function UploadRow({ upload, maxMb }: { upload: DocHubUpload; maxMb: number }) {
 /** Every upload and its state, newest first. A failure is an error panel, never an empty list. */
 export function DocHubUploadList({ maxBytes }: { maxBytes: number }) {
   const uploads = useDocHubUploads(true)
-  const maxMb = Math.floor(maxBytes / (1024 * 1024))
 
   return (
     <section aria-labelledby="dochub-uploads-heading" className="space-y-2">
@@ -95,8 +94,8 @@ export function DocHubUploadList({ maxBytes }: { maxBytes: number }) {
         <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
           <div className="space-y-2">
-            <p className="font-medium">The uploads list could not be loaded. {uploadErrorText(uploads.error, maxMb).title}.</p>
-            <p className="text-muted-foreground">{uploadErrorText(uploads.error, maxMb).body}</p>
+            <p className="font-medium">The uploads list could not be loaded. {uploadErrorText(uploads.error, maxBytes).title}.</p>
+            <p className="text-muted-foreground">{uploadErrorText(uploads.error, maxBytes).body}</p>
             <Button variant="outline" size="sm" onClick={() => void uploads.refetch()}>
               Try again
             </Button>
@@ -109,7 +108,7 @@ export function DocHubUploadList({ maxBytes }: { maxBytes: number }) {
       ) : (
         <ul className="space-y-2">
           {uploads.data.map((u) => (
-            <UploadRow key={u.id} upload={u} maxMb={maxMb} />
+            <UploadRow key={u.id} upload={u} maxBytes={maxBytes} />
           ))}
         </ul>
       )}

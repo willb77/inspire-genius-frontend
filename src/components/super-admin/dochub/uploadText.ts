@@ -7,6 +7,17 @@ import type { DocHubError } from "@/services/super-admin/dochub.service"
  * is never rendered as nothing.
  */
 
+const MIB = 1024 * 1024
+const KIB = 1024
+
+/** "25 MB" for 25 MiB, "1.5 MB" for fractional, "1000 KB"/"512 bytes" below 1 MiB. Never truncates to 0. */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return "an unknown size"
+  if (bytes >= MIB) return `${Number((bytes / MIB).toFixed(1))} MB`
+  if (bytes >= KIB) return `${Number((bytes / KIB).toFixed(1))} KB`
+  return `${bytes} bytes`
+}
+
 export type UploadTone = "pending" | "ok" | "warn" | "bad" | "muted"
 
 export interface UploadStatusText {
@@ -86,11 +97,14 @@ export interface UploadErrorText {
   body: string
 }
 
-/** Text for any DocHub error raised by an upload, open or unpublish action. */
-export function uploadErrorText(error: DocHubError, maxMb: number): UploadErrorText {
+/**
+ * Text for any DocHub error raised by an upload, open or unpublish action. `maxBytes` is the
+ * configured upload limit; omit it where no limit applies (open).
+ */
+export function uploadErrorText(error: DocHubError, maxBytes?: number): UploadErrorText {
   switch (error.kind) {
     case "oversize":
-      return { title: "File too large", body: `The limit is ${maxMb} MB. Nothing was uploaded.` }
+      return { title: "File too large", body: `${maxBytes === undefined ? "The file is larger than the upload limit." : `The limit is ${formatBytes(maxBytes)}.`} Nothing was uploaded.` }
     case "wrong-type":
       return {
         title: "File type or name not accepted",
