@@ -20,6 +20,14 @@ export const DOCHUB_SEARCH_URL: string = (import.meta.env.VITE_DOCHUB_SEARCH_URL
  * that is already the bare API base (as the stable switch plans to set) passes through.
  * "" in → "" out, so an unset tier never builds a request.
  */
+/**
+ * Self-serve upload defaults, used only when DocHub's /whoami omits them. The server's own
+ * lists (whoami `uploads.types` / `uploads.maxBytes`) win, and the server re-checks both on
+ * every upload; these client-side checks only save a round trip for an obviously wrong file.
+ */
+export const DOCHUB_UPLOAD_TYPES: readonly string[] = ["pdf", "docx", "xlsx", "pptx", "txt", "md", "csv"]
+export const DOCHUB_UPLOAD_MAX_BYTES = 25 * 1024 * 1024
+
 export function dochubApiBase(url: string): string {
   return url
     .trim()

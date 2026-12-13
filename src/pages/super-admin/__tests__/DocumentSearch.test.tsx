@@ -22,6 +22,8 @@ jest.mock("@/constants/dochub", () => ({
     return mockUrl
   },
   dochubApiBase: jest.requireActual("@/constants/dochub").dochubApiBase,
+  DOCHUB_UPLOAD_TYPES: jest.requireActual("@/constants/dochub").DOCHUB_UPLOAD_TYPES,
+  DOCHUB_UPLOAD_MAX_BYTES: jest.requireActual("@/constants/dochub").DOCHUB_UPLOAD_MAX_BYTES,
 }))
 
 const TOKEN = "FAKE-TOKEN-page-4b9d2e"
