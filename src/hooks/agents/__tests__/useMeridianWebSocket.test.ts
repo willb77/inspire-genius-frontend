@@ -26,6 +26,13 @@ jest.mock("@/lib/agentApi", () => ({
   attachInterceptors: jest.fn(),
 }));
 
+// The reconnect path re-reads the token from encrypted storage on every
+// attempt. Default null → the hook falls back to the token it was given.
+const mockGetToken = jest.fn<Promise<string | null>, []>(async () => null);
+jest.mock("@/lib/storage", () => ({
+  getToken: () => mockGetToken(),
+}));
+
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { getMeridianWebSocketUrl } from "@/services/meridian/meridianService";
 import { useMeridianWebSocket } from "../useMeridianWebSocket";
@@ -403,7 +410,7 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
     expect(result.current.reconnectExhausted).toBe(false);
   });
 
-  it("stays false while onclose fires within the reconnect budget", () => {
+  it("stays false while onclose fires within the reconnect budget", async () => {
     const { result } = renderHook(() =>
       useMeridianWebSocket({ maxReconnectAttempts: 2 }),
     );
@@ -420,7 +427,7 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
 
     // Run the reconnect timer; a new mock socket is created (still
     // unopened — we never call fireOpen on it).
-    act(() => {
+    await act(async () => {
       jest.advanceTimersByTime(2000);
     });
 
@@ -431,7 +438,7 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
     expect(result.current.reconnectExhausted).toBe(false);
   });
 
-  it("flips to true once onclose exceeds maxReconnectAttempts without a recovery onopen", () => {
+  it("flips to true once onclose exceeds maxReconnectAttempts without a recovery onopen", async () => {
     const { result } = renderHook(() =>
       useMeridianWebSocket({ maxReconnectAttempts: 2 }),
     );
@@ -444,13 +451,13 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
     act(() => {
       NoAutoOpenMockWebSocket.latest()!.close(); // attempts 0→1, schedule
     });
-    act(() => {
+    await act(async () => {
       jest.advanceTimersByTime(2000);
     });
     act(() => {
       NoAutoOpenMockWebSocket.latest()!.close(); // attempts 1→2, schedule
     });
-    act(() => {
+    await act(async () => {
       jest.advanceTimersByTime(4000);
     });
     // 3rd close — attempts=2 NOT < 2 → no schedule, signal flips.
@@ -461,7 +468,7 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
     expect(result.current.reconnectExhausted).toBe(true);
   });
 
-  it("resets to false on the next successful onopen (recovery)", () => {
+  it("resets to false on the next successful onopen (recovery)", async () => {
     const { result } = renderHook(() =>
       useMeridianWebSocket({ maxReconnectAttempts: 1 }),
     );
@@ -475,7 +482,7 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
     act(() => {
       NoAutoOpenMockWebSocket.latest()!.close();
     });
-    act(() => {
+    await act(async () => {
       jest.advanceTimersByTime(2000);
     });
     act(() => {
@@ -493,5 +500,123 @@ describe("useMeridianWebSocket.reconnectExhausted (T22 WS-failure SSE fallback s
 
     expect(result.current.isConnected).toBe(true);
     expect(result.current.reconnectExhausted).toBe(false);
+  });
+});
+
+/* ---- Token freshness: reconnects and auth:token ---- */
+
+describe("useMeridianWebSocket — token freshness", () => {
+  beforeEach(() => {
+    NoAutoOpenMockWebSocket.reset();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    global.WebSocket = NoAutoOpenMockWebSocket as any;
+    jest.useFakeTimers();
+    mockGetToken.mockReset().mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const tokenOf = (ws: NoAutoOpenMockWebSocket | undefined) =>
+    new URL(ws!.url).searchParams.get("access-token");
+
+  const fireAuthToken = (token: string) =>
+    act(() => {
+      window.dispatchEvent(new CustomEvent("auth:token", { detail: { token } }));
+    });
+
+  it("a reconnect uses the CURRENT stored token, not the one captured at connect", async () => {
+    const { result } = renderHook(() => useMeridianWebSocket({ maxReconnectAttempts: 3 }));
+    act(() => {
+      result.current.connect("tok-expired");
+    });
+    expect(tokenOf(NoAutoOpenMockWebSocket.latest())).toBe("tok-expired");
+
+    // A refresh (here or in another tab) has stored a new token.
+    mockGetToken.mockResolvedValue("tok-refreshed");
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.close();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(2);
+    expect(tokenOf(NoAutoOpenMockWebSocket.latest())).toBe("tok-refreshed");
+  });
+
+  it("falls back to the active token when storage has none", async () => {
+    const { result } = renderHook(() => useMeridianWebSocket({ maxReconnectAttempts: 3 }));
+    act(() => {
+      result.current.connect("tok-only");
+    });
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.close();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(2);
+    expect(tokenOf(NoAutoOpenMockWebSocket.latest())).toBe("tok-only");
+  });
+
+  it("auth:token resets reconnectExhausted and reconnects with the new token", async () => {
+    const { result } = renderHook(() => useMeridianWebSocket({ maxReconnectAttempts: 1 }));
+    act(() => {
+      result.current.connect("tok-expired");
+    });
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.close();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.close();
+    });
+    expect(result.current.reconnectExhausted).toBe(true);
+    const before = NoAutoOpenMockWebSocket.instances.length;
+
+    fireAuthToken("tok-fresh");
+
+    expect(result.current.reconnectExhausted).toBe(false);
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(before + 1);
+    expect(tokenOf(NoAutoOpenMockWebSocket.latest())).toBe("tok-fresh");
+
+    // The budget was reset too: the next close schedules a retry instead of
+    // flipping straight back to exhausted.
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.close();
+    });
+    expect(result.current.reconnectExhausted).toBe(false);
+  });
+
+  it("auth:token does not open a socket for a hook that never connected or has disconnected", () => {
+    const { result } = renderHook(() => useMeridianWebSocket({}));
+    fireAuthToken("tok-x");
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(0);
+
+    act(() => {
+      result.current.connect("tok-a");
+    });
+    act(() => {
+      result.current.disconnect();
+    });
+    fireAuthToken("tok-y");
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(1);
+  });
+
+  it("auth:token leaves an open socket running (no churn)", () => {
+    const { result } = renderHook(() => useMeridianWebSocket({}));
+    act(() => {
+      result.current.connect("tok-a");
+    });
+    act(() => {
+      NoAutoOpenMockWebSocket.latest()!.fireOpen();
+    });
+    fireAuthToken("tok-b");
+    expect(NoAutoOpenMockWebSocket.instances).toHaveLength(1);
+    expect(result.current.isConnected).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { liveVoiceLanguage } from "@/lib/voiceLanguage";
+import { getToken } from "@/lib/storage";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -366,8 +367,23 @@ export function useMeridianWebSocket(
           reconnectAttempts.current += 1;
           cleanupReconnectTimer();
           reconnectTimeoutRef.current = setTimeout(() => {
-            const token = activeTokenRef.current;
-            if (token) connect(token);
+            // Re-read the token from encrypted storage on EVERY attempt.
+            // Reusing the one captured at mount is how an expired token
+            // was replayed five times into ws-proxy `$connect` 401s — still
+            // 401ing after a refresh had already stored a good one (another
+            // tab's refresh lands in storage without an event in this tab).
+            void (async () => {
+              let stored: string | null = null;
+              try {
+                stored = await getToken();
+              } catch {
+                stored = null;
+              }
+              // disconnect() while we awaited: the caller no longer wants a socket.
+              const fallback = activeTokenRef.current;
+              if (!fallback) return;
+              connect(stored || fallback);
+            })();
           }, delay);
         } else if (activeTokenRef.current) {
           // T22 — exhausted the reconnect budget with the user still
@@ -380,6 +396,40 @@ export function useMeridianWebSocket(
     },
     [disconnect, handleIncoming, maxReconnectAttempts, cleanupReconnectTimer],
   );
+
+  // -------------------------------------------------------------------
+  // Token refresh — a new token is a new chance
+  // -------------------------------------------------------------------
+  //
+  // `refreshAccessToken` (src/lib/axios.ts) publishes every new token as an
+  // `auth:token` event. A reconnect budget spent on an EXPIRED token says
+  // nothing about the new one, so the budget and the exhausted signal reset,
+  // and a socket that is down (or waiting out a backoff) reconnects now with
+  // the new token. A socket that is up keeps running; the new token is used
+  // for late-auth frames and for any later reconnect.
+
+  useEffect(() => {
+    const onAuthToken = (e: Event) => {
+      const next = (e as CustomEvent<{ token?: string }>).detail?.token;
+      // Only act for a hook whose caller asked for a connection.
+      if (!next || !activeTokenRef.current) return;
+      reconnectAttempts.current = 0;
+      setReconnectExhausted(false);
+      const ws = socketRef.current;
+      const live =
+        !!ws &&
+        (ws.readyState === WebSocket.OPEN ||
+          ws.readyState === WebSocket.CONNECTING);
+      if (live) {
+        activeTokenRef.current = next;
+        return;
+      }
+      cleanupReconnectTimer();
+      connect(next);
+    };
+    window.addEventListener("auth:token", onAuthToken);
+    return () => window.removeEventListener("auth:token", onAuthToken);
+  }, [connect, cleanupReconnectTimer]);
 
   // -------------------------------------------------------------------
   // Send text message

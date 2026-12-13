@@ -1,6 +1,7 @@
 import {
   streamMeridianChat,
   StreamingDisabledError,
+  StreamAuthError,
   PreflightAsyncRedirectError,
 } from "../meridianChatStream"
 
@@ -8,9 +9,21 @@ jest.mock("@/lib/agentApi", () => ({
   agentApi: {
     defaults: {
       baseURL: "http://test-agent-engine",
-      headers: { common: { "access-token": "fake-token" } },
+      // Deliberately DIFFERENT from the stored token: the header must come
+      // from encrypted storage, not from this default (which lags a refresh).
+      headers: { common: { "access-token": "stale-default-token" } },
     },
   },
+}))
+
+const mockGetToken = jest.fn<Promise<string | null>, []>()
+jest.mock("@/lib/storage", () => ({
+  getToken: () => mockGetToken(),
+}))
+
+const mockRefreshAccessToken = jest.fn<Promise<string | null>, []>()
+jest.mock("@/lib/axios", () => ({
+  refreshAccessToken: () => mockRefreshAccessToken(),
 }))
 
 /**
@@ -66,6 +79,8 @@ describe("streamMeridianChat", () => {
   beforeEach(() => {
     fetchMock = jest.fn()
     global.fetch = fetchMock as unknown as typeof fetch
+    mockGetToken.mockReset().mockResolvedValue("fake-token")
+    mockRefreshAccessToken.mockReset().mockResolvedValue(null)
   })
 
   afterEach(() => {
@@ -156,7 +171,7 @@ describe("streamMeridianChat", () => {
     expect(errorMsg).toBe("agent exploded")
   })
 
-  it("attaches the access-token header from agentApi.defaults", async () => {
+  it("attaches the access-token header from encrypted storage, not agentApi.defaults", async () => {
     fetchMock.mockResolvedValue(makeFetchResponse(200, []))
 
     await streamMeridianChat({ message: "x", sessionId: "s-1" })
@@ -210,6 +225,67 @@ describe("streamMeridianChat", () => {
       session_id: "sess-1",
       context: { agent_id: "meridian" },
       file_ids: ["file-1"],
+    })
+  })
+
+  describe("401 handling (a raw fetch sees no axios interceptor)", () => {
+    const headerOf = (i: number) =>
+      (((fetchMock.mock.calls[i] ?? []) as [string, RequestInit])[1].headers ?? {}) as Record<string, string>
+
+    it("refreshes once and retries the same request with the new token", async () => {
+      fetchMock
+        .mockResolvedValueOnce(makeFetchResponse(401))
+        .mockResolvedValueOnce(
+          makeFetchResponse(200, [
+            'event: complete\ndata: {"content":"ok","agent":"Meridian","session_id":"s","metadata":{}}\n\n',
+          ]),
+        )
+      mockRefreshAccessToken.mockResolvedValue("fresh-token")
+
+      let content: string | null = null
+      await streamMeridianChat(
+        { message: "hello", sessionId: "s" },
+        { onComplete: (f) => (content = f.content) },
+      )
+
+      expect(mockRefreshAccessToken).toHaveBeenCalledTimes(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(headerOf(0)["access-token"]).toBe("fake-token")
+      expect(headerOf(1)["access-token"]).toBe("fresh-token")
+      const b0 = (fetchMock.mock.calls[0] as [string, RequestInit])[1].body
+      const b1 = (fetchMock.mock.calls[1] as [string, RequestInit])[1].body
+      expect(b1).toBe(b0)
+      expect(content).toBe("ok")
+    })
+
+    it("throws StreamAuthError when the refresh fails, without a second request", async () => {
+      fetchMock.mockResolvedValue(makeFetchResponse(401))
+      mockRefreshAccessToken.mockResolvedValue(null)
+
+      await expect(
+        streamMeridianChat({ message: "x", sessionId: "s" }),
+      ).rejects.toBeInstanceOf(StreamAuthError)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it("throws StreamAuthError when the refreshed token is also refused (no loop)", async () => {
+      fetchMock.mockResolvedValue(makeFetchResponse(401))
+      mockRefreshAccessToken.mockResolvedValue("fresh-token")
+
+      await expect(
+        streamMeridianChat({ message: "x", sessionId: "s" }),
+      ).rejects.toBeInstanceOf(StreamAuthError)
+      expect(mockRefreshAccessToken).toHaveBeenCalledTimes(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it("does not refresh on a non-401 failure", async () => {
+      fetchMock.mockResolvedValue(makeFetchResponse(500))
+
+      await expect(
+        streamMeridianChat({ message: "x", sessionId: "s" }),
+      ).rejects.toThrow("HTTP 500")
+      expect(mockRefreshAccessToken).not.toHaveBeenCalled()
     })
   })
 })

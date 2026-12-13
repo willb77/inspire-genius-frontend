@@ -913,3 +913,29 @@ describe("useMeridianJob — client-side settle (D-17 PR-C)", () => {
     }
   });
 });
+
+describe("useMeridianJob — trackJob (adopt a server-created job)", () => {
+  it("polls the given job and settles it through onJobSettled without POSTing", async () => {
+    mockAgentApi.get.mockResolvedValue({
+      data: {
+        job_id: "job-pre", session_id: "sess-p", status: "complete",
+        message: "q", content: "answer", agent: "Meridian",
+      },
+    });
+    const onJobSettled = jest.fn();
+    const { result } = renderHook(() =>
+      useMeridianJob({ pollIntervalMs: 5_000, onJobSettled }),
+    );
+
+    act(() => {
+      result.current.trackJob("job-pre", "sess-p", "q");
+    });
+
+    await waitFor(() => expect(onJobSettled).toHaveBeenCalledTimes(1));
+    expect(onJobSettled.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ job_id: "job-pre", status: "complete", content: "answer" }),
+    );
+    expect(mockAgentApi.get).toHaveBeenCalledWith("/v1/agents/chat/jobs/job-pre");
+    expect(mockAgentApi.post).not.toHaveBeenCalled();
+  });
+});

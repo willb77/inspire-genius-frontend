@@ -19,7 +19,6 @@ import type { MeridianResponse } from "@/hooks/agents/useMeridianWebSocket";
 import { useMeridianJob } from "@/hooks/agents/useMeridianJob";
 import type { ChatJob } from "@/hooks/agents/useMeridianJob";
 import { useMeridianSSEStream } from "@/hooks/agents/useMeridianSSEStream";
-import { PreflightAsyncRedirectError } from "@/services/agent/meridianChatStream";
 import { SentenceStreamer } from "@/lib/sentenceStreamer";
 import { isStreamTextResponsesEnabled } from "@/lib/streamingFlag";
 import { useAudioQueue } from "@/hooks/agents/useAudioQueue";
@@ -290,6 +289,12 @@ export default function MeridianChat({
   const [statusBanner, setStatusBanner] = useState<
     { type: "success" | "error" | "info"; text: string } | undefined
   >(undefined);
+  // A turn that no transport could deliver: rendered as a role="alert" with a
+  // one-tap retry of the SAME text, so the user never has to retype it. Set
+  // only on the degraded (WS-exhausted) send path; cleared on every new send.
+  const [sendFailure, setSendFailure] = useState<
+    { text: string; displayText?: string } | null
+  >(null);
   // Reserved for future inline search across the History dropdown.
   // The setter is still called from handleSelectConversation to clear
   // any stale search state on conversation switch; the value itself is
@@ -1172,11 +1177,13 @@ export default function MeridianChat({
   // text-send path (POST /v1/agents/chat/async + WS push) collapses to
   // 2-second-per-poll progress with no token streaming. The SSE
   // endpoint /v1/agents/chat/stream gives token-by-token UX in that
-  // failure window. When SSE is unavailable (server flag OFF returns
-  // 404 STREAMING_DISABLED) or the server's preflight redirects
-  // multi-agent DAGs to async-jobs, we fall through to the existing
-  // meridianJob flow. The happy WS path (_wsReconnectExhausted === false)
-  // is untouched — this is purely a degraded-mode improvement.
+  // failure window. When the server's preflight redirects a multi-agent
+  // DAG to async-jobs, the page adopts that job; on ANY other SSE failure
+  // (404 STREAMING_DISABLED, a 401 the shared refresh could not fix, a
+  // transport error, a stream with no answer) the same message goes to the
+  // canonical meridianJob path, and if that fails too the turn ends in a
+  // visible error with a retry. The send path never depends on the socket
+  // (.claude/rules/agents.md §6). The happy WS path is untouched.
   const sseStreamingMessageIdRef = useRef<string | null>(null);
   // Streaming-TTS controller for the in-flight SSE response, if voice
   // is enabled + flag is on. Created on the first `onToken` callback,
@@ -1753,6 +1760,7 @@ export default function MeridianChat({
    * semantics exactly and cannot go stale behind a dependency array.
    */
   const handleSendText = (text: string, displayText?: string) => {
+    setSendFailure(null);
     demoAudioServiceRef.current?.resetAudioState();
     setHasAudio(false);
     setIsAudioPaused(false);
@@ -1824,42 +1832,71 @@ export default function MeridianChat({
         return copy;
       });
       sseStreamingMessageIdRef.current = placeholderId;
-      void sseStream
-        .send({
+      // A turn neither SSE nor async-jobs could deliver. Nothing may be left
+      // spinning: the processing bubble becomes the error bubble, the banner
+      // says so, and the alert below offers the same text again.
+      const failTurn = () => {
+        sseStreamingMessageIdRef.current = null;
+        setStatusBanner({ type: "error", text: t("meridian.error.unreachableShort", { defaultValue: "Couldn't reach Meridian" }) });
+        setMessages((prev) => [
+          ...prev.filter((m) => m.kind !== "processing"),
+          {
+            id: `msg-${Date.now()}-err`,
+            kind: "text" as const,
+            sender: "assistant" as const,
+            text: t("meridian.error.unreachable", { defaultValue: "Sorry, I couldn't reach Meridian. Please try again." }),
+            time: formatUSTimeSafe(new Date()),
+            ts: Date.now(),
+          },
+        ]);
+        setSendFailure({ text, displayText });
+      };
+      void (async () => {
+        // send() never rejects — every ending comes back as an outcome. (It
+        // used to be read with a .catch that could not fire, so a failed
+        // stream left the bubble spinning forever.)
+        const outcome = await sseStream.send({
           message: text,
           sessionId: sessionForJob,
           context: { conversation_id: conversationId, session_id: sessionForJob, ...review },
           fileIds: selectedFileIds.length > 0 ? selectedFileIds : undefined,
-        })
-        .catch((err: unknown) => {
-          // Preflight option C — the server redirected us to
-          // the async-jobs path. Hand off to the existing
-          // meridianJob flow so polling + final render goes
-          // through the canonical settlement code.
-          if (err instanceof PreflightAsyncRedirectError) {
-            sseStreamingMessageIdRef.current = null;
-            void meridianJob
-              .startJob({
-                message: text,
-                sessionId: sessionForJob,
-                fileIds:
-                  selectedFileIds.length > 0 ? selectedFileIds : undefined,
-                context: {
-                  conversation_id: conversationId,
-                  session_id: sessionForJob,
-                  preflight_redirect_job_id: err.redirect.jobId,
-                  ...review,
-                },
-              })
-              .catch(() => {
-                setStatusBanner({ type: "error", text: t("meridian.error.unreachableShort", { defaultValue: "Couldn't reach Meridian" }) });
-              });
-          }
-          // All other errors — including STREAMING_DISABLED
-          // — already surface via sseStream.lastError; let the
-          // UI render the error frame text on the placeholder
-          // rather than swallowing it here.
         });
+        if (outcome.status === "complete" || outcome.status === "aborted") return;
+        if (outcome.status === "redirect") {
+          // Preflight option C: the server has ALREADY enqueued this turn as
+          // an async job. Adopt that job (poll + push + the canonical
+          // settlement) rather than POSTing a second one for the same text.
+          sseStreamingMessageIdRef.current = null;
+          meridianJob.trackJob(
+            outcome.redirect.jobId,
+            outcome.redirect.sessionId || sessionForJob,
+            text,
+          );
+          return;
+        }
+        if (outcome.producedOutput) {
+          // Part of the answer already reached the user. Re-sending would
+          // answer the question twice; say it broke off and offer a retry.
+          failTurn();
+          return;
+        }
+        // Hand the SAME message to the canonical async-jobs path (agentApi +
+        // the refresh interceptor; polls, so it needs no socket). Covers
+        // STREAMING_DISABLED, a 401 the refresh could not fix
+        // (StreamAuthError), a stream that ended with no answer, and any
+        // transport failure.
+        sseStreamingMessageIdRef.current = null;
+        try {
+          await meridianJob.startJob({
+            message: text,
+            sessionId: sessionForJob,
+            fileIds: selectedFileIds.length > 0 ? selectedFileIds : undefined,
+            context: { conversation_id: conversationId, session_id: sessionForJob, ...review },
+          });
+        } catch {
+          failTurn();
+        }
+      })();
     } else {
       runWhenWarm(() => {
       void meridianJob
@@ -2229,6 +2266,27 @@ export default function MeridianChat({
                 }
                 return t("meridian.reviewPending", { defaultValue: "{{count}} conversation{{plural}} selected. Meridian will read {{them}} with your next message.", count: reviewConversationIds.length, plural: plural(reviewConversationIds.length), them: reviewConversationIds.length === 1 ? "it" : "them" });
               })()}
+            </div>
+          )}
+          {sendFailure && (
+            <div
+              role="alert"
+              data-testid="meridian-send-failure"
+              className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+            >
+              <div className="min-w-0">
+                <div>{t("meridian.error.unreachable", { defaultValue: "Sorry, I couldn't reach Meridian. Please try again." })}</div>
+                {sseStream.lastError?.message && (
+                  <div className="mt-0.5 break-words text-red-700/80">{sseStream.lastError.message}</div>
+                )}
+              </div>
+              <button
+                type="button"
+                className="shrink-0 rounded-md border border-red-300 bg-white px-2 py-1 font-medium text-red-800 hover:bg-red-100"
+                onClick={() => handleSendText(sendFailure.text, sendFailure.displayText)}
+              >
+                {t("common:retry", { defaultValue: "Retry" })}
+              </button>
             </div>
           )}
           <ChatWindow

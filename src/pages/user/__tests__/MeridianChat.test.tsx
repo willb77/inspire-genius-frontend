@@ -69,6 +69,9 @@ const mockStopRecording = jest.fn();
 // Mutable connection flag so individual tests can simulate "WS open" vs
 // "WS not yet open" without re-mocking the module.
 let mockIsConnected = true;
+// Drives the degraded (WS-exhausted) send branch. False everywhere except
+// the "degraded send path" describe below.
+let mockReconnectExhausted = false;
 // Captures the page's `onResponse` handler so tests can feed it real WS
 // frames (e.g. a `complete` frame) without a socket.
 let capturedOnResponse: ((resp: Record<string, unknown>) => void) | null = null;
@@ -79,6 +82,7 @@ jest.mock("@/hooks/agents/useMeridianWebSocket", () => ({
     capturedOnResponse = opts?.onResponse ?? null;
     return {
     isConnected: mockIsConnected,
+    reconnectExhausted: mockReconnectExhausted,
     isConnecting: false,
     isProcessing: false,
     error: null,
@@ -98,6 +102,17 @@ jest.mock("@/hooks/agents/useMeridianWebSocket", () => ({
     };
   },
 }));
+
+// The SSE transport: real error classes, mocked network call. Only the
+// degraded-path tests reach it (every other test leaves the socket healthy).
+const mockStreamMeridianChat = jest.fn();
+jest.mock("@/services/agent/meridianChatStream", () => {
+  const actual = jest.requireActual("@/services/agent/meridianChatStream");
+  return {
+    ...actual,
+    streamMeridianChat: (...args: unknown[]) => mockStreamMeridianChat(...args),
+  };
+});
 
 jest.mock("@/hooks/agents/useAgentConversation", () => ({
   useAgentConversation: jest.fn(() => ({
@@ -286,7 +301,12 @@ jest.mock("react-router-dom", () => ({
 
 /* ---- Imports (after mocks) ---- */
 
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, act, waitFor, fireEvent } from "@testing-library/react";
+import {
+  StreamAuthError,
+  StreamingDisabledError,
+  PreflightAsyncRedirectError,
+} from "@/services/agent/meridianChatStream";
 
 // Entitlement drives the personal row's locked state. Mock the leaf module the
 // barrel re-exports from, so the real registry stays intact.
@@ -1102,5 +1122,152 @@ describe("MeridianChat — audio is OFF by default", () => {
     localStorage.setItem("meridian_voice", "false");
     renderPage();
     expect(await speakAndCountSynthesis()).toBe(0);
+  });
+});
+
+/* ---- Degraded send path (WS reconnect exhausted → SSE → async-jobs) ---- */
+
+describe("MeridianChat — degraded send path never strands a turn", () => {
+  type Msg = { kind?: string; sender?: string; text?: string };
+  const messages = () => (capturedChatWindowProps.messages ?? []) as Msg[];
+  const asyncPosts = () =>
+    mockSharedApi.post.mock.calls.filter((c) => c[0] === "/v1/agents/chat/async");
+
+  async function send(text: string) {
+    const onSendText = capturedChatWindowProps.onSendText as (t: string) => void;
+    await act(async () => {
+      onSendText(text);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseAgentEngine.mockReturnValue(true);
+    capturedChatWindowProps = {};
+    mockIsConnected = false;
+    mockReconnectExhausted = true;
+    mockStreamMeridianChat.mockReset();
+    mockSharedApi.post.mockResolvedValue({
+      data: { job_id: "job-test-1", session_id: "sess-1", status: "queued" },
+    });
+    mockSharedApi.get.mockResolvedValue({
+      data: { job_id: "job-test-1", session_id: "sess-1", status: "queued", message: "" },
+    });
+  });
+
+  afterEach(() => {
+    mockReconnectExhausted = false;
+    mockIsConnected = true;
+  });
+
+  it("an SSE 401 the refresh could not fix hands the SAME message to async-jobs", async () => {
+    mockStreamMeridianChat.mockRejectedValue(new StreamAuthError());
+    renderPage();
+
+    await send("What should I focus on this week?");
+
+    expect(mockStreamMeridianChat).toHaveBeenCalledTimes(1);
+    const posts = asyncPosts();
+    expect(posts).toHaveLength(1);
+    expect(posts[0][1]).toEqual(
+      expect.objectContaining({ message: "What should I focus on this week?" }),
+    );
+    // The canonical path owns the turn now: no failure alert.
+    expect(screen.queryByTestId("meridian-send-failure")).toBeNull();
+  });
+
+  it("STREAMING_DISABLED also falls through to async-jobs", async () => {
+    mockStreamMeridianChat.mockRejectedValue(new StreamingDisabledError());
+    renderPage();
+    await send("hello");
+    expect(asyncPosts()).toHaveLength(1);
+  });
+
+  it("when SSE and async-jobs both fail: no spinner left, an alert is rendered, Retry re-sends the same text", async () => {
+    mockStreamMeridianChat.mockRejectedValue(new Error("SSE request failed: HTTP 502"));
+    // 4xx is not retried by startJob, so it fails at once.
+    mockSharedApi.post.mockRejectedValue({ response: { status: 400 } });
+    renderPage();
+
+    await send("Draft my goals");
+
+    expect(asyncPosts()).toHaveLength(1);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("couldn't reach Meridian");
+    // sseStream.lastError is actually rendered, not just stored.
+    expect(alert).toHaveTextContent("HTTP 502");
+    expect(messages().some((m) => m.kind === "processing")).toBe(false);
+
+    // One tap: the same text goes out again, no retyping.
+    mockStreamMeridianChat.mockReset();
+    mockStreamMeridianChat.mockImplementation(
+      async (_req: unknown, cb: { onComplete?: (f: unknown) => void }) => {
+        cb.onComplete?.({ type: "complete", content: "Here you go", agent: "Meridian", sessionId: "s", metadata: {} });
+      },
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /retry/i }));
+      await new Promise((r) => setTimeout(r, 0));
+    });
+
+    expect(mockStreamMeridianChat).toHaveBeenCalledTimes(1);
+    expect(mockStreamMeridianChat.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ message: "Draft my goals" }),
+    );
+    expect(screen.queryByTestId("meridian-send-failure")).toBeNull();
+  });
+
+  it("does not re-send when the stream already produced output (no double answer)", async () => {
+    mockStreamMeridianChat.mockImplementation(
+      async (
+        _req: unknown,
+        cb: { onToken?: (f: unknown) => void; onError?: (f: unknown) => void },
+      ) => {
+        cb.onToken?.({ type: "token", content: "Partial answ", agent: "Meridian" });
+        cb.onError?.({ type: "error", message: "stream broke" });
+      },
+    );
+    renderPage();
+
+    await send("Tell me about my profile");
+
+    expect(asyncPosts()).toHaveLength(0);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(messages().some((m) => m.kind === "processing")).toBe(false);
+  });
+
+  it("a preflight redirect adopts the server's job instead of POSTing a second one", async () => {
+    mockStreamMeridianChat.mockRejectedValue(
+      new PreflightAsyncRedirectError({
+        mode: "async",
+        jobId: "job-redirected",
+        status: "queued",
+        sessionId: "sess-r",
+        reason: "multi_agent_template",
+      }),
+    );
+    renderPage();
+
+    await send("Analyse my whole team");
+
+    expect(asyncPosts()).toHaveLength(0);
+    expect(mockSharedApi.get).toHaveBeenCalledWith("/v1/agents/chat/jobs/job-redirected");
+    expect(screen.queryByTestId("meridian-send-failure")).toBeNull();
+  });
+
+  it("a completed stream sends nothing else", async () => {
+    mockStreamMeridianChat.mockImplementation(
+      async (_req: unknown, cb: { onComplete?: (f: unknown) => void }) => {
+        cb.onComplete?.({ type: "complete", content: "Done", agent: "Meridian", sessionId: "s", metadata: {} });
+      },
+    );
+    renderPage();
+    await send("hi");
+    expect(asyncPosts()).toHaveLength(0);
+    expect(screen.queryByTestId("meridian-send-failure")).toBeNull();
   });
 });

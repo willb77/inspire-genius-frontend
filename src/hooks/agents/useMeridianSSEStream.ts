@@ -9,6 +9,10 @@
  * Gracefully falls back: when the backend returns 404 STREAMING_DISABLED
  * (its flag is OFF), `lastError` is populated and `onFallback` (if supplied)
  * is invoked so the caller can switch to the non-streaming REST hook.
+ *
+ * `send()` resolves an `SSESendOutcome` and never rejects, so a caller
+ * that needs to act on a failure (MeridianChat hands the same message to the
+ * async-jobs path) must read the outcome — a `.catch` on it never fires.
  */
 import { useCallback, useRef, useState } from "react"
 
@@ -39,6 +43,20 @@ export type UseMeridianSSEStreamOptions = {
   onError?: (frame: StreamErrorFrame) => void
 }
 
+/**
+ * How one `send()` ended. Returned so the caller can decide what to do
+ * next without re-deriving it from hook state that has not re-rendered yet.
+ *
+ * `producedOutput` is true once ANY token or the complete frame arrived:
+ * the turn reached the user (at least partly) and must not be re-sent on
+ * another transport, or the question would be answered twice.
+ */
+export type SSESendOutcome =
+  | { status: "complete" }
+  | { status: "aborted" }
+  | { status: "redirect"; redirect: PreflightAsyncRedirect }
+  | { status: "error"; error: Error; producedOutput: boolean }
+
 export type UseMeridianSSEStreamResult = {
   /** Tokens accumulated so far for the in-flight stream. Resets per send(). */
   streamingText: string
@@ -50,8 +68,11 @@ export type UseMeridianSSEStreamResult = {
   lastError: Error | null
   /** Last preflight async-redirect, or null if none. T22 option C. */
   lastAsyncRedirect: PreflightAsyncRedirect | null
-  /** Kick off a stream. Cancels any in-flight stream first. */
-  send: (request: StreamChatRequest) => Promise<void>
+  /**
+   * Kick off a stream. Cancels any in-flight stream first. Never rejects:
+   * every ending is reported in the resolved outcome (and in `lastError`).
+   */
+  send: (request: StreamChatRequest) => Promise<SSESendOutcome>
   /** Cancel the in-flight stream. */
   cancel: () => void
 }
@@ -74,7 +95,7 @@ export function useMeridianSSEStream(
   }, [])
 
   const send = useCallback(
-    async (request: StreamChatRequest) => {
+    async (request: StreamChatRequest): Promise<SSESendOutcome> => {
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
@@ -83,34 +104,54 @@ export function useMeridianSSEStream(
       setLastError(null)
       setIsStreaming(true)
 
+      let producedOutput = false
+      let completed = false
+      let frameError: Error | null = null
+
       try {
         await streamMeridianChat(request, {
           signal: controller.signal,
           onToken: (frame) => {
+            producedOutput = true
             setStreamingText((prev) => prev + frame.content)
             options.onToken?.(frame.content)
           },
           onComplete: (frame) => {
+            producedOutput = true
+            completed = true
             setLastComplete(frame)
             options.onComplete?.(frame)
           },
           onError: (frame) => {
             const err = new Error(frame.message)
+            frameError = err
             setLastError(err)
             options.onError?.(frame)
           },
         })
+        if (completed) return { status: "complete" }
+        // The stream ended without a complete frame: either the server sent
+        // an error frame, or the body simply stopped. Both are failures the
+        // caller must be told about — an empty resolve here is what left the
+        // "thinking" bubble spinning forever.
+        const err = frameError ?? new Error("SSE stream ended without a response")
+        if (!frameError) setLastError(err)
+        return { status: "error", error: err, producedOutput }
       } catch (err) {
         if (err instanceof StreamingDisabledError) {
           options.onFallback?.()
           setLastError(err)
+          return { status: "error", error: err, producedOutput }
         } else if (err instanceof PreflightAsyncRedirectError) {
           setLastAsyncRedirect(err.redirect)
           options.onAsyncRedirect?.(err.redirect)
+          return { status: "redirect", redirect: err.redirect }
         } else if ((err as Error).name === "AbortError") {
           // User-initiated cancel — not an error to surface.
+          return { status: "aborted" }
         } else {
           setLastError(err as Error)
+          return { status: "error", error: err as Error, producedOutput }
         }
       } finally {
         if (abortRef.current === controller) {

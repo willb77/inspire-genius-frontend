@@ -24,6 +24,7 @@ import {
   getNextStep,
 } from "@/lib/storage";
 import { syncAuthToken } from "@/lib/axios";
+import { startTokenRefreshScheduler } from "@/lib/tokenRefreshScheduler";
 import { checkForUpdate, refreshServiceWorkerOnLogin } from "@/lib/buildVersion";
 import { useIdleTimeout, clearIdleTracking } from "@/hooks/useIdleTimeout";
 import { toast } from "sonner";
@@ -558,6 +559,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [logout]);
 
   useIdleTimeout(Boolean(user?.token), handleIdleTimeout);
+
+  // Proactive token refresh, ahead of expiry, for as long as a session
+  // exists. Keyed on the session's EXISTENCE, not the token string: the
+  // scheduler follows refreshes itself via `auth:token`, so it is started
+  // once per sign-in and stopped on sign-out (the effect cleanup). A failed
+  // proactive refresh never signs anyone out — see tokenRefreshScheduler.ts.
+  const hasSessionToken = Boolean(user?.token);
+  useEffect(() => {
+    if (!hasSessionToken) return;
+    return startTokenRefreshScheduler();
+  }, [hasSessionToken]);
 
   const markOnboardingCompleted = useCallback(async (): Promise<void> => {
     await setOnboardingFlag(true);

@@ -33,7 +33,7 @@ jest.mock("@/lib/storage", () => ({
 }));
 
 import axios from "axios";
-import { api } from "../axios";
+import { api, refreshAccessToken } from "../axios";
 
 /** Count of 401s the fake server has served, i.e. how many times we retried. */
 let serverHits = 0;
@@ -149,6 +149,83 @@ describe("passive side panels cannot end a session", () => {
     await expect(api.get("/v1/observability/summary")).rejects.toBeTruthy();
 
     expect(refreshCalls).toBe(0);
+    expect(mockClearAuth).not.toHaveBeenCalled();
+  });
+});
+
+describe("refreshAccessToken — the shared single-flight refresh", () => {
+  test("concurrent callers share ONE refresh request", async () => {
+    const results = await Promise.all([
+      refreshAccessToken(),
+      refreshAccessToken(),
+      refreshAccessToken(),
+    ]);
+    expect(results).toEqual(["a-fresh-token", "a-fresh-token", "a-fresh-token"]);
+    expect(refreshCalls).toBe(1);
+  });
+
+  test("publishes the new token once: storage, api header, auth:token event", async () => {
+    const seen: string[] = [];
+    const onEvent = (e: Event) => seen.push((e as CustomEvent<{ token: string }>).detail.token);
+    window.addEventListener("auth:token", onEvent);
+    try {
+      await Promise.all([refreshAccessToken(), refreshAccessToken()]);
+    } finally {
+      window.removeEventListener("auth:token", onEvent);
+    }
+    expect(mockSetToken).toHaveBeenCalledTimes(1);
+    expect(mockSetToken).toHaveBeenCalledWith("a-fresh-token");
+    expect(api.defaults.headers.common["access-token"]).toBe("a-fresh-token");
+    expect(seen).toEqual(["a-fresh-token"]);
+  });
+
+  test("a failed refresh resolves null and never logs out by itself", async () => {
+    jest.spyOn(axios, "post").mockRejectedValue(new Error("network") as never);
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(mockClearAuth).not.toHaveBeenCalled();
+  });
+
+  test("no refresh token → null without a request", async () => {
+    mockGetRefreshToken.mockResolvedValue(null);
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(refreshCalls).toBe(0);
+  });
+
+  test("a settled refresh is not latched: the next call refreshes again", async () => {
+    await refreshAccessToken();
+    await refreshAccessToken();
+    expect(refreshCalls).toBe(2);
+  });
+});
+
+describe("interceptor uses the shared refresh", () => {
+  test("401 → refresh → the retry carries the new token and succeeds, no logout", async () => {
+    const tokensSeen: Array<string | undefined> = [];
+    // Real storage: what setToken writes, getToken reads back. (The retry
+    // passes through the request interceptor again, which reads storage.)
+    let stored = "stale-access-token";
+    mockGetToken.mockImplementation(async () => stored);
+    mockSetToken.mockImplementation(async (t: string) => {
+      stored = t;
+    });
+    api.defaults.adapter = (async (config: { headers: { get?: (k: string) => unknown } & Record<string, unknown> }) => {
+      serverHits += 1;
+      const tok = (config.headers.get?.("access-token") ?? config.headers["access-token"]) as string | undefined;
+      tokensSeen.push(tok);
+      if (serverHits === 1) {
+        const err = new Error("401") as Error & { config: unknown; response: unknown; isAxiosError: boolean };
+        err.config = config;
+        err.response = { status: 401, data: {} };
+        err.isAxiosError = true;
+        throw err;
+      }
+      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config };
+    }) as unknown as typeof api.defaults.adapter;
+
+    const res = await api.get("/v1/goals");
+    expect(res.data).toEqual({ ok: true });
+    expect(refreshCalls).toBe(1);
+    expect(tokensSeen).toEqual(["stale-access-token", "a-fresh-token"]);
     expect(mockClearAuth).not.toHaveBeenCalled();
   });
 });
