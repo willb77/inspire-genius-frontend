@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react"
 import { useMeridianSSEStream } from "../useMeridianSSEStream"
 import {
   StreamingDisabledError,
+  StreamAuthError,
   PreflightAsyncRedirectError,
   type PreflightAsyncRedirect,
 } from "@/services/agent/meridianChatStream"
@@ -182,5 +183,111 @@ describe("useMeridianSSEStream", () => {
       await result.current.send({ message: "b", sessionId: "s-1" })
     })
     expect(result.current.streamingText).toBe("second")
+  })
+})
+
+describe("useMeridianSSEStream — send() outcome (the caller acts on it)", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  const mockStream = (impl: (req: unknown, cbs: Record<string, (f: unknown) => void>) => Promise<void>) =>
+    (svc.streamMeridianChat as jest.Mock).mockImplementation(impl)
+
+  it("complete", async () => {
+    mockStream(async (_r, cbs) => {
+      cbs.onComplete?.({ type: "complete", content: "x", agent: "M", sessionId: "s", metadata: {} })
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: unknown
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome).toEqual({ status: "complete" })
+  })
+
+  it("a thrown StreamAuthError resolves an error outcome (never rejects) and sets lastError", async () => {
+    mockStream(async () => {
+      throw new StreamAuthError()
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: { status: string; error?: Error; producedOutput?: boolean } | undefined
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome?.status).toBe("error")
+    expect(outcome?.error).toBeInstanceOf(StreamAuthError)
+    expect(outcome?.producedOutput).toBe(false)
+    expect(result.current.lastError).toBeInstanceOf(StreamAuthError)
+  })
+
+  it("STREAMING_DISABLED is an error outcome", async () => {
+    mockStream(async () => {
+      throw new StreamingDisabledError()
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: { status: string; error?: Error } | undefined
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome?.status).toBe("error")
+    expect(outcome?.error).toBeInstanceOf(StreamingDisabledError)
+  })
+
+  it("an error frame after tokens reports producedOutput: true", async () => {
+    mockStream(async (_r, cbs) => {
+      cbs.onToken?.({ type: "token", content: "par", agent: "M" })
+      cbs.onError?.({ type: "error", message: "boom" })
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: { status: string; error?: Error; producedOutput?: boolean } | undefined
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome?.status).toBe("error")
+    expect(outcome?.producedOutput).toBe(true)
+    expect(outcome?.error?.message).toBe("boom")
+  })
+
+  it("a stream that ends with no complete frame is an error, not a silent success", async () => {
+    mockStream(async () => {})
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: { status: string; producedOutput?: boolean } | undefined
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome?.status).toBe("error")
+    expect(outcome?.producedOutput).toBe(false)
+    expect(result.current.lastError).not.toBeNull()
+  })
+
+  it("redirect", async () => {
+    const redirect: PreflightAsyncRedirect = {
+      mode: "async", jobId: "j", status: "queued", sessionId: "s", reason: "r",
+    }
+    mockStream(async () => {
+      throw new PreflightAsyncRedirectError(redirect)
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: unknown
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome).toEqual({ status: "redirect", redirect })
+  })
+
+  it("abort", async () => {
+    mockStream(async () => {
+      const e = new Error("aborted")
+      e.name = "AbortError"
+      throw e
+    })
+    const { result } = renderHook(() => useMeridianSSEStream())
+    let outcome: unknown
+    await act(async () => {
+      outcome = await result.current.send({ message: "a" })
+    })
+    expect(outcome).toEqual({ status: "aborted" })
+    expect(result.current.lastError).toBeNull()
   })
 })

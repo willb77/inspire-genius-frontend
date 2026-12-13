@@ -24,6 +24,8 @@
  *   - any other non-2xx — the caller decides whether to retry via REST.
  */
 import { agentApi } from "@/lib/agentApi"
+import { refreshAccessToken } from "@/lib/axios"
+import { getToken } from "@/lib/storage"
 
 export type StreamTokenFrame = {
   type: "token"
@@ -68,6 +70,26 @@ export class StreamingDisabledError extends Error {
 }
 
 /**
+ * The stream endpoint refused the caller's credentials and a refresh did not
+ * fix it (no refresh token, refresh failed, or the refreshed token was also
+ * refused). Typed so callers can tell it from a transport failure.
+ */
+export class StreamAuthError extends Error {
+  constructor() {
+    super("SSE request unauthorized (401) after token refresh")
+    this.name = "StreamAuthError"
+  }
+}
+
+async function currentToken(): Promise<string | null> {
+  try {
+    return await getToken()
+  } catch {
+    return null
+  }
+}
+
+/**
  * T22 option C — the server peeked at the routing decision and decided
  * the upcoming response is a multi-agent DAG. The job is already
  * enqueued; the caller should switch to polling
@@ -102,25 +124,37 @@ export async function streamMeridianChat(
 ): Promise<void> {
   const baseURL = agentApi.defaults.baseURL ?? ""
   const url = `${baseURL.replace(/\/$/, "")}/v1/agents/chat/stream`
-
-  const accessToken =
-    (agentApi.defaults.headers.common["access-token"] as string | undefined) ?? ""
-
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "text/event-stream",
-      ...(accessToken ? { "access-token": accessToken } : {}),
-    },
-    body: JSON.stringify({
-      message: request.message,
-      session_id: request.sessionId,
-      context: request.context,
-      file_ids: request.fileIds,
-    }),
-    signal: callbacks.signal,
+  const body = JSON.stringify({
+    message: request.message,
+    session_id: request.sessionId,
+    context: request.context,
+    file_ids: request.fileIds,
   })
+
+  const post = (accessToken: string | null) =>
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        ...(accessToken ? { "access-token": accessToken } : {}),
+      },
+      body,
+      signal: callbacks.signal,
+    })
+
+  // The token comes from encrypted storage — the same source of truth the
+  // axios request interceptor reads — never from `agentApi.defaults`, which
+  // lags a refresh and is empty before the first `auth:token` event. A raw
+  // `fetch` passes through no interceptor, so this function owns its own
+  // 401 handling: one shared refresh, one retry, then a typed error.
+  let resp = await post(await currentToken())
+  if (resp.status === 401) {
+    const refreshed = await refreshAccessToken()
+    if (!refreshed) throw new StreamAuthError()
+    resp = await post(refreshed)
+    if (resp.status === 401) throw new StreamAuthError()
+  }
 
   if (resp.status === 404) {
     throw new StreamingDisabledError()

@@ -118,6 +118,13 @@ export type UseMeridianJobReturn = {
   /** GET /v1/agents/chat/jobs/{job_id} — one-shot poll. */
   pollJob: (jobId: string) => Promise<ChatJob | null>;
   /**
+   * Adopt a job the SERVER already created — the SSE preflight redirect
+   * (`{mode: "async", job_id}`) enqueues one before answering — and settle
+   * it through the same poll/push/onJobSettled path as `startJob`. Does not
+   * POST: starting a second job would run (and bill) the turn twice.
+   */
+  trackJob: (jobId: string, sessionId: string, message: string) => void;
+  /**
    * GET /v1/agents/chat/jobs?session_id=... — used on MeridianChat mount
    * to hydrate in-flight bubbles after a page refresh.
    */
@@ -483,6 +490,18 @@ export function useMeridianJob(
     [startPolling, upsertJob],
   );
 
+  const trackJob = useCallback(
+    (jobId: string, sessionId: string, message: string): void => {
+      if (!jobId) return;
+      upsertJob(
+        { job_id: jobId, session_id: sessionId, status: "queued", message },
+        /* mergeFromCurrent */ false,
+      );
+      startPolling(jobId);
+    },
+    [startPolling, upsertJob],
+  );
+
   const listActiveJobs = useCallback(
     async (sessionId: string): Promise<ChatJob[]> => {
       const api = getApi();
@@ -571,10 +590,11 @@ export function useMeridianJob(
       jobsById,
       startJob,
       pollJob,
+      trackJob,
       listActiveJobs,
       notifyPushFrame,
       removeJob,
     }),
-    [jobs, jobsById, startJob, pollJob, listActiveJobs, notifyPushFrame, removeJob],
+    [jobs, jobsById, startJob, pollJob, trackJob, listActiveJobs, notifyPushFrame, removeJob],
   );
 }

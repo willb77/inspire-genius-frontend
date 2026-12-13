@@ -71,6 +71,54 @@ function isNonCriticalPath(url: string | undefined): boolean {
 }
 
 /**
+ * Exchange the stored refresh token for a new access token — single-flight.
+ *
+ * The ONE place the app refreshes. The 401 interceptor below, the SSE chat
+ * client (a raw `fetch`, which no interceptor sees) and the proactive
+ * scheduler (`tokenRefreshScheduler.ts`) all call this, so concurrent callers
+ * share one `/v1/refresh-token` request and every success is published the
+ * same way: encrypted storage, the `api` default header, and the
+ * `auth:token` event that `agentApi`, `AuthContext` and the chat WebSocket
+ * listen for.
+ *
+ * Resolves the new token, or `null` on ANY failure. It never logs out —
+ * deciding that a failure means "sign out" belongs to the caller (the
+ * interceptor does; the proactive scheduler deliberately does not).
+ */
+export function refreshAccessToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise
+  // Cleared in a `finally` on the promise itself: a latched settled promise
+  // would answer every later caller with a stale result (or a stale failure,
+  // which the interceptor would turn into a forced logout).
+  refreshPromise = (async (): Promise<string | null> => {
+    try {
+      const rToken = await getRefreshToken()
+      if (!rToken) return null
+      const r = await axios.post<{ data?: { access_token?: string } }>(
+        `${api.defaults.baseURL}/v1/refresh-token`,
+        { refresh_token: rToken },
+        { withCredentials: true }
+      )
+      const newToken = r.data?.data?.access_token ?? null
+      if (!newToken) return null
+      await setToken(newToken)
+      syncAuthToken(newToken)
+      try {
+        window.dispatchEvent(
+          new CustomEvent('auth:token', { detail: { token: newToken } })
+        )
+      } catch { (() => {})() }
+      return newToken
+    } catch {
+      return null
+    }
+  })().finally(() => {
+    refreshPromise = null
+  })
+  return refreshPromise
+}
+
+/**
  * Attach shared interceptors (auth token injection + 401 refresh) to any axios instance.
  * Both `api` and `agentApi` call this so the logic is never duplicated.
  */
@@ -111,50 +159,14 @@ export function attachInterceptors(instance: AxiosInstance) {
       }
       markRetried(original)
 
-      const rToken = await getRefreshToken()
-      if (!rToken) {
-        await clearAuth()
-        window.location.href = '/login'
-        return Promise.reject(err)
-      }
-
-      try {
-        if (!refreshPromise) {
-          // Cleared in a `finally` on the promise itself, not after the
-          // `await` below: if the refresh REJECTS, the awaiting branch jumps
-          // straight to catch/logout and a post-await assignment never runs,
-          // leaving a permanently-rejected promise latched here. Every later
-          // 401 would then reject instantly and force a logout.
-          refreshPromise = axios
-            .post<{ data?: { access_token?: string } }>(
-              `${api.defaults.baseURL}/v1/refresh-token`,
-              { refresh_token: rToken },
-              { withCredentials: true }
-            )
-            .then((r) => {
-              const newAccess = r.data?.data?.access_token
-              return newAccess ?? null
-            })
-            .finally(() => {
-              refreshPromise = null
-            })
-        }
-
-        const newToken = await refreshPromise
-
-        if (newToken) {
-          await setToken(newToken)
-          syncAuthToken(newToken)
-          try {
-            window.dispatchEvent(
-              new CustomEvent('auth:token', { detail: { token: newToken } })
-            )
-          } catch { (() => {})() }
-          original.headers?.set?.('access-token', newToken)
-          return instance(original)
-        }
-      } catch {
-        // fallthrough to logout below
+      // Shared single-flight refresh (see refreshAccessToken). It resolves
+      // null for every failure — no refresh token, a rejected POST, a body
+      // without an access token — and each of those ends in the same logout
+      // below, exactly as before it was extracted.
+      const newToken = await refreshAccessToken()
+      if (newToken) {
+        original.headers?.set?.('access-token', newToken)
+        return instance(original)
       }
 
       await clearAuth()
