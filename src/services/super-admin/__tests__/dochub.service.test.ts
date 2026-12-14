@@ -12,6 +12,8 @@ jest.mock("@/constants/dochub", () => ({
     return mockUrl
   },
   dochubApiBase: jest.requireActual("@/constants/dochub").dochubApiBase,
+  DOCHUB_UPLOAD_TYPES: jest.requireActual("@/constants/dochub").DOCHUB_UPLOAD_TYPES,
+  DOCHUB_UPLOAD_MAX_BYTES: jest.requireActual("@/constants/dochub").DOCHUB_UPLOAD_MAX_BYTES,
 }))
 
 const TOKEN = "FAKE-TOKEN-svc-7c1e"
@@ -58,7 +60,7 @@ async function kindOf(p: Promise<unknown>): Promise<string> {
 describe("dochub.service — the request", () => {
   it("sends the token in the x-ig-token header to the API base derived from the /app URL", async () => {
     reply = () => ({ status: 200, data: { ok: true, email: "sa@example.test" } })
-    await expect(dochubWhoami()).resolves.toEqual({ email: "sa@example.test" })
+    await expect(dochubWhoami()).resolves.toEqual({ email: "sa@example.test", uploads: null })
     expect(seen).toHaveLength(1)
     expect(seen[0].url).toBe("https://search.example.test/whoami")
     expect(seen[0].header).toBe(TOKEN)

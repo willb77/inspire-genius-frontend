@@ -1,6 +1,11 @@
 import axios, { isAxiosError } from "axios"
 import { getToken } from "@/lib/storage"
-import { DOCHUB_SEARCH_URL, dochubApiBase } from "@/constants/dochub"
+import {
+  DOCHUB_SEARCH_URL,
+  DOCHUB_UPLOAD_MAX_BYTES,
+  DOCHUB_UPLOAD_TYPES,
+  dochubApiBase,
+} from "@/constants/dochub"
 
 /**
  * DocHub document search, called from inside the SPA.
@@ -18,6 +23,13 @@ import { DOCHUB_SEARCH_URL, dochubApiBase } from "@/constants/dochub"
  * parameter, a query key, an error message or a log line.
  */
 export const dochubApi = axios.create({ timeout: 20_000 })
+
+/**
+ * The upload itself goes browser → S3 with the presigned POST DocHub hands back. A separate
+ * instance with NO default headers, so the token can never ride along to the storage host:
+ * the presigned fields are the only authority that request carries.
+ */
+export const dochubStorageApi = axios.create({ timeout: 10 * 60_000 })
 
 export interface DocHubSearchParams {
   q?: string
@@ -38,12 +50,44 @@ export interface DocHubResult {
   author: string
   date: string | null
   score: number
-  /** Present only when the tier has a repository link base configured. */
+  /** Present only when the tier has a repository link base configured (library documents). */
   url?: string
+  /** Uploaded documents only: they have no url and open through GET /open?id=. */
+  source?: "upload"
+  id?: string
+  uploadedBy?: string
+  status?: string
+}
+
+export interface DocHubSearchPage {
+  results: DocHubResult[]
+  /** Set when the uploads index could not be read: results are library documents only. */
+  uploadsUnavailable: boolean
+}
+
+/** What /whoami says about self-serve upload. Absent block ⇒ uploads are off on this tier. */
+export interface DocHubUploadsConfig {
+  categories: string[]
+  categoriesUnavailable: boolean
+  maxBytes: number
+  types: string[]
 }
 
 export interface DocHubWhoami {
   email: string
+  /** null when uploads are disabled (the server sends no `uploads` block). */
+  uploads: DocHubUploadsConfig | null
+}
+
+export interface DocHubUpload {
+  id: string
+  name: string
+  status: string
+  reason: string
+  category: string
+  uploader: string
+  /** Unix seconds, or null when the row has none. */
+  createdAt: number | null
 }
 
 /**
@@ -52,6 +96,11 @@ export interface DocHubWhoami {
  * `expired` — 401; `forbidden` — 403; `verify-unavailable` — 503 while checking the session;
  * `index-unavailable` — 503 because the index is not uploaded/readable on this tier;
  * `network` — no response at all (offline, DNS, CORS); `server` — anything else.
+ * Upload-only: `oversize` / `wrong-type` / `empty-file` — refused before or by the server;
+ * `uploads-disabled` — the upload routes 404 (the flag is off); `category-not-allowed`;
+ * `attestation-required`; `not-found` — /open on a document that is no longer available;
+ * `not-published` — unpublish of a document that is not published (409);
+ * `storage` — the presigned POST to storage was refused.
  */
 export type DocHubErrorKind =
   | "unconfigured"
@@ -62,6 +111,15 @@ export type DocHubErrorKind =
   | "index-unavailable"
   | "network"
   | "server"
+  | "oversize"
+  | "wrong-type"
+  | "empty-file"
+  | "uploads-disabled"
+  | "category-not-allowed"
+  | "attestation-required"
+  | "not-found"
+  | "not-published"
+  | "storage"
 
 export class DocHubError extends Error {
   readonly kind: DocHubErrorKind
@@ -79,11 +137,23 @@ function apiBase(): string {
   return dochubApiBase(DOCHUB_SEARCH_URL)
 }
 
+/** How a 404 from a given route should read: upload routes 404 when the feature flag is off. */
+type NotFoundMeans = "server" | "uploads-disabled" | "not-found"
+
+/** Map a 400's `error` string (lambda_function._uploads_init) to a kind. */
+function badRequestKind(detail: string): DocHubErrorKind | null {
+  if (/attestation/i.test(detail)) return "attestation-required"
+  if (/file ?type|filename/i.test(detail)) return "wrong-type"
+  if (/size/i.test(detail)) return "oversize"
+  if (/category/i.test(detail)) return "category-not-allowed"
+  return null
+}
+
 /**
  * Map a thrown request to a DocHubError. The original AxiosError is dropped on purpose: its
  * `config.headers` carries the token, and nothing downstream should be able to log it.
  */
-function toDocHubError(err: unknown): DocHubError {
+function toDocHubError(err: unknown, notFound: NotFoundMeans = "server"): DocHubError {
   if (err instanceof DocHubError) return err
   if (isAxiosError(err)) {
     const res = err.response
@@ -98,20 +168,39 @@ function toDocHubError(err: unknown): DocHubError {
         ? new DocHubError("index-unavailable", "The search index is not available.", status)
         : new DocHubError("verify-unavailable", "Could not verify your session.", status)
     }
+    if (status === 404 && notFound !== "server") {
+      return notFound === "uploads-disabled"
+        ? new DocHubError("uploads-disabled", "Uploads are not enabled here.", status)
+        : new DocHubError("not-found", "That document is no longer available.", status)
+    }
+    if (status === 409) return new DocHubError("not-published", detail || "The document is not published.", status)
+    if (status === 400) {
+      const kind = badRequestKind(detail)
+      if (kind) return new DocHubError(kind, detail, status)
+    }
     return new DocHubError("server", detail || `Request failed (${status}).`, status)
   }
   return new DocHubError("server", "Unexpected error.")
 }
 
-async function dochubGet<T>(path: string, params?: Record<string, string>): Promise<T> {
+interface RequestOptions {
+  params?: Record<string, string>
+  data?: unknown
+  notFound?: NotFoundMeans
+}
+
+async function dochubRequest<T>(method: "GET" | "POST", path: string, opts: RequestOptions = {}): Promise<T> {
   const baseURL = apiBase()
   if (!baseURL) throw new DocHubError("unconfigured", "Document Search is not deployed here.")
   const token = await getToken()
   if (!token) throw new DocHubError("no-session", "No active session.")
   try {
-    const res = await dochubApi.get<T & { ok?: boolean }>(path, {
+    const res = await dochubApi.request<T & { ok?: boolean }>({
+      method,
+      url: path,
       baseURL,
-      params,
+      params: opts.params,
+      data: opts.data,
       headers: { "x-ig-token": token },
     })
     const data = res.data
@@ -120,26 +209,190 @@ async function dochubGet<T>(path: string, params?: Record<string, string>): Prom
     }
     return data
   } catch (err) {
-    throw toDocHubError(err)
+    throw toDocHubError(err, opts.notFound)
   }
 }
 
-/** GET /whoami — confirms the caller is a super-admin; returns their email. */
-export async function dochubWhoami(): Promise<DocHubWhoami> {
-  const data = await dochubGet<{ email?: string }>("/whoami")
-  return { email: typeof data.email === "string" ? data.email : "" }
+function dochubGet<T>(path: string, params?: Record<string, string>, notFound?: NotFoundMeans): Promise<T> {
+  return dochubRequest<T>("GET", path, { params, notFound })
 }
 
-/** GET /search — keyword search; empty fields are omitted from the query string. */
-export async function dochubSearch(params: DocHubSearchParams): Promise<DocHubResult[]> {
+/** POST beside dochubGet: same instance, same x-ig-token header, JSON body. */
+function dochubPost<T>(path: string, data?: unknown, notFound?: NotFoundMeans): Promise<T> {
+  return dochubRequest<T>("POST", path, { data: data ?? {}, notFound })
+}
+
+function stringList(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "") : []
+}
+
+/** Read the `uploads` block defensively. Only an explicit `enabled: true` turns the UI on. */
+function parseUploads(v: unknown): DocHubUploadsConfig | null {
+  if (!v || typeof v !== "object") return null
+  const u = v as Record<string, unknown>
+  if (u.enabled !== true) return null
+  const types = stringList(u.types).map((t) => t.toLowerCase())
+  const max = u.maxBytes
+  return {
+    categories: stringList(u.categories),
+    categoriesUnavailable: u.categoriesUnavailable === true,
+    maxBytes: typeof max === "number" && Number.isInteger(max) && max > 0 ? max : DOCHUB_UPLOAD_MAX_BYTES,
+    types: types.length ? types : [...DOCHUB_UPLOAD_TYPES],
+  }
+}
+
+/** GET /whoami — confirms the caller is a super-admin; returns their email and the upload switch. */
+export async function dochubWhoami(): Promise<DocHubWhoami> {
+  const data = await dochubGet<{ email?: string; uploads?: unknown }>("/whoami")
+  return { email: typeof data.email === "string" ? data.email : "", uploads: parseUploads(data.uploads) }
+}
+
+/** GET /search with the warnings DocHub may attach. Empty fields are omitted from the query. */
+export async function dochubSearchPage(params: DocHubSearchParams): Promise<DocHubSearchPage> {
   const query: Record<string, string> = {}
   for (const [key, value] of Object.entries(params)) {
     const v = typeof value === "string" ? value.trim() : ""
     if (v) query[key] = v
   }
-  const data = await dochubGet<{ results?: unknown }>("/search", query)
+  const data = await dochubGet<{ results?: unknown; warnings?: unknown }>("/search", query)
   if (!Array.isArray(data.results)) {
     throw new DocHubError("server", "Unexpected response from Document Search.")
   }
-  return data.results as DocHubResult[]
+  const warnings = stringList(data.warnings)
+  return {
+    results: data.results as DocHubResult[],
+    uploadsUnavailable: warnings.some((w) => /upload/i.test(w)),
+  }
+}
+
+/** GET /search — keyword search; returns the results only. */
+export async function dochubSearch(params: DocHubSearchParams): Promise<DocHubResult[]> {
+  return (await dochubSearchPage(params)).results
+}
+
+/** GET /uploads — every upload and its ingest state, newest first. */
+export async function dochubListUploads(): Promise<DocHubUpload[]> {
+  const data = await dochubGet<{ uploads?: unknown }>("/uploads", undefined, "uploads-disabled")
+  if (!Array.isArray(data.uploads)) {
+    throw new DocHubError("server", "Unexpected response from Document Search.")
+  }
+  return data.uploads
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
+    .map((r) => {
+      const str = (k: string) => (typeof r[k] === "string" ? (r[k] as string) : "")
+      const at = r.created_at
+      return {
+        id: str("id"),
+        name: str("name"),
+        status: str("status"),
+        reason: str("reason"),
+        category: str("category"),
+        uploader: str("uploader"),
+        createdAt: typeof at === "number" && at > 0 ? at : null,
+      }
+    })
+    .filter((u) => u.id !== "")
+}
+
+/** GET /open?id= — re-gated; a short-lived download link for an uploaded document. */
+export async function dochubOpenUpload(id: string): Promise<{ url: string; name: string }> {
+  const data = await dochubGet<{ url?: unknown; name?: unknown }>("/open", { id }, "not-found")
+  const url = typeof data.url === "string" ? data.url : ""
+  if (!url.startsWith("https://")) {
+    throw new DocHubError("server", "Unexpected response from Document Search.")
+  }
+  return { url, name: typeof data.name === "string" ? data.name : "" }
+}
+
+/** POST /uploads/{id}/unpublish — any super-admin; the file is kept, it just leaves search. */
+export async function dochubUnpublishUpload(id: string): Promise<{ recompactPending: boolean }> {
+  const data = await dochubPost<{ recompactPending?: unknown }>(
+    `/uploads/${encodeURIComponent(id)}/unpublish`,
+    {},
+    "uploads-disabled",
+  )
+  return { recompactPending: data.recompactPending === true }
+}
+
+export function fileExtension(name: string): string {
+  const i = name.lastIndexOf(".")
+  return i > 0 ? name.slice(i + 1).toLowerCase() : ""
+}
+
+/**
+ * The client-side check: type and size only. The server re-checks both (and much more:
+ * content sniffing, macros, secrets), so passing here is not acceptance.
+ */
+export function checkUploadFile(
+  file: { name: string; size: number },
+  cfg: Pick<DocHubUploadsConfig, "types" | "maxBytes">,
+): DocHubError | null {
+  const ext = fileExtension(file.name)
+  if (!ext || !cfg.types.includes(ext)) {
+    return new DocHubError("wrong-type", `“${file.name}” is not an accepted type.`)
+  }
+  if (file.size <= 0) return new DocHubError("empty-file", `“${file.name}” is empty.`)
+  if (file.size > cfg.maxBytes) {
+    return new DocHubError("oversize", `“${file.name}” is larger than the upload limit.`)
+  }
+  return null
+}
+
+export interface DocHubUploadInput {
+  file: File
+  category: string
+  attested: boolean
+}
+
+/**
+ * The whole upload: POST /uploads/init, then the multipart POST of the presigned fields plus
+ * the file to storage, reporting progress 0–100. Resolves with the new upload's id once storage
+ * has the file; ingest (scan, extract, publish or quarantine) then runs on the server and its
+ * outcome appears in GET /uploads.
+ */
+export async function dochubUpload(
+  input: DocHubUploadInput,
+  cfg: Pick<DocHubUploadsConfig, "types" | "maxBytes">,
+  onProgress?: (percent: number) => void,
+): Promise<{ id: string }> {
+  if (input.attested !== true) {
+    throw new DocHubError("attestation-required", "Confirm the attestation before uploading.")
+  }
+  const refused = checkUploadFile(input.file, cfg)
+  if (refused) throw refused
+  const init = await dochubPost<{ id?: unknown; post?: unknown }>(
+    "/uploads/init",
+    { filename: input.file.name, size: input.file.size, category: input.category, attested: true },
+    "uploads-disabled",
+  )
+  const post = (init.post ?? {}) as { url?: unknown; fields?: unknown }
+  const id = typeof init.id === "string" ? init.id : ""
+  const url = typeof post.url === "string" ? post.url : ""
+  const fields = post.fields && typeof post.fields === "object" ? (post.fields as Record<string, unknown>) : null
+  if (!id || !url.startsWith("https://") || !fields) {
+    throw new DocHubError("server", "Unexpected response from Document Search.")
+  }
+  const form = new FormData()
+  for (const [k, v] of Object.entries(fields)) form.append(k, String(v))
+  // S3 requires the file to be the LAST field of a presigned POST.
+  form.append("file", input.file)
+  try {
+    await dochubStorageApi.post(url, form, {
+      onUploadProgress: (e) => {
+        if (onProgress && e.total) onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)))
+      },
+    })
+  } catch (err) {
+    if (isAxiosError(err)) {
+      if (!err.response) throw new DocHubError("network", "The file could not be sent to storage.")
+      const body = typeof err.response.data === "string" ? err.response.data : ""
+      if (/EntityTooLarge/.test(body)) {
+        throw new DocHubError("oversize", "Storage refused the file as larger than the limit.", err.response.status)
+      }
+      throw new DocHubError("storage", `Storage refused the file (${err.response.status}).`, err.response.status)
+    }
+    throw new DocHubError("storage", "The file could not be sent to storage.")
+  }
+  onProgress?.(100)
+  return { id }
 }

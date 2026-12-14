@@ -7,11 +7,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { AlertTriangle, FileSearch, Loader2, Lock, Search } from "lucide-react"
+import { AlertTriangle, Download, FileSearch, Loader2, Lock, Search } from "lucide-react"
 import { DOCHUB_SEARCH_URL } from "@/constants/dochub"
 import { ROUTES } from "@/constants/routes"
 import { Prism } from "@/components/shared/Prism"
-import { useDocHubSearch, useDocHubWhoami } from "@/hooks/super-admin/useDocHub"
+import { DocHubUploadList } from "@/components/super-admin/dochub/DocHubUploadList"
+import { DocHubUploadPanel } from "@/components/super-admin/dochub/DocHubUploadPanel"
+import { docNavigation } from "@/components/super-admin/dochub/docNavigation"
+import { uploadErrorText } from "@/components/super-admin/dochub/uploadText"
+import { useDocHubOpen, useDocHubSearch, useDocHubWhoami } from "@/hooks/super-admin/useDocHub"
 import type {
   DocHubError,
   DocHubResult,
@@ -51,6 +55,12 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 const EMPTY: FormValues = { q: "", category: "", type: "", author: "", since: "", until: "" }
+
+const PARAM_KEYS = Object.keys(EMPTY) as Array<keyof FormValues>
+
+function sameParams(a: DocHubSearchParams, b: DocHubSearchParams): boolean {
+  return PARAM_KEYS.every((k) => (a[k] ?? "") === (b[k] ?? ""))
+}
 
 /** Open links only for real https URLs from the API; anything else renders as plain text. */
 function safeHref(url: string | undefined): string | null {
@@ -120,7 +130,49 @@ function ErrorPanel({ error, onRetry }: { error: DocHubError; onRetry: () => voi
   )
 }
 
+/**
+ * An uploaded document has no repository link: Open asks DocHub for a fresh, re-gated,
+ * short-lived link (GET /open?id=) and hands it to the browser, which downloads the file.
+ */
+function UploadedResultRow({ result }: { result: DocHubResult }) {
+  const open = useDocHubOpen()
+  const id = result.id ?? ""
+  const meta = [result.category, result.type, result.date].filter(Boolean).join(" · ")
+  const uploaded = result.uploadedBy ? `Uploaded by ${result.uploadedBy}` : "Uploaded"
+  const err = open.isError ? uploadErrorText(open.error) : null
+  return (
+    <li className="rounded-md border bg-card p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium break-words">{result.name}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          disabled={!id || open.isPending}
+          aria-label={`Open ${result.name}`}
+          onClick={() => open.mutate(id, { onSuccess: (r) => docNavigation.download(r.url) })}
+        >
+          {open.isPending ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}
+          Open
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground mt-1 break-words">
+        {meta}
+        {meta ? " — " : ""}
+        {uploaded}
+        {result.status === "no_text" ? " — no searchable text, found by name only" : ""}
+      </p>
+      {err ? (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {err.title}. {err.body}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
 function ResultRow({ result }: { result: DocHubResult }) {
+  if (result.source === "upload") return <UploadedResultRow result={result} />
   const href = safeHref(result.url)
   const meta = [result.category, result.type, result.author, result.date].filter(Boolean).join(" · ")
   return (
@@ -150,8 +202,16 @@ export default function DocumentSearch() {
   const search = useDocHubSearch(available && whoami.isSuccess ? submitted : null)
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: EMPTY })
-  const onSubmit = form.handleSubmit((values) => setSubmitted({ ...values }))
+  // Same filters as the last search ⇒ the query key would not change, so ask for fresh results
+  // explicitly; otherwise pressing Search after an upload is published would show nothing new.
+  const onSubmit = form.handleSubmit((values) => {
+    if (sameParams(values, submitted)) void search.refetch()
+    else setSubmitted({ ...values })
+  })
   const errors = form.formState.errors
+  // Present only when DocHub's /whoami carries an enabled `uploads` block; null hides every
+  // upload control, so with the flag off this page is exactly what it was.
+  const uploads = whoami.data?.uploads ?? null
 
   return (
     <SuperAdminLayout>
@@ -175,11 +235,21 @@ export default function DocumentSearch() {
         <CardContent className="space-y-6">
           <p className="flex gap-3 text-sm text-muted-foreground">
             <Lock className="h-4 w-4 mt-0.5 shrink-0" />
-            <span>
-              Super admins only. Every search re-checks your role with the platform. Keyword search
-              over each document&apos;s title and opening text. Personal and individual <Prism /> files
-              are never in this index.
-            </span>
+            {uploads ? (
+              <span>
+                Super admins only. Every search re-checks your role with the platform. Keyword search
+                over each document&apos;s title and opening text. Personal and individual <Prism /> files
+                are excluded from the project library. Documents uploaded here are published under the
+                uploader&apos;s name on their confirmation that they hold no personal, individual{" "}
+                <Prism />, résumé or financial data, and each upload is scanned for secrets.
+              </span>
+            ) : (
+              <span>
+                Super admins only. Every search re-checks your role with the platform. Keyword search
+                over each document&apos;s title and opening text. Personal and individual <Prism /> files
+                are never in this index.
+              </span>
+            )}
           </p>
 
           {!available ? (
@@ -237,22 +307,40 @@ export default function DocumentSearch() {
                 </p>
               ) : search.isError ? (
                 <ErrorPanel error={search.error} onRetry={() => void search.refetch()} />
-              ) : search.data.length === 0 ? (
-                <p role="status" className="text-sm text-muted-foreground">
-                  No documents match. Try fewer words or clear a filter.
-                </p>
               ) : (
-                <div className="space-y-2">
-                  <p role="status" className="text-sm text-muted-foreground">
-                    {search.data.length} result{search.data.length === 1 ? "" : "s"}
-                  </p>
-                  <ul className="space-y-2">
-                    {search.data.map((r) => (
-                      <ResultRow key={r.path} result={r} />
-                    ))}
-                  </ul>
-                </div>
+                <>
+                  {search.data.uploadsUnavailable ? (
+                    <p role="alert" className="flex items-start gap-2 rounded-md border border-amber-400/50 bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
+                      <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                      Uploaded documents could not be searched just now, so these results are from the project
+                      library only. Try again in a moment.
+                    </p>
+                  ) : null}
+                  {search.data.results.length === 0 ? (
+                    <p role="status" className="text-sm text-muted-foreground">
+                      No documents match. Try fewer words or clear a filter.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      <p role="status" className="text-sm text-muted-foreground">
+                        {search.data.results.length} result{search.data.results.length === 1 ? "" : "s"}
+                      </p>
+                      <ul className="space-y-2">
+                        {search.data.results.map((r) => (
+                          <ResultRow key={r.path} result={r} />
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
               )}
+
+              {uploads ? (
+                <>
+                  <DocHubUploadPanel config={uploads} />
+                  <DocHubUploadList maxBytes={uploads.maxBytes} />
+                </>
+              ) : null}
             </>
           )}
         </CardContent>
