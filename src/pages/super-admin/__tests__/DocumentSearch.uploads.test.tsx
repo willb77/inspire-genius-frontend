@@ -160,6 +160,15 @@ describe("DocumentSearch — uploads hidden while disabled", () => {
 })
 
 describe("DocumentSearch — upload control", () => {
+  it("sits at the top: the upload form comes before the search form, and the status list after it", async () => {
+    const upload = await readyUploadForm()
+    const searchForm = screen.getByRole("search", { name: "Document search" })
+    // DOCUMENT_POSITION_FOLLOWING: the argument comes after the node it is compared from.
+    expect(upload.compareDocumentPosition(searchForm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const list = await screen.findByRole("heading", { name: /^Uploads$/ })
+    expect(searchForm.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it("keeps Upload disabled until a file, a category and the attestation are all given", async () => {
     await readyUploadForm()
     const button = screen.getByRole("button", { name: "Upload" })
