@@ -60,7 +60,7 @@ export function MeridianActionBar({
   return (
     <div
       className={cn("flex flex-wrap items-center gap-1.5 border-b border-slate-100 p-2", className)}
-      role="toolbar"
+      role="group"
       aria-label={labels.actions}
     >
       <Button

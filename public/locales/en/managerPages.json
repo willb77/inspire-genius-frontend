@@ -476,7 +476,8 @@
     "historyEmpty": "No earlier conversation about this member yet.",
     "historyLoad": "Saved conversation · {{n}} messages — open it",
     "openFullChat": "Open full chat",
-    "closeFullChat": "Close full chat"
+    "closeFullChat": "Close full chat",
+    "fullChatLabel": "Meridian full chat"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",

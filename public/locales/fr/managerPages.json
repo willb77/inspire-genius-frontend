@@ -491,7 +491,8 @@
     "historyEmpty": "Aucune conversation précédente sur ce membre pour l'instant.",
     "historyLoad": "Conversation enregistrée · {{n}} messages — ouvrir",
     "openFullChat": "Ouvrir le chat complet",
-    "closeFullChat": "Fermer le chat complet"
+    "closeFullChat": "Fermer le chat complet",
+    "fullChatLabel": "Chat complet de Meridian"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Impossible d'exporter la conversation. Veuillez réessayer.",

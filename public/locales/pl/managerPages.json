@@ -620,7 +620,8 @@
     "historyEmpty": "Brak wcześniejszej rozmowy o tym członku.",
     "historyLoad": "Zapisana rozmowa · wiadomości: {{n}} — otwórz",
     "openFullChat": "Otwórz pełny czat",
-    "closeFullChat": "Zamknij pełny czat"
+    "closeFullChat": "Zamknij pełny czat",
+    "fullChatLabel": "Pełny czat Meridian"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Nie udało się wyeksportować rozmowy — spróbuj ponownie.",

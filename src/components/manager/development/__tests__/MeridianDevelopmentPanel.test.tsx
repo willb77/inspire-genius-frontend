@@ -372,7 +372,7 @@ describe("history hidden after sharing was withdrawn (D-15)", () => {
 describe("same controls as the user tile", () => {
   it("renders the toolbar: New Chat, History, read-aloud, Export", () => {
     renderPanel()
-    const bar = screen.getByRole("toolbar", { name: "Meridian actions" })
+    const bar = screen.getByRole("group", { name: "Meridian actions" })
     expect(bar).toContainElement(screen.getByTestId("member-meridian-new-chat"))
     expect(bar).toContainElement(screen.getByTestId("member-meridian-history"))
     expect(bar).toContainElement(screen.getByTestId("member-meridian-audio"))
@@ -472,7 +472,25 @@ describe("same controls as the user tile", () => {
     fireEvent.click(screen.getByTestId("member-meridian-open-full"))
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "true")
     expect(screen.getByTestId("meridian-full-chat-backdrop")).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Meridian full chat" })).toHaveAttribute("aria-modal", "true")
+    expect(screen.getByRole("textbox", { name: "Ask Meridian about this member" })).toHaveFocus()
     fireEvent.keyDown(window, { key: "Escape" })
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "false")
+  })
+})
+
+describe("New Chat before the saved history finishes loading", () => {
+  it("is not refilled by the late history", () => {
+    mockHistory = []
+    const { rerender } = renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    mockHistory = [
+      { role: "user", content: "How is Ben doing?" },
+      { role: "assistant", content: "Steady progress on delegation." },
+    ]
+    rerender(
+      <MeridianDevelopmentPanel memberId="member-1" memberName="Ben B" tab="profile" goals={[]} gaps={[]} />,
+    )
+    expect(screen.queryByText("Steady progress on delegation.")).not.toBeInTheDocument()
   })
 })

@@ -215,7 +215,8 @@
     "historyEmpty": "Ainda não há conversa anterior sobre este membro.",
     "historyLoad": "Conversa guardada · {{n}} mensagens — abrir",
     "openFullChat": "Abrir chat completo",
-    "closeFullChat": "Fechar chat completo"
+    "closeFullChat": "Fechar chat completo",
+    "fullChatLabel": "Chat completo do Meridian"
   },
   "addMemberDialog": {
     "nameIsRequired": "O nome é obrigatório",

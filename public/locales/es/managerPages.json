@@ -285,7 +285,8 @@
     "historyEmpty": "Aún no hay una conversación anterior sobre este miembro.",
     "historyLoad": "Conversación guardada · {{n}} mensajes — abrir",
     "openFullChat": "Abrir chat completo",
-    "closeFullChat": "Cerrar chat completo"
+    "closeFullChat": "Cerrar chat completo",
+    "fullChatLabel": "Chat completo de Meridian"
   },
   "dashboard": {
     "noInterviewsScheduled": "No hay entrevistas programadas.",

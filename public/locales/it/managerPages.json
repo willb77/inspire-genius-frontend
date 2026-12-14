@@ -225,7 +225,8 @@
     "historyEmpty": "Nessuna conversazione precedente su questo membro.",
     "historyLoad": "Conversazione salvata · {{n}} messaggi — apri",
     "openFullChat": "Apri la chat completa",
-    "closeFullChat": "Chiudi la chat completa"
+    "closeFullChat": "Chiudi la chat completa",
+    "fullChatLabel": "Chat completa di Meridian"
   },
   "developmentStudio": {
     "view": "Visualizza",

@@ -328,9 +328,15 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
 
   useEffect(() => {
     if (!expanded) return
+    // Move focus into the enlarged panel; hand it back to the opener on close.
+    const opener = document.activeElement as HTMLElement | null
+    inputRef.current?.focus()
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false) }
     window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      opener?.focus?.()
+    }
   }, [expanded])
 
   const toggleAudio = () => {
@@ -345,6 +351,8 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   // brings it back. Disabled mid-turn so the answer cannot land in the new view.
   const startNewChat = () => {
     if (isProcessing) return
+    // A history request still in flight must not refill the screen after this.
+    seededRef.current = true
     clearError()
     stopSpeaking()
     setTurns([])
@@ -390,6 +398,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
       )}
       data-testid="meridian-member-panel"
       data-expanded={expanded ? "true" : "false"}
+      {...(expanded ? { role: "dialog", "aria-modal": true, "aria-label": t("meridianDevelopmentPanel.fullChatLabel", { defaultValue: "Meridian full chat" }) } : {})}
     >
       <MeridianActionBar
         testIdPrefix="member-meridian"

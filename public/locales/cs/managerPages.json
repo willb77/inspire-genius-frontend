@@ -126,7 +126,8 @@
     "historyEmpty": "Zatím žádná dřívější konverzace o tomto členovi.",
     "historyLoad": "Uložená konverzace · zpráv: {{n}} — otevřít",
     "openFullChat": "Otevřít celý chat",
-    "closeFullChat": "Zavřít celý chat"
+    "closeFullChat": "Zavřít celý chat",
+    "fullChatLabel": "Celý chat Meridian"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",
