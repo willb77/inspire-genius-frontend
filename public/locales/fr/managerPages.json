@@ -479,7 +479,19 @@
     "askAboutThisMember2": "Poser une question sur ce membre…",
     "askMeridianAboutThisMember": "Interroger Meridian à propos de ce membre",
     "send": "Envoyer",
-    "meridian": "Meridian"
+    "meridian": "Meridian",
+    "actions": "Actions de Meridian",
+    "newChat": "Nouveau chat",
+    "history": "Historique",
+    "audioOn": "Lire les réponses à voix haute",
+    "audioOff": "Arrêter la lecture des réponses",
+    "historyHeading": "Conversation précédente sur ce membre",
+    "historyLoading": "Chargement de la conversation enregistrée…",
+    "historyError": "Impossible de charger la conversation enregistrée. Réessayez plus tard.",
+    "historyEmpty": "Aucune conversation précédente sur ce membre pour l'instant.",
+    "historyLoad": "Conversation enregistrée · {{n}} messages — ouvrir",
+    "openFullChat": "Ouvrir le chat complet",
+    "closeFullChat": "Fermer le chat complet"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Impossible d'exporter la conversation. Veuillez réessayer.",

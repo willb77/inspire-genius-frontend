@@ -47,13 +47,22 @@ const mockSaveChat = jest.fn()
 const mockGoalSession = jest.fn()
 let mockHistory: Array<{ role: "user" | "assistant"; content: string }> = []
 let mockHiddenTurns = 0
+let mockHistLoading = false
+let mockHistError = false
 jest.mock("@/hooks/manager/development", () => ({
   useLearningPlan: () => ({ mutate: jest.fn() }),
   useCreateMilestone: () => ({ mutate: jest.fn() }),
   useGoalSession: () => ({ mutate: mockGoalSession, isPending: false }),
-  useDossierChat: () => ({ data: mockHistory }),
+  useDossierChat: () => ({ data: mockHistory, isLoading: mockHistLoading, isError: mockHistError }),
   useDossierChatHiddenTurns: () => ({ data: mockHiddenTurns }),
   useSaveChatMessage: () => ({ mutate: mockSaveChat }),
+}))
+
+const mockSpeak = jest.fn()
+const mockStopSpeaking = jest.fn()
+jest.mock("@/hooks/useTTS", () => ({
+  MERIDIAN_VOICE: "meridian",
+  useTTS: () => ({ speak: mockSpeak, stop: mockStopSpeaking }),
 }))
 
 // react-markdown is ESM-only and jest's CJS runtime cannot parse it. The stub
@@ -89,6 +98,9 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockHistory = []
   mockHiddenTurns = 0
+  mockHistLoading = false
+  mockHistError = false
+  try { localStorage.removeItem("meridian_voice") } catch { /* none */ }
   chatState = { isProcessing: false, partial: "", error: null }
   capturedOptions = {}
 })
@@ -351,5 +363,90 @@ describe("history hidden after sharing was withdrawn (D-15)", () => {
   it("says nothing when no turn was held back", () => {
     renderPanel()
     expect(screen.queryByTestId("meridian-history-hidden")).not.toBeInTheDocument()
+  })
+})
+
+// 2026-12-14 (Bill): the member page carries the same controls as the user's own
+// Meridian tile — New Chat, History, read-aloud, Export, Open full chat. The
+// DATA differs (the member's, never the practitioner's); the controls do not.
+describe("same controls as the user tile", () => {
+  it("renders the toolbar: New Chat, History, read-aloud, Export", () => {
+    renderPanel()
+    const bar = screen.getByRole("toolbar", { name: "Meridian actions" })
+    expect(bar).toContainElement(screen.getByTestId("member-meridian-new-chat"))
+    expect(bar).toContainElement(screen.getByTestId("member-meridian-history"))
+    expect(bar).toContainElement(screen.getByTestId("member-meridian-audio"))
+    expect(bar).toContainElement(screen.getByTestId("meridian-export-trigger"))
+  })
+
+  it("New Chat clears the screen and starts a fresh session, still grounded in the member", () => {
+    mockHistory = [
+      { role: "user", content: "How is Ben doing?" },
+      { role: "assistant", content: "Steady progress on delegation." },
+    ]
+    renderPanel()
+    expect(screen.getByText("Steady progress on delegation.")).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    expect(screen.queryByText("Steady progress on delegation.")).not.toBeInTheDocument()
+    expect(capturedOptions.sessionKey).toBe("member-1:1")
+    expect(capturedOptions.context).toMatchObject({ surface: "team_development", member_id: "member-1" })
+  })
+
+  it("New Chat is disabled while a turn is in flight", () => {
+    chatState = { isProcessing: true, partial: "", error: null }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-new-chat")).toBeDisabled()
+  })
+
+  it("History brings the saved conversation about THIS member back after New Chat", () => {
+    mockHistory = [
+      { role: "user", content: "How is Ben doing?" },
+      { role: "assistant", content: "Steady progress on delegation." },
+    ]
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    fireEvent.click(screen.getByTestId("member-meridian-history-load"))
+    expect(screen.getByText("Steady progress on delegation.")).toBeInTheDocument()
+  })
+
+  it("History keeps loading, failed and empty apart", () => {
+    mockHistLoading = true
+    const { unmount } = renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("member-meridian-history-loading")).toBeInTheDocument()
+    unmount()
+    mockHistLoading = false
+    mockHistError = true
+    const second = renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("member-meridian-history-error")).toBeInTheDocument()
+    expect(screen.queryByTestId("member-meridian-history-empty")).toBeNull()
+    second.unmount()
+    mockHistError = false
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("member-meridian-history-empty")).toBeInTheDocument()
+  })
+
+  it("read-aloud is off by default and persists the choice", () => {
+    renderPanel()
+    const audio = screen.getByTestId("member-meridian-audio")
+    expect(audio).toHaveAttribute("aria-pressed", "false")
+    fireEvent.click(audio)
+    expect(audio).toHaveAttribute("aria-pressed", "true")
+    expect(localStorage.getItem("meridian_voice")).toBe("true")
+  })
+
+  it("Open full chat enlarges the SAME panel only when clicked, and closes again", () => {
+    renderPanel()
+    const panel = screen.getByTestId("meridian-member-panel")
+    expect(panel).toHaveAttribute("data-expanded", "false")
+    expect(screen.queryByTestId("meridian-full-chat-backdrop")).toBeNull()
+    fireEvent.click(screen.getByTestId("member-meridian-open-full"))
+    expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "true")
+    expect(screen.getByTestId("meridian-full-chat-backdrop")).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "false")
   })
 })

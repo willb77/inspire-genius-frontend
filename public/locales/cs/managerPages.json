@@ -114,7 +114,19 @@
     "dismiss": "Zavřít",
     "proposedAction": "Navrhovaná akce",
     "apply": "Použít",
-    "meridian": "Meridian"
+    "meridian": "Meridian",
+    "actions": "Akce Meridian",
+    "newChat": "Nový chat",
+    "history": "Historie",
+    "audioOn": "Číst odpovědi nahlas",
+    "audioOff": "Přestat číst odpovědi nahlas",
+    "historyHeading": "Dřívější konverzace o tomto členovi",
+    "historyLoading": "Načítání uložené konverzace…",
+    "historyError": "Uloženou konverzaci se nepodařilo načíst. Zkuste to později.",
+    "historyEmpty": "Zatím žádná dřívější konverzace o tomto členovi.",
+    "historyLoad": "Uložená konverzace · zpráv: {{n}} — otevřít",
+    "openFullChat": "Otevřít celý chat",
+    "closeFullChat": "Zavřít celý chat"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",
