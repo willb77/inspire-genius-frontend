@@ -203,7 +203,20 @@
     "askAboutThisMember2": "Pergunte sobre este membro…",
     "askMeridianAboutThisMember": "Pergunte à Meridian sobre este membro",
     "send": "Enviar",
-    "meridian": "Meridian"
+    "meridian": "Meridian",
+    "actions": "Ações do Meridian",
+    "newChat": "Novo chat",
+    "history": "Histórico",
+    "audioOn": "Ler as respostas em voz alta",
+    "audioOff": "Parar de ler as respostas em voz alta",
+    "historyHeading": "Conversa anterior sobre este membro",
+    "historyLoading": "A carregar a conversa guardada…",
+    "historyError": "Não foi possível carregar a conversa guardada. Tente novamente mais tarde.",
+    "historyEmpty": "Ainda não há conversa anterior sobre este membro.",
+    "historyLoad": "Conversa guardada · {{n}} mensagens — abrir",
+    "openFullChat": "Abrir chat completo",
+    "closeFullChat": "Fechar chat completo",
+    "fullChatLabel": "Chat completo do Meridian"
   },
   "addMemberDialog": {
     "nameIsRequired": "O nome é obrigatório",

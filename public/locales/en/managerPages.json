@@ -464,7 +464,20 @@
     "apply": "Apply",
     "askAboutThisMember2": "Ask about this member…",
     "askMeridianAboutThisMember": "Ask Meridian about this member",
-    "send": "Send"
+    "send": "Send",
+    "actions": "Meridian actions",
+    "newChat": "New Chat",
+    "history": "History",
+    "audioOn": "Read replies aloud",
+    "audioOff": "Stop reading replies aloud",
+    "historyHeading": "Earlier conversation about this member",
+    "historyLoading": "Loading the saved conversation…",
+    "historyError": "Couldn't load the saved conversation. Try again later.",
+    "historyEmpty": "No earlier conversation about this member yet.",
+    "historyLoad": "Saved conversation · {{n}} messages — open it",
+    "openFullChat": "Open full chat",
+    "closeFullChat": "Close full chat",
+    "fullChatLabel": "Meridian full chat"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",

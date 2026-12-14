@@ -608,7 +608,20 @@
     "askAboutThisMember2": "Zapytaj o tego członka zespołu…",
     "askMeridianAboutThisMember": "Zapytaj Meridian o tego członka zespołu",
     "send": "Wyślij",
-    "meridian": "Meridian"
+    "meridian": "Meridian",
+    "actions": "Akcje Meridian",
+    "newChat": "Nowy czat",
+    "history": "Historia",
+    "audioOn": "Czytaj odpowiedzi na głos",
+    "audioOff": "Przestań czytać odpowiedzi na głos",
+    "historyHeading": "Wcześniejsza rozmowa o tym członku",
+    "historyLoading": "Wczytywanie zapisanej rozmowy…",
+    "historyError": "Nie udało się wczytać zapisanej rozmowy. Spróbuj ponownie później.",
+    "historyEmpty": "Brak wcześniejszej rozmowy o tym członku.",
+    "historyLoad": "Zapisana rozmowa · wiadomości: {{n}} — otwórz",
+    "openFullChat": "Otwórz pełny czat",
+    "closeFullChat": "Zamknij pełny czat",
+    "fullChatLabel": "Pełny czat Meridian"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Nie udało się wyeksportować rozmowy — spróbuj ponownie.",

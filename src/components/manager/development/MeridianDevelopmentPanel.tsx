@@ -21,7 +21,7 @@
  * ```action { ... }``` block in Meridian's reply.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { AlertTriangle, Bot, Send, User } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -39,6 +39,8 @@ import {
 import type { Milestone, SummitGoal, DevelopmentGap } from "@/types/development"
 import { useDevSkin } from "./skin"
 import { MeridianExportMenu } from "./MeridianExportMenu"
+import { MeridianActionBar } from "./MeridianActionBar"
+import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
 import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown"
 import { useTranslation } from "react-i18next"
 
@@ -193,13 +195,25 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const seededRef = useRef(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  // "Open full chat": the SAME panel instance, enlarged over the page, so the
+  // transcript, grounding and unsent text carry over. Opens only on click.
+  const [expanded, setExpanded] = useState(false)
+  const [threadKey, setThreadKey] = useState(0)
+  // Spoken replies: same `meridian_voice` key as the user chat page; only an
+  // explicit "true" turns it on.
+  const [audioOn, setAudioOn] = useState(() => {
+    try { return localStorage.getItem("meridian_voice") === "true" } catch { return false }
+  })
+  const { speak, stop: stopSpeaking } = useTTS({ voice: MERIDIAN_VOICE })
+  const spokenRef = useRef<string | null>(null)
 
   const learning = useLearningPlan(memberId)
   const milestone = useCreateMilestone(memberId)
   const session = useGoalSession(memberId)
 
   // Persisted history so the manager can leave and resume the conversation.
-  const { data: history } = useDossierChat(memberId)
+  const { data: history, isLoading: historyLoading, isError: historyError } = useDossierChat(memberId)
   // D-15: stored turns the server held back because the member withdrew
   // sharing after they were written. Said, not silently missing.
   const { data: hiddenTurns } = useDossierChatHiddenTurns(memberId)
@@ -211,6 +225,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   useEffect(() => {
     if (seededRef.current || !history || history.length === 0) return
     seededRef.current = true
+    // Saved replies are already "heard": only replies that settle AFTER this are
+    // read aloud, so opening the page with read-aloud on stays silent.
+    spokenRef.current = `h-${history.length - 1}`
     setTurns(
       history.map((m, i) => ({ role: m.role, content: m.content, id: `h-${i}` })),
     )
@@ -226,7 +243,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   }, [])
 
   const { send: sendToMeridian, isProcessing, partial, error, clearError } = useMeridianChat({
-    sessionKey: memberId,
+    sessionKey: threadKey === 0 ? memberId : `${memberId}:${threadKey}`,
     accessToken,
     // `surface` + `member_id` drive the member-profile grounding in the
     // agent-engine; `member_name` saves it a roster lookup. Real goal/gap ids
@@ -296,6 +313,61 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     sendRef.current(growthConversationOpener(memberNameRef.current))
   }, [seedRequest])
 
+  // Speak each newly settled assistant reply once, only while audio is on.
+  useEffect(() => {
+    if (!audioOn) return
+    const last = turns[turns.length - 1]
+    if (last && last.role === "assistant" && spokenRef.current !== last.id) {
+      spokenRef.current = last.id
+      void speak(last.content)
+    }
+  }, [audioOn, turns, speak])
+  const stopRef = useRef(stopSpeaking)
+  stopRef.current = stopSpeaking
+  useEffect(() => () => stopRef.current(), [])
+
+  useEffect(() => {
+    if (!expanded) return
+    // Move focus into the enlarged panel; hand it back to the opener on close.
+    const opener = document.activeElement as HTMLElement | null
+    inputRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false) }
+    window.addEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      opener?.focus?.()
+    }
+  }, [expanded])
+
+  const toggleAudio = () => {
+    const next = !audioOn
+    setAudioOn(next)
+    try { localStorage.setItem("meridian_voice", String(next)) } catch { /* storage unavailable */ }
+    if (!next) stopSpeaking()
+  }
+
+  // New Chat clears what is on screen and starts a fresh Meridian session for
+  // this member. The saved thread about the member is NOT deleted: History
+  // brings it back. Disabled mid-turn so the answer cannot land in the new view.
+  const startNewChat = () => {
+    if (isProcessing) return
+    // A history request still in flight must not refill the screen after this.
+    seededRef.current = true
+    clearError()
+    stopSpeaking()
+    setTurns([])
+    setStaged(null)
+    setInput("")
+    setThreadKey((k) => k + 1)
+  }
+
+  const loadSavedThread = () => {
+    if (isProcessing || !history || history.length === 0) return
+    spokenRef.current = `h-${history.length - 1}`
+    setTurns(history.map((m, i) => ({ role: m.role, content: m.content, id: `h-${i}` })))
+    setHistoryOpen(false)
+  }
+
   const continueConversation = () => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
     inputRef.current?.focus()
@@ -313,7 +385,76 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   }
 
   return (
-    <div className={cn("flex h-full flex-col border bg-white", sk.radius, sk.border200)}>
+    <>
+    {expanded ? (
+      <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
+    ) : null}
+    <div
+      className={cn(
+        "flex h-full flex-col border bg-white",
+        sk.radius,
+        sk.border200,
+        expanded && "fixed inset-4 z-50 h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
+      )}
+      data-testid="meridian-member-panel"
+      data-expanded={expanded ? "true" : "false"}
+      {...(expanded ? { role: "dialog", "aria-modal": true, "aria-label": t("meridianDevelopmentPanel.fullChatLabel", { defaultValue: "Meridian full chat" }) } : {})}
+    >
+      <MeridianActionBar
+        testIdPrefix="member-meridian"
+        labels={{
+          actions: t("meridianDevelopmentPanel.actions", { defaultValue: "Meridian actions" }),
+          newChat: t("meridianDevelopmentPanel.newChat", { defaultValue: "New Chat" }),
+          history: t("meridianDevelopmentPanel.history", { defaultValue: "History" }),
+          audioOn: t("meridianDevelopmentPanel.audioOn", { defaultValue: "Read replies aloud" }),
+          audioOff: t("meridianDevelopmentPanel.audioOff", { defaultValue: "Stop reading replies aloud" }),
+        }}
+        onNewChat={startNewChat}
+        newChatDisabled={isProcessing}
+        historyOpen={historyOpen}
+        historyPanelId="member-meridian-history"
+        onToggleHistory={() => setHistoryOpen((v) => !v)}
+        audioOn={audioOn}
+        onToggleAudio={toggleAudio}
+        exportMenu={
+          <MeridianExportMenu
+            memberName={memberName}
+            managerName={user?.fullName || user?.name || user?.email || ""}
+            turns={turns}
+          />
+        }
+      />
+      {historyOpen ? (
+        <div id="member-meridian-history" className={cn("max-h-56 overflow-y-auto border-b p-2", sk.border100)} data-testid="member-meridian-history-panel">
+          <p className="mb-1 px-1 text-[11px] font-medium text-slate-500">
+            {t("meridianDevelopmentPanel.historyHeading", { defaultValue: "Earlier conversation about this member" })}
+          </p>
+          {/* Three states kept apart: a failed read must not pass for "none". */}
+          {historyLoading ? (
+            <p className="px-1 text-xs text-slate-500" role="status" data-testid="member-meridian-history-loading">
+              {t("meridianDevelopmentPanel.historyLoading", { defaultValue: "Loading the saved conversation…" })}
+            </p>
+          ) : historyError ? (
+            <p className="px-1 text-xs text-amber-800" role="alert" data-testid="member-meridian-history-error">
+              {t("meridianDevelopmentPanel.historyError", { defaultValue: "Couldn't load the saved conversation. Try again later." })}
+            </p>
+          ) : !history || history.length === 0 ? (
+            <p className="px-1 text-xs text-slate-500" data-testid="member-meridian-history-empty">
+              {t("meridianDevelopmentPanel.historyEmpty", { defaultValue: "No earlier conversation about this member yet." })}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={loadSavedThread}
+              disabled={isProcessing}
+              className="w-full truncate rounded px-1 py-1 text-left text-xs text-slate-700 hover:bg-slate-50"
+              data-testid="member-meridian-history-load"
+            >
+              {t("meridianDevelopmentPanel.historyLoad", { defaultValue: "Saved conversation · {{n}} messages — open it", n: history.length })}
+            </button>
+          )}
+        </div>
+      ) : null}
       <div className={cn("flex items-center gap-2 border-b p-3", sk.border100)}>
         <span className={cn("flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br text-white", sk.avatarGradient)}>
           <Bot className="h-4 w-4" aria-hidden="true" />
@@ -332,11 +473,21 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         {/* T2: export the conversation on screen. Browser-only; "Email" opens
             the manager's mail client, never a server send. */}
         <div className="ml-auto">
-          <MeridianExportMenu
-            memberName={memberName}
-            managerName={user?.fullName || user?.name || user?.email || ""}
-            turns={turns}
-          />
+          <Button
+            size="sm"
+            variant="ghost"
+            className={cn("h-8 gap-1.5 px-2.5 text-xs", "text-[#127A8A]")}
+            onClick={() => setExpanded((v) => !v)}
+            aria-pressed={expanded}
+            data-testid="member-meridian-open-full"
+          >
+            {expanded
+              ? <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              : <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
+            {expanded
+              ? t("meridianDevelopmentPanel.closeFullChat", { defaultValue: "Close full chat" })
+              : t("meridianDevelopmentPanel.openFullChat", { defaultValue: "Open full chat" })}
+          </Button>
         </div>
         {/* Picks up this manager's saved conversation about the member, which
             the panel loads from history. It used to post a Summit "resume" that
@@ -482,5 +633,6 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         </Button>
       </form>
     </div>
+    </>
   )
 }
