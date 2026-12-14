@@ -621,7 +621,8 @@
     "historyLoad": "Zapisana rozmowa · wiadomości: {{n}} — otwórz",
     "openFullChat": "Otwórz pełny czat",
     "closeFullChat": "Zamknij pełny czat",
-    "fullChatLabel": "Pełny czat Meridian"
+    "fullChatLabel": "Pełny czat Meridian",
+    "prepMe": "Przygotuj mnie"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Nie udało się wyeksportować rozmowy — spróbuj ponownie.",

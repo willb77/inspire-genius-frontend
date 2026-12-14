@@ -494,3 +494,21 @@ describe("New Chat before the saved history finishes loading", () => {
     expect(screen.queryByText("Steady progress on delegation.")).not.toBeInTheDocument()
   })
 })
+
+describe("Prep Me", () => {
+  it("sends ONE opening turn about this member, still grounded in the member", () => {
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-prep-me"))
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    const [text] = mockSend.mock.calls[0]
+    expect(text).toMatch(/Prep me for my next session with Ben B/)
+    expect(capturedOptions.context).toMatchObject({ surface: "team_development", member_id: "member-1" })
+    expect(mockSaveChat).toHaveBeenCalledWith(expect.objectContaining({ role: "user" }))
+  })
+
+  it("is disabled while a turn is in flight", () => {
+    chatState = { isProcessing: true, partial: "", error: null }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-prep-me")).toBeDisabled()
+  })
+})

@@ -492,7 +492,8 @@
     "historyLoad": "Conversation enregistrée · {{n}} messages — ouvrir",
     "openFullChat": "Ouvrir le chat complet",
     "closeFullChat": "Fermer le chat complet",
-    "fullChatLabel": "Chat complet de Meridian"
+    "fullChatLabel": "Chat complet de Meridian",
+    "prepMe": "Prépare-moi"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Impossible d'exporter la conversation. Veuillez réessayer.",

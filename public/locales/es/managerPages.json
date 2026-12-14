@@ -286,7 +286,8 @@
     "historyLoad": "Conversación guardada · {{n}} mensajes — abrir",
     "openFullChat": "Abrir chat completo",
     "closeFullChat": "Cerrar chat completo",
-    "fullChatLabel": "Chat completo de Meridian"
+    "fullChatLabel": "Chat completo de Meridian",
+    "prepMe": "Prepárame"
   },
   "dashboard": {
     "noInterviewsScheduled": "No hay entrevistas programadas.",

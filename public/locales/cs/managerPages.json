@@ -127,7 +127,8 @@
     "historyLoad": "Uložená konverzace · zpráv: {{n}} — otevřít",
     "openFullChat": "Otevřít celý chat",
     "closeFullChat": "Zavřít celý chat",
-    "fullChatLabel": "Celý chat Meridian"
+    "fullChatLabel": "Celý chat Meridian",
+    "prepMe": "Připrav mě"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",

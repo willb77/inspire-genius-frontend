@@ -477,7 +477,8 @@
     "historyLoad": "Saved conversation · {{n}} messages — open it",
     "openFullChat": "Open full chat",
     "closeFullChat": "Close full chat",
-    "fullChatLabel": "Meridian full chat"
+    "fullChatLabel": "Meridian full chat",
+    "prepMe": "Prep Me"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",
