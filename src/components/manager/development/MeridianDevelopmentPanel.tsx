@@ -39,7 +39,7 @@ import {
 import type { Milestone, SummitGoal, DevelopmentGap } from "@/types/development"
 import { useDevSkin } from "./skin"
 import { MeridianExportMenu } from "./MeridianExportMenu"
-import { ACTION_BUTTON_CLASS, MeridianActionBar } from "./MeridianActionBar"
+import { MeridianActionBar } from "./MeridianActionBar"
 import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
 import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown"
 import { useTranslation } from "react-i18next"
@@ -225,6 +225,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   useEffect(() => {
     if (seededRef.current || !history || history.length === 0) return
     seededRef.current = true
+    // Saved replies are already "heard": only replies that settle AFTER this are
+    // read aloud, so opening the page with read-aloud on stays silent.
+    spokenRef.current = `h-${history.length - 1}`
     setTurns(
       history.map((m, i) => ({ role: m.role, content: m.content, id: `h-${i}` })),
     )
@@ -352,6 +355,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
 
   const loadSavedThread = () => {
     if (isProcessing || !history || history.length === 0) return
+    spokenRef.current = `h-${history.length - 1}`
     setTurns(history.map((m, i) => ({ role: m.role, content: m.content, id: `h-${i}` })))
     setHistoryOpen(false)
   }
@@ -463,7 +467,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           <Button
             size="sm"
             variant="ghost"
-            className={cn(ACTION_BUTTON_CLASS, "text-[#127A8A]")}
+            className={cn("h-8 gap-1.5 px-2.5 text-xs", "text-[#127A8A]")}
             onClick={() => setExpanded((v) => !v)}
             aria-pressed={expanded}
             data-testid="member-meridian-open-full"

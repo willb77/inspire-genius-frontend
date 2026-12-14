@@ -73,7 +73,7 @@ jest.mock("@/components/user/chat/AssistantMarkdown", () => ({
 }))
 
 import { StrictMode } from "react"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 
 import { MeridianDevelopmentPanel } from "../MeridianDevelopmentPanel"
 
@@ -436,6 +436,32 @@ describe("same controls as the user tile", () => {
     fireEvent.click(audio)
     expect(audio).toHaveAttribute("aria-pressed", "true")
     expect(localStorage.getItem("meridian_voice")).toBe("true")
+  })
+
+  it("does not read the saved last reply aloud when the page opens with read-aloud on", () => {
+    localStorage.setItem("meridian_voice", "true")
+    mockHistory = [
+      { role: "user", content: "How is Ben doing?" },
+      { role: "assistant", content: "Steady progress on delegation." },
+    ]
+    renderPanel()
+    expect(screen.getByText("Steady progress on delegation.")).toBeInTheDocument()
+    expect(mockSpeak).not.toHaveBeenCalled()
+  })
+
+  it("does not read the saved reply aloud when History reloads it, but speaks a NEW reply", () => {
+    localStorage.setItem("meridian_voice", "true")
+    mockHistory = [
+      { role: "user", content: "How is Ben doing?" },
+      { role: "assistant", content: "Steady progress on delegation." },
+    ]
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    fireEvent.click(screen.getByTestId("member-meridian-history-load"))
+    expect(mockSpeak).not.toHaveBeenCalled()
+    act(() => { (capturedOptions.onAssistant as (c: string) => void)("A fresh answer.") })
+    expect(mockSpeak).toHaveBeenCalledWith("A fresh answer.")
   })
 
   it("Open full chat enlarges the SAME panel only when clicked, and closes again", () => {

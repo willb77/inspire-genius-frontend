@@ -41,7 +41,7 @@ export interface MeridianActionBarProps {
   className?: string
 }
 
-export const ACTION_BUTTON_CLASS = "h-8 gap-1.5 px-2.5 text-xs"
+const ACTION_BUTTON_CLASS = "h-8 gap-1.5 px-2.5 text-xs"
 
 export function MeridianActionBar({
   labels,
