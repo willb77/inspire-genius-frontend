@@ -21,6 +21,7 @@
  * ```action { ... }``` block in Meridian's reply.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -384,17 +385,17 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setStaged(null)
   }
 
-  return (
+  const content = (
     <>
     {expanded ? (
-      <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
+      <div className="fixed inset-0 z-[90] bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
     ) : null}
     <div
       className={cn(
         "flex h-full flex-col border bg-white",
         sk.radius,
         sk.border200,
-        expanded && "fixed inset-4 z-50 h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
+        expanded && "fixed inset-4 z-[100] h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
       )}
       data-testid="meridian-member-panel"
       data-expanded={expanded ? "true" : "false"}
@@ -635,4 +636,10 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     </div>
     </>
   )
+
+  // Enlarged: render at the document root. Inline, the fixed panel sat inside the
+  // page's own stacking contexts, so the left rail and the page header painted
+  // OVER it and hid its toolbar (seen on stable, 2026-12-14). Same component, so
+  // the transcript and unsent text are kept.
+  return expanded ? createPortal(content, document.body) : content
 }

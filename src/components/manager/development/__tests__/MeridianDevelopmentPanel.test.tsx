@@ -473,6 +473,8 @@ describe("same controls as the user tile", () => {
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "true")
     expect(screen.getByTestId("meridian-full-chat-backdrop")).toBeInTheDocument()
     expect(screen.getByRole("dialog", { name: "Meridian full chat" })).toHaveAttribute("aria-modal", "true")
+    // Rendered at the document root, above the page's own layers (not inside the page).
+    expect(screen.getByRole("dialog", { name: "Meridian full chat" }).parentElement).toBe(document.body)
     expect(screen.getByRole("textbox", { name: "Ask Meridian about this member" })).toHaveFocus()
     fireEvent.keyDown(window, { key: "Escape" })
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "false")
