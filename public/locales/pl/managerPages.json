@@ -589,7 +589,9 @@
     "groupGapsLearning": "Luki i nauka",
     "groupCareers": "Ścieżki kariery",
     "groupConversations": "Rozmowy",
-    "scheduler": "Terminarz"
+    "scheduler": "Terminarz",
+    "resizeWidth": "Zmień rozmiar paneli profilu i Meridian",
+    "resizeHeight": "Zmień wysokość paneli"
   },
   "meridianDevelopmentPanel": {
     "tab": "Karta: {{tab}}",

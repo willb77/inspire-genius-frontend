@@ -819,7 +819,9 @@
     "groupGapsLearning": "Rozdíly a učení",
     "groupCareers": "Kariérní možnosti",
     "groupConversations": "Rozhovory",
-    "scheduler": "Plánovač"
+    "scheduler": "Plánovač",
+    "resizeWidth": "Změnit velikost panelů profilu a Meridian",
+    "resizeHeight": "Změnit výšku panelů"
   },
   "addTaskForm": {
     "taskAdded": "Úkol přidán pro: {{who}}.",
