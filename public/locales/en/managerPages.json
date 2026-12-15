@@ -480,7 +480,15 @@
     "openFullChat": "Open full chat",
     "closeFullChat": "Close full chat",
     "fullChatLabel": "Meridian full chat",
-    "prepMe": "Prep Me"
+    "prepMe": "Prep Me",
+    "attach": "Attach",
+    "attachTitle": "Attach your own files to your next question",
+    "attachNote": "Only you and Meridian see them, for that one question. Nothing is saved on the client.",
+    "attachLoading": "Loading your files…",
+    "attachFailed": "Your files couldn’t be loaded just now. Try again shortly.",
+    "attachEmpty": "You have no files yet. Add some in Documents.",
+    "attachedForNext": "Attached to your next question:",
+    "attachClear": "Remove"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",

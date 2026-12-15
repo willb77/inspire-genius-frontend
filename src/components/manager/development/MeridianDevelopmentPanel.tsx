@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, Sparkles, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { MemberAttachDocuments, type AttachableDoc } from "@/components/manager/development/MemberAttachDocuments"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
@@ -294,6 +295,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const memberNameRef = useRef(memberName)
   memberNameRef.current = memberName
 
+  // Own files attached to the NEXT question only. Sent as `file_ids` on that one
+  // turn and cleared; never stored on the member.
+  const [attached, setAttached] = useState<AttachableDoc[]>([])
+  const toggleAttached = (doc: AttachableDoc) =>
+    setAttached((prev) => (prev.some((d) => d.id === doc.id) ? prev.filter((d) => d.id !== doc.id) : [...prev, doc]))
+
   const send = (text: string) => {
     const trimmed = text.trim()
     if (!trimmed) return
@@ -301,7 +308,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     saveChat.mutate({ role: "user", content: trimmed })
     // `active_tab` is passed per-send as well as in the base context so a tab
     // change between renders can't send a stale one.
-    void sendToMeridian(trimmed, { active_tab: tab })
+    if (attached.length > 0) {
+      void sendToMeridian(trimmed, { active_tab: tab }, { fileIds: attached.map((d) => d.id) })
+    } else {
+      void sendToMeridian(trimmed, { active_tab: tab })
+    }
+    setAttached([])
     setInput("")
   }
 
@@ -367,6 +379,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setTurns([])
     setStaged(null)
     setInput("")
+    setAttached([])
     setThreadKey((k) => k + 1)
   }
 
@@ -434,17 +447,24 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         audioOn={audioOn}
         onToggleAudio={toggleAudio}
         extraActions={
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-8 gap-1.5 px-2.5 text-xs"
-            onClick={prepMe}
-            disabled={isProcessing}
-            data-testid="member-meridian-prep-me"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              onClick={prepMe}
+              disabled={isProcessing}
+              data-testid="member-meridian-prep-me"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
+            </Button>
+            <MemberAttachDocuments
+              selectedIds={attached.map((d) => d.id)}
+              onToggle={toggleAttached}
+              disabled={isProcessing}
+            />
+          </>
         }
         exportMenu={
           <MeridianExportMenu
@@ -640,6 +660,25 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
             </div>
           </CardContent>
         </Card>
+      ) : null}
+
+      {attached.length > 0 ? (
+        <div
+          className={cn("flex flex-wrap items-center gap-1.5 border-t px-3 pt-2 text-xs", sk.border100)}
+          data-testid="member-meridian-attached"
+        >
+          <span className={sk.text600}>
+            {t("meridianDevelopmentPanel.attachedForNext", { defaultValue: "Attached to your next question:" })}
+          </span>
+          {attached.map((d) => (
+            <Badge key={d.id} variant="secondary" className="max-w-[12rem] truncate" title={d.name}>
+              {d.name}
+            </Badge>
+          ))}
+          <button type="button" className="underline" onClick={() => setAttached([])} data-testid="member-meridian-attached-clear">
+            {t("meridianDevelopmentPanel.attachClear", { defaultValue: "Remove" })}
+          </button>
+        </div>
       ) : null}
 
       <form

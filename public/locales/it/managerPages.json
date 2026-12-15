@@ -229,7 +229,15 @@
     "openFullChat": "Apri la chat completa",
     "closeFullChat": "Chiudi la chat completa",
     "fullChatLabel": "Chat completa di Meridian",
-    "prepMe": "Preparami"
+    "prepMe": "Preparami",
+    "attach": "Allega",
+    "attachTitle": "Allega i tuoi file alla prossima domanda",
+    "attachNote": "Solo tu e Meridian li vedete, per quella singola domanda. Nulla viene salvato sul cliente.",
+    "attachLoading": "Caricamento dei tuoi file…",
+    "attachFailed": "Impossibile caricare i tuoi file in questo momento. Riprova a breve.",
+    "attachEmpty": "Non hai ancora file. Aggiungine in Documenti.",
+    "attachedForNext": "Allegati alla prossima domanda:",
+    "attachClear": "Rimuovi"
   },
   "developmentStudio": {
     "view": "Visualizza",

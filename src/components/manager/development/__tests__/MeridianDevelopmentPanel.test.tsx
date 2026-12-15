@@ -60,6 +60,15 @@ jest.mock("@/hooks/manager/development", () => ({
 
 const mockSpeak = jest.fn()
 const mockStopSpeaking = jest.fn()
+let mockAttachDocs: { documents: Array<{ id: string; filename: string }> } | undefined = {
+  documents: [
+    { id: "11111111-1111-4111-8111-111111111111", filename: "my-session-notes.pdf" },
+    { id: "22222222-2222-4222-8222-222222222222", filename: "kevin-feedback.docx" },
+  ],
+}
+jest.mock("@/hooks/documents/useDocuments", () => ({
+  useDocuments: () => ({ data: mockAttachDocs, isLoading: false, isError: false }),
+}))
 jest.mock("@/hooks/useTTS", () => ({
   MERIDIAN_VOICE: "meridian",
   useTTS: () => ({ speak: mockSpeak, stop: mockStopSpeaking }),
@@ -520,5 +529,49 @@ describe("Prep Me", () => {
     chatState = { isProcessing: true, partial: "", error: null }
     renderPanel()
     expect(screen.getByTestId("member-meridian-prep-me")).toBeDisabled()
+  })
+})
+
+
+describe("Attach your own files", () => {
+  const openPicker = () => fireEvent.click(screen.getByTestId("member-meridian-attach"))
+
+  it("lists the practitioner's own files and shows what is attached to the next question", () => {
+    renderPanel()
+    openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "my-session-notes.pdf" }))
+    expect(screen.getByTestId("member-meridian-attached")).toHaveTextContent("my-session-notes.pdf")
+    expect(screen.getByTestId("member-meridian-attach")).toHaveTextContent("(1)")
+  })
+
+  it("sends the chosen ids on that ONE turn, still grounded in the member, then clears them", () => {
+    renderPanel()
+    openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "my-session-notes.pdf" }))
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Meridian about this member" }), { target: { value: "What should I raise?" } })
+    fireEvent.click(screen.getByRole("button", { name: /send/i }))
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    const [, ctx, opts] = mockSend.mock.calls[0]
+    expect(opts).toEqual({ fileIds: ["11111111-1111-4111-8111-111111111111"] })
+    expect(capturedOptions.context).toMatchObject({ surface: "team_development", member_id: "member-1" })
+    expect(ctx).toMatchObject({ active_tab: "profile" })
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+    // the NEXT turn carries nothing
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Meridian about this member" }), { target: { value: "And then?" } })
+    fireEvent.click(screen.getByRole("button", { name: /send/i }))
+    expect(mockSend.mock.calls[1]).toHaveLength(2)
+  })
+
+  it("Remove drops the attachment, and New Chat clears it", () => {
+    renderPanel()
+    openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "kevin-feedback.docx" }))
+    fireEvent.click(screen.getByTestId("member-meridian-attached-clear"))
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+    if (!screen.queryByRole("checkbox", { name: "kevin-feedback.docx" })) openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "kevin-feedback.docx" }))
+    expect(screen.getByTestId("member-meridian-attached")).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
   })
 })

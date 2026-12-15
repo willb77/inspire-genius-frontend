@@ -105,6 +105,18 @@ describe("useMeridianChat", () => {
     expect(mockWsSendMessage).not.toHaveBeenCalled()
   })
 
+  it("carries per-send file ids to the job, and sends none when there are none", async () => {
+    const { result } = renderHook(() => useMeridianChat({ sessionKey: "m1", context: { surface: "team_development" } }))
+    await act(async () => {
+      await result.current.send("with a file", undefined, { fileIds: ["f-1"] })
+    })
+    expect(mockStartJob.mock.calls[0][0]).toMatchObject({ fileIds: ["f-1"] })
+    await act(async () => {
+      await result.current.send("no file")
+    })
+    expect(mockStartJob.mock.calls[1][0]).not.toHaveProperty("fileIds")
+  })
+
   it("merges the per-send context over the base context", async () => {
     const { result } = renderHook(() =>
       useMeridianChat({

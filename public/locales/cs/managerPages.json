@@ -128,7 +128,15 @@
     "openFullChat": "Otevřít celý chat",
     "closeFullChat": "Zavřít celý chat",
     "fullChatLabel": "Celý chat Meridian",
-    "prepMe": "Připrav mě"
+    "prepMe": "Připrav mě",
+    "attach": "Přiložit",
+    "attachTitle": "Přiložte vlastní soubory k další otázce",
+    "attachNote": "Vidíte je jen vy a Meridian, a jen pro tuto jednu otázku. U klienta se nic neukládá.",
+    "attachLoading": "Načítání vašich souborů…",
+    "attachFailed": "Vaše soubory se právě nepodařilo načíst. Zkuste to za chvíli znovu.",
+    "attachEmpty": "Zatím nemáte žádné soubory. Přidejte je v Dokumentech.",
+    "attachedForNext": "Přiloženo k další otázce:",
+    "attachClear": "Odebrat"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",
