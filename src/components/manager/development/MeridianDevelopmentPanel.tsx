@@ -22,7 +22,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, User } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, Sparkles, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -182,6 +182,14 @@ export type MeridianDevelopmentPanelProps = {
 function growthConversationOpener(memberName: string): string {
   const who = memberName.trim() || "this member"
   return `Help me open a growth conversation with ${who}. What should I lead with, what should I avoid, and what would a good outcome look like?`
+}
+
+/** The opening turn "Prep Me" sends: get the practitioner ready for a session
+ *  with THIS member. Module-private (a value export would trip
+ *  `react-refresh/only-export-components`); covered through the panel. */
+function prepMeOpener(memberName: string): string {
+  const who = memberName.trim() || "this member"
+  return `Prep me for my next session with ${who}. What should I know going in, what should I ask, what should I avoid, and what would a good outcome look like?`
 }
 
 export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gaps, goalsNotShared, prismNotShared, seedRequest }: MeridianDevelopmentPanelProps) {
@@ -369,6 +377,14 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setHistoryOpen(false)
   }
 
+  // Prep Me: ONE opening turn about this member, through the same `send` as a
+  // typed question (persisted, shown, grounded by `surface` + `member_id`).
+  // Nothing here adds grounding or a new endpoint.
+  const prepMe = () => {
+    if (isProcessing) return
+    send(prepMeOpener(memberNameRef.current))
+  }
+
   const continueConversation = () => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
     inputRef.current?.focus()
@@ -417,6 +433,19 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         onToggleHistory={() => setHistoryOpen((v) => !v)}
         audioOn={audioOn}
         onToggleAudio={toggleAudio}
+        extraActions={
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={prepMe}
+            disabled={isProcessing}
+            data-testid="member-meridian-prep-me"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
+          </Button>
+        }
         exportMenu={
           <MeridianExportMenu
             memberName={memberName}

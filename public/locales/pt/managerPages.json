@@ -216,7 +216,8 @@
     "historyLoad": "Conversa guardada · {{n}} mensagens — abrir",
     "openFullChat": "Abrir chat completo",
     "closeFullChat": "Fechar chat completo",
-    "fullChatLabel": "Chat completo do Meridian"
+    "fullChatLabel": "Chat completo do Meridian",
+    "prepMe": "Prepara-me"
   },
   "addMemberDialog": {
     "nameIsRequired": "O nome é obrigatório",
