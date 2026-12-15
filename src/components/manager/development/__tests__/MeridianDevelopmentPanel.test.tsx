@@ -58,6 +58,17 @@ jest.mock("@/hooks/manager/development", () => ({
   useSaveChatMessage: () => ({ mutate: mockSaveChat }),
 }))
 
+let dictState: { supported: boolean; listening: boolean } = { supported: true, listening: false }
+const dictStop = jest.fn()
+const dictToggle = jest.fn()
+const dictCalls: Array<{ onFinal?: (c: string) => void; onError?: (c: string) => void }> = []
+jest.mock("@/hooks/interview/useSpeechDictation", () => ({
+  useSpeechDictation: (opts: { onFinal?: (c: string) => void; onError?: (c: string) => void }) => {
+    dictCalls.push(opts)
+    return { ...dictState, start: jest.fn(), stop: dictStop, toggle: dictToggle }
+  },
+}))
+
 const mockSpeak = jest.fn()
 const mockStopSpeaking = jest.fn()
 jest.mock("@/hooks/useTTS", () => ({
@@ -100,6 +111,8 @@ beforeEach(() => {
   mockHiddenTurns = 0
   mockHistLoading = false
   mockHistError = false
+  dictState = { supported: true, listening: false }
+  dictCalls.length = 0
   try { localStorage.removeItem("meridian_voice") } catch { /* none */ }
   chatState = { isProcessing: false, partial: "", error: null }
   capturedOptions = {}
@@ -502,6 +515,43 @@ describe("New Chat before the saved history finishes loading", () => {
       <MeridianDevelopmentPanel memberId="member-1" memberName="Ben B" tab="profile" goals={[]} gaps={[]} />,
     )
     expect(screen.queryByText("Steady progress on delegation.")).not.toBeInTheDocument()
+  })
+})
+
+describe("voice input", () => {
+  it("shows a mic button that toggles dictation", () => {
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-mic"))
+    expect(dictToggle).toHaveBeenCalledTimes(1)
+  })
+
+  it("puts a final chunk in the box and NEVER sends it", () => {
+    renderPanel()
+    const input = screen.getByRole("textbox", { name: "Ask Meridian about this member" })
+    act(() => { dictCalls[dictCalls.length - 1].onFinal?.("how is ben doing") })
+    expect(input).toHaveValue("how is ben doing")
+    act(() => { dictCalls[dictCalls.length - 1].onFinal?.("on delegation") })
+    expect(input).toHaveValue("how is ben doing on delegation")
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it("stops dictation when a message is sent", () => {
+    renderPanel()
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Meridian about this member" }), { target: { value: "Hi" } })
+    fireEvent.click(screen.getByRole("button", { name: /send/i }))
+    expect(dictStop).toHaveBeenCalled()
+  })
+
+  it("says so when the microphone is blocked", () => {
+    renderPanel()
+    act(() => { dictCalls[dictCalls.length - 1].onError?.("not-allowed") })
+    expect(screen.getByTestId("member-meridian-mic-blocked")).toBeInTheDocument()
+  })
+
+  it("shows a disabled mic with a reason when the browser can't dictate", () => {
+    dictState = { supported: false, listening: false }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-mic")).toBeDisabled()
   })
 })
 

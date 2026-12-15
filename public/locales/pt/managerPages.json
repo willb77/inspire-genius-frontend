@@ -219,7 +219,13 @@
     "openFullChat": "Abrir chat completo",
     "closeFullChat": "Fechar chat completo",
     "fullChatLabel": "Chat completo do Meridian",
-    "prepMe": "Prepara-me"
+    "prepMe": "Prepara-me",
+    "micStart": "Escrever por voz",
+    "micStop": "Parar a escrita por voz",
+    "micUnsupported": "Este navegador não suporta entrada de voz — escreva a mensagem.",
+    "micBlocked": "Microfone bloqueado — permita-o nas definições do navegador.",
+    "micNote": "A escrita por voz usa o serviço de voz do seu navegador.",
+    "listening": "A ouvir…"
   },
   "addMemberDialog": {
     "nameIsRequired": "O nome é obrigatório",

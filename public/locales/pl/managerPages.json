@@ -624,7 +624,13 @@
     "openFullChat": "Otwórz pełny czat",
     "closeFullChat": "Zamknij pełny czat",
     "fullChatLabel": "Pełny czat Meridian",
-    "prepMe": "Przygotuj mnie"
+    "prepMe": "Przygotuj mnie",
+    "micStart": "Pisz głosem",
+    "micStop": "Zatrzymaj pisanie głosem",
+    "micUnsupported": "Ta przeglądarka nie obsługuje wprowadzania głosowego — wpisz wiadomość.",
+    "micBlocked": "Mikrofon zablokowany — zezwól na niego w ustawieniach przeglądarki.",
+    "micNote": "Pisanie głosem korzysta z usługi rozpoznawania mowy przeglądarki.",
+    "listening": "Słucham…"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Nie udało się wyeksportować rozmowy — spróbuj ponownie.",

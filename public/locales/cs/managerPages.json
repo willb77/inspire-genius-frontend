@@ -128,7 +128,13 @@
     "openFullChat": "Otevřít celý chat",
     "closeFullChat": "Zavřít celý chat",
     "fullChatLabel": "Celý chat Meridian",
-    "prepMe": "Připrav mě"
+    "prepMe": "Připrav mě",
+    "micStart": "Psát hlasem",
+    "micStop": "Zastavit psaní hlasem",
+    "micUnsupported": "Tento prohlížeč nepodporuje hlasový vstup — napište zprávu.",
+    "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
+    "micNote": "Psaní hlasem používá řečovou službu vašeho prohlížeče.",
+    "listening": "Poslouchám…"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",
