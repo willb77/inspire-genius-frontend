@@ -290,13 +290,7 @@
     "closeFullChat": "Cerrar chat completo",
     "fullChatLabel": "Chat completo de Meridian",
     "prepMe": "Prepárame",
-    "attach": "Adjuntar",
-    "attachTitle": "Adjunte sus propios archivos a su próxima pregunta",
-    "attachNote": "Solo usted y Meridian los ven, para esa pregunta. No se guarda nada en el cliente.",
-    "attachLoading": "Cargando sus archivos…",
-    "attachFailed": "No se pudieron cargar sus archivos en este momento. Inténtelo de nuevo en breve.",
-    "attachEmpty": "Todavía no tiene archivos. Añada algunos en Documentos.",
-    "attachedForNext": "Adjuntos a su próxima pregunta:",
+    "attachedForNext": "Adjuntos solo a su próxima pregunta. No se guarda nada en el cliente.",
     "attachClear": "Quitar"
   },
   "dashboard": {

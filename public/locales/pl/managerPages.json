@@ -625,13 +625,7 @@
     "closeFullChat": "Zamknij pełny czat",
     "fullChatLabel": "Pełny czat Meridian",
     "prepMe": "Przygotuj mnie",
-    "attach": "Załącz",
-    "attachTitle": "Załącz własne pliki do następnego pytania",
-    "attachNote": "Widzisz je tylko Ty i Meridian, na potrzeby tego jednego pytania. Nic nie jest zapisywane przy kliencie.",
-    "attachLoading": "Wczytywanie Twoich plików…",
-    "attachFailed": "Nie udało się teraz wczytać Twoich plików. Spróbuj ponownie za chwilę.",
-    "attachEmpty": "Nie masz jeszcze plików. Dodaj je w Dokumentach.",
-    "attachedForNext": "Załączone do następnego pytania:",
+    "attachedForNext": "Załączone tylko do następnego pytania. Nic nie jest zapisywane przy kliencie.",
     "attachClear": "Usuń"
   },
   "meridianExportMenu": {

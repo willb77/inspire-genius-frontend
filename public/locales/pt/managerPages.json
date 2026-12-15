@@ -220,13 +220,7 @@
     "closeFullChat": "Fechar chat completo",
     "fullChatLabel": "Chat completo do Meridian",
     "prepMe": "Prepara-me",
-    "attach": "Anexar",
-    "attachTitle": "Anexe seus próprios arquivos à sua próxima pergunta",
-    "attachNote": "Somente você e o Meridian os veem, para essa pergunta. Nada é salvo no cliente.",
-    "attachLoading": "Carregando seus arquivos…",
-    "attachFailed": "Não foi possível carregar seus arquivos agora. Tente novamente em instantes.",
-    "attachEmpty": "Você ainda não tem arquivos. Adicione alguns em Documentos.",
-    "attachedForNext": "Anexados à sua próxima pergunta:",
+    "attachedForNext": "Anexados somente à sua próxima pergunta. Nada é salvo no cliente.",
     "attachClear": "Remover"
   },
   "addMemberDialog": {

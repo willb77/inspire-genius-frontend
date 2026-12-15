@@ -496,13 +496,7 @@
     "closeFullChat": "Fermer le chat complet",
     "fullChatLabel": "Chat complet de Meridian",
     "prepMe": "Prépare-moi",
-    "attach": "Joindre",
-    "attachTitle": "Joignez vos propres fichiers à votre prochaine question",
-    "attachNote": "Vous seul et Meridian les voyez, pour cette seule question. Rien n’est enregistré sur le client.",
-    "attachLoading": "Chargement de vos fichiers…",
-    "attachFailed": "Vos fichiers n’ont pas pu être chargés pour le moment. Réessayez dans un instant.",
-    "attachEmpty": "Vous n’avez pas encore de fichiers. Ajoutez-en dans Documents.",
-    "attachedForNext": "Joints à votre prochaine question :",
+    "attachedForNext": "Joints à votre prochaine question uniquement. Rien n’est enregistré sur le client.",
     "attachClear": "Retirer"
   },
   "meridianExportMenu": {

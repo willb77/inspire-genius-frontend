@@ -23,8 +23,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, Sparkles, User } from "lucide-react"
+import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
-import { MemberAttachDocuments, type AttachableDoc } from "@/components/manager/development/MemberAttachDocuments"
+import DocumentsDropdown from "@/components/meridian/DocumentsDropdown"
+import UploadDocumentsModal from "@/components/user/documents/UploadDocumentsModal"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
@@ -297,9 +299,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
 
   // Own files attached to the NEXT question only. Sent as `file_ids` on that one
   // turn and cleared; never stored on the member.
-  const [attached, setAttached] = useState<AttachableDoc[]>([])
-  const toggleAttached = (doc: AttachableDoc) =>
-    setAttached((prev) => (prev.some((d) => d.id === doc.id) ? prev.filter((d) => d.id !== doc.id) : [...prev, doc]))
+  const [attached, setAttached] = useState<string[]>([])
+  const [uploadOpen, setUploadOpen] = useState(false)
+  const queryClient = useQueryClient()
 
   // The workspace reuses this panel when the viewer opens another client, so a file
   // chosen for one client's question must not follow them to the next.
@@ -315,7 +317,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     // `active_tab` is passed per-send as well as in the base context so a tab
     // change between renders can't send a stale one.
     if (attached.length > 0) {
-      void sendToMeridian(trimmed, { active_tab: tab }, { fileIds: attached.map((d) => d.id) })
+      void sendToMeridian(trimmed, { active_tab: tab }, { fileIds: attached })
     } else {
       void sendToMeridian(trimmed, { active_tab: tab })
     }
@@ -465,10 +467,14 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
             </Button>
-            <MemberAttachDocuments
-              selectedIds={attached.map((d) => d.id)}
-              onToggle={toggleAttached}
-              disabled={isProcessing}
+            {/* The same Documents dropdown as the full chat (its own library, grouped by
+                date, "Upload a document" on top). Here the choice rides the NEXT
+                question only. */}
+            <DocumentsDropdown
+              selectedIds={attached}
+              onChange={setAttached}
+              onUpload={() => setUploadOpen(true)}
+              className="h-8 px-2.5 text-xs"
             />
           </>
         }
@@ -674,18 +680,23 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           data-testid="member-meridian-attached"
         >
           <span className={sk.text600}>
-            {t("meridianDevelopmentPanel.attachedForNext", { defaultValue: "Attached to your next question:" })}
+            {t("meridianDevelopmentPanel.attachedForNext", { defaultValue: "Attached to your next question only. Nothing is saved on the client." })}
           </span>
-          {attached.map((d) => (
-            <Badge key={d.id} variant="secondary" className="max-w-[12rem] truncate" title={d.name}>
-              {d.name}
-            </Badge>
-          ))}
           <button type="button" className="underline" onClick={() => setAttached([])} data-testid="member-meridian-attached-clear">
             {t("meridianDevelopmentPanel.attachClear", { defaultValue: "Remove" })}
           </button>
         </div>
       ) : null}
+
+      <UploadDocumentsModal
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onUploaded={() => {
+          setUploadOpen(false)
+          void queryClient.invalidateQueries({ queryKey: ["documents"] })
+          void queryClient.invalidateQueries({ queryKey: ["file_service"] })
+        }}
+      />
 
       <form
         className={cn("flex items-center gap-2 border-t p-3", sk.border100)}

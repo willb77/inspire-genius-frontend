@@ -481,13 +481,7 @@
     "closeFullChat": "Close full chat",
     "fullChatLabel": "Meridian full chat",
     "prepMe": "Prep Me",
-    "attach": "Attach",
-    "attachTitle": "Attach your own files to your next question",
-    "attachNote": "Only you and Meridian see them, for that one question. Nothing is saved on the client.",
-    "attachLoading": "Loading your files…",
-    "attachFailed": "Your files couldn’t be loaded just now. Try again shortly.",
-    "attachEmpty": "You have no files yet. Add some in Documents.",
-    "attachedForNext": "Attached to your next question:",
+    "attachedForNext": "Attached to your next question only. Nothing is saved on the client.",
     "attachClear": "Remove"
   },
   "meridianExportMenu": {
