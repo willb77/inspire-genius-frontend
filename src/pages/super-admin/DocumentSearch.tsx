@@ -265,6 +265,9 @@ export default function DocumentSearch() {
             <ErrorPanel error={whoami.error} onRetry={() => void whoami.refetch()} />
           ) : (
             <>
+              {/* Upload first, above search (Bill, 2026-12-14). The status list stays below the results. */}
+              {uploads ? <DocHubUploadPanel config={uploads} /> : null}
+
               <form onSubmit={onSubmit} className="space-y-3" role="search" aria-label="Document search">
                 <div className="flex gap-2">
                   <Label htmlFor="dochub-q" className="sr-only">
@@ -335,12 +338,7 @@ export default function DocumentSearch() {
                 </>
               )}
 
-              {uploads ? (
-                <>
-                  <DocHubUploadPanel config={uploads} />
-                  <DocHubUploadList maxBytes={uploads.maxBytes} />
-                </>
-              ) : null}
+              {uploads ? <DocHubUploadList maxBytes={uploads.maxBytes} /> : null}
             </>
           )}
         </CardContent>

@@ -21,6 +21,7 @@
  * ```action { ... }``` block in Meridian's reply.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, Sparkles, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -269,7 +270,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
-  }, [turns, partial, error])
+  }, [turns, partial, error, expanded])
 
   const contextChips = useMemo(
     () => [memberName, t("meridianDevelopmentPanel.tab", { defaultValue: "Tab: {{tab}}", tab })],
@@ -400,7 +401,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setStaged(null)
   }
 
-  return (
+  const content = (
     <>
     {expanded ? (
       <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
@@ -664,4 +665,10 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     </div>
     </>
   )
+
+  // Enlarged: render at the document root. Inline, the fixed panel sat inside the
+  // page's own stacking contexts, so the left rail and the page header painted
+  // OVER it and hid its toolbar (seen on stable, 2026-12-14). Same component, so
+  // the transcript and unsent text are kept.
+  return expanded ? createPortal(content, document.body) : content
 }
