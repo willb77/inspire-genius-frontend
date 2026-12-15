@@ -262,7 +262,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
-  }, [turns, partial, error])
+  }, [turns, partial, error, expanded])
 
   const contextChips = useMemo(
     () => [memberName, t("meridianDevelopmentPanel.tab", { defaultValue: "Tab: {{tab}}", tab })],
@@ -388,14 +388,14 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const content = (
     <>
     {expanded ? (
-      <div className="fixed inset-0 z-[90] bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
+      <div className="fixed inset-0 z-40 bg-slate-900/40" onClick={() => setExpanded(false)} aria-hidden="true" data-testid="meridian-full-chat-backdrop" />
     ) : null}
     <div
       className={cn(
         "flex h-full flex-col border bg-white",
         sk.radius,
         sk.border200,
-        expanded && "fixed inset-4 z-[100] h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
+        expanded && "fixed inset-4 z-50 h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
       )}
       data-testid="meridian-member-panel"
       data-expanded={expanded ? "true" : "false"}
