@@ -552,6 +552,9 @@ describe("voice input", () => {
     dictState = { supported: false, listening: false }
     renderPanel()
     expect(screen.getByTestId("member-meridian-mic")).toBeDisabled()
+  })
+})
+
 describe("Prep Me", () => {
   it("sends ONE opening turn about this member, still grounded in the member", () => {
     renderPanel()
