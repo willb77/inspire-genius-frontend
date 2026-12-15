@@ -63,7 +63,7 @@ const mockStopSpeaking = jest.fn()
 let mockAttachDocs: { documents: Array<{ id: string; filename: string }> } | undefined = {
   documents: [
     { id: "11111111-1111-4111-8111-111111111111", filename: "my-session-notes.pdf" },
-    { id: "22222222-2222-4222-8222-222222222222", filename: "kevin-feedback.docx" },
+    { id: "22222222-2222-4222-8222-222222222222", filename: "client-feedback.docx" },
   ],
 }
 jest.mock("@/hooks/documents/useDocuments", () => ({
@@ -562,14 +562,23 @@ describe("Attach your own files", () => {
     expect(mockSend.mock.calls[1]).toHaveLength(2)
   })
 
+  it("switching to another client clears the attachment (the panel is reused across clients)", () => {
+    const { rerender } = renderPanel()
+    openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "my-session-notes.pdf" }))
+    expect(screen.getByTestId("member-meridian-attached")).toBeInTheDocument()
+    rerender(<MeridianDevelopmentPanel memberId="member-2" memberName="Cy C" tab="profile" goals={[]} gaps={[]} />)
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+  })
+
   it("Remove drops the attachment, and New Chat clears it", () => {
     renderPanel()
     openPicker()
-    fireEvent.click(screen.getByRole("checkbox", { name: "kevin-feedback.docx" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "client-feedback.docx" }))
     fireEvent.click(screen.getByTestId("member-meridian-attached-clear"))
     expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
-    if (!screen.queryByRole("checkbox", { name: "kevin-feedback.docx" })) openPicker()
-    fireEvent.click(screen.getByRole("checkbox", { name: "kevin-feedback.docx" }))
+    if (!screen.queryByRole("checkbox", { name: "client-feedback.docx" })) openPicker()
+    fireEvent.click(screen.getByRole("checkbox", { name: "client-feedback.docx" }))
     expect(screen.getByTestId("member-meridian-attached")).toBeInTheDocument()
     fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
     expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()

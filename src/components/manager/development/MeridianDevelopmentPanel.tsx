@@ -301,6 +301,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const toggleAttached = (doc: AttachableDoc) =>
     setAttached((prev) => (prev.some((d) => d.id === doc.id) ? prev.filter((d) => d.id !== doc.id) : [...prev, doc]))
 
+  // The workspace reuses this panel when the viewer opens another client, so a file
+  // chosen for one client's question must not follow them to the next.
+  useEffect(() => {
+    setAttached([])
+  }, [memberId])
+
   const send = (text: string) => {
     const trimmed = text.trim()
     if (!trimmed) return
