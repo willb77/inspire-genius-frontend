@@ -486,6 +486,16 @@ describe("same controls as the user tile", () => {
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "true")
     expect(screen.getByTestId("meridian-full-chat-backdrop")).toBeInTheDocument()
     expect(screen.getByRole("dialog", { name: "Meridian full chat" })).toHaveAttribute("aria-modal", "true")
+    // Layering is pinned by class because jsdom cannot paint: the shadcn dropdown
+    // (Export) portals to body at z-50, so the panel must be z-50 (and later in the
+    // DOM than the menu would be) and the backdrop BELOW it. Above z-50 the Export
+    // menu would open behind the panel.
+    expect(screen.getByTestId("meridian-full-chat-backdrop").className).toContain("z-40")
+    expect(screen.getByTestId("meridian-member-panel").className).toContain("z-50")
+    expect(screen.getByTestId("meridian-member-panel").className).not.toMatch(/z-\[/)
+    expect(screen.getByTestId("meridian-full-chat-backdrop").className).not.toMatch(/z-\[/)
+    // Rendered at the document root, above the page's own layers (not inside the page).
+    expect(screen.getByRole("dialog", { name: "Meridian full chat" }).parentElement).toBe(document.body)
     expect(screen.getByRole("textbox", { name: "Ask Meridian about this member" })).toHaveFocus()
     fireEvent.keyDown(window, { key: "Escape" })
     expect(screen.getByTestId("meridian-member-panel")).toHaveAttribute("data-expanded", "false")
@@ -542,5 +552,20 @@ describe("voice input", () => {
     dictState = { supported: false, listening: false }
     renderPanel()
     expect(screen.getByTestId("member-meridian-mic")).toBeDisabled()
+describe("Prep Me", () => {
+  it("sends ONE opening turn about this member, still grounded in the member", () => {
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-prep-me"))
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    const [text] = mockSend.mock.calls[0]
+    expect(text).toMatch(/Prep me for my next session with Ben B/)
+    expect(capturedOptions.context).toMatchObject({ surface: "team_development", member_id: "member-1" })
+    expect(mockSaveChat).toHaveBeenCalledWith(expect.objectContaining({ role: "user" }))
+  })
+
+  it("is disabled while a turn is in flight", () => {
+    chatState = { isProcessing: true, partial: "", error: null }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-prep-me")).toBeDisabled()
   })
 })

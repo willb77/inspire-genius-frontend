@@ -478,6 +478,7 @@
     "openFullChat": "Open full chat",
     "closeFullChat": "Close full chat",
     "fullChatLabel": "Meridian full chat",
+    "prepMe": "Prep Me",
     "micStart": "Type by voice",
     "micStop": "Stop voice typing",
     "micUnsupported": "Voice input isn't supported in this browser — please type.",

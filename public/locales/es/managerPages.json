@@ -287,6 +287,7 @@
     "openFullChat": "Abrir chat completo",
     "closeFullChat": "Cerrar chat completo",
     "fullChatLabel": "Chat completo de Meridian",
+    "prepMe": "Prepárame",
     "micStart": "Escribir con la voz",
     "micStop": "Dejar de escribir con la voz",
     "micUnsupported": "Este navegador no admite la entrada de voz; escribe el mensaje.",
