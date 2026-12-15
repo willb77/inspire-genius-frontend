@@ -10,7 +10,8 @@ import type {
 import { BenchmarkRadarChart } from "@/components/job-blueprint/job-dna/BenchmarkRadarChart"
 import { ScoreBar } from "@/components/job-blueprint/shared/ScoreBar"
 import { FitCard, FitPill, FitSectionTitle } from "@/components/fit/primitives"
-import { gapTone, formatGap } from "@/components/fit/fit"
+import { gapTone, formatGap, fitThermometerEnabled } from "@/components/fit/fit"
+import { FitThermometer } from "@/components/fit/FitThermometer"
 import { NOT_MEASURED, isMeasured } from "@/lib/job-fit/coverage"
 import { FitRadarOverlay } from "@/components/fit/FitRadarOverlay"
 import { fitCardGroups } from "@/components/fit/FitCardsModel"
@@ -79,6 +80,12 @@ export function FitBreakdown({ data }: { data: FitDetail }) {
 
   return (
     <>
+      {fitThermometerEnabled() && (
+        <FitCard className="mb-6">
+          <FitSectionTitle>Person score measured against the blueprint</FitSectionTitle>
+          <FitThermometer rows={data.perDimension} />
+        </FitCard>
+      )}
       {cards ? (
         <FitCard className="mb-6">
           <FitSectionTitle>{t("fitBreakdown.profileVsRole", "Your profile vs. this role")}</FitSectionTitle>
