@@ -163,6 +163,18 @@ export function jobFitNarrativeEnabled(): boolean {
   }
 }
 
+/**
+ * The fit thermometer (top-three average on a green scale) is OFF by default.
+ * `localStorage.fit_thermometer = "true"` turns it on for this browser.
+ */
+export function fitThermometerEnabled(): boolean {
+  try {
+    return localStorage.getItem("fit_thermometer") === "true"
+  } catch {
+    return false
+  }
+}
+
 /** Tone for extractor confidence (0–1): higher confidence reads greener. */
 export function confidenceTone(confidence: number): Tone {
   if (confidence >= 0.75) return "green"
