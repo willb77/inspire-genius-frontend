@@ -170,6 +170,7 @@
     "perDimensionTitle": "Où vous en êtes, dimension par dimension",
     "profileVsRole": "Votre profil et ce poste",
     "roleBlueprint": "Blueprint du poste",
+    "thermometerTitle": "Score de la personne par rapport au Blueprint",
     "you": "Vous"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "Nous avons besoin de votre PRISM pour afficher votre adéquation avec ce poste.",
     "coach": "Le coaching part de votre adéquation avec un poste, et cette adéquation nécessite votre PRISM. Ajoutez ou complétez votre PRISM pour commencer.",
     "link": "Aller à PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Échelle d'adéquation. Aucun score mesuré pour cette personne pour le moment.",
+    "ariaScore": "Échelle d'adéquation. Score de la personne : {{score}} sur les 100 du Blueprint. {{band}}.",
+    "bandDevelop": "Développer et former",
+    "bandLead": "Diriger et accompagner",
+    "bandStretch": "Se dépasser et progresser",
+    "blueprintEnd": "100 % Blueprint",
+    "decisionDevelop": "Nécessite un fort accompagnement à l'intégration",
+    "decisionLabel": "Décision :",
+    "decisionLead": "Recrutement conforme au Blueprint / impact immédiat",
+    "decisionStretch": "Recrutement viable avec potentiel d'évolution / montée en responsabilité",
+    "noMarker": "Aucun score mesuré pour cette personne sur les principales dimensions du poste pour le moment : il n'y a donc pas de repère à placer.",
+    "partialCoverage": "Couverture partielle : mesurée sur {{measured}} des {{selected}} principales dimensions du poste. Les autres sont exclues de ce score et ne sont pas comptées comme zéro.",
+    "personScore": "Score de la personne"
   }
 }

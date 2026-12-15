@@ -534,6 +534,7 @@
     "perDimensionTitle": "Dónde estás, dimensión por dimensión",
     "profileVsRole": "Tu perfil frente a este puesto",
     "roleBlueprint": "Blueprint del puesto",
+    "thermometerTitle": "Puntuación de la persona frente al Blueprint",
     "you": "Tú"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "Necesitamos tu PRISM para mostrar tu ajuste con este puesto.",
     "coach": "El coaching parte de tu ajuste con un puesto, y tu ajuste necesita tu PRISM. Añade o completa tu PRISM para empezar.",
     "link": "Ir a PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Escala de adecuación. Aún no hay puntuaciones medidas para esta persona.",
+    "ariaScore": "Escala de adecuación. Puntuación de la persona {{score}} frente al 100 del Blueprint. {{band}}.",
+    "bandDevelop": "Desarrollar y formar",
+    "bandLead": "Liderar y guiar",
+    "bandStretch": "Superarse y crecer",
+    "blueprintEnd": "100 % Blueprint",
+    "decisionDevelop": "Requiere un apoyo intensivo de incorporación",
+    "decisionLabel": "Decisión:",
+    "decisionLead": "Contratación acorde al Blueprint / impacto inmediato",
+    "decisionStretch": "Contratación viable con potencial de crecimiento / ascenso",
+    "noMarker": "Todavía no hay puntuaciones medidas de esta persona en las dimensiones principales del puesto, así que no se puede colocar un marcador.",
+    "partialCoverage": "Cobertura parcial: medida en {{measured}} de las {{selected}} dimensiones principales del puesto. El resto queda fuera de esta puntuación y no se cuenta como cero.",
+    "personScore": "Puntuación de la persona"
   }
 }

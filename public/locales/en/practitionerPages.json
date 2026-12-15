@@ -160,7 +160,7 @@
     "failed": "The upload failed. Nothing was stored.",
     "done": "This stores the report PDF for your records; scores still come from the CSV, and your client does not see this file.",
     "listTitle": "Your uploaded PRISM report PDFs",
-    "listEmpty": "You have not uploaded a PRISM report PDF for this client.",
+    "listEmpty": "You haven’t uploaded a PRISM report PDF for this client. This list only shows PDFs you upload yourself — the client’s own PRISM report is under View PRISM report.",
     "listFailed": "Your uploaded PRISM report PDFs couldn’t be loaded just now. Try again shortly.",
     "view": "View uploaded PDF",
     "viewerTitle": "Your uploaded PRISM report PDF"

@@ -378,7 +378,7 @@
     "failed": "Le téléversement a échoué. Rien n’a été enregistré.",
     "done": "Ceci conserve le PDF du rapport pour vos dossiers ; les scores proviennent toujours du CSV, et votre client ne voit pas ce fichier.",
     "listTitle": "Vos PDF de rapports PRISM téléversés",
-    "listEmpty": "Vous n’avez téléversé aucun PDF de rapport PRISM pour ce client.",
+    "listEmpty": "Vous n’avez téléversé aucun PDF de rapport PRISM pour ce client. Cette liste n’affiche que les PDF que vous téléversez vous-même — le rapport PRISM du client se trouve sous Voir le rapport PRISM.",
     "listFailed": "Vos PDF de rapports PRISM téléversés n’ont pas pu être chargés pour le moment. Réessayez dans un instant.",
     "view": "Voir le PDF téléversé",
     "viewerTitle": "Votre PDF de rapport PRISM téléversé"

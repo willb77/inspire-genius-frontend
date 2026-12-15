@@ -1035,3 +1035,58 @@ jest.mock("@/components/prism/MemberPrismReportLink", () => ({ MemberPrismReport
 // STUDIO-PDF-UPLOADS: the practitioner's filed PDFs fetch their own list and are
 // tested in MemberDevelopmentWorkspace.page.test.tsx; here they are inert.
 jest.mock("@/components/practitioner/PractitionerPrismPdfUploads", () => ({ __esModule: true, default: () => null }))
+
+// 2026-12-14 (Bill): the client page's two tiles carry the same width / height
+// handles as the user Home — with the page's OWN remembered sizes.
+describe("MemberDevelopmentWorkspace — tile resize handles", () => {
+  const MEMBER_KEY = "ig.memberWorkspace.tileSizes.v1"
+  const HOME_KEY = "ig.homeWorkspace.tileSizes.v1"
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    dossierState = { data: dossier(), isLoading: false, isError: false }
+  })
+
+  it("renders a width handle and a height handle, with the member defaults", async () => {
+    renderAt("/manager/development/m-1")
+    const width = await screen.findByTestId("member-workspace-resize-width")
+    const height = screen.getByTestId("member-workspace-resize-height")
+    expect(width).toHaveAttribute("aria-orientation", "vertical")
+    expect(width).toHaveAttribute("aria-valuenow", "64")
+    expect(height).toHaveAttribute("aria-orientation", "horizontal")
+    expect(height).toHaveAttribute("aria-valuenow", "620")
+    // both tiles are in the row the handles size
+    const row = screen.getByTestId("member-workspace-tile-row")
+    expect(row).toContainElement(screen.getByTestId("member-workspace-left-tile"))
+    expect(row).toContainElement(screen.getByTestId("meridian-rail"))
+  })
+
+  it("keyboard resizes, the size is remembered under the MEMBER key, and the Home key is untouched", async () => {
+    window.localStorage.setItem(HOME_KEY, JSON.stringify({ split: 50, height: 700 }))
+    renderAt("/manager/development/m-1")
+    const width = await screen.findByTestId("member-workspace-resize-width")
+    fireEvent.keyDown(width, { key: "ArrowLeft" })
+    expect(width).toHaveAttribute("aria-valuenow", "62")
+    const height = screen.getByTestId("member-workspace-resize-height")
+    fireEvent.keyDown(height, { key: "ArrowDown" })
+    expect(height).toHaveAttribute("aria-valuenow", "640")
+    expect(JSON.parse(window.localStorage.getItem(MEMBER_KEY) as string)).toEqual({ split: 62, height: 640 })
+    expect(JSON.parse(window.localStorage.getItem(HOME_KEY) as string)).toEqual({ split: 50, height: 700 })
+  })
+
+  it("restores a stored size, clamps a wild one, and Enter resets to the default", async () => {
+    window.localStorage.setItem(MEMBER_KEY, JSON.stringify({ split: 99, height: 5000 }))
+    renderAt("/manager/development/m-1")
+    const width = await screen.findByTestId("member-workspace-resize-width")
+    expect(width).toHaveAttribute("aria-valuenow", "75")
+    expect(screen.getByTestId("member-workspace-resize-height")).toHaveAttribute("aria-valuenow", "1200")
+    fireEvent.keyDown(width, { key: "Enter" })
+    expect(width).toHaveAttribute("aria-valuenow", "64")
+  })
+
+  it("a stored Home size does not leak into the client page", async () => {
+    window.localStorage.setItem(HOME_KEY, JSON.stringify({ split: 33, height: 500 }))
+    renderAt("/manager/development/m-1")
+    expect(await screen.findByTestId("member-workspace-resize-width")).toHaveAttribute("aria-valuenow", "64")
+  })
+})

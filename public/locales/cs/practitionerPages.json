@@ -143,7 +143,7 @@
     "failed": "Nahrání se nezdařilo. Nic nebylo uloženo.",
     "done": "Tímto se PDF zprávy uloží do vašich záznamů; skóre se dál berou z CSV a váš klient tento soubor nevidí.",
     "listTitle": "Vámi nahraná PDF zpráv PRISM",
-    "listEmpty": "Pro tohoto klienta jste zatím nenahráli žádné PDF zprávy PRISM.",
+    "listEmpty": "Pro tohoto klienta jste zatím nenahráli žádné PDF zprávy PRISM. Tento seznam ukazuje jen PDF, která nahrajete sami — vlastní zpráva PRISM klienta je pod Zobrazit zprávu PRISM.",
     "listFailed": "Vámi nahraná PDF zpráv PRISM se teď nepodařilo načíst. Zkuste to za chvíli znovu.",
     "view": "Zobrazit nahrané PDF",
     "viewerTitle": "Vámi nahrané PDF zprávy PRISM"

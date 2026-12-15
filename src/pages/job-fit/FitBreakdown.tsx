@@ -71,7 +71,20 @@ function toRadarInputs(perDimension: PerDimensionFit[]): {
  * Nothing here presents a hiring verdict. The narrative cards (summary,
  * follow-up, actions) stay with the role page — they need a published role id.
  */
-export function FitBreakdown({ data }: { data: FitDetail }) {
+export function FitBreakdown({
+  data,
+  assessorView = false,
+}: {
+  data: FitDetail
+  /**
+   * ALLOWLIST: true only on a surface where someone is assessing ANOTHER person
+   * (practitioner, manager, employer). Default false = hidden. The fit
+   * thermometer and its "Decision:" labels are never shown to a person about
+   * themselves. This is a visibility gate in the UI, not authorization: the
+   * per-dimension data is already in the payload the viewer receives.
+   */
+  assessorView?: boolean
+}) {
   const { t } = useTranslation("jobFitPages")
   const radar = useMemo(() => toRadarInputs(data.perDimension), [data])
   // Radar overlay + legend only on a priority-scored read (job_fit_v2 applied server-side);
@@ -80,9 +93,11 @@ export function FitBreakdown({ data }: { data: FitDetail }) {
 
   return (
     <>
-      {fitThermometerEnabled() && (
+      {assessorView === true && fitThermometerEnabled() && (
         <FitCard className="mb-6">
-          <FitSectionTitle>Person score measured against the blueprint</FitSectionTitle>
+          <FitSectionTitle>
+            {t("fitBreakdown.thermometerTitle", "Person score measured against the blueprint")}
+          </FitSectionTitle>
           <FitThermometer rows={data.perDimension} />
         </FitCard>
       )}

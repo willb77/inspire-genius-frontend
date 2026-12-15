@@ -194,7 +194,9 @@
     "groupGapsLearning": "Divari e apprendimento",
     "groupCareers": "Opzioni di carriera",
     "groupConversations": "Conversazioni",
-    "scheduler": "Pianificatore"
+    "scheduler": "Pianificatore",
+    "resizeWidth": "Ridimensiona i pannelli del profilo e di Meridian",
+    "resizeHeight": "Ridimensiona l'altezza dei pannelli"
   },
   "meridianDevelopmentPanel": {
     "tab": "Scheda: {{tab}}",
@@ -841,5 +843,17 @@
     "you": "Tu",
     "openMyDevelopment": "Apri il mio sviluppo",
     "yourOwnDevelopment": "Il tuo sviluppo personale"
+  },
+  "memberSharedDocuments": {
+    "title": "Documenti condivisi con te",
+    "notShared": "{{name}} non ha condiviso documenti con te.",
+    "none": "{{name}} condivide documenti con te, ma non ce n’è ancora nessuno archiviato.",
+    "failed": "Impossibile caricare i documenti in questo momento. Riprova a breve.",
+    "kind": {
+      "resume": "Curriculum",
+      "cv": "CV",
+      "bio": "Biografia",
+      "personal": "Personale"
+    }
   }
 }

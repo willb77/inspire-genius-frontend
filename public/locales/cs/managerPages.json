@@ -825,7 +825,9 @@
     "groupGapsLearning": "Rozdíly a učení",
     "groupCareers": "Kariérní možnosti",
     "groupConversations": "Rozhovory",
-    "scheduler": "Plánovač"
+    "scheduler": "Plánovač",
+    "resizeWidth": "Změnit velikost panelů profilu a Meridian",
+    "resizeHeight": "Změnit výšku panelů"
   },
   "addTaskForm": {
     "taskAdded": "Úkol přidán pro: {{who}}.",
@@ -841,5 +843,17 @@
     "you": "Vy",
     "openMyDevelopment": "Otevřít můj rozvoj",
     "yourOwnDevelopment": "Váš vlastní rozvoj"
+  },
+  "memberSharedDocuments": {
+    "title": "Dokumenty sdílené s vámi",
+    "notShared": "{{name}} s vámi nesdílí žádné dokumenty.",
+    "none": "{{name}} s vámi sdílí dokumenty, ale zatím žádný není uložen.",
+    "failed": "Dokumenty se právě nepodařilo načíst. Zkuste to za chvíli znovu.",
+    "kind": {
+      "resume": "Životopis",
+      "cv": "CV",
+      "bio": "Medailonek",
+      "personal": "Osobní"
+    }
   }
 }

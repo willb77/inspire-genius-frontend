@@ -131,7 +131,9 @@
     "groupGapsLearning": "Écarts et apprentissage",
     "groupCareers": "Pistes de carrière",
     "groupConversations": "Échanges",
-    "scheduler": "Planificateur"
+    "scheduler": "Planificateur",
+    "resizeWidth": "Redimensionner les panneaux du profil et de Meridian",
+    "resizeHeight": "Redimensionner la hauteur des panneaux"
   },
   "notesPanel": {
     "delete": "Supprimer",
@@ -841,5 +843,17 @@
     "you": "Vous",
     "openMyDevelopment": "Ouvrir mon développement",
     "yourOwnDevelopment": "Votre propre développement"
+  },
+  "memberSharedDocuments": {
+    "title": "Documents partagés avec vous",
+    "notShared": "{{name}} n’a pas partagé de documents avec vous.",
+    "none": "{{name}} partage des documents avec vous, mais aucun n’est encore enregistré.",
+    "failed": "Les documents n’ont pas pu être chargés pour le moment. Réessayez dans un instant.",
+    "kind": {
+      "resume": "CV",
+      "cv": "CV",
+      "bio": "Biographie",
+      "personal": "Personnel"
+    }
   }
 }
