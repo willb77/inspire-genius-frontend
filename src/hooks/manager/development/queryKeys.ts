@@ -33,6 +33,9 @@ export const developmentKeys = {
    * AuthContext and belongs with all three reads at once, not inside this
    * package.
    */
+  /** Documents the member has shared with the VIEWER (metadata only). Per member and per viewer. */
+  sharedDocuments: (memberId: string) =>
+    [...developmentKeys.all, "shared-documents", memberId] as const,
   analyses: (memberId: string) => [...developmentKeys.all, "analyses", memberId] as const,
   /**
    * Prefix over EVERY target-blueprint variant of one member's gaps.

@@ -835,5 +835,17 @@
     "you": "You",
     "openMyDevelopment": "Open my development",
     "yourOwnDevelopment": "Your own development"
+  },
+  "memberSharedDocuments": {
+    "title": "Documents shared with you",
+    "notShared": "{{name}} has not shared documents with you.",
+    "none": "{{name}} shares documents with you, but none are on file yet.",
+    "failed": "The documents couldn’t be loaded just now. Try again shortly.",
+    "kind": {
+      "resume": "Résumé",
+      "cv": "CV",
+      "bio": "Bio",
+      "personal": "Personal"
+    }
   }
 }

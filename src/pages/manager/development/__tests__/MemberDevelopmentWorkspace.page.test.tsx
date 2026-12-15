@@ -57,6 +57,7 @@ jest.mock("@/services/manager/studentRoster.service", () => ({ requestStudentAcc
 jest.mock("@/lib/dossierPdf", () => ({ exportDossierPdf: jest.fn() }))
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), warning: jest.fn() } }))
 
+jest.mock("@/components/manager/development/MemberSharedDocuments", () => ({ MemberSharedDocuments: ({ memberId, memberName }: { memberId: string; memberName: string }) => <div data-testid="member-shared-documents">{memberId}|{memberName}</div> }))
 jest.mock("@/components/manager/development/MeridianDevelopmentPanel", () => ({
   MeridianDevelopmentPanel: () => <div data-testid="meridian-panel" />,
 }))
@@ -275,3 +276,9 @@ jest.mock("@/components/prism/MemberPrismReportLink", () => ({
     <span data-testid="report-pill">{memberId}</span>
   ),
 }))
+
+it.each(["manager", "practitioner"] as const)("Profile section carries the member's shared documents tile (%s)", async (audience) => {
+  renderPage(audience, dossier())
+  await screen.findByTestId("prism-radar")
+  expect(await screen.findByTestId("member-shared-documents")).toHaveTextContent(/^m-1\|/)
+})
