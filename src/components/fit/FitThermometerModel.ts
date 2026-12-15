@@ -1,12 +1,26 @@
 // Fit thermometer — the numbers behind the sliding scale, component-free.
 //
-// Both ends are the same rule: pool every dimension in the three categories
-// (Behavior preferences, Work aptitudes, Core traits), take the three highest
-// scores, and average them.
-//   - Blueprint: the job's benchmark scores. This average IS the right-hand end
-//     of the scale (100%) and is never shown as a number.
-//   - Person: the person's own scores, measured dimensions only. Their average
-//     is placed on the scale relative to the blueprint's.
+// The role chooses the dimensions; the person is scored on those same ones.
+//   1. In EACH of the three categories (Behavior preferences, Work aptitudes,
+//      Core traits) take the role's three highest benchmark scores: up to nine
+//      dimensions in all. Ties at the cut are broken by dimensionId, ascending,
+//      so the same payload always selects the same rows.
+//   2. Role average = those benchmark scores summed, divided by the number
+//      selected (9 when every category has three). This is the right-hand end
+//      of the scale (100%) and is never shown as a number.
+//   3. Person average = the person's scores on THOSE SAME dimensions, summed
+//      and divided by the same count. Never the person's own highest scores:
+//      strengths elsewhere do not offset weakness on what the role needs.
+//   4. Person percent = person average / role average x 100.
+//
+// Edge cases (decided, not incidental):
+//   - A category with fewer than three dimensions contributes what it has; the
+//     divisor is the number actually selected, not a fixed 9.
+//   - A selected dimension the person was not measured on is NOT counted as 0.
+//     It is left out of BOTH sums for that comparison (so the role average used
+//     for the ratio is over the measured subset too), and `coverage` reports
+//     measured vs selected so the card can say the read is partial. With none
+//     measured there is no marker.
 
 import type { PerDimensionFit } from "@/types/job-fit"
 import { isMeasured } from "@/lib/job-fit/coverage"
@@ -34,44 +48,69 @@ export function bandFor(percent: number): ThermometerBand {
   return THERMOMETER_BANDS[0]
 }
 
-/** Mean of the highest `n` finite numbers; null when there are none. Fewer than `n` averages what exists. */
-export function topAverage(scores: readonly number[], n: number = THERMOMETER_TOP_N): number | null {
-  const top = scores
-    .filter((s) => Number.isFinite(s))
-    .sort((a, b) => b - a)
-    .slice(0, n)
-  if (top.length === 0) return null
-  return top.reduce((sum, s) => sum + s, 0) / top.length
+const CATEGORIES: readonly PerDimensionFit["category"][] = ["behavior", "aptitude", "core-trait"]
+
+/** The role's top `n` rows by benchmark score in each category; ties by dimensionId ascending. */
+export function selectRoleDimensions(
+  rows: readonly PerDimensionFit[],
+  n: number = THERMOMETER_TOP_N
+): PerDimensionFit[] {
+  const picked: PerDimensionFit[] = []
+  for (const cat of CATEGORIES) {
+    const inCat = rows
+      .filter((d) => d.category === cat && Number.isFinite(d.benchmarkScore))
+      .sort((a, b) => b.benchmarkScore - a.benchmarkScore || a.dimensionId - b.dimensionId)
+    picked.push(...inCat.slice(0, n))
+  }
+  return picked
 }
 
+const mean = (xs: readonly number[]): number => xs.reduce((sum, x) => sum + x, 0) / xs.length
+
 export type ThermometerModel = {
-  /** Blueprint's top-three average. The scale's 100% end. Not shown as a number. */
+  /** Mean benchmark over every selected role dimension. The scale's 100% end. Not shown as a number. */
   blueprintAverage: number
-  /** Person's top-three average, raw. Null when nothing was measured. */
+  /** Mean of the person's scores on the selected dimensions they were measured on. Null when none. */
   personAverage: number | null
-  /** personAverage ÷ blueprintAverage × 100, one decimal, floored at 1. Can exceed 100. Null when unmeasured. */
+  /** personAverage / (role mean over the same measured dimensions) x 100, one decimal, floored at 1. Can exceed 100. */
   personPercent: number | null
-  /** personPercent held to the 1–100 scale, for placing the marker. */
+  /** personPercent held to the 1-100 scale, for placing the marker. */
   markerPercent: number | null
   band: ThermometerBand | null
+  /** How many of the role's selected dimensions the person was measured on. */
+  coverage: { measured: number; selected: number }
 }
 
 /**
- * Null when there is no blueprint average to measure against (no benchmark
- * scores, or an all-zero benchmark): the caller draws nothing rather than a
- * scale with an invented end.
+ * Null when there is no role average to measure against (no benchmark scores,
+ * or an all-zero benchmark): the caller draws nothing rather than a scale with
+ * an invented end.
  */
 export function thermometerModel(rows: readonly PerDimensionFit[]): ThermometerModel | null {
-  const blueprintAverage = topAverage(rows.map((d) => d.benchmarkScore))
-  if (blueprintAverage === null || blueprintAverage <= 0) return null
+  const selected = selectRoleDimensions(rows)
+  if (selected.length === 0) return null
+  const blueprintAverage = mean(selected.map((d) => d.benchmarkScore))
+  if (blueprintAverage <= 0) return null
 
-  const personAverage = topAverage(
-    rows.filter((d) => isMeasured(d)).map((d) => d.candidateScore as number)
+  const measured = selected.filter(
+    (d) => isMeasured(d) && d.candidateScore !== null && Number.isFinite(d.candidateScore)
   )
-  if (personAverage === null) {
-    return { blueprintAverage, personAverage: null, personPercent: null, markerPercent: null, band: null }
+  const coverage = { measured: measured.length, selected: selected.length }
+  const noMarker: ThermometerModel = {
+    blueprintAverage,
+    personAverage: null,
+    personPercent: null,
+    markerPercent: null,
+    band: null,
+    coverage,
   }
-  const personPercent = Math.max(1, Math.round((personAverage / blueprintAverage) * 1000) / 10)
+  if (measured.length === 0) return noMarker
+
+  const personAverage = mean(measured.map((d) => d.candidateScore as number))
+  const comparableRoleAverage = mean(measured.map((d) => d.benchmarkScore))
+  if (comparableRoleAverage <= 0) return noMarker
+
+  const personPercent = Math.max(1, Math.round((personAverage / comparableRoleAverage) * 1000) / 10)
   const markerPercent = Math.min(100, personPercent)
-  return { blueprintAverage, personAverage, personPercent, markerPercent, band: bandFor(markerPercent) }
+  return { blueprintAverage, personAverage, personPercent, markerPercent, band: bandFor(markerPercent), coverage }
 }

@@ -399,6 +399,7 @@
     "perDimensionTitle": "Dove ti trovi, dimensione per dimensione",
     "profileVsRole": "Il tuo profilo e questo ruolo",
     "roleBlueprint": "Blueprint del ruolo",
+    "thermometerTitle": "Punteggio della persona rispetto al Blueprint",
     "you": "Tu"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "Ci serve il tuo PRISM per mostrarti la tua compatibilità con questo ruolo.",
     "coach": "Il coaching parte dalla tua compatibilità con un ruolo, e la compatibilità richiede il tuo PRISM. Aggiungi o completa il tuo PRISM per iniziare.",
     "link": "Vai a PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Scala di adeguatezza. Non ci sono ancora punteggi misurati per questa persona.",
+    "ariaScore": "Scala di adeguatezza. Punteggio della persona {{score}} rispetto al 100 del Blueprint. {{band}}.",
+    "bandDevelop": "Sviluppare e formare",
+    "bandLead": "Guidare e fare da coach",
+    "bandStretch": "Mettersi alla prova e crescere",
+    "blueprintEnd": "100% Blueprint",
+    "decisionDevelop": "Richiede un forte supporto all'inserimento",
+    "decisionLabel": "Decisione:",
+    "decisionLead": "Assunzione in linea con il Blueprint / impatto immediato",
+    "decisionStretch": "Assunzione valida con potenziale di crescita / passo avanti",
+    "noMarker": "Non ci sono ancora punteggi misurati per questa persona sulle dimensioni principali del ruolo, quindi non c'è alcun indicatore da posizionare.",
+    "partialCoverage": "Copertura parziale: misurata su {{measured}} delle {{selected}} dimensioni principali del ruolo. Le altre sono escluse da questo punteggio e non contate come zero.",
+    "personScore": "Punteggio della persona"
   }
 }

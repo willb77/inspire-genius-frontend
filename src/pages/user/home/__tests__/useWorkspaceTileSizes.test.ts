@@ -6,6 +6,7 @@ import {
   DEFAULT_TILE_SIZES,
   HEIGHT_MAX,
   HEIGHT_MIN,
+  MEMBER_TILE_CONFIG,
   SPLIT_MAX,
   SPLIT_MIN,
   TILE_SIZES_STORAGE_KEY,
@@ -85,5 +86,24 @@ describe("useWorkspaceTileSizes", () => {
       result.current.resetHeight()
     })
     expect({ split: result.current.split, height: result.current.height }).toEqual(DEFAULT_TILE_SIZES)
+  })
+})
+
+describe("per-page config (client page reuses the Home's hook)", () => {
+  it("with no argument it is exactly the Home: same key, same bounds, same defaults", () => {
+    const { result } = renderHook(() => useWorkspaceTileSizes())
+    expect(result.current.split).toBe(DEFAULT_TILE_SIZES.split)
+    act(() => result.current.setSplit(60))
+    expect(JSON.parse(window.localStorage.getItem(TILE_SIZES_STORAGE_KEY) as string).split).toBe(60)
+    expect(window.localStorage.getItem(MEMBER_TILE_CONFIG.storageKey)).toBeNull()
+  })
+
+  it("the member config has its own key and bounds, and never writes the Home's key", () => {
+    const { result } = renderHook(() => useWorkspaceTileSizes(MEMBER_TILE_CONFIG))
+    expect(result.current.split).toBe(MEMBER_TILE_CONFIG.split.def)
+    act(() => result.current.setSplit(5))
+    expect(result.current.split).toBe(MEMBER_TILE_CONFIG.split.min)
+    expect(window.localStorage.getItem(TILE_SIZES_STORAGE_KEY)).toBeNull()
+    expect(window.localStorage.getItem(MEMBER_TILE_CONFIG.storageKey)).not.toBeNull()
   })
 })

@@ -223,7 +223,7 @@
     "failed": "O envio falhou. Nada foi guardado.",
     "done": "Isto guarda o PDF do relatório para os seus registros; as pontuações continuam vindo do CSV, e o seu cliente não vê este arquivo.",
     "listTitle": "Os PDFs de relatórios PRISM que você enviou",
-    "listEmpty": "Você ainda não enviou nenhum PDF de relatório PRISM para este cliente.",
+    "listEmpty": "Você ainda não enviou nenhum PDF de relatório PRISM para este cliente. Esta lista mostra apenas os PDFs que você envia; o relatório PRISM do próprio cliente está em Ver relatório PRISM.",
     "listFailed": "Não foi possível carregar agora os PDFs de relatórios PRISM que você enviou. Tente novamente em instantes.",
     "view": "Ver PDF enviado",
     "viewerTitle": "O PDF do relatório PRISM que você enviou"

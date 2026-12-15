@@ -455,6 +455,7 @@
     "perDimensionTitle": "Kde se nacházíte, dimenzi po dimenzi",
     "profileVsRole": "Váš profil vs. tato role",
     "roleBlueprint": "Blueprint role",
+    "thermometerTitle": "Skóre osoby vůči Blueprintu",
     "you": "Vy"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "Abychom vám ukázali vaši shodu s touto rolí, potřebujeme váš PRISM.",
     "coach": "Koučink vychází z vaší shody s rolí a ta vyžaduje váš PRISM. Doplňte nebo dokončete svůj PRISM a začněte.",
     "link": "Přejít na PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Škála shody. Pro tuto osobu zatím nejsou změřená žádná skóre.",
+    "ariaScore": "Škála shody. Skóre osoby {{score}} oproti 100 v Blueprintu. {{band}}.",
+    "bandDevelop": "Rozvíjet a školit",
+    "bandLead": "Vést a koučovat",
+    "bandStretch": "Posunout se a růst",
+    "blueprintEnd": "100 % Blueprint",
+    "decisionDevelop": "Vyžaduje intenzivní podporu při zapracování",
+    "decisionLabel": "Rozhodnutí:",
+    "decisionLead": "Přijetí odpovídající Blueprintu / okamžitý přínos",
+    "decisionStretch": "Životaschopný přínos s potenciálem růstu / posun výš",
+    "noMarker": "Pro tuto osobu zatím nejsou změřená skóre v nejdůležitějších dimenzích role, takže není co na škále označit.",
+    "partialCoverage": "Částečné pokrytí: změřeno v {{measured}} z {{selected}} nejdůležitějších dimenzí role. Ostatní jsou z tohoto skóre vynechány a nepočítají se jako nula.",
+    "personScore": "Skóre osoby"
   }
 }

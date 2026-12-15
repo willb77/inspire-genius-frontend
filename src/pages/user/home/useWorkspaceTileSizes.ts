@@ -29,26 +29,62 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export function readTileSizes(): TileSizes {
+/**
+ * One tile pair's storage key and bounds. The user Home is the default; another
+ * page that wants the same controls passes its OWN config, so its sizes are
+ * remembered under its own key and never touch the Home's.
+ */
+export type TileSizeConfig = {
+  storageKey: string
+  split: { def: number; min: number; max: number }
+  height: { def: number; min: number; max: number }
+}
+
+export const HOME_TILE_CONFIG: TileSizeConfig = {
+  storageKey: TILE_SIZES_STORAGE_KEY,
+  split: { def: SPLIT_DEFAULT, min: SPLIT_MIN, max: SPLIT_MAX },
+  height: { def: HEIGHT_DEFAULT, min: HEIGHT_MIN, max: HEIGHT_MAX },
+}
+
+/** Practitioner / manager client page: the profile tile (left) and the Meridian
+ *  tile (right). Height defaults to the Home's 620 so the Meridian input stays on screen at laptop heights. Width gives the Meridian tile roughly what it had before
+ *  the handles existed. Separate key from the Home's. */
+export const MEMBER_TILE_CONFIG: TileSizeConfig = {
+  storageKey: "ig.memberWorkspace.tileSizes.v1",
+  split: { def: 64, min: 40, max: 75 },
+  height: { def: 620, min: 420, max: 1200 },
+}
+
+function defaultsOf(config: TileSizeConfig): TileSizes {
+  return { split: config.split.def, height: config.height.def }
+}
+
+export function readTileSizes(config: TileSizeConfig = HOME_TILE_CONFIG): TileSizes {
+  const defaults = defaultsOf(config)
   try {
-    const raw = window.localStorage.getItem(TILE_SIZES_STORAGE_KEY)
-    if (!raw) return DEFAULT_TILE_SIZES
+    const raw = window.localStorage.getItem(config.storageKey)
+    if (!raw) return defaults
     const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== "object") return DEFAULT_TILE_SIZES
+    if (!parsed || typeof parsed !== "object") return defaults
     const { split, height } = parsed as Record<string, unknown>
     return {
-      split: typeof split === "number" && Number.isFinite(split) ? clamp(split, SPLIT_MIN, SPLIT_MAX) : SPLIT_DEFAULT,
+      split:
+        typeof split === "number" && Number.isFinite(split)
+          ? clamp(split, config.split.min, config.split.max)
+          : defaults.split,
       height:
-        typeof height === "number" && Number.isFinite(height) ? clamp(height, HEIGHT_MIN, HEIGHT_MAX) : HEIGHT_DEFAULT,
+        typeof height === "number" && Number.isFinite(height)
+          ? clamp(height, config.height.min, config.height.max)
+          : defaults.height,
     }
   } catch {
-    return DEFAULT_TILE_SIZES
+    return defaults
   }
 }
 
-export function writeTileSizes(sizes: TileSizes): void {
+export function writeTileSizes(sizes: TileSizes, config: TileSizeConfig = HOME_TILE_CONFIG): void {
   try {
-    window.localStorage.setItem(TILE_SIZES_STORAGE_KEY, JSON.stringify(sizes))
+    window.localStorage.setItem(config.storageKey, JSON.stringify(sizes))
   } catch {
     // Storage unavailable — the sizes still apply for this visit.
   }
@@ -61,23 +97,23 @@ export type UseWorkspaceTileSizes = TileSizes & {
   resetHeight: () => void
 }
 
-export function useWorkspaceTileSizes(): UseWorkspaceTileSizes {
-  const [sizes, setSizes] = useState<TileSizes>(readTileSizes)
+export function useWorkspaceTileSizes(config: TileSizeConfig = HOME_TILE_CONFIG): UseWorkspaceTileSizes {
+  const [sizes, setSizes] = useState<TileSizes>(() => readTileSizes(config))
 
   useEffect(() => {
-    writeTileSizes(sizes)
-  }, [sizes])
+    writeTileSizes(sizes, config)
+  }, [sizes, config])
 
   const setSplit = useCallback(
-    (value: number) => setSizes((s) => ({ ...s, split: clamp(value, SPLIT_MIN, SPLIT_MAX) })),
-    [],
+    (value: number) => setSizes((s) => ({ ...s, split: clamp(value, config.split.min, config.split.max) })),
+    [config],
   )
   const setHeight = useCallback(
-    (value: number) => setSizes((s) => ({ ...s, height: clamp(value, HEIGHT_MIN, HEIGHT_MAX) })),
-    [],
+    (value: number) => setSizes((s) => ({ ...s, height: clamp(value, config.height.min, config.height.max) })),
+    [config],
   )
-  const resetSplit = useCallback(() => setSizes((s) => ({ ...s, split: SPLIT_DEFAULT })), [])
-  const resetHeight = useCallback(() => setSizes((s) => ({ ...s, height: HEIGHT_DEFAULT })), [])
+  const resetSplit = useCallback(() => setSizes((s) => ({ ...s, split: config.split.def })), [config])
+  const resetHeight = useCallback(() => setSizes((s) => ({ ...s, height: config.height.def })), [config])
 
   return { ...sizes, setSplit, setHeight, resetSplit, resetHeight }
 }

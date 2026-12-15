@@ -445,7 +445,9 @@
     "groupGapsLearning": "Gaps & Learning",
     "groupCareers": "Career matches",
     "groupConversations": "Conversations",
-    "scheduler": "Scheduler"
+    "scheduler": "Scheduler",
+    "resizeWidth": "Resize the profile and Meridian panels",
+    "resizeHeight": "Resize the panels' height"
   },
   "meridianDevelopmentPanel": {
     "tab": "Tab: {{tab}}",

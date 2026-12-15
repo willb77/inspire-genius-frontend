@@ -220,7 +220,7 @@
     "failed": "La subida falló. No se guardó nada.",
     "done": "Esto guarda el PDF del informe para sus registros; las puntuaciones siguen viniendo del CSV y su cliente no ve este archivo.",
     "listTitle": "Sus PDF de informes PRISM subidos",
-    "listEmpty": "No ha subido ningún PDF de informe PRISM para este cliente.",
+    "listEmpty": "No ha subido ningún PDF de informe PRISM para este cliente. Esta lista solo muestra los PDF que usted sube; el informe PRISM del propio cliente está en Ver informe PRISM.",
     "listFailed": "No se pudieron cargar ahora sus PDF de informes PRISM subidos. Inténtelo de nuevo en breve.",
     "view": "Ver PDF subido",
     "viewerTitle": "Su PDF de informe PRISM subido"
