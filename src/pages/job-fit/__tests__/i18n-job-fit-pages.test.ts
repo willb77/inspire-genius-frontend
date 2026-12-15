@@ -33,11 +33,17 @@ function flatten(obj: Record<string, unknown>, prefix = "", out: Record<string, 
   return out
 }
 
+// The fit thermometer lives under components/fit but speaks in this namespace.
+const EXTRA_SOURCES = [path.resolve(__dirname, "../../../components/fit/FitThermometer.tsx")]
+
 function sourceFiles(): string[] {
-  return fs
-    .readdirSync(PAGES)
-    .filter((n) => /\.tsx?$/.test(n))
-    .map((n) => path.join(PAGES, n))
+  return [
+    ...fs
+      .readdirSync(PAGES)
+      .filter((n) => /\.tsx?$/.test(n))
+      .map((n) => path.join(PAGES, n)),
+    ...EXTRA_SOURCES,
+  ]
 }
 
 function usedKeys(): { defaults: Map<string, Set<string>>; all: Set<string> } {

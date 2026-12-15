@@ -238,6 +238,7 @@
     "perDimensionTitle": "Where you stand, dimension by dimension",
     "profileVsRole": "Your profile vs. this role",
     "roleBlueprint": "Role blueprint",
+    "thermometerTitle": "Person score measured against the blueprint",
     "you": "You"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "We need your PRISM to show your fit for this job.",
     "coach": "Coaching works from your fit against a job, and your fit needs your PRISM. Add or complete your PRISM to start.",
     "link": "Go to PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Fit scale. No measured scores yet for this person.",
+    "ariaScore": "Fit scale. Person score {{score}} against the blueprint's 100. {{band}}.",
+    "bandDevelop": "Develop & Train",
+    "bandLead": "Lead & Coach",
+    "bandStretch": "Stretch & Grow",
+    "blueprintEnd": "100% blueprint",
+    "decisionDevelop": "Requires heavy onboarding support",
+    "decisionLabel": "Decision:",
+    "decisionLead": "Blueprint hire / immediate impact",
+    "decisionStretch": "Viable growth hire / step-up",
+    "noMarker": "No measured scores for this person on the role's top dimensions yet, so there is no marker to place.",
+    "partialCoverage": "Partial coverage: measured on {{measured}} of the role's {{selected}} top dimensions. The rest are left out of this score, not counted as zero.",
+    "personScore": "Person score"
   }
 }

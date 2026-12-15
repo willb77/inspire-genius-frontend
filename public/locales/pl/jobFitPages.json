@@ -453,6 +453,7 @@
     "perDimensionTitle": "Gdzie jesteś, wymiar po wymiarze",
     "profileVsRole": "Twój profil a ta rola",
     "roleBlueprint": "Wzorzec roli",
+    "thermometerTitle": "Wynik osoby na tle Blueprintu",
     "you": "Ty"
   },
   "fitComponentsCard": {
@@ -595,5 +596,20 @@
     "detail": "Potrzebujemy Twojego PRISM, aby pokazać Twoje dopasowanie do tej roli.",
     "coach": "Coaching opiera się na Twoim dopasowaniu do roli, a dopasowanie wymaga Twojego PRISM. Dodaj lub ukończ PRISM, aby zacząć.",
     "link": "Przejdź do PRISM"
+  },
+  "fitThermometer": {
+    "ariaNoScores": "Skala dopasowania. Brak jeszcze zmierzonych wyników tej osoby.",
+    "ariaScore": "Skala dopasowania. Wynik osoby {{score}} wobec 100 w Blueprincie. {{band}}.",
+    "bandDevelop": "Rozwijać i szkolić",
+    "bandLead": "Prowadzić i wspierać",
+    "bandStretch": "Wyzwanie i rozwój",
+    "blueprintEnd": "100% Blueprint",
+    "decisionDevelop": "Wymaga intensywnego wsparcia we wdrożeniu",
+    "decisionLabel": "Decyzja:",
+    "decisionLead": "Zatrudnienie zgodne z Blueprintem / natychmiastowy efekt",
+    "decisionStretch": "Realna rekrutacja z potencjałem rozwoju / awans",
+    "noMarker": "Brak jeszcze zmierzonych wyników tej osoby w kluczowych wymiarach roli, więc nie ma znacznika do umieszczenia.",
+    "partialCoverage": "Częściowe pokrycie: zmierzono {{measured}} z {{selected}} kluczowych wymiarów roli. Pozostałe są pominięte w tym wyniku i nie liczą się jako zero.",
+    "personScore": "Wynik osoby"
   }
 }
