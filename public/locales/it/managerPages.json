@@ -837,5 +837,17 @@
     "you": "Tu",
     "openMyDevelopment": "Apri il mio sviluppo",
     "yourOwnDevelopment": "Il tuo sviluppo personale"
+  },
+  "memberSharedDocuments": {
+    "title": "Documenti condivisi con te",
+    "notShared": "{{name}} non ha condiviso documenti con te.",
+    "none": "{{name}} condivide documenti con te, ma non ce n’è ancora nessuno archiviato.",
+    "failed": "Impossibile caricare i documenti in questo momento. Riprova a breve.",
+    "kind": {
+      "resume": "Curriculum",
+      "cv": "CV",
+      "bio": "Biografia",
+      "personal": "Personale"
+    }
   }
 }

@@ -837,5 +837,17 @@
     "you": "Ty",
     "openMyDevelopment": "Otwórz mój rozwój",
     "yourOwnDevelopment": "Twój własny rozwój"
+  },
+  "memberSharedDocuments": {
+    "title": "Dokumenty udostępnione Tobie",
+    "notShared": "{{name}} nie udostępnił(a) Ci dokumentów.",
+    "none": "{{name}} udostępnia Ci dokumenty, ale nie ma jeszcze żadnego zapisanego.",
+    "failed": "Nie udało się teraz wczytać dokumentów. Spróbuj ponownie za chwilę.",
+    "kind": {
+      "resume": "Życiorys",
+      "cv": "CV",
+      "bio": "Biogram",
+      "personal": "Osobiste"
+    }
   }
 }
