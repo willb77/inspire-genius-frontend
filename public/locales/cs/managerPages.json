@@ -129,6 +129,12 @@
     "closeFullChat": "Zavřít celý chat",
     "fullChatLabel": "Celý chat Meridian",
     "prepMe": "Připrav mě",
+    "micStart": "Psát hlasem",
+    "micStop": "Zastavit psaní hlasem",
+    "micUnsupported": "Tento prohlížeč nepodporuje hlasový vstup — napište zprávu.",
+    "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
+    "micNote": "Psaní hlasem používá řečovou službu vašeho prohlížeče.",
+    "listening": "Poslouchám…",
     "attachedForNext": "Přiloženo jen k další otázce. U klienta se nic neukládá.",
     "attachClear": "Odebrat"
   },
@@ -839,5 +845,17 @@
     "you": "Vy",
     "openMyDevelopment": "Otevřít můj rozvoj",
     "yourOwnDevelopment": "Váš vlastní rozvoj"
+  },
+  "memberSharedDocuments": {
+    "title": "Dokumenty sdílené s vámi",
+    "notShared": "{{name}} s vámi nesdílí žádné dokumenty.",
+    "none": "{{name}} s vámi sdílí dokumenty, ale zatím žádný není uložen.",
+    "failed": "Dokumenty se právě nepodařilo načíst. Zkuste to za chvíli znovu.",
+    "kind": {
+      "resume": "Životopis",
+      "cv": "CV",
+      "bio": "Medailonek",
+      "personal": "Osobní"
+    }
   }
 }

@@ -11,6 +11,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, CalendarDays, Download, MessageSquare, RefreshCw, Share2 } from "lucide-react"
+import { MemberSharedDocuments } from "@/components/manager/development/MemberSharedDocuments"
 import ManagerLayout from "@/layouts/ManagerLayout"
 import PractitionerLayout from "@/layouts/PractitionerLayout"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -629,6 +630,8 @@ export default function MemberDevelopmentWorkspace({
             manager, a company-admin or a practitioner without a live link gets a
             404 and this renders nothing. */}
         <PractitionerPrismPdfUploads memberId={dossier.memberId} />
+        {/* Résumé / bio the member has chosen to share with the viewer. */}
+        <MemberSharedDocuments memberId={dossier.memberId} memberName={member.name} />
       </div>
     ),
     // Shares the Profile group with the radar, below it. It reads the member's

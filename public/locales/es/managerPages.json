@@ -290,6 +290,12 @@
     "closeFullChat": "Cerrar chat completo",
     "fullChatLabel": "Chat completo de Meridian",
     "prepMe": "Prepárame",
+    "micStart": "Escribir con la voz",
+    "micStop": "Dejar de escribir con la voz",
+    "micUnsupported": "Este navegador no admite la entrada de voz; escribe el mensaje.",
+    "micBlocked": "Micrófono bloqueado: permítelo en la configuración del navegador.",
+    "micNote": "El dictado por voz usa el servicio de voz de tu navegador.",
+    "listening": "Escuchando…",
     "attachedForNext": "Adjuntos solo a su próxima pregunta. No se guarda nada en el cliente.",
     "attachClear": "Quitar"
   },
@@ -839,5 +845,17 @@
     "you": "Tú",
     "openMyDevelopment": "Abrir mi desarrollo",
     "yourOwnDevelopment": "Tu propio desarrollo"
+  },
+  "memberSharedDocuments": {
+    "title": "Documentos compartidos con usted",
+    "notShared": "{{name}} no ha compartido documentos con usted.",
+    "none": "{{name}} comparte documentos con usted, pero todavía no hay ninguno archivado.",
+    "failed": "No se pudieron cargar los documentos en este momento. Inténtelo de nuevo en breve.",
+    "kind": {
+      "resume": "Currículum",
+      "cv": "CV",
+      "bio": "Biografía",
+      "personal": "Personal"
+    }
   }
 }

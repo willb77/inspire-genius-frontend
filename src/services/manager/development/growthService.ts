@@ -864,3 +864,27 @@ export function decideLinkRequest(requestId: string, action: "approve" | "declin
     `${BASE}/link-requests/${requestId}/${action}`,
   )
 }
+
+// ── Documents a member has shared with the viewer ────────────────────────────
+
+/** One document's METADATA. Never content, never a link to the file. */
+export type MemberDocument = {
+  id: string
+  filename: string
+  kind: string
+  contentType: string
+  size: number
+  uploadedAt: string | null
+}
+
+/**
+ * `shared: false` = the member has not shared documents with this viewer; the
+ * list is then always empty. Kept apart from "shared, but none on file" — the
+ * two must never both render as an empty list.
+ */
+export type MemberDocuments = { shared: boolean; documents: MemberDocument[] }
+
+/** GET /members/{id}/documents. A failed read rejects; it is never an empty list. */
+export function getMemberDocuments(memberId: string) {
+  return getApi().get<BaseApiResponse<MemberDocuments>>(`${BASE}/members/${memberId}/documents`)
+}
