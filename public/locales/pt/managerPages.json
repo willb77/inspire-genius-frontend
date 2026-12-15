@@ -184,7 +184,9 @@
     "groupGapsLearning": "Lacunas e aprendizagem",
     "groupCareers": "Opções de carreira",
     "groupConversations": "Conversas",
-    "scheduler": "Agendador"
+    "scheduler": "Agendador",
+    "resizeWidth": "Redimensionar os painéis do perfil e do Meridian",
+    "resizeHeight": "Redimensionar a altura dos painéis"
   },
   "meridianDevelopmentPanel": {
     "tab": "Aba: {{tab}}",

@@ -131,7 +131,9 @@
     "groupGapsLearning": "Écarts et apprentissage",
     "groupCareers": "Pistes de carrière",
     "groupConversations": "Échanges",
-    "scheduler": "Planificateur"
+    "scheduler": "Planificateur",
+    "resizeWidth": "Redimensionner les panneaux du profil et de Meridian",
+    "resizeHeight": "Redimensionner la hauteur des panneaux"
   },
   "notesPanel": {
     "delete": "Supprimer",

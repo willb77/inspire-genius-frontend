@@ -254,7 +254,9 @@
     "groupGapsLearning": "Brechas y aprendizaje",
     "groupCareers": "Opciones de carrera",
     "groupConversations": "Conversaciones",
-    "scheduler": "Programador"
+    "scheduler": "Programador",
+    "resizeWidth": "Cambiar el tamaño de los paneles de perfil y Meridian",
+    "resizeHeight": "Cambiar la altura de los paneles"
   },
   "meridianDevelopmentPanel": {
     "tab": "Pestaña: {{tab}}",

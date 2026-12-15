@@ -8,7 +8,7 @@
  * the group shown is derived from it (see SECTIONS). Panels are lazy-loaded.
  * Loading / degraded / error handled at the shell.
  */
-import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, CalendarDays, Download, MessageSquare, RefreshCw, Share2 } from "lucide-react"
 import ManagerLayout from "@/layouts/ManagerLayout"
@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ResizeHandle } from "@/components/home/ResizeHandle"
+import { MEMBER_TILE_CONFIG, useWorkspaceTileSizes } from "@/pages/user/home/useWorkspaceTileSizes"
 import {
   Popover,
   PopoverContent,
@@ -398,6 +400,16 @@ export default function MemberDevelopmentWorkspace({
   // second conversation in the same session, and a boolean already true cannot
   // say "again".
   const [conversationSeed, setConversationSeed] = useState(0)
+
+  // The same width / height handles as the user Home's two tiles, with the
+  // client page's OWN remembered sizes (`MEMBER_TILE_CONFIG`, separate key).
+  const tileSizes = useWorkspaceTileSizes(MEMBER_TILE_CONFIG)
+  const tileRowRef = useRef<HTMLDivElement>(null)
+  const percentPerPixel = useCallback(() => {
+    const width = tileRowRef.current?.getBoundingClientRect().width ?? 0
+    return width > 0 ? 100 / width : 0
+  }, [])
+  const pixelPerPixel = useCallback(() => 1, [])
 
   // A legacy link (`?tab=roadmap`, `?tab=interviews`, …) opens its group and
   // lands on its section. Keyed on the view as well as the section, so a link
@@ -851,22 +863,52 @@ export default function MemberDevelopmentWorkspace({
       {/* `minmax(0,1fr)`, not `1fr`: a bare 1fr cannot shrink below its content's
           min-content width, and the roadmap's `min-w-max` lane row made the left
           track wider than the viewport — pushing the Meridian rail off-screen. */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Tabs value={activeGroup} onValueChange={openGroup} className="min-w-0">
-          {groupTabs(offeredGroups)}
+      <Tabs value={activeGroup} onValueChange={openGroup} className="min-w-0">
+        {groupTabs(offeredGroups)}
 
-          <div className="mt-4">
+        <div
+          ref={tileRowRef}
+          data-testid="member-workspace-tile-row"
+          className="mt-4 flex flex-col gap-4 xl:flex-row xl:gap-0"
+          style={
+            {
+              "--member-left": `${tileSizes.split}%`,
+              "--member-tile-h": `${tileSizes.height}px`,
+            } as CSSProperties
+          }
+        >
+          {/* Left tile: the open group's content, scrolling inside its box from
+              xl up (as on the user Home). Below xl everything stacks and the
+              page scrolls, as before. `min-w-0`: the roadmap's `min-w-max` lane
+              row must scroll inside this tile, not push the rail off-screen. */}
+          <div
+            data-testid="member-workspace-left-tile"
+            className="min-w-0 space-y-8 xl:h-[var(--member-tile-h)] xl:w-[var(--member-left)] xl:shrink-0 xl:overflow-y-auto xl:pr-1"
+          >
             {offeredGroups.map((group) => groupContent(group, (def) => panels[def.value]))}
           </div>
-        </Tabs>
+
+          <ResizeHandle
+            orientation="vertical"
+            data-testid="member-workspace-resize-width"
+            className="hidden xl:flex"
+            value={tileSizes.split}
+            min={MEMBER_TILE_CONFIG.split.min}
+            max={MEMBER_TILE_CONFIG.split.max}
+            step={2}
+            label={tm("memberDevelopmentWorkspace.resizeWidth", { defaultValue: "Resize the profile and Meridian panels" })}
+            onChange={tileSizes.setSplit}
+            onReset={tileSizes.resetSplit}
+            valuePerPixel={percentPerPixel}
+          />
 
         {/* Member-scoped Meridian assistant (in-page right rail; AppShell's own
             RightPanel is fixed and not prop-injectable). */}
         {/* Shown at every width: below xl it stacks under the tabs. It used to be
             `hidden xl:block`, so the "ask Meridian" header button sent and saved a
             turn the manager could not see on a laptop-width window. */}
-        <aside data-testid="meridian-rail">
-          <div className="h-[560px] xl:sticky xl:top-[calc(var(--spacing-header-h)+1rem)] xl:h-[calc(100vh-var(--spacing-header-h)-2rem)]">
+        <aside data-testid="meridian-rail" className="min-w-0 xl:flex-1">
+          <div className="h-[560px] xl:h-[var(--member-tile-h)]">
             <MeridianDevelopmentPanel
               memberId={dossier.memberId}
               memberName={member.name}
@@ -879,7 +921,22 @@ export default function MemberDevelopmentWorkspace({
             />
           </div>
         </aside>
-      </div>
+        </div>
+
+        <ResizeHandle
+          orientation="horizontal"
+          data-testid="member-workspace-resize-height"
+          className="mt-1 hidden xl:flex"
+          value={tileSizes.height}
+          min={MEMBER_TILE_CONFIG.height.min}
+          max={MEMBER_TILE_CONFIG.height.max}
+          step={20}
+          label={tm("memberDevelopmentWorkspace.resizeHeight", { defaultValue: "Resize the panels' height" })}
+          onChange={tileSizes.setHeight}
+          onReset={tileSizes.resetHeight}
+          valuePerPixel={pixelPerPixel}
+        />
+      </Tabs>
     </div>,
   )
 }
