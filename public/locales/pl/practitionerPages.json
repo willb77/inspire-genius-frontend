@@ -448,7 +448,7 @@
     "failed": "Przesyłanie nie powiodło się. Nic nie zostało zapisane.",
     "done": "To zapisuje plik PDF raportu w Twojej dokumentacji; wyniki nadal pochodzą z pliku CSV, a Twój klient nie widzi tego pliku.",
     "listTitle": "Przesłane przez Ciebie pliki PDF raportów PRISM",
-    "listEmpty": "Nie przesłano jeszcze żadnego pliku PDF raportu PRISM dla tego klienta.",
+    "listEmpty": "Nie przesłano jeszcze żadnego pliku PDF raportu PRISM dla tego klienta. Ta lista pokazuje tylko pliki PDF przesłane przez Ciebie — raport PRISM samego klienta znajdziesz w opcji Wyświetl raport PRISM.",
     "listFailed": "Nie udało się teraz wczytać przesłanych plików PDF raportów PRISM. Spróbuj ponownie za chwilę.",
     "view": "Wyświetl przesłany PDF",
     "viewerTitle": "Przesłany przez Ciebie PDF raportu PRISM"

@@ -46,14 +46,14 @@ it("lists the practitioner's own uploads by client record", async () => {
 it("says plainly when nothing has been uploaded", async () => {
   mockList.mockResolvedValue([])
   wrap(<PractitionerPrismPdfUploads clientId="cl-1" />)
-  expect(await screen.findByText(byText(/You have not uploaded a PRISM report PDF for this client/))).toBeInTheDocument()
+  expect(await screen.findByText(byText(/You haven’t uploaded a PRISM report PDF for this client.*only shows PDFs you upload yourself.*View PRISM report/))).toBeInTheDocument()
 })
 
 it("renders a failed read as a failure, never as empty", async () => {
   mockList.mockRejectedValue(new Error("boom"))
   wrap(<PractitionerPrismPdfUploads clientId="cl-1" />)
   expect(await screen.findByRole("alert")).toHaveTextContent(/couldn’t be loaded just now/)
-  expect(screen.queryByText(/You have not uploaded/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/uploaded a PRISM report PDF/)).not.toBeInTheDocument()
 })
 
 it("in member mode shows nothing when the list is not offered to this viewer", async () => {

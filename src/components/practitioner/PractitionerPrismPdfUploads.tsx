@@ -76,7 +76,7 @@ export default function PractitionerPrismPdfUploads(props: PractitionerPrismPdfU
       </div>
       {uploads.data.length === 0 ? (
         <p className="text-sm text-[#6b7280]">
-          {withPrism(t("clientPrismPdf.listEmpty", { defaultValue: "You have not uploaded a PRISM report PDF for this client." }))}
+          {withPrism(t("clientPrismPdf.listEmpty", { defaultValue: "You haven’t uploaded a PRISM report PDF for this client. This list only shows PDFs you upload yourself — the client’s own PRISM report is under View PRISM report." }))}
         </p>
       ) : (
         <ul className="space-y-1">
