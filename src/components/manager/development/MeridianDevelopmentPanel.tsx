@@ -21,7 +21,7 @@
  * ```action { ... }``` block in Meridian's reply.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { AlertTriangle, Bot, ExternalLink, Minimize2, Send, User } from "lucide-react"
+import { AlertTriangle, Bot, ExternalLink, Mic, MicOff, Minimize2, Send, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -41,6 +41,8 @@ import { useDevSkin } from "./skin"
 import { MeridianExportMenu } from "./MeridianExportMenu"
 import { MeridianActionBar } from "./MeridianActionBar"
 import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
+import { useSpeechDictation } from "@/hooks/interview/useSpeechDictation"
+import { ttsLanguage } from "@/lib/voiceLanguage"
 import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown"
 import { useTranslation } from "react-i18next"
 
@@ -285,9 +287,25 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const memberNameRef = useRef(memberName)
   memberNameRef.current = memberName
 
+  // Voice typing, same as the user Home tile: review-then-send. A final chunk
+  // lands in the box; it is NEVER auto-sent. `micBlocked` is set only by the
+  // hook's fatal-error report.
+  const [micBlocked, setMicBlocked] = useState(false)
+  const dictation = useSpeechDictation({
+    lang: ttsLanguage(),
+    onFinal: (chunk) => setInput((prev) => (prev ? `${prev} ${chunk}` : chunk)),
+    onError: () => setMicBlocked(true),
+  })
+  const stopDictation = dictation.stop
+  const toggleMic = () => {
+    setMicBlocked(false)
+    dictation.toggle()
+  }
+
   const send = (text: string) => {
     const trimmed = text.trim()
     if (!trimmed) return
+    stopDictation()
     setTurns((prev) => [...prev, { role: "user", content: trimmed, id: `u-${Date.now()}` }])
     saveChat.mutate({ role: "user", content: trimmed })
     // `active_tab` is passed per-send as well as in the base context so a tab
@@ -353,6 +371,8 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     if (isProcessing) return
     // A history request still in flight must not refill the screen after this.
     seededRef.current = true
+    stopDictation()
+    setMicBlocked(false)
     clearError()
     stopSpeaking()
     setTurns([])
@@ -619,11 +639,52 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           send(input)
         }}
       >
+        {dictation.supported ? (
+          <Button
+            type="button"
+            size="icon"
+            variant={dictation.listening ? "default" : "outline"}
+            onClick={toggleMic}
+            aria-pressed={dictation.listening}
+            aria-label={
+              dictation.listening
+                ? t("meridianDevelopmentPanel.micStop", { defaultValue: "Stop voice typing" })
+                : t("meridianDevelopmentPanel.micStart", { defaultValue: "Type by voice" })
+            }
+            title={
+              dictation.listening
+                ? t("meridianDevelopmentPanel.micStop", { defaultValue: "Stop voice typing" })
+                : t("meridianDevelopmentPanel.micStart", { defaultValue: "Type by voice" })
+            }
+            data-testid="member-meridian-mic"
+          >
+            {dictation.listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+          </Button>
+        ) : (
+          <span
+            title={t("meridianDevelopmentPanel.micUnsupported", { defaultValue: "Voice input isn't supported in this browser — please type." })}
+          >
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              disabled
+              aria-label={t("meridianDevelopmentPanel.micUnsupported", { defaultValue: "Voice input isn't supported in this browser — please type." })}
+              data-testid="member-meridian-mic"
+            >
+              <MicOff className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </span>
+        )}
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t("meridianDevelopmentPanel.askAboutThisMember2", { defaultValue: "Ask about this member…" })}
+          placeholder={
+            dictation.listening
+              ? t("meridianDevelopmentPanel.listening", { defaultValue: "Listening…" })
+              : t("meridianDevelopmentPanel.askAboutThisMember2", { defaultValue: "Ask about this member…" })
+          }
           aria-label={t("meridianDevelopmentPanel.askMeridianAboutThisMember", { defaultValue: "Ask Meridian about this member" })}
           className={cn("flex-1 rounded-lg border px-3 py-2 text-sm focus:outline-none", sk.border200, sk.accentBorderFocus)}
         />
@@ -632,6 +693,19 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           <span className="sr-only">{t("meridianDevelopmentPanel.send", { defaultValue: "Send" })}</span>
         </Button>
       </form>
+      <span className="sr-only" role="status" aria-live="polite" data-testid="member-meridian-mic-live">
+        {dictation.listening ? t("meridianDevelopmentPanel.listening", { defaultValue: "Listening…" }) : ""}
+      </span>
+      {micBlocked ? (
+        <p role="status" className="px-3 pb-1 text-[11px] text-amber-800" data-testid="member-meridian-mic-blocked">
+          {t("meridianDevelopmentPanel.micBlocked", { defaultValue: "Microphone blocked — allow it in your browser settings." })}
+        </p>
+      ) : null}
+      {dictation.supported ? (
+        <p className={cn("px-3 pb-2 text-[11px]", sk.text400)}>
+          {t("meridianDevelopmentPanel.micNote", { defaultValue: "Voice typing uses your browser's speech service." })}
+        </p>
+      ) : null}
     </div>
     </>
   )

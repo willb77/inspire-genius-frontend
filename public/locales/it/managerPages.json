@@ -226,7 +226,13 @@
     "historyLoad": "Conversazione salvata · {{n}} messaggi — apri",
     "openFullChat": "Apri la chat completa",
     "closeFullChat": "Chiudi la chat completa",
-    "fullChatLabel": "Chat completa di Meridian"
+    "fullChatLabel": "Chat completa di Meridian",
+    "micStart": "Scrivi con la voce",
+    "micStop": "Interrompi la scrittura vocale",
+    "micUnsupported": "Questo browser non supporta l'input vocale — scrivi il messaggio.",
+    "micBlocked": "Microfono bloccato — consentilo nelle impostazioni del browser.",
+    "micNote": "La scrittura vocale usa il servizio vocale del tuo browser.",
+    "listening": "In ascolto…"
   },
   "developmentStudio": {
     "view": "Visualizza",

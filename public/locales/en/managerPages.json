@@ -477,7 +477,13 @@
     "historyLoad": "Saved conversation · {{n}} messages — open it",
     "openFullChat": "Open full chat",
     "closeFullChat": "Close full chat",
-    "fullChatLabel": "Meridian full chat"
+    "fullChatLabel": "Meridian full chat",
+    "micStart": "Type by voice",
+    "micStop": "Stop voice typing",
+    "micUnsupported": "Voice input isn't supported in this browser — please type.",
+    "micBlocked": "Microphone blocked — allow it in your browser settings.",
+    "micNote": "Voice typing uses your browser's speech service.",
+    "listening": "Listening…"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",

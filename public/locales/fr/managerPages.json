@@ -492,7 +492,13 @@
     "historyLoad": "Conversation enregistrée · {{n}} messages — ouvrir",
     "openFullChat": "Ouvrir le chat complet",
     "closeFullChat": "Fermer le chat complet",
-    "fullChatLabel": "Chat complet de Meridian"
+    "fullChatLabel": "Chat complet de Meridian",
+    "micStart": "Saisir à la voix",
+    "micStop": "Arrêter la saisie vocale",
+    "micUnsupported": "La saisie vocale n'est pas prise en charge par ce navigateur — veuillez écrire.",
+    "micBlocked": "Microphone bloqué — autorisez-le dans les paramètres du navigateur.",
+    "micNote": "La saisie vocale utilise le service vocal de votre navigateur.",
+    "listening": "Écoute en cours…"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Impossible d'exporter la conversation. Veuillez réessayer.",
