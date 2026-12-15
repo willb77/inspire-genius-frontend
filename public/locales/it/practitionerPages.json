@@ -56,7 +56,7 @@
     "failed": "Caricamento non riuscito. Non è stato salvato nulla.",
     "done": "Questo conserva il PDF del report per i tuoi archivi; i punteggi continuano a provenire dal CSV e il tuo cliente non vede questo documento.",
     "listTitle": "I PDF dei report PRISM che hai caricato",
-    "listEmpty": "Non hai caricato alcun PDF di report PRISM per questo cliente.",
+    "listEmpty": "Non hai caricato alcun PDF di report PRISM per questo cliente. Questo elenco mostra solo i PDF che carichi tu — il report PRISM del cliente è sotto Visualizza report PRISM.",
     "listFailed": "Al momento non è stato possibile caricare i PDF dei report PRISM che hai caricato. Riprova tra poco.",
     "view": "Visualizza PDF caricato",
     "viewerTitle": "Il PDF del report PRISM che hai caricato"
