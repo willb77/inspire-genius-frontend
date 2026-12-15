@@ -1054,7 +1054,7 @@ describe("MemberDevelopmentWorkspace — tile resize handles", () => {
     expect(width).toHaveAttribute("aria-orientation", "vertical")
     expect(width).toHaveAttribute("aria-valuenow", "64")
     expect(height).toHaveAttribute("aria-orientation", "horizontal")
-    expect(height).toHaveAttribute("aria-valuenow", "760")
+    expect(height).toHaveAttribute("aria-valuenow", "620")
     // both tiles are in the row the handles size
     const row = screen.getByTestId("member-workspace-tile-row")
     expect(row).toContainElement(screen.getByTestId("member-workspace-left-tile"))
@@ -1069,8 +1069,8 @@ describe("MemberDevelopmentWorkspace — tile resize handles", () => {
     expect(width).toHaveAttribute("aria-valuenow", "62")
     const height = screen.getByTestId("member-workspace-resize-height")
     fireEvent.keyDown(height, { key: "ArrowDown" })
-    expect(height).toHaveAttribute("aria-valuenow", "780")
-    expect(JSON.parse(window.localStorage.getItem(MEMBER_KEY) as string)).toEqual({ split: 62, height: 780 })
+    expect(height).toHaveAttribute("aria-valuenow", "640")
+    expect(JSON.parse(window.localStorage.getItem(MEMBER_KEY) as string)).toEqual({ split: 62, height: 640 })
     expect(JSON.parse(window.localStorage.getItem(HOME_KEY) as string)).toEqual({ split: 50, height: 700 })
   })
 

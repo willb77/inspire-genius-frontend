@@ -47,12 +47,12 @@ export const HOME_TILE_CONFIG: TileSizeConfig = {
 }
 
 /** Practitioner / manager client page: the profile tile (left) and the Meridian
- *  tile (right). Defaults give the Meridian tile roughly the width it had before
+ *  tile (right). Height defaults to the Home's 620 so the Meridian input stays on screen at laptop heights. Width gives the Meridian tile roughly what it had before
  *  the handles existed. Separate key from the Home's. */
 export const MEMBER_TILE_CONFIG: TileSizeConfig = {
   storageKey: "ig.memberWorkspace.tileSizes.v1",
   split: { def: 64, min: 40, max: 75 },
-  height: { def: 760, min: 420, max: 1200 },
+  height: { def: 620, min: 420, max: 1200 },
 }
 
 function defaultsOf(config: TileSizeConfig): TileSizes {
