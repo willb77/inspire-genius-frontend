@@ -911,7 +911,7 @@ export default function MemberDevelopmentWorkspace({
             `hidden xl:block`, so the "ask Meridian" header button sent and saved a
             turn the manager could not see on a laptop-width window. */}
         <aside data-testid="meridian-rail" className="min-w-0 xl:flex-1">
-          <div className="h-[560px] min-w-0 xl:h-[var(--member-tile-h)]">
+          <div className="h-[560px] xl:h-[var(--member-tile-h)]">
             <MeridianDevelopmentPanel
               memberId={dossier.memberId}
               memberName={member.name}

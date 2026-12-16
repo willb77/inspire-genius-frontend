@@ -460,8 +460,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     ) : null}
     <div
       className={cn(
-        // min-w-0 max-w-full: a long History title must truncate inside the tile, not widen it.
-        "flex h-full min-w-0 max-w-full flex-col border bg-white",
+        "flex h-full flex-col border bg-white",
         sk.radius,
         sk.border200,
         expanded && "fixed inset-4 z-50 h-auto shadow-2xl md:inset-x-[10%] md:inset-y-6",
@@ -521,7 +520,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         }
       />
       {historyOpen ? (
-        <div id="member-meridian-history" className={cn("max-h-56 min-w-0 overflow-x-hidden overflow-y-auto border-b p-2", sk.border100)} data-testid="member-meridian-history-panel">
+        <div id="member-meridian-history" className={cn(// [contain:inline-size]: the nowrap title's min-content must not propagate up to the page's
+          // main column (a flex-1 item with min-width:auto), which is what widened the whole page.
+          "max-h-56 min-w-0 overflow-x-hidden overflow-y-auto border-b p-2 [contain:inline-size]", sk.border100)} data-testid="member-meridian-history-panel">
           <p className="mb-1 px-1 text-[11px] font-medium text-slate-500">
             {t("meridianDevelopmentPanel.historyHeading", { defaultValue: "Earlier conversation about this member" })}
           </p>

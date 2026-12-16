@@ -683,7 +683,7 @@ describe("Attach your own files (Documents dropdown)", () => {
 
 
 // #990-F1: a long saved question must truncate INSIDE the tile. jsdom cannot lay out,
-// so this pins the classes that make `truncate` clip (min-w-0 down the flex/list chain).
+// so this pins the classes that stop a long title widening the page (contain: inline-size on the list box).
 describe("History list does not widen the tile", () => {
   it("keeps min-w-0 / clipping on the panel, list container and rows", () => {
     mockHistory = [
@@ -692,11 +692,11 @@ describe("History list does not widen the tile", () => {
     ]
     renderPanel()
     fireEvent.click(screen.getByTestId("member-meridian-history"))
-    expect(screen.getByTestId("meridian-member-panel").className).toMatch(/\bmin-w-0\b/)
-    expect(screen.getByTestId("meridian-member-panel").className).toMatch(/\bmax-w-full\b/)
     const box = screen.getByTestId("member-meridian-history-panel").className
     expect(box).toMatch(/\bmin-w-0\b/)
     expect(box).toMatch(/\boverflow-x-hidden\b/)
+    // The one that actually stops the page widening (measured on stable).
+    expect(box).toContain("[contain:inline-size]")
     const row = screen.getByTestId("member-meridian-history-row-0")
     expect(row.className).toMatch(/\bmin-w-0\b/)
     expect(row.className).toMatch(/\boverflow-hidden\b/)
