@@ -46,7 +46,8 @@ import type { Milestone, SummitGoal, DevelopmentGap } from "@/types/development"
 import { useDevSkin } from "./skin"
 import { MeridianExportMenu } from "./MeridianExportMenu"
 import { MeridianActionBar } from "./MeridianActionBar"
-import { useTTS, MERIDIAN_VOICE } from "@/hooks/useTTS"
+import { useReplyAudio } from "./useReplyAudio"
+import { ReplyAudioBar } from "./ReplyAudioBar"
 import { useSpeechDictation } from "@/hooks/interview/useSpeechDictation"
 import { ttsLanguage } from "@/lib/voiceLanguage"
 import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown"
@@ -221,7 +222,8 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const [audioOn, setAudioOn] = useState(() => {
     try { return localStorage.getItem("meridian_voice") === "true" } catch { return false }
   })
-  const { speak, stop: stopSpeaking } = useTTS({ voice: MERIDIAN_VOICE })
+  const replyAudio = useReplyAudio(user?.token ?? "")
+  const { speak, stop: stopSpeaking } = replyAudio
   const spokenRef = useRef<string | null>(null)
 
   const learning = useLearningPlan(memberId)
@@ -377,9 +379,11 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
       void speak(last.content)
     }
   }, [audioOn, turns, speak])
-  const stopRef = useRef(stopSpeaking)
-  stopRef.current = stopSpeaking
-  useEffect(() => () => stopRef.current(), [])
+  // A different client: whatever was being read about the previous one stops and
+  // its queue is cleared (the hook also stops on unmount).
+  useEffect(() => {
+    stopSpeaking()
+  }, [memberId, stopSpeaking])
 
   useEffect(() => {
     if (!expanded) return
@@ -519,6 +523,21 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           />
         }
       />
+      {replyAudio.isPlaying || replyAudio.synthesizing || replyAudio.queueLength > 0 ? (
+        <ReplyAudioBar
+          isPaused={replyAudio.isPaused}
+          queueLength={replyAudio.queueLength}
+          onRewind={() => replyAudio.seekBy(-5)}
+          onTogglePause={() => {
+            if (replyAudio.isAutoplayBlocked) replyAudio.unlock()
+            else if (replyAudio.isPaused) replyAudio.resume()
+            else replyAudio.pause()
+          }}
+          onForward={() => replyAudio.seekBy(5)}
+          onSkip={replyAudio.skip}
+          onCancel={stopSpeaking}
+        />
+      ) : null}
       {historyOpen ? (
         <div id="member-meridian-history" className={cn("max-h-56 overflow-y-auto border-b p-2", sk.border100)} data-testid="member-meridian-history-panel">
           <p className="mb-1 px-1 text-[11px] font-medium text-slate-500">
