@@ -45,7 +45,7 @@ jest.mock("@/hooks/agents/useMeridianChat", () => ({
 
 const mockSaveChat = jest.fn()
 const mockGoalSession = jest.fn()
-let mockHistory: Array<{ role: "user" | "assistant"; content: string }> = []
+let mockHistory: Array<{ role: "user" | "assistant"; content: string; createdAt?: string }> = []
 let mockHiddenTurns = 0
 let mockHistLoading = false
 let mockHistError = false
@@ -443,8 +443,37 @@ describe("same controls as the user tile", () => {
     renderPanel()
     fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
     fireEvent.click(screen.getByTestId("member-meridian-history"))
-    fireEvent.click(screen.getByTestId("member-meridian-history-load"))
+    fireEvent.click(screen.getByTestId("member-meridian-history-row-0"))
     expect(screen.getByText("Steady progress on delegation.")).toBeInTheDocument()
+  })
+
+  it("History lists each saved conversation and reopens ONLY the one clicked", () => {
+    const at = (min: number) => new Date(Date.UTC(2026, 0, 1, 9, 0) + min * 60_000).toISOString()
+    mockHistory = [
+      { role: "user", content: "Older topic question", createdAt: at(0) },
+      { role: "assistant", content: "Older answer.", createdAt: at(1) },
+      { role: "user", content: "Newer topic question", createdAt: at(200) },
+      { role: "assistant", content: "Newer answer.", createdAt: at(201) },
+    ]
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    expect(screen.getByTestId("member-meridian-history")).toHaveTextContent("History (2)")
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("member-meridian-history-row-2")).toHaveTextContent("Newer topic question")
+    expect(screen.getByTestId("member-meridian-history-row-0")).toHaveTextContent("Older topic question")
+    fireEvent.click(screen.getByTestId("member-meridian-history-row-0"))
+    expect(screen.getByText("Older answer.")).toBeInTheDocument()
+    expect(screen.queryByText("Newer answer.")).not.toBeInTheDocument()
+  })
+
+  it("closes the History list when the viewer opens another client", () => {
+    mockHistory = [{ role: "user", content: "Question", createdAt: "2026-01-01T09:00:00.000Z" }]
+    const props = { memberName: "Dana Whitfield", tab: "goals" as const, goals: [], gaps: [] }
+    const { rerender } = render(<MeridianDevelopmentPanel memberId="member-1" {...props} />)
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("member-meridian-history-panel")).toBeInTheDocument()
+    rerender(<MeridianDevelopmentPanel memberId="member-2" {...props} />)
+    expect(screen.queryByTestId("member-meridian-history-panel")).toBeNull()
   })
 
   it("History keeps loading, failed and empty apart", () => {
@@ -495,7 +524,7 @@ describe("same controls as the user tile", () => {
     renderPanel()
     fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
     fireEvent.click(screen.getByTestId("member-meridian-history"))
-    fireEvent.click(screen.getByTestId("member-meridian-history-load"))
+    fireEvent.click(screen.getByTestId("member-meridian-history-row-0"))
     expect(mockSpeak).not.toHaveBeenCalled()
     act(() => { (capturedOptions.onAssistant as (c: string) => void)("A fresh answer.") })
     expect(mockSpeak).toHaveBeenCalledWith("A fresh answer.")

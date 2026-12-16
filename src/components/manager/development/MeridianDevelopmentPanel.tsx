@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Mic, MicOff, Minimize2, Send, Sparkles, User } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
+import { formatDistanceToNow } from "date-fns"
 import { Button } from "@/components/ui/button"
 import DocumentsDropdown from "@/components/meridian/DocumentsDropdown"
 import UploadDocumentsModal from "@/components/user/documents/UploadDocumentsModal"
@@ -31,6 +32,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/useAuth"
+import { splitConversations, type SavedConversation } from "./splitConversations"
 import { useMeridianChat } from "@/hooks/agents/useMeridianChat"
 import {
   useLearningPlan,
@@ -231,6 +233,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   // D-15: stored turns the server held back because the member withdrew
   // sharing after they were written. Said, not silently missing.
   const { data: hiddenTurns } = useDossierChatHiddenTurns(memberId)
+  const conversations = useMemo(() => splitConversations(history ?? []), [history])
+  // The workspace reuses this panel for the next client: close the list so it never
+  // shows (or reopens) the previous client's conversations.
+  useEffect(() => {
+    setHistoryOpen(false)
+  }, [memberId])
   const saveChat = useSaveChatMessage(memberId)
   const saveRef = useRef(saveChat.mutate)
   saveRef.current = saveChat.mutate
@@ -411,10 +419,13 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setThreadKey((k) => k + 1)
   }
 
-  const loadSavedThread = () => {
-    if (isProcessing || !history || history.length === 0) return
-    spokenRef.current = `h-${history.length - 1}`
-    setTurns(history.map((m, i) => ({ role: m.role, content: m.content, id: `h-${i}` })))
+  // Reopen ONE saved conversation (not the whole flat list). Ids keep the index in
+  // the flat list so the "already heard" marker below stays consistent with the seed.
+  const loadSavedConversation = (c: SavedConversation) => {
+    if (isProcessing) return
+    stopSpeaking()
+    spokenRef.current = `h-${c.startIndex + c.messages.length - 1}`
+    setTurns(c.messages.map((m, i) => ({ role: m.role, content: m.content, id: `h-${c.startIndex + i}` })))
     setHistoryOpen(false)
   }
 
@@ -463,7 +474,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         labels={{
           actions: t("meridianDevelopmentPanel.actions", { defaultValue: "Meridian actions" }),
           newChat: t("meridianDevelopmentPanel.newChat", { defaultValue: "New Chat" }),
-          history: t("meridianDevelopmentPanel.history", { defaultValue: "History" }),
+          history: conversations.length > 0
+            ? t("meridianDevelopmentPanel.historyWithCount", { defaultValue: "History ({{n}})", n: conversations.length })
+            : t("meridianDevelopmentPanel.history", { defaultValue: "History" }),
           audioOn: t("meridianDevelopmentPanel.audioOn", { defaultValue: "Read replies aloud" }),
           audioOff: t("meridianDevelopmentPanel.audioOff", { defaultValue: "Stop reading replies aloud" }),
         }}
@@ -525,15 +538,28 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
               {t("meridianDevelopmentPanel.historyEmpty", { defaultValue: "No earlier conversation about this member yet." })}
             </p>
           ) : (
-            <button
-              type="button"
-              onClick={loadSavedThread}
-              disabled={isProcessing}
-              className="w-full truncate rounded px-1 py-1 text-left text-xs text-slate-700 hover:bg-slate-50"
-              data-testid="member-meridian-history-load"
-            >
-              {t("meridianDevelopmentPanel.historyLoad", { defaultValue: "Saved conversation · {{n}} messages — open it", n: history.length })}
-            </button>
+            <ul className="space-y-0.5" data-testid="member-meridian-history-list">
+              {conversations.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => loadSavedConversation(c)}
+                    disabled={isProcessing}
+                    className="w-full rounded px-1 py-1 text-left hover:bg-slate-50 disabled:opacity-60"
+                    data-testid={`member-meridian-history-row-${c.startIndex}`}
+                  >
+                    <span className="block truncate text-xs font-medium text-slate-800" title={c.title}>
+                      {c.title || t("meridianDevelopmentPanel.historyUntitled", { defaultValue: "Untitled conversation" })}
+                    </span>
+                    {c.endedAt ? (
+                      <span className="block text-[11px] text-slate-500">
+                        {formatDistanceToNow(c.endedAt, { addSuffix: true })}
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       ) : null}
