@@ -95,9 +95,10 @@ jest.mock("@/components/user/documents/UploadDocumentsModal", () => ({
   __esModule: true,
   default: ({ open }: { open: boolean }) => (open ? <div data-testid="upload-modal" /> : null),
 }))
-jest.mock("@/hooks/useTTS", () => ({
-  MERIDIAN_VOICE: "meridian",
-  useTTS: () => ({ speak: mockSpeak, stop: mockStopSpeaking }),
+const mockAudioCtl = { pause: jest.fn(), resume: jest.fn(), skip: jest.fn(), seekBy: jest.fn(), unlock: jest.fn() }
+let mockAudioState = { isPlaying: false, isPaused: false, isAutoplayBlocked: false, queueLength: 0, synthesizing: false }
+jest.mock("../useReplyAudio", () => ({
+  useReplyAudio: () => ({ speak: mockSpeak, stop: mockStopSpeaking, ...mockAudioCtl, ...mockAudioState }),
 }))
 
 // react-markdown is ESM-only and jest's CJS runtime cannot parse it. The stub
@@ -681,6 +682,82 @@ describe("Attach your own files (Documents dropdown)", () => {
   })
 })
 
+
+describe("reply audio bar", () => {
+  beforeEach(() => {
+    mockAudioState = { isPlaying: false, isPaused: false, isAutoplayBlocked: false, queueLength: 0, synthesizing: false }
+    Object.values(mockAudioCtl).forEach((f) => f.mockClear())
+    mockStopSpeaking.mockClear()
+  })
+  afterAll(() => {
+    mockAudioState = { isPlaying: false, isPaused: false, isAutoplayBlocked: false, queueLength: 0, synthesizing: false }
+  })
+
+  it("is hidden when nothing is playing or queued (and no Voice ready indicator)", () => {
+    renderPanel()
+    expect(screen.queryByTestId("member-meridian-audio-bar")).toBeNull()
+    expect(screen.queryByText(/voice ready/i)).toBeNull()
+  })
+
+  it("shows while playing with the queue count, and each control calls the right action", () => {
+    mockAudioState = { ...mockAudioState, isPlaying: true, queueLength: 3 }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-audio-queued")).toHaveTextContent("3 queued")
+    fireEvent.click(screen.getByTestId("member-meridian-audio-rewind"))
+    expect(mockAudioCtl.seekBy).toHaveBeenLastCalledWith(-5)
+    fireEvent.click(screen.getByTestId("member-meridian-audio-forward"))
+    expect(mockAudioCtl.seekBy).toHaveBeenLastCalledWith(5)
+    fireEvent.click(screen.getByTestId("member-meridian-audio-pause"))
+    expect(mockAudioCtl.pause).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByTestId("member-meridian-audio-skip"))
+    expect(mockAudioCtl.skip).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows Resume when paused and resumes", () => {
+    mockAudioState = { ...mockAudioState, isPlaying: true, isPaused: true }
+    renderPanel()
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }))
+    expect(mockAudioCtl.resume).toHaveBeenCalledTimes(1)
+  })
+
+  it("is shown while synthesis is still running, before the first chunk plays", () => {
+    mockAudioState = { ...mockAudioState, synthesizing: true }
+    renderPanel()
+    expect(screen.getByTestId("member-meridian-audio-bar")).toBeInTheDocument()
+  })
+
+  it("Cancel stops the audio", () => {
+    mockAudioState = { ...mockAudioState, isPlaying: true }
+    renderPanel()
+    mockStopSpeaking.mockClear()
+    fireEvent.click(screen.getByTestId("member-meridian-audio-cancel"))
+    expect(mockStopSpeaking).toHaveBeenCalledTimes(1)
+  })
+
+  it("New Chat stops the audio", () => {
+    renderPanel()
+    mockStopSpeaking.mockClear()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    expect(mockStopSpeaking).toHaveBeenCalled()
+  })
+
+  it("reopening a saved conversation stops the audio", () => {
+    mockHistory = [{ role: "user", content: "Q", createdAt: "2026-01-01T09:00:00.000Z" }, { role: "assistant", content: "A", createdAt: "2026-01-01T09:01:00.000Z" }]
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    mockStopSpeaking.mockClear()
+    fireEvent.click(screen.getByTestId("member-meridian-history-row-0"))
+    expect(mockStopSpeaking).toHaveBeenCalled()
+  })
+
+  it("opening another client stops the audio", () => {
+    const props = { memberName: "Dana Whitfield", tab: "goals" as const, goals: [], gaps: [] }
+    const { rerender } = render(<MeridianDevelopmentPanel memberId="member-1" {...props} />)
+    mockStopSpeaking.mockClear()
+    rerender(<MeridianDevelopmentPanel memberId="member-2" {...props} />)
+    expect(mockStopSpeaking).toHaveBeenCalled()
+  })
+})
 
 // #990-F1: a long saved question must truncate INSIDE the tile. jsdom cannot lay out,
 // so this pins the classes that stop a long title widening the page (contain: inline-size on the list box).
