@@ -71,6 +71,30 @@ jest.mock("@/hooks/interview/useSpeechDictation", () => ({
 
 const mockSpeak = jest.fn()
 const mockStopSpeaking = jest.fn()
+const mockInvalidate = jest.fn()
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
+  useQueryClient: () => ({ invalidateQueries: mockInvalidate }),
+}))
+// The real DocumentsDropdown has its own suite (Radix menus do not open reliably in jsdom);
+// here we pin how the panel WIRES it: what it is given and what it does with the choice.
+const ATTACH_A = "11111111-1111-4111-8111-111111111111"
+const ATTACH_B = "22222222-2222-4222-8222-222222222222"
+jest.mock("@/components/meridian/DocumentsDropdown", () => ({
+  __esModule: true,
+  default: ({ selectedIds, onChange, onUpload }: { selectedIds: string[]; onChange: (ids: string[]) => void; onUpload?: () => void }) => (
+    <div data-testid="documents-dropdown">
+      <span data-testid="dd-selected">{selectedIds.join(",")}</span>
+      <button onClick={() => onChange([...selectedIds, ATTACH_A])}>pick-a</button>
+      <button onClick={() => onChange([...selectedIds, ATTACH_B])}>pick-b</button>
+      {onUpload ? <button onClick={onUpload}>upload-a-document</button> : null}
+    </div>
+  ),
+}))
+jest.mock("@/components/user/documents/UploadDocumentsModal", () => ({
+  __esModule: true,
+  default: ({ open }: { open: boolean }) => (open ? <div data-testid="upload-modal" /> : null),
+}))
 jest.mock("@/hooks/useTTS", () => ({
   MERIDIAN_VOICE: "meridian",
   useTTS: () => ({ speak: mockSpeak, stop: mockStopSpeaking }),
@@ -570,5 +594,60 @@ describe("Prep Me", () => {
     chatState = { isProcessing: true, partial: "", error: null }
     renderPanel()
     expect(screen.getByTestId("member-meridian-prep-me")).toBeDisabled()
+  })
+})
+
+
+describe("Attach your own files (Documents dropdown)", () => {
+  const pick = (name: string) => fireEvent.click(screen.getByRole("button", { name }))
+
+  it("shows the Documents dropdown and the next-question note once something is chosen", () => {
+    renderPanel()
+    expect(screen.getByTestId("documents-dropdown")).toBeInTheDocument()
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+    pick("pick-a")
+    expect(screen.getByTestId("member-meridian-attached")).toHaveTextContent(/next question only/i)
+  })
+
+  it("sends the chosen ids on that ONE turn, still grounded in the member, then clears them", () => {
+    renderPanel()
+    pick("pick-a")
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Meridian about this member" }), { target: { value: "What should I raise?" } })
+    fireEvent.click(screen.getByRole("button", { name: /^send$/i }))
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    const [, ctx, opts] = mockSend.mock.calls[0]
+    expect(opts).toEqual({ fileIds: [ATTACH_A] })
+    expect(capturedOptions.context).toMatchObject({ surface: "team_development", member_id: "member-1" })
+    expect(ctx).toMatchObject({ active_tab: "profile" })
+    expect(screen.getByTestId("dd-selected")).toHaveTextContent("")
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Meridian about this member" }), { target: { value: "And then?" } })
+    fireEvent.click(screen.getByRole("button", { name: /^send$/i }))
+    expect(mockSend.mock.calls[1]).toHaveLength(2)
+  })
+
+  it("switching to another client clears the attachment (the panel is reused across clients)", () => {
+    const { rerender } = renderPanel()
+    pick("pick-a")
+    expect(screen.getByTestId("member-meridian-attached")).toBeInTheDocument()
+    rerender(<MeridianDevelopmentPanel memberId="member-2" memberName="Cy C" tab="profile" goals={[]} gaps={[]} />)
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+  })
+
+  it("Remove drops the attachment, and New Chat clears it", () => {
+    renderPanel()
+    pick("pick-b")
+    fireEvent.click(screen.getByTestId("member-meridian-attached-clear"))
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+    pick("pick-b")
+    expect(screen.getByTestId("member-meridian-attached")).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId("member-meridian-new-chat"))
+    expect(screen.queryByTestId("member-meridian-attached")).not.toBeInTheDocument()
+  })
+
+  it("Upload a document opens the upload modal (the same modal as the full chat)", () => {
+    renderPanel()
+    expect(screen.queryByTestId("upload-modal")).not.toBeInTheDocument()
+    pick("upload-a-document")
+    expect(screen.getByTestId("upload-modal")).toBeInTheDocument()
   })
 })

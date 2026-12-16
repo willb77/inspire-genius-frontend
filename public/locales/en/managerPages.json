@@ -486,7 +486,9 @@
     "micUnsupported": "Voice input isn't supported in this browser — please type.",
     "micBlocked": "Microphone blocked — allow it in your browser settings.",
     "micNote": "Voice typing uses your browser's speech service.",
-    "listening": "Listening…"
+    "listening": "Listening…",
+    "attachedForNext": "Attached to your next question only. Nothing is saved on the client.",
+    "attachClear": "Remove"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Couldn't export the conversation — please try again.",

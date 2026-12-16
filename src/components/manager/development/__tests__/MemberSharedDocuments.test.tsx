@@ -13,7 +13,7 @@ function renderTile() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
-      <MemberSharedDocuments memberId="m-1" memberName="Kevin McCoy" />
+      <MemberSharedDocuments memberId="m-1" memberName="Client Example" />
     </QueryClientProvider>,
   )
 }
@@ -26,11 +26,11 @@ describe("MemberSharedDocuments", () => {
     reply({
       shared: true,
       documents: [
-        { id: "d1", filename: "Kevin_Resume.pdf", kind: "resume", contentType: "application/pdf", size: 2048, uploadedAt: "2026-11-02T10:00:00Z" },
+        { id: "d1", filename: "Client_Example_Resume.pdf", kind: "resume", contentType: "application/pdf", size: 2048, uploadedAt: "2026-11-02T10:00:00Z" },
       ],
     })
     renderTile()
-    expect(await screen.findByText("Kevin_Resume.pdf")).toBeInTheDocument()
+    expect(await screen.findByText("Client_Example_Resume.pdf")).toBeInTheDocument()
     expect(screen.getByText(/Résumé · 2 KB/)).toBeInTheDocument()
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
@@ -40,7 +40,7 @@ describe("MemberSharedDocuments", () => {
   it("not shared is said plainly and is NOT the 'none on file' message", async () => {
     reply({ shared: false, documents: [] })
     renderTile()
-    expect(await screen.findByTestId("member-documents-not-shared")).toHaveTextContent("Kevin McCoy has not shared documents with you.")
+    expect(await screen.findByTestId("member-documents-not-shared")).toHaveTextContent("Client Example has not shared documents with you.")
     expect(screen.queryByTestId("member-documents-none")).not.toBeInTheDocument()
   })
 

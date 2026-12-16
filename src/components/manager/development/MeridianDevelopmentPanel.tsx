@@ -23,7 +23,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AlertTriangle, Bot, ExternalLink, Mic, MicOff, Minimize2, Send, Sparkles, User } from "lucide-react"
+import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
+import DocumentsDropdown from "@/components/meridian/DocumentsDropdown"
+import UploadDocumentsModal from "@/components/user/documents/UploadDocumentsModal"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
@@ -296,6 +299,18 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
   const memberNameRef = useRef(memberName)
   memberNameRef.current = memberName
 
+  // Own files attached to the NEXT question only. Sent as `file_ids` on that one
+  // turn and cleared; never stored on the member.
+  const [attached, setAttached] = useState<string[]>([])
+  const [uploadOpen, setUploadOpen] = useState(false)
+  const queryClient = useQueryClient()
+
+  // The workspace reuses this panel when the viewer opens another client, so a file
+  // chosen for one client's question must not follow them to the next.
+  useEffect(() => {
+    setAttached([])
+  }, [memberId])
+
   // Voice typing, same as the user Home tile: review-then-send. A final chunk
   // lands in the box; it is NEVER auto-sent. `micBlocked` is set only by the
   // hook's fatal-error report.
@@ -319,7 +334,12 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     saveChat.mutate({ role: "user", content: trimmed })
     // `active_tab` is passed per-send as well as in the base context so a tab
     // change between renders can't send a stale one.
-    void sendToMeridian(trimmed, { active_tab: tab })
+    if (attached.length > 0) {
+      void sendToMeridian(trimmed, { active_tab: tab }, { fileIds: attached })
+    } else {
+      void sendToMeridian(trimmed, { active_tab: tab })
+    }
+    setAttached([])
     setInput("")
   }
 
@@ -387,6 +407,7 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
     setTurns([])
     setStaged(null)
     setInput("")
+    setAttached([])
     setThreadKey((k) => k + 1)
   }
 
@@ -454,17 +475,28 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         audioOn={audioOn}
         onToggleAudio={toggleAudio}
         extraActions={
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-8 gap-1.5 px-2.5 text-xs"
-            onClick={prepMe}
-            disabled={isProcessing}
-            data-testid="member-meridian-prep-me"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              onClick={prepMe}
+              disabled={isProcessing}
+              data-testid="member-meridian-prep-me"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("meridianDevelopmentPanel.prepMe", { defaultValue: "Prep Me" })}
+            </Button>
+            {/* The same Documents dropdown as the full chat (its own library, grouped by
+                date, "Upload a document" on top). Here the choice rides the NEXT
+                question only. */}
+            <DocumentsDropdown
+              selectedIds={attached}
+              onChange={setAttached}
+              onUpload={() => setUploadOpen(true)}
+              className="h-8 px-2.5 text-xs"
+            />
+          </>
         }
         exportMenu={
           <MeridianExportMenu
@@ -661,6 +693,30 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
           </CardContent>
         </Card>
       ) : null}
+
+      {attached.length > 0 ? (
+        <div
+          className={cn("flex flex-wrap items-center gap-1.5 border-t px-3 pt-2 text-xs", sk.border100)}
+          data-testid="member-meridian-attached"
+        >
+          <span className={sk.text600}>
+            {t("meridianDevelopmentPanel.attachedForNext", { defaultValue: "Attached to your next question only. Nothing is saved on the client." })}
+          </span>
+          <button type="button" className="underline" onClick={() => setAttached([])} data-testid="member-meridian-attached-clear">
+            {t("meridianDevelopmentPanel.attachClear", { defaultValue: "Remove" })}
+          </button>
+        </div>
+      ) : null}
+
+      <UploadDocumentsModal
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onUploaded={() => {
+          setUploadOpen(false)
+          void queryClient.invalidateQueries({ queryKey: ["documents"] })
+          void queryClient.invalidateQueries({ queryKey: ["file_service"] })
+        }}
+      />
 
       <form
         className={cn("flex items-center gap-2 border-t p-3", sk.border100)}

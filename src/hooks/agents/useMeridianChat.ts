@@ -55,7 +55,7 @@ export type MeridianChatOptions = {
 
 export type MeridianChatReturn = {
   /** Send a message. Resolves once the job is accepted, not once it answers. */
-  send: (text: string, contextOverride?: Record<string, unknown>) => Promise<void>
+  send: (text: string, contextOverride?: Record<string, unknown>, options?: { fileIds?: string[] }) => Promise<void>
   /** True from send until the turn settles or fails. */
   isProcessing: boolean
   /** Partial content from `job_progress` push frames, when the server sends any. */
@@ -151,7 +151,7 @@ export function useMeridianChat(options: MeridianChatOptions): MeridianChatRetur
   }, [accessToken])
 
   const send = useCallback(
-    async (text: string, contextOverride?: Record<string, unknown>) => {
+    async (text: string, contextOverride?: Record<string, unknown>, options?: { fileIds?: string[] }) => {
       const trimmed = text.trim()
       if (!trimmed) return
       setError(null)
@@ -162,6 +162,7 @@ export function useMeridianChat(options: MeridianChatOptions): MeridianChatRetur
           message: trimmed,
           sessionId,
           context: { ...(contextRef.current ?? {}), ...(contextOverride ?? {}) },
+          ...(options?.fileIds && options.fileIds.length > 0 ? { fileIds: options.fileIds } : {}),
         })
       } catch {
         fail("Couldn't reach Meridian. Check your connection and try again.")

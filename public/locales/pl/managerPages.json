@@ -630,7 +630,9 @@
     "micUnsupported": "Ta przeglądarka nie obsługuje wprowadzania głosowego — wpisz wiadomość.",
     "micBlocked": "Mikrofon zablokowany — zezwól na niego w ustawieniach przeglądarki.",
     "micNote": "Pisanie głosem korzysta z usługi rozpoznawania mowy przeglądarki.",
-    "listening": "Słucham…"
+    "listening": "Słucham…",
+    "attachedForNext": "Załączone tylko do następnego pytania. Nic nie jest zapisywane przy kliencie.",
+    "attachClear": "Usuń"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Nie udało się wyeksportować rozmowy — spróbuj ponownie.",

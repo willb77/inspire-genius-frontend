@@ -134,7 +134,9 @@
     "micUnsupported": "Tento prohlížeč nepodporuje hlasový vstup — napište zprávu.",
     "micBlocked": "Mikrofon je zablokován — povolte jej v nastavení prohlížeče.",
     "micNote": "Psaní hlasem používá řečovou službu vašeho prohlížeče.",
-    "listening": "Poslouchám…"
+    "listening": "Poslouchám…",
+    "attachedForNext": "Přiloženo jen k další otázce. U klienta se nic neukládá.",
+    "attachClear": "Odebrat"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Konverzaci se nepodařilo exportovat – zkuste to prosím znovu.",

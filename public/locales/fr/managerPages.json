@@ -501,7 +501,9 @@
     "micUnsupported": "La saisie vocale n'est pas prise en charge par ce navigateur — veuillez écrire.",
     "micBlocked": "Microphone bloqué — autorisez-le dans les paramètres du navigateur.",
     "micNote": "La saisie vocale utilise le service vocal de votre navigateur.",
-    "listening": "Écoute en cours…"
+    "listening": "Écoute en cours…",
+    "attachedForNext": "Joints à votre prochaine question uniquement. Rien n’est enregistré sur le client.",
+    "attachClear": "Retirer"
   },
   "meridianExportMenu": {
     "couldnTExportTheConversation": "Impossible d'exporter la conversation. Veuillez réessayer.",

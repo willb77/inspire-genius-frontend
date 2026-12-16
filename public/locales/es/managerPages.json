@@ -295,7 +295,9 @@
     "micUnsupported": "Este navegador no admite la entrada de voz; escribe el mensaje.",
     "micBlocked": "Micrófono bloqueado: permítelo en la configuración del navegador.",
     "micNote": "El dictado por voz usa el servicio de voz de tu navegador.",
-    "listening": "Escuchando…"
+    "listening": "Escuchando…",
+    "attachedForNext": "Adjuntos solo a su próxima pregunta. No se guarda nada en el cliente.",
+    "attachClear": "Quitar"
   },
   "dashboard": {
     "noInterviewsScheduled": "No hay entrevistas programadas.",
