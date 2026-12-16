@@ -680,3 +680,27 @@ describe("Attach your own files (Documents dropdown)", () => {
     expect(screen.getByTestId("upload-modal")).toBeInTheDocument()
   })
 })
+
+
+// #990-F1: a long saved question must truncate INSIDE the tile. jsdom cannot lay out,
+// so this pins the classes that make `truncate` clip (min-w-0 down the flex/list chain).
+describe("History list does not widen the tile", () => {
+  it("keeps min-w-0 / clipping on the panel, list container and rows", () => {
+    mockHistory = [
+      { role: "user", content: "A very long first question ".repeat(30), createdAt: "2026-01-01T09:00:00.000Z" },
+      { role: "assistant", content: "Reply", createdAt: "2026-01-01T09:01:00.000Z" },
+    ]
+    renderPanel()
+    fireEvent.click(screen.getByTestId("member-meridian-history"))
+    expect(screen.getByTestId("meridian-member-panel").className).toMatch(/\bmin-w-0\b/)
+    expect(screen.getByTestId("meridian-member-panel").className).toMatch(/\bmax-w-full\b/)
+    const box = screen.getByTestId("member-meridian-history-panel").className
+    expect(box).toMatch(/\bmin-w-0\b/)
+    expect(box).toMatch(/\boverflow-x-hidden\b/)
+    const row = screen.getByTestId("member-meridian-history-row-0")
+    expect(row.className).toMatch(/\bmin-w-0\b/)
+    expect(row.className).toMatch(/\boverflow-hidden\b/)
+    expect(row.parentElement?.className).toMatch(/\bmin-w-0\b/)
+    expect(row.firstElementChild?.className).toMatch(/\btruncate\b/)
+  })
+})
