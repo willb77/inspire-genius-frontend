@@ -520,7 +520,9 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
         }
       />
       {historyOpen ? (
-        <div id="member-meridian-history" className={cn("max-h-56 overflow-y-auto border-b p-2", sk.border100)} data-testid="member-meridian-history-panel">
+        <div id="member-meridian-history" className={cn(// [contain:inline-size]: the nowrap title's min-content must not propagate up to the page's
+          // main column (a flex-1 item with min-width:auto), which is what widened the whole page.
+          "max-h-56 min-w-0 overflow-x-hidden overflow-y-auto border-b p-2 [contain:inline-size]", sk.border100)} data-testid="member-meridian-history-panel">
           <p className="mb-1 px-1 text-[11px] font-medium text-slate-500">
             {t("meridianDevelopmentPanel.historyHeading", { defaultValue: "Earlier conversation about this member" })}
           </p>
@@ -538,14 +540,14 @@ export function MeridianDevelopmentPanel({ memberId, memberName, tab, goals, gap
               {t("meridianDevelopmentPanel.historyEmpty", { defaultValue: "No earlier conversation about this member yet." })}
             </p>
           ) : (
-            <ul className="space-y-0.5" data-testid="member-meridian-history-list">
+            <ul className="min-w-0 space-y-0.5" data-testid="member-meridian-history-list">
               {conversations.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="min-w-0">
                   <button
                     type="button"
                     onClick={() => loadSavedConversation(c)}
                     disabled={isProcessing}
-                    className="w-full rounded px-1 py-1 text-left hover:bg-slate-50 disabled:opacity-60"
+                    className="block w-full min-w-0 max-w-full overflow-hidden rounded px-1 py-1 text-left hover:bg-slate-50 disabled:opacity-60"
                     data-testid={`member-meridian-history-row-${c.startIndex}`}
                   >
                     <span className="block truncate text-xs font-medium text-slate-800" title={c.title}>
