@@ -814,6 +814,7 @@ export const routes: RouteObject[] = [
       { path: "/practitioner/development", element: withSuspense(<DevelopmentStudio audience="practitioner" />) },
       { path: "/practitioner/development/classic", element: withSuspense(<DevelopmentStudio audience="practitioner" variant="classic" />) },
       { path: "/practitioner/development/:memberId", element: withSuspense(<MemberDevelopmentWorkspace audience="practitioner" />) },
+      { path: "/practitioner/development/:memberId/classic", element: withSuspense(<MemberDevelopmentWorkspace audience="practitioner" variant="classic" />) },
       { path: "/practitioner/meridian-chat", element: withSuspense(<PractitionerMeridianChat />) },
       { path: "/practitioner/schedule", element: withSuspense(<PractitionerSchedule />) },
       { path: "/practitioner/meeting", element: withSuspense(<PractitionerMeeting />) },
