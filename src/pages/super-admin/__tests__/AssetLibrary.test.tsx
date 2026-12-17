@@ -1,3 +1,5 @@
+import fs from "fs"
+import path from "path"
 import { render, screen, waitFor } from "@testing-library/react"
 import AssetLibrary, { ASSET_LIBRARY_URL } from "../AssetLibrary"
 
@@ -92,6 +94,68 @@ describe("AssetLibrary launcher", () => {
   })
 })
 
+
+describe("AssetLibrary launcher — copy matches the tool (ASSETLIB-SEC)", () => {
+  beforeEach(() => {
+    getToken.mockReset()
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, json: async () => ({ ok: true, publicTier: true }),
+    })
+  })
+
+  it.each([["tok-123"], [null]])(
+    "never mentions the removed shared passcode (token: %s)",
+    async (token) => {
+      getToken.mockResolvedValue(token)
+      const { container } = render(<AssetLibrary />)
+      await screen.findByText(/safe to send to anyone/i)
+      // The passcode was removed from the tool on 2026-08-20; promising it, or
+      // a public-only fallback, sends people looking for something that is gone.
+      expect(container.textContent).not.toMatch(/passcode/i)
+      expect(container.textContent).not.toMatch(/public assets only/i)
+    },
+  )
+
+  it("says a reload means re-opening from here", async () => {
+    getToken.mockResolvedValue("tok-123")
+    render(<AssetLibrary />)
+    expect(await screen.findByText(/a reload means opening it from here again/i)).toBeInTheDocument()
+  })
+
+  it("defaults to the tool served from its own origin, not the public bucket", () => {
+    // In jest VITE_ASSET_LIBRARY_TOOL_URL is unset, so this is the code default.
+    expect(ASSET_LIBRARY_URL).toBe("https://assets-dev.inspiresgenius.com/library")
+    expect(ASSET_LIBRARY_URL).not.toContain("s3.amazonaws.com")
+  })
+})
+
+describe("AssetLibrary launcher — per-tier configuration", () => {
+  // Read the files the build actually uses. A dev value pointing back at the
+  // public bucket would re-host the token-holding page on the shared origin; a
+  // staging-b change would move a tier this package must not touch.
+  const root = path.resolve(__dirname, "../../../..")
+  const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf-8")
+  const toolUrlLines = (text: string) =>
+    text.split("\n").filter((l) => l.includes("VITE_ASSET_LIBRARY_TOOL_URL="))
+
+  it("dev's build points at the Lambda-served page", () => {
+    const lines = toolUrlLines(read(".github/workflows/ci-deploy.yml"))
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toContain("VITE_ASSET_LIBRARY_TOOL_URL=https://assets-dev.inspiresgenius.com/library\"")
+  })
+
+  it(".env.example documents the same dev value", () => {
+    expect(toolUrlLines(read(".env.example"))).toEqual([
+      "VITE_ASSET_LIBRARY_TOOL_URL=https://assets-dev.inspiresgenius.com/library",
+    ])
+  })
+
+  it("staging-b's tool URL is unchanged", () => {
+    expect(toolUrlLines(read(".env.staging-b"))).toEqual([
+      "VITE_ASSET_LIBRARY_TOOL_URL=https://d36dv6hsbekitk.cloudfront.net/library/index.html",
+    ])
+  })
+})
 
 describe("AssetLibrary launcher — per-tier behaviour", () => {
   beforeEach(() => {

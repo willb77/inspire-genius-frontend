@@ -81,7 +81,9 @@ jobs:
           # Asset Library (dev tier). Non-secret URLs, so literal rather than a
           # GitHub Secret. staging-b sets its own pair in .env.staging-b.
           echo "VITE_ASSET_LIBRARY_API=https://assets-dev.inspiresgenius.com" >> .env
-          echo "VITE_ASSET_LIBRARY_TOOL_URL=https://ig-demo-public-videos.s3.amazonaws.com/library/index.html" >> .env
+          # The tool is served by the asset-library Lambda from its own origin
+          # (ASSETLIB-SEC option 1), not from the shared public demo bucket.
+          echo "VITE_ASSET_LIBRARY_TOOL_URL=https://assets-dev.inspiresgenius.com/library" >> .env
           # DocHub document search (dev tier; super-admin gated server-side). Non-secret URL.
           # staging-b sets its own value in .env.staging-b.
           echo "VITE_DOCHUB_SEARCH_URL=https://y7mz8m50id.execute-api.us-east-1.amazonaws.com/app" >> .env

@@ -6,16 +6,18 @@ import { ExternalLink, FolderOpen, Lock, Search, Share2, ShieldCheck } from "luc
 import { getToken } from "@/lib/storage"
 
 /**
- * Where the tool is hosted, per tier. On dev it sits in the public demo bucket;
- * on staging-b that account has no public buckets at all (everything is
- * block-all-public behind CloudFront OAC), so it is served through the existing
- * admin-tools distribution. Hard-coding dev's URL would have sent staging-b
- * super admins to dev's library, where their token is rejected — each tier's
- * Asset Library verifies against its OWN platform.
+ * Where the tool is hosted, per tier. On dev it is served by the asset-library
+ * service from its own origin (`/library`), so the page holding a super-admin's
+ * token shares an origin with nothing else — it used to sit in the shared public
+ * demo bucket next to every public asset. On staging-b that account has no
+ * public buckets at all (everything is block-all-public behind CloudFront OAC),
+ * so it is served through the existing admin-tools distribution. Hard-coding
+ * dev's URL would have sent staging-b super admins to dev's library, where
+ * their token is rejected — each tier's Asset Library verifies against its OWN
+ * platform.
  */
 export const ASSET_LIBRARY_URL =
-  import.meta.env.VITE_ASSET_LIBRARY_TOOL_URL ??
-  "https://ig-demo-public-videos.s3.amazonaws.com/library/index.html"
+  import.meta.env.VITE_ASSET_LIBRARY_TOOL_URL ?? "https://assets-dev.inspiresgenius.com/library"
 
 export const ASSET_LIBRARY_API =
   import.meta.env.VITE_ASSET_LIBRARY_API ?? "https://assets-dev.inspiresgenius.com"
@@ -132,8 +134,8 @@ export default function AssetLibrary() {
                 ) : (
                   <>
                     <span className="font-medium">Confidential access will stay locked.</span>{" "}
-                    No active session token was found — sign in again, or the library will
-                    open with public assets only.
+                    No active session token was found — sign in again first, or the library
+                    will open locked and ask you to come back here.
                   </>
                 )}
               </div>
@@ -158,7 +160,7 @@ export default function AssetLibrary() {
             <br />
             {hasPublicTier === false
               ? "This environment has no public tier — the library is confidential-only here."
-              : "Opened directly, it asks for the shared passcode and shows public assets only."}
+              : "Open it from this page: there is no password, and opened directly it only explains how to get in. It holds your session only while it is open, so a reload means opening it from here again."}
           </p>
         </CardContent>
       </Card>
