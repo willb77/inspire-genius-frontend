@@ -361,6 +361,23 @@ export type FitEngineMatch = {
    */
   dimensionsEvaluated?: number | null
   dimensionsTotal?: number | null
+  /**
+   * Per-dimension rows for the fit thermometer. The server sends them to a
+   * practitioner caller only, and only for a role the member has already opened
+   * in My fit; for every other caller and card the key is absent. Never
+   * populated by the client.
+   */
+  dimensions?: FitEngineMatchDimension[] | null
+}
+
+/** One benchmark dimension of one role, as the fit thermometer needs it. */
+export type FitEngineMatchDimension = {
+  dimensionId: number
+  category: string
+  /** Null when the member was never measured on this dimension. */
+  candidateScore: number | null
+  benchmarkScore: number
+  measured: boolean
 }
 
 /** Why there is (or is not) a list. Never collapsed into an empty array. */
