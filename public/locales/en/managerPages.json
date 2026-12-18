@@ -69,10 +69,10 @@
     "uploadAFileToImport": "Upload a file to import team members and send invitation emails",
     "startOver": "Start Over",
     "back": "Back",
-    "skipOnboardingForThisBatch": "Skip onboarding for this batch",
-    "provisionsEveryImportedUserAlready": "Provisions every imported user already onboarded and emails a one-click magic sign-in link instead of a password-setup invitation (no compose/send step). For demo cohorts on Dev/Staging — rejected in production.",
     "joinRequests": "Join Requests",
-    "pending": "{{pending}} pending"
+    "pending": "{{pending}} pending",
+    "notEnabledTitle": "Adding people isn't switched on for your organisation yet",
+    "notEnabledBody": "Ask your Inspires Genius administrator to enable it. Nothing has been added."
   },
   "candidates": {
     "totalCandidates": "Total Candidates",

@@ -7,6 +7,8 @@ import {
   sendBulkInvitations,
   getInvitationStatus,
   resendInvitation,
+  getBulkImportAccess,
+  type BulkImportAccess,
 } from "@/services/bulk-import"
 import {
   bulkInviteUsers,
@@ -325,5 +327,23 @@ export function useResendInvitation() {
     onError: (error) => {
       toast.error(`Resend failed: ${error.message}`)
     },
+  })
+}
+
+/**
+ * Whether the caller's organisation has team import switched on.
+ *
+ * `retry: false` and no refetch on focus: it is a hint. While it loads, and if
+ * the read FAILS, `data` is undefined and callers must treat that as "unknown"
+ * and render the flow as before; only an explicit `enabled: false` hides it.
+ * The server re-checks on every route, so a wrong hint can never grant access.
+ */
+export function useBulkImportAccess() {
+  return useQuery<BulkImportAccess, AxiosError>({
+    queryKey: ["bulk-import-access"],
+    queryFn: getBulkImportAccess,
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   })
 }
