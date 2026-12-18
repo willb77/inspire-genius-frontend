@@ -1,4 +1,5 @@
 import { VIEW_AS_OPTIONS } from "@/constants/house/superAdminNav"
+import { isItemActive } from "@/components/shared/layout/navActive"
 /**
  * @jest-environment jsdom
  *
@@ -44,10 +45,33 @@ describe("manager home route", () => {
       expect(load("true").DEFAULT_ROLE_CONFIGS.manager.homeRoute).toBe(STUDIO)
     })
 
-    it("the home is the first entry of the manager menu", () => {
+    it("the home is a listed entry of the manager menu", () => {
       const nav = load("true")
-      expect(nav.MANAGER_NAV_ITEMS[0].to).toBe(STUDIO)
-      expect(nav.HOME_ROUTE_BY_ROLE.manager).toBe(nav.MANAGER_NAV_ITEMS[0].to)
+      expect(nav.MANAGER_NAV_ITEMS.map((i) => i.to)).toContain(nav.HOME_ROUTE_BY_ROLE.manager)
+    })
+
+    it("Team overview leads the menu, then the Studio; login still lands on the Studio", () => {
+      const nav = load("true")
+      expect(nav.MANAGER_NAV_ITEMS.slice(0, 2).map((i) => [i.label, i.to])).toEqual([
+        ["Team overview", DASHBOARD],
+        ["Team Development Studio", STUDIO],
+      ])
+      expect(nav.HOME_ROUTE_BY_ROLE.manager).toBe(STUDIO)
+    })
+
+    it("lists the Dashboard page exactly once, and no label twice", () => {
+      const items = load("true").MANAGER_NAV_ITEMS
+      expect(items.filter((i) => i.to === DASHBOARD)).toHaveLength(1)
+      const labels = items.map((i) => i.label)
+      expect(new Set(labels).size).toBe(labels.length)
+    })
+
+    it("Team overview is lit on the Dashboard pages only", () => {
+      const row = load("true").MANAGER_NAV_ITEMS[0]
+      expect(isItemActive(DASHBOARD, row)).toBe(true)
+      expect(isItemActive(`${DASHBOARD}/classic`, row)).toBe(true)
+      expect(isItemActive(STUDIO, row)).toBe(false)
+      expect(isItemActive("/manager/schedule", row)).toBe(false)
     })
   })
 
@@ -60,10 +84,17 @@ describe("manager home route", () => {
       expect(load(flag).DEFAULT_ROLE_CONFIGS.manager.homeRoute).toBe(DASHBOARD)
     })
 
-    it("the home is the first entry of the manager menu", () => {
+    it("the first row is the Dashboard and it is the home", () => {
       const nav = load(flag)
       expect(nav.MANAGER_NAV_ITEMS[0].to).toBe(DASHBOARD)
+      expect(nav.MANAGER_NAV_ITEMS[0].label).toBe("Dashboard")
       expect(nav.HOME_ROUTE_BY_ROLE.manager).toBe(nav.MANAGER_NAV_ITEMS[0].to)
+    })
+
+    it("lists the Dashboard page exactly once (no Team overview row)", () => {
+      const items = load(flag).MANAGER_NAV_ITEMS
+      expect(items.filter((i) => i.to === DASHBOARD)).toHaveLength(1)
+      expect(items.map((i) => i.label)).not.toContain("Team overview")
     })
   })
 
