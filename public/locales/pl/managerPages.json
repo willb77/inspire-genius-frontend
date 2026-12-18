@@ -65,25 +65,6 @@
     "orTypeTheirDetailsBelow": "Albo wpisz dane poniżej. Osobę, która ma już konto, może dodać tylko jej przełożony, administrator firmy jej organizacji lub superadministrator.",
     "text": " ({{email}})"
   },
-  "prismTeam": {
-    "teamPrismAssessments": "Oceny PRISM zespołu",
-    "trackYourTeamMembersPrism": "Śledź postępy członków zespołu w ocenie PRISM",
-    "teamMembers": "Członkowie zespołu",
-    "completed": "Ukończone",
-    "completionRate": "Wskaźnik ukończenia",
-    "teamMemberReport": "Raport członka zespołu",
-    "backToTeam": "Wróć do zespołu",
-    "teamAssessments": "Oceny zespołu",
-    "teamMemberOne": "{{length}} członek zespołu",
-    "teamMemberOther": "{{length}} członka zespołu",
-    "noTeamAssessmentsYet": "Brak ocen zespołu.",
-    "teamMember2": "Członek zespołu",
-    "type": "Typ",
-    "status": "Status",
-    "initiated": "Rozpoczęto",
-    "actions": "Działania",
-    "view": "Zobacz"
-  },
   "profileStudioPanel": {
     "ofSectionsFailed": "Nie powiodło się sekcji: {{failed}} z {{parts}}",
     "theWriteUpCouldNotBe": "Nie udało się wygenerować opisu",
@@ -329,43 +310,6 @@
     "upcomingCheckIns": "Nadchodzące spotkania",
     "openRoster": "Otwórz listę zespołu"
   },
-  "team": {
-    "manager": "Menedżer",
-    "columnContainingYourEmailAddress": "kolumnę z Twoim adresem e-mail, a osoby te pojawią się na tej liście zespołu.",
-    "teamImport": "Dodaj osoby",
-    "hMember": "Członek zespołu",
-    "hPosition": "Stanowisko",
-    "hDepartment": "Dział",
-    "hRole": "Rola",
-    "notAssessed": "Nie oceniono",
-    "openProfile": "Otwórz profil",
-    "teamRosterClient": "Lista zespołu (klient)",
-    "directReports": "Podwładni",
-    "prismAssessed": "Oceniono w PRISM",
-    "departments": "Działy",
-    "awaitingPrism": "Oczekuje na PRISM",
-    "failedToLoadYourTeam": "Nie udało się wczytać Twojego zespołu.",
-    "retry": "Spróbuj ponownie",
-    "nobodyReportsToYouYet": "Nikt jeszcze Ci nie podlega.",
-    "aPersonAppearsHereOnce": "Osoba pojawi się tutaj, gdy w jej rekordzie zostaniesz wskazany jako przełożony. Zaimportuj swój zespół za pomocą",
-    "hPRISM": "PRISM"
-  },
-  "teamBuilding": {
-    "teamBuilding": "Budowanie zespołu",
-    "prismTeamCompositionConflictInsights": "Skład zespołu według PRISM, analiza konfliktów i sugestie dotyczące współpracy.",
-    "failedToLoadTeamData": "Nie udało się wczytać danych zespołu.",
-    "retry": "Spróbuj ponownie",
-    "prismColorDistribution": "Rozkład kolorów PRISM",
-    "teamComposition": "Skład zespołu",
-    "name": "Nazwa",
-    "role": "Rola",
-    "primary": "Główny",
-    "secondary": "Dodatkowy",
-    "score": "Wynik",
-    "conflictInsights": "Analiza konfliktów",
-    "collaborationSuggestions": "Sugestie dotyczące współpracy",
-    "text": "{{label}} ({{length}})"
-  },
   "teamComparePanel": {
     "withoutPrismOne": "{{withoutPrism}} członek zespołu nie jest wyświetlany — brak jego wyniku PRISM. Zaproś go z listy zespołu.",
     "withoutPrismOther": "{{withoutPrism}} członków zespołu nie jest wyświetlanych — brak ich wyników PRISM. Zaproś ich z listy zespołu.",
@@ -387,22 +331,6 @@
     "notSharedOne": "Liczba osób z wynikiem PRISM, których nie wyświetlono: {{n}}. Ta osoba nie udostępniła Ci PRISM albo nie udało się tego sprawdzić.",
     "notSharedOther": "Liczba osób z wynikiem PRISM, których nie wyświetlono: {{n}}. Te osoby nie udostępniły Ci PRISM albo nie udało się tego sprawdzić.",
     "savedBlurb": "Tylko Ty widzisz to, co tu zapisujesz. Każde uruchomienie jest przypisane do pierwszej osoby, której dotyczy, i widać je również na stronie tej osoby."
-  },
-  "training": {
-    "activePrograms": "Aktywne programy",
-    "totalEnrolled": "Łącznie zapisanych",
-    "avgCompletion": "Średnie ukończenie",
-    "prismRecommended": "Zalecane przez PRISM",
-    "training": "Szkolenia",
-    "manageTrainingProgramsAndTrack": "Zarządzaj programami szkoleniowymi i śledź postępy zespołu.",
-    "trainingPrograms": "Programy szkoleniowe",
-    "failedToLoadTrainingPrograms": "Nie udało się wczytać programów szkoleniowych.",
-    "retry": "Spróbuj ponownie",
-    "program": "Program",
-    "enrolled": "Zapisani",
-    "completion": "Ukończenie",
-    "prismRecommendation": "Rekomendacja PRISM",
-    "status": "Status"
   },
   "interviewsPanel": {
     "developmentInterview": "Rozmowa rozwojowa",
@@ -438,22 +366,6 @@
     "approve": "Zatwierdź",
     "reject": "Odrzuć"
   },
-  "leadership": {
-    "totalLeaders": "Liczba liderów",
-    "avgScore": "Średni wynik",
-    "highPotential": "Wysoki potencjał",
-    "programsActive": "Aktywne programy",
-    "leadership": "Przywództwo",
-    "trackLeadershipDevelopmentPotentialAssessments": "Śledź rozwój przywództwa, oceny potencjału i postępy w programach.",
-    "leadershipPipeline": "Ścieżka przywódcza",
-    "failedToLoadLeadershipData": "Nie udało się wczytać danych o przywództwie.",
-    "retry": "Spróbuj ponownie",
-    "name": "Imię i nazwisko",
-    "leadershipScore": "Wynik przywódczy",
-    "potential": "Potencjał",
-    "programsCompleted": "Ukończone programy",
-    "nextStep": "Następny krok"
-  },
   "learningPlanPanel": {
     "h": "{{estHours}} godz.",
     "progress": "Postęp {{progress}}%",
@@ -484,28 +396,6 @@
     "ofMilestonesComplete": "{{value}}% ukończonych kamieni milowych",
     "inviteToCompletePrismTo": "Zaproś do wypełnienia PRISM, aby utworzyć profil.",
     "text": " · {{department}}"
-  },
-  "hiring": {
-    "openPositions": "Otwarte stanowiska",
-    "totalCandidates": "Łączna liczba kandydatów",
-    "interviewsThisWeek": "Rozmowy w tym tygodniu",
-    "avgTimeToHire": "Śr. czas rekrutacji",
-    "hiringPipeline": "Proces rekrutacji",
-    "trackCandidatesInterviewsAndJob": "Śledź kandydatów, rozmowy i dopasowanie Job DNA.",
-    "candidates": "Kandydaci",
-    "failedToLoadData": "Nie udało się wczytać danych.",
-    "retry": "Spróbuj ponownie",
-    "hCandidate": "Kandydat",
-    "hPosition": "Stanowisko",
-    "hStage": "Etap",
-    "hApplied": "Data zgłoszenia",
-    "hPRISMMatch": "Dopasowanie PRISM",
-    "hStatus": "Status",
-    "todaySInterviews": "Dzisiejsze rozmowy",
-    "jobDnaProfiles": "Profile Job DNA",
-    "hPRISMProfile": "Profil PRISM",
-    "hKeyTraits": "Kluczowe cechy",
-    "hOpenings": "Wakaty"
   },
   "interviews": {
     "inProgress": "W toku",
@@ -716,15 +606,6 @@
     "nameNotOnFile": "Brak imienia i nazwiska w danych",
     "prism": "PRISM"
   },
-  "careerManagement": {
-    "trackCareerPathsSkillGaps": "Śledź ścieżki kariery, luki w umiejętnościach i zgodność PRISM w swoim zespole.",
-    "failedToLoadCareerPaths": "Nie udało się wczytać ścieżek kariery.",
-    "retry": "Spróbuj ponownie",
-    "prismAlignment": "Zgodność PRISM",
-    "overallProgress": "Postęp ogólny",
-    "skillGaps": "Luki w umiejętnościach",
-    "careerManagement": "Zarządzanie karierą"
-  },
   "careerMatchPanel": {
     "matchKind": "Rodzaj dopasowania",
     "theseCareerMatchesHavenT": "Te dopasowania zawodowe nie zostały Ci udostępnione. To nie znaczy, że ich nie ma.",
@@ -788,13 +669,6 @@
     "coreTraits": "Cechy podstawowe",
     "columns": "Kolumny: wzorzec stanowiska, a następnie {{memberName}}. Zdolności i cechy podstawowe nie mają tu wartości klienta; wykres i druga kolumna obejmują osiem zachowań PRISM."
   },
-  "analytics": {
-    "failedToLoadAnalyticsData": "Nie udało się wczytać danych analitycznych.",
-    "teamAnalyticsTodoTranslate": "Analityka zespołu",
-    "trackCoachingEngagementGoalsTraining": "Śledź zaangażowanie w coaching, cele, szkolenia i wskaźniki rekrutacji.",
-    "retry": "Spróbuj ponownie",
-    "score": "Wynik"
-  },
   "behavioralProfilePanel": {
     "inviteToAdd": "Zaproś do dodania: {{framework}}",
     "notOnFile": "Brak w aktach: {{framework}}",
@@ -822,23 +696,6 @@
     "provisionsEveryImportedUserAlready": "Tworzy każdego zaimportowanego użytkownika jako już po wdrożeniu i wysyła e-mailem link do logowania jednym kliknięciem zamiast zaproszenia do ustawienia hasła (bez kroku tworzenia i wysyłki). Dla kohort demo w środowiskach Dev/Staging — odrzucane w produkcji.",
     "joinRequests": "Prośby o dołączenie",
     "pending": "Oczekujące: {{pending}}"
-  },
-  "candidates": {
-    "totalCandidates": "Wszyscy kandydaci",
-    "active": "Aktywni",
-    "interviewStage": "Etap rozmowy",
-    "offersExtended": "Złożone oferty",
-    "candidates": "Kandydaci",
-    "browseAndManageCandidatesAcross": "Przeglądaj kandydatów i zarządzaj nimi w całym procesie rekrutacji.",
-    "candidatePipeline": "Proces rekrutacji kandydatów",
-    "failedToLoadCandidates": "Nie udało się wczytać kandydatów.",
-    "retry": "Spróbuj ponownie",
-    "name": "Imię i nazwisko",
-    "position": "Stanowisko",
-    "stage": "Etap",
-    "prismMatch": "Dopasowanie PRISM",
-    "applied": "Data aplikacji",
-    "status": "Status"
   },
   "addTaskForm": {
     "taskAdded": "Dodano zadanie dla: {{who}}.",

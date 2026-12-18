@@ -1,26 +1,4 @@
 {
-  "hiring": {
-    "retry": "Tentar novamente",
-    "hCandidate": "Candidato",
-    "hPosition": "Cargo",
-    "hStage": "Etapa",
-    "hApplied": "Candidatura",
-    "hPRISMMatch": "Compatibilidade PRISM",
-    "hStatus": "Status",
-    "todaySInterviews": "Entrevistas de hoje",
-    "jobDnaProfiles": "Perfis de Job DNA",
-    "hPRISMProfile": "Perfil PRISM",
-    "hKeyTraits": "Principais características",
-    "hOpenings": "Vagas",
-    "openPositions": "Vagas abertas",
-    "totalCandidates": "Total de candidatos",
-    "interviewsThisWeek": "Entrevistas desta semana",
-    "avgTimeToHire": "Tempo médio de contratação",
-    "hiringPipeline": "Pipeline de contratação",
-    "trackCandidatesInterviewsAndJob": "Acompanhe candidatos, entrevistas e a correspondência com o Job DNA.",
-    "candidates": "Candidatos",
-    "failedToLoadData": "Falha ao carregar os dados."
-  },
   "interviews": {
     "inProgress": "Em andamento",
     "completed": "Concluída",
@@ -77,22 +55,6 @@
     "reasonRecordedEitherWayAnd": "Motivo (registrado de qualquer forma e mostrado à pessoa se você rejeitar)",
     "approve": "Aprovar",
     "reject": "Rejeitar"
-  },
-  "leadership": {
-    "totalLeaders": "Total de líderes",
-    "avgScore": "Pontuação média",
-    "highPotential": "Alto potencial",
-    "programsActive": "Programas ativos",
-    "leadership": "Liderança",
-    "trackLeadershipDevelopmentPotentialAssessments": "Acompanhe o desenvolvimento de liderança, as avaliações de potencial e o progresso dos programas.",
-    "leadershipPipeline": "Pipeline de liderança",
-    "failedToLoadLeadershipData": "Falha ao carregar os dados de liderança.",
-    "retry": "Tentar novamente",
-    "name": "Nome",
-    "leadershipScore": "Pontuação de liderança",
-    "potential": "Potencial",
-    "programsCompleted": "Programas concluídos",
-    "nextStep": "Próximo passo"
   },
   "learningPlanPanel": {
     "h": "{{estHours}}h",
@@ -277,13 +239,6 @@
     "orgJoinRequestsLink": "Solicitações para entrar na sua organização",
     "requestsWaiting": "Pessoas aguardando para entrar na sua equipe: {{n}}",
     "review": "Revisar"
-  },
-  "analytics": {
-    "failedToLoadAnalyticsData": "Falha ao carregar os dados de análise.",
-    "teamAnalyticsTodoTranslate": "Análises da equipe (TODO: translate)",
-    "trackCoachingEngagementGoalsTraining": "Acompanhe métricas de engajamento em coaching, metas, treinamento e contratação.",
-    "retry": "Tentar novamente",
-    "score": "Pontuação"
   },
   "behavioralProfilePanel": {
     "inviteToAdd": "Convidar para adicionar {{framework}}",
@@ -477,25 +432,6 @@
     "orTypeTheirDetailsBelow": "Ou digite os dados abaixo. Somente o gestor da pessoa, um administrador da empresa da organização dela ou um superadministrador pode adicionar alguém que já tem uma conta.",
     "text": " ({{email}})"
   },
-  "prismTeam": {
-    "teamPrismAssessments": "Avaliações PRISM da equipe",
-    "trackYourTeamMembersPrism": "Acompanhe o progresso das avaliações PRISM dos membros da sua equipe",
-    "teamMembers": "Membros da equipe",
-    "completed": "Concluídas",
-    "completionRate": "Taxa de conclusão",
-    "teamMemberReport": "Relatório do membro da equipe",
-    "backToTeam": "Voltar para a equipe",
-    "teamAssessments": "Avaliações da equipe",
-    "teamMemberOne": "{{length}} membro da equipe",
-    "teamMemberOther": "{{length}} membros da equipe",
-    "noTeamAssessmentsYet": "Ainda não há avaliações da equipe.",
-    "teamMember2": "Membro da equipe",
-    "type": "Tipo",
-    "status": "Status",
-    "initiated": "Iniciada",
-    "actions": "Ações",
-    "view": "Ver"
-  },
   "profileStudioPanel": {
     "ofSectionsFailed": "{{failed}} de {{parts}} seções falharam",
     "theWriteUpCouldNotBe": "Não foi possível gerar o texto descritivo",
@@ -545,32 +481,6 @@
     "provisionsEveryImportedUserAlready": "Cria todos os usuários importados já com a integração inicial concluída e envia por e-mail um link mágico de login com um clique, em vez de um convite para definir senha (sem etapa de redigir/enviar). Para grupos de demonstração em Dev/Staging — rejeitado em produção.",
     "joinRequests": "Solicitações de entrada",
     "pending": "{{pending}} pendente(s)"
-  },
-  "candidates": {
-    "totalCandidates": "Total de candidatos",
-    "active": "Ativos",
-    "interviewStage": "Etapa de entrevista",
-    "offersExtended": "Ofertas estendidas",
-    "candidates": "Candidatos",
-    "browseAndManageCandidatesAcross": "Navegue e gerencie candidatos em todo o seu funil de contratação.",
-    "candidatePipeline": "Funil de candidatos",
-    "failedToLoadCandidates": "Falha ao carregar candidatos.",
-    "retry": "Tentar novamente",
-    "name": "Nome",
-    "position": "Cargo",
-    "stage": "Etapa",
-    "prismMatch": "Compatibilidade PRISM",
-    "applied": "Candidatura",
-    "status": "Status"
-  },
-  "careerManagement": {
-    "careerManagement": "Gestão de carreira",
-    "trackCareerPathsSkillGaps": "Acompanhe trilhas de carreira, lacunas de habilidades e alinhamento PRISM da sua equipe.",
-    "failedToLoadCareerPaths": "Falha ao carregar trilhas de carreira.",
-    "retry": "Tentar novamente",
-    "prismAlignment": "Alinhamento PRISM",
-    "overallProgress": "Progresso geral",
-    "skillGaps": "Lacunas de habilidades"
   },
   "careerMatchPanel": {
     "matchKind": "Tipo de compatibilidade",
@@ -743,43 +653,6 @@
     "edit": "Editar",
     "delete": "Excluir"
   },
-  "team": {
-    "teamRosterClient": "Lista da equipe (Cliente)",
-    "directReports": "Liderados diretos",
-    "prismAssessed": "Avaliados no PRISM",
-    "departments": "Departamentos",
-    "awaitingPrism": "Aguardando PRISM",
-    "failedToLoadYourTeam": "Falha ao carregar sua equipe.",
-    "retry": "Tentar novamente",
-    "nobodyReportsToYouYet": "Ninguém se reporta a você ainda.",
-    "aPersonAppearsHereOnce": "Uma pessoa aparece aqui quando o registro dela indica você como gestor. Importe sua equipe com uma coluna",
-    "manager": "Manager",
-    "columnContainingYourEmailAddress": "contendo seu endereço de e-mail, e as pessoas aparecerão nesta lista.",
-    "teamImport": "Adicionar pessoas",
-    "hMember": "Membro",
-    "hPosition": "Cargo",
-    "hDepartment": "Departamento",
-    "hRole": "Função",
-    "notAssessed": "Não avaliado",
-    "openProfile": "Abrir perfil",
-    "hPRISM": "PRISM"
-  },
-  "teamBuilding": {
-    "teamBuilding": "Formação de equipe",
-    "prismTeamCompositionConflictInsights": "Composição da equipe no PRISM, insights sobre conflitos e sugestões de colaboração.",
-    "failedToLoadTeamData": "Falha ao carregar os dados da equipe.",
-    "retry": "Tentar novamente",
-    "prismColorDistribution": "Distribuição de cores do PRISM",
-    "teamComposition": "Composição da equipe",
-    "name": "Nome",
-    "role": "Função",
-    "primary": "Primária",
-    "secondary": "Secundária",
-    "score": "Pontuação",
-    "conflictInsights": "Insights sobre conflitos",
-    "collaborationSuggestions": "Sugestões de colaboração",
-    "text": "{{label}} ({{length}})"
-  },
   "teamComparePanel": {
     "withoutPrismOne": "{{withoutPrism}} membro da equipe não está listado — não há PRISM registrado para essa pessoa. Convide-a pela lista.",
     "withoutPrismOther": "{{withoutPrism}} membros da equipe não estão listados — eles não têm PRISM registrado. Convide-os pela lista da equipe.",
@@ -801,22 +674,6 @@
     "notSharedOne": "{{n}} pessoa com PRISM registrado não está listada: ela não compartilhou o PRISM com você, ou não foi possível verificar o compartilhamento.",
     "notSharedOther": "{{n}} pessoas com PRISM registrado não estão listadas: elas não compartilharam o PRISM com você, ou não foi possível verificar o compartilhamento.",
     "savedBlurb": "Só você vê o que guarda aqui. Cada execução fica arquivada com a primeira pessoa incluída e também aparece na página dessa pessoa."
-  },
-  "training": {
-    "activePrograms": "Programas ativos",
-    "totalEnrolled": "Total de inscritos",
-    "avgCompletion": "Conclusão média",
-    "prismRecommended": "Recomendado pelo PRISM",
-    "training": "Treinamento",
-    "manageTrainingProgramsAndTrack": "Gerencie programas de treinamento e acompanhe a conclusão da equipe.",
-    "trainingPrograms": "Programas de treinamento",
-    "failedToLoadTrainingPrograms": "Falha ao carregar os programas de treinamento.",
-    "retry": "Tentar novamente",
-    "program": "Programa",
-    "enrolled": "Inscritos",
-    "completion": "Conclusão",
-    "prismRecommendation": "Recomendação do PRISM",
-    "status": "Status"
   },
   "workbenchDashboard": {
     "there": "você",

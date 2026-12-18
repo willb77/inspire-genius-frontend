@@ -27,32 +27,6 @@
     "joinRequests": "Žádosti o připojení",
     "pending": "Čeká: {{pending}}"
   },
-  "candidates": {
-    "totalCandidates": "Celkem kandidátů",
-    "active": "Aktivní",
-    "interviewStage": "Fáze pohovoru",
-    "offersExtended": "Odeslané nabídky",
-    "candidates": "Kandidáti",
-    "browseAndManageCandidatesAcross": "Procházejte a spravujte kandidáty v rámci svého náborového procesu.",
-    "candidatePipeline": "Přehled kandidátů",
-    "failedToLoadCandidates": "Kandidáty se nepodařilo načíst.",
-    "retry": "Zkusit znovu",
-    "name": "Jméno",
-    "position": "Pozice",
-    "stage": "Fáze",
-    "prismMatch": "Shoda PRISM",
-    "applied": "Přihlášen",
-    "status": "Stav"
-  },
-  "careerManagement": {
-    "careerManagement": "Řízení kariéry",
-    "trackCareerPathsSkillGaps": "Sledujte kariérní cesty, mezery v dovednostech a soulad s PRISM u svého týmu.",
-    "failedToLoadCareerPaths": "Kariérní cesty se nepodařilo načíst.",
-    "retry": "Zkusit znovu",
-    "prismAlignment": "Soulad s PRISM",
-    "overallProgress": "Celkový pokrok",
-    "skillGaps": "Mezery v dovednostech"
-  },
   "careerMatchPanel": {
     "matchKind": "Typ shody",
     "theseCareerMatchesHavenT": "Tyto kariérní shody s Vámi nebyly sdíleny. To není totéž, jako žádné nemít.",
@@ -295,28 +269,6 @@
     "loadFailedBody": "Neznamená to, že člen nemá žádné cíle. Členovi nebylo nic odesláno. Zkuste to prosím za chvíli znovu.",
     "loadFailedRetry": "Zkusit znovu"
   },
-  "hiring": {
-    "openPositions": "Otevřené pozice",
-    "totalCandidates": "Celkem kandidátů",
-    "interviewsThisWeek": "Pohovory tento týden",
-    "avgTimeToHire": "Průměrná doba do přijetí",
-    "hiringPipeline": "Náborový proces",
-    "trackCandidatesInterviewsAndJob": "Sledujte kandidáty, pohovory a shodu s Job DNA.",
-    "candidates": "Kandidáti",
-    "failedToLoadData": "Data se nepodařilo načíst.",
-    "retry": "Zkusit znovu",
-    "hCandidate": "Kandidát",
-    "hPosition": "Pozice",
-    "hStage": "Fáze",
-    "hApplied": "Přihlášen",
-    "hPRISMMatch": "Shoda PRISM",
-    "hStatus": "Stav",
-    "todaySInterviews": "Dnešní pohovory",
-    "jobDnaProfiles": "Profily Job DNA",
-    "hPRISMProfile": "Profil PRISM",
-    "hKeyTraits": "Klíčové vlastnosti",
-    "hOpenings": "Volná místa"
-  },
   "interviews": {
     "inProgress": "Probíhá",
     "completed": "Dokončeno",
@@ -374,22 +326,6 @@
     "approve": "Schválit",
     "reject": "Zamítnout"
   },
-  "leadership": {
-    "totalLeaders": "Celkem vedoucích",
-    "avgScore": "Průměrné skóre",
-    "highPotential": "Vysoký potenciál",
-    "programsActive": "Aktivní programy",
-    "leadership": "Leadership",
-    "trackLeadershipDevelopmentPotentialAssessments": "Sledujte rozvoj vedení, hodnocení potenciálu a průběh programů.",
-    "leadershipPipeline": "Leadership Pipeline",
-    "failedToLoadLeadershipData": "Data o vedení se nepodařilo načíst.",
-    "retry": "Zkusit znovu",
-    "name": "Jméno",
-    "leadershipScore": "Skóre vedení",
-    "potential": "Potenciál",
-    "programsCompleted": "Dokončené programy",
-    "nextStep": "Další krok"
-  },
   "studentRoster": {
     "dayActiveInWeeksOne": "{{visits}} aktivní den za {{weeks}} týdnů",
     "dayActiveInWeeksOther": "{{visits}} aktivních dní za {{weeks}} týdnů",
@@ -432,43 +368,6 @@
     "noActivityRecorded": "Pro tohoto člena nebyla zaznamenána žádná aktivita, proto nelze spočítat návštěvy. Nejde o nulový počet.",
     "prism": "PRISM"
   },
-  "team": {
-    "teamRosterClient": "Seznam týmu (klient)",
-    "directReports": "Přímí podřízení",
-    "prismAssessed": "Posouzeno v PRISM",
-    "departments": "Oddělení",
-    "awaitingPrism": "Čeká na PRISM",
-    "failedToLoadYourTeam": "Nepodařilo se načíst Váš tým.",
-    "retry": "Zkusit znovu",
-    "nobodyReportsToYouYet": "Zatím Vám nikdo nepodléhá.",
-    "aPersonAppearsHereOnce": "Osoba se zde zobrazí, jakmile je ve svém záznamu uvedeno, že jste její nadřízený. Importujte svůj tým se sloupcem",
-    "manager": "Manager",
-    "columnContainingYourEmailAddress": "obsahujícím Vaši e-mailovou adresu a lidé se objeví v tomto seznamu.",
-    "teamImport": "Přidat lidi",
-    "hMember": "Člen",
-    "hPosition": "Pozice",
-    "hDepartment": "Oddělení",
-    "hRole": "Role",
-    "notAssessed": "Neposouzeno",
-    "openProfile": "Otevřít profil",
-    "hPRISM": "PRISM"
-  },
-  "teamBuilding": {
-    "teamBuilding": "Budování týmu",
-    "prismTeamCompositionConflictInsights": "Složení týmu podle PRISM, poznatky o konfliktech a návrhy spolupráce.",
-    "failedToLoadTeamData": "Nepodařilo se načíst data týmu.",
-    "retry": "Zkusit znovu",
-    "prismColorDistribution": "Rozložení barev PRISM",
-    "teamComposition": "Složení týmu",
-    "name": "Jméno",
-    "role": "Role",
-    "primary": "Primární",
-    "secondary": "Sekundární",
-    "score": "Skóre",
-    "conflictInsights": "Poznatky o konfliktech",
-    "collaborationSuggestions": "Návrhy spolupráce",
-    "text": "{{label}} ({{length}})"
-  },
   "teamComparePanel": {
     "withoutPrismOne": "{{withoutPrism}} člen týmu není uveden – nemá v evidenci žádný PRISM. Pozvěte jej ze seznamu.",
     "withoutPrismOther": "{{withoutPrism}} členů týmu není uvedeno – nemají v evidenci žádný PRISM. Pozvěte je ze seznamu.",
@@ -490,22 +389,6 @@
     "notSharedOne": "Počet lidí s PRISM v evidenci, kteří nejsou uvedeni: {{n}}. Tato osoba s vámi PRISM nesdílí, nebo se sdílení nepodařilo ověřit.",
     "notSharedOther": "Počet lidí s PRISM v evidenci, kteří nejsou uvedeni: {{n}}. Tyto osoby s vámi PRISM nesdílejí, nebo se sdílení nepodařilo ověřit.",
     "savedBlurb": "To, co si zde uložíte, vidíte jen vy. Každý běh je uložen u první osoby, které se týká, a zobrazuje se také na její stránce."
-  },
-  "training": {
-    "activePrograms": "Aktivní programy",
-    "totalEnrolled": "Celkem přihlášených",
-    "avgCompletion": "Průměrné dokončení",
-    "prismRecommended": "Doporučeno PRISM",
-    "training": "Školení",
-    "manageTrainingProgramsAndTrack": "Spravujte školicí programy a sledujte jejich dokončení v týmu.",
-    "trainingPrograms": "Školicí programy",
-    "failedToLoadTrainingPrograms": "Školicí programy se nepodařilo načíst.",
-    "retry": "Zkusit znovu",
-    "program": "Program",
-    "enrolled": "Přihlášeno",
-    "completion": "Dokončení",
-    "prismRecommendation": "Doporučení PRISM",
-    "status": "Stav"
   },
   "fitEngineMatchPanel": {
     "ofMeasured": "{{evaluated}} z {{total}} změřeno",
@@ -688,13 +571,6 @@
     "requestsWaiting": "Lidé čekající na připojení k vašemu týmu: {{n}}",
     "review": "Zkontrolovat"
   },
-  "analytics": {
-    "failedToLoadAnalyticsData": "Analytická data se nepodařilo načíst.",
-    "teamAnalyticsTodoTranslate": "Analytika týmu",
-    "trackCoachingEngagementGoalsTraining": "Sledujte zapojení do koučinku, cíle, školení a metriky náboru.",
-    "retry": "Zkusit znovu",
-    "score": "Skóre"
-  },
   "personLookup": {
     "adding": "Přidávání",
     "clearTheSelectedPerson": "Zrušit výběr osoby",
@@ -706,25 +582,6 @@
     "noOneFoundYouCan": "Nikdo nebyl nalezen. Jejich údaje můžete stále zadat níže.",
     "orTypeTheirDetailsBelow": "Nebo zadejte jejich údaje níže. Někoho, kdo již má účet, může přidat pouze jeho nadřízený, firemní administrátor jeho organizace nebo superadministrátor.",
     "text": " ({{email}})"
-  },
-  "prismTeam": {
-    "teamPrismAssessments": "Hodnocení PRISM týmu",
-    "trackYourTeamMembersPrism": "Sledujte průběh hodnocení PRISM u členů svého týmu",
-    "teamMembers": "Členové týmu",
-    "completed": "Dokončeno",
-    "completionRate": "Míra dokončení",
-    "teamMemberReport": "Report člena týmu",
-    "backToTeam": "Zpět na tým",
-    "teamAssessments": "Hodnocení týmu",
-    "teamMemberOne": "{{length}} člen týmu",
-    "teamMemberOther": "{{length}} členů týmu",
-    "noTeamAssessmentsYet": "Zatím žádná hodnocení týmu.",
-    "teamMember2": "Člen týmu",
-    "type": "Typ",
-    "status": "Stav",
-    "initiated": "Zahájeno",
-    "actions": "Akce",
-    "view": "Zobrazit"
   },
   "profileStudioPanel": {
     "ofSectionsFailed": "Selhalo {{failed}} z {{parts}} sekcí",
