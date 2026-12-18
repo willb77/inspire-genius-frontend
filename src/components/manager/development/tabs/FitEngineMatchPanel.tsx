@@ -22,7 +22,9 @@ import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { DEVELOPMENT_INPUT_DISCLAIMER } from "@/constants/development"
 import type { BehavioralProfile, FitEngineMatch, FitEngineMatchesState, MemberFitMatches } from "@/types/development"
+import { FitThermometer } from "@/components/fit/FitThermometer"
 import { FitOverlayDialog } from "./FitOverlayDialog"
+import { thermometerRowsFor } from "./fitThermometerRows"
 import { useDevSkin } from "../skin"
 import {
   fitMatchCoverage,
@@ -53,6 +55,21 @@ function CoverageLabel({ match }: { match: FitEngineMatch }) {
   if (!p) return null
   return (
     <span className="ml-1 text-[11px] font-normal text-amber-700" data-testid="fit-match-coverage">{t("fitEngineMatchPanel.ofMeasured", { defaultValue: "{{evaluated}} of {{total}} measured", evaluated: p.evaluated, total: p.total })}</span>
+  )
+}
+
+/**
+ * The fit thermometer for one card. Draws only when the server sent rows for it
+ * (a practitioner caller, a role the client has opened); nothing otherwise.
+ * Marker and measured-coverage note only: no band names, no decision wording.
+ */
+function MatchThermometer({ match }: { match: FitEngineMatch }) {
+  const rows = thermometerRowsFor(match.dimensions)
+  if (!rows) return null
+  return (
+    <div className="px-4 pb-4" data-testid="fit-match-thermometer">
+      <FitThermometer rows={rows} showBands={false} />
+    </div>
   )
 }
 
@@ -130,6 +147,7 @@ export function FitEngineMatchPanel({ memberName, result, loading, error, overla
                         <CoverageLabel match={m} />
                       </span>
                     </CardContent>
+                    <MatchThermometer match={m} />
                   </Card>
                 </li>
               ))}

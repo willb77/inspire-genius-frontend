@@ -11,9 +11,14 @@ import { THERMOMETER_BANDS, thermometerModel, type ThermometerBand } from "./Fit
  * legend: 1 · 50 · 65 · 100.
  *
  * Assessor-facing only: the caller (FitBreakdown) decides whether to mount it.
+ * `showBands` (default true, today's behaviour) can be turned off by a surface
+ * that wants the marker and the measured-coverage note only: it then renders no
+ * band names, no decision wording and no mid-scale band ticks.
  * All user-visible text goes through t() in the jobFitPages namespace.
  */
 const SCALE_TICKS = [1, 50, 65, 100]
+/** Without bands the 50 and 65 ticks would mark band edges that are not drawn. */
+const BARE_SCALE_TICKS = [1, 100]
 
 /** 1–100 → 0–100% along the track. */
 const pos = (v: number) => `${((v - 1) / 99) * 100}%`
@@ -31,12 +36,19 @@ function bandDecision(t: TFunction, key: ThermometerBand["key"]): string {
   return t("fitThermometer.decisionLead", "Blueprint hire / immediate impact")
 }
 
-export function FitThermometer({ rows }: { rows: readonly PerDimensionFit[] }) {
+export function FitThermometer({
+  rows,
+  showBands = true,
+}: {
+  rows: readonly PerDimensionFit[]
+  showBands?: boolean
+}) {
   const { t } = useTranslation("jobFitPages")
   const model = thermometerModel(rows)
   if (!model) return null
   const { personPercent, markerPercent, band, coverage } = model
   const partial = coverage.measured < coverage.selected
+  const ticks = showBands ? SCALE_TICKS : BARE_SCALE_TICKS
 
   return (
     <div data-fit-thermometer className="select-none">
@@ -47,11 +59,13 @@ export function FitThermometer({ rows }: { rows: readonly PerDimensionFit[] }) {
           aria-label={
             personPercent === null || !band
               ? t("fitThermometer.ariaNoScores", "Fit scale. No measured scores yet for this person.")
-              : t("fitThermometer.ariaScore", {
-                  defaultValue: "Fit scale. Person score {{score}} against the blueprint's 100. {{band}}.",
-                  score: personPercent,
-                  band: bandLabel(t, band.key),
-                })
+              : !showBands
+                ? `${t("fitThermometer.personScore", "Person score")}: ${personPercent}`
+                : t("fitThermometer.ariaScore", {
+                    defaultValue: "Fit scale. Person score {{score}} against the blueprint's 100. {{band}}.",
+                    score: personPercent,
+                    band: bandLabel(t, band.key),
+                  })
           }
           className="h-9 rounded-full border-2 border-white shadow-sm ring-1 ring-[#14532d]/15"
           style={{ background: "linear-gradient(to right, #e8f3ea 0%, #9cc5a4 40%, #3f7d52 70%, #14532d 100%)" }}
@@ -62,7 +76,7 @@ export function FitThermometer({ rows }: { rows: readonly PerDimensionFit[] }) {
             left={pos(markerPercent)}
             title={t("fitThermometer.personScore", "Person score")}
             value={String(personPercent)}
-            sub={band ? bandLabel(t, band.key) : undefined}
+            sub={showBands && band ? bandLabel(t, band.key) : undefined}
           />
         )}
         <Marker left="100%" title={t("fitThermometer.blueprintEnd", "100% blueprint")} align="end" />
@@ -70,7 +84,7 @@ export function FitThermometer({ rows }: { rows: readonly PerDimensionFit[] }) {
 
       {/* Scale labels */}
       <div className="relative mx-3 mt-1 h-6 text-xs text-[#14532d]">
-        {SCALE_TICKS.map((t) => (
+        {ticks.map((t) => (
           <span
             key={t}
             className="absolute -translate-x-1/2 border-l border-[#14532d]/50 pl-1 pt-0.5"
@@ -82,21 +96,23 @@ export function FitThermometer({ rows }: { rows: readonly PerDimensionFit[] }) {
       </div>
 
       {/* Band legend: widths follow the scale */}
-      <div className="relative mx-3 mt-3 flex">
-        {THERMOMETER_BANDS.map((b) => (
-          <div
-            key={b.key}
-            className="border-t-2 border-[#14532d]/50 px-2 pt-2 text-center"
-            style={{ width: `${((b.to - b.from) / 99) * 100}%` }}
-          >
-            <p className="text-sm font-bold uppercase tracking-wide text-[#14532d]">{bandLabel(t, b.key)}</p>
-            <p className="mt-1 text-[11px] uppercase leading-snug text-[#374151]">
-              <span className="font-semibold">{t("fitThermometer.decisionLabel", "Decision:")}</span>{" "}
-              {bandDecision(t, b.key)}
-            </p>
-          </div>
-        ))}
-      </div>
+      {showBands && (
+        <div className="relative mx-3 mt-3 flex">
+          {THERMOMETER_BANDS.map((b) => (
+            <div
+              key={b.key}
+              className="border-t-2 border-[#14532d]/50 px-2 pt-2 text-center"
+              style={{ width: `${((b.to - b.from) / 99) * 100}%` }}
+            >
+              <p className="text-sm font-bold uppercase tracking-wide text-[#14532d]">{bandLabel(t, b.key)}</p>
+              <p className="mt-1 text-[11px] uppercase leading-snug text-[#374151]">
+                <span className="font-semibold">{t("fitThermometer.decisionLabel", "Decision:")}</span>{" "}
+                {bandDecision(t, b.key)}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {personPercent === null && (
         <p className="mt-3 text-center text-xs text-[#6b7280]">
