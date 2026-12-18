@@ -392,6 +392,42 @@ describe("six switches, each honest about enforcement (S-2)", () => {
     expect(screen.getByTestId("partly-note-development")).toHaveTextContent("Job Fit matches need it.");
   });
 
+  // The `covers` line: server text, shown under the label whenever it is sent.
+  const COVERS = "your gaps, learning and roadmap, and how you score on a role's key dimensions.";
+
+  it("renders a covers line under the label when the server sends one, and nowhere else", async () => {
+    svc.getCategories.mockResolvedValue({
+      categories: [],
+      details: DETAILS.map((d) => (d.key === "development" ? { ...d, covers: COVERS } : d)),
+      notGrantable: ["safety"],
+    });
+    svc.getPeople.mockResolvedValue({ people: [person()], sources: PEOPLE_OK });
+    renderPage();
+    expect(await screen.findByTestId("covers-development")).toHaveTextContent(COVERS);
+    for (const key of ["goals", "prism", "assessments", "artefacts", "interviews"]) {
+      expect(screen.queryByTestId(`covers-${key}`)).toBeNull();
+    }
+  });
+
+  it("renders the covers line even when the note is empty (the grant gate is on)", async () => {
+    svc.getCategories.mockResolvedValue({
+      categories: [],
+      details: DETAILS.map((d) => (d.key === "development" ? { ...d, enforced: "yes", note: "", covers: COVERS } : d)),
+      notGrantable: ["safety"],
+    });
+    svc.getPeople.mockResolvedValue({ people: [person()], sources: PEOPLE_OK });
+    renderPage();
+    expect(await screen.findByTestId("covers-development")).toHaveTextContent(COVERS);
+    expect(screen.queryByTestId("partly-development")).toBeNull();
+  });
+
+  it("renders nothing extra when the server sends no covers (older server)", async () => {
+    svc.getPeople.mockResolvedValue({ people: [person()], sources: PEOPLE_OK });
+    renderPage();
+    await screen.findByTestId("partly-development");
+    expect(screen.queryByTestId("covers-development")).toBeNull();
+  });
+
   it("PRISM loses its warning when the server says it is protected (the grant gate is on)", async () => {
     svc.getCategories.mockResolvedValue({
       categories: [],
