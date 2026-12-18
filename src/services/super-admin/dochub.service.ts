@@ -52,6 +52,8 @@ export interface DocHubResult {
   score: number
   /** Present only when the tier has a repository link base configured (library documents). */
   url?: string
+  /** True when a private copy exists: the row opens it through GET /open-library?path=. */
+  copy?: boolean
   /** Uploaded documents only: they have no url and open through GET /open?id=. */
   source?: "upload"
   id?: string
@@ -101,6 +103,10 @@ export interface DocHubUpload {
  * `attestation-required`; `not-found` — /open on a document that is no longer available;
  * `not-published` — unpublish of a document that is not published (409);
  * `storage` — the presigned POST to storage was refused.
+ * Library open only (GET /open-library), kept apart from the upload kinds because the same
+ * statuses mean different things there: `library-forbidden` — 403; `library-not-found` — the path
+ * is not in the index; `library-copy-missing` — the index lists a copy the store no longer has;
+ * `library-no-copy` — 409, no private copy was made; `library-unavailable` — 503.
  */
 export type DocHubErrorKind =
   | "unconfigured"
@@ -120,6 +126,11 @@ export type DocHubErrorKind =
   | "not-found"
   | "not-published"
   | "storage"
+  | "library-forbidden"
+  | "library-not-found"
+  | "library-copy-missing"
+  | "library-no-copy"
+  | "library-unavailable"
 
 export class DocHubError extends Error {
   readonly kind: DocHubErrorKind
@@ -150,10 +161,29 @@ function badRequestKind(detail: string): DocHubErrorKind | null {
 }
 
 /**
+ * Status mapping for GET /open-library. Deliberately NOT the upload mapping above, which turns any
+ * 409 into `not-published` and a 404 into unpublish wording. A 404 is either "the path is not in the
+ * index" or "the copy is gone"; the server tells them apart by body, so the body decides when
+ * present, with the status as the fallback.
+ */
+function libraryError(status: number, detail: string): DocHubError {
+  if (status === 401) return new DocHubError("expired", "Session expired.", status)
+  if (status === 403) return new DocHubError("library-forbidden", "Super-admin access required.", status)
+  if (status === 404) {
+    return /copy.*not available/i.test(detail)
+      ? new DocHubError("library-copy-missing", "The copy is not available.", status)
+      : new DocHubError("library-not-found", "That document is no longer available.", status)
+  }
+  if (status === 409) return new DocHubError("library-no-copy", "There is no private copy of this document yet.", status)
+  if (status === 503) return new DocHubError("library-unavailable", "Could not open the document.", status)
+  return new DocHubError("server", detail || `Request failed (${status}).`, status)
+}
+
+/**
  * Map a thrown request to a DocHubError. The original AxiosError is dropped on purpose: its
  * `config.headers` carries the token, and nothing downstream should be able to log it.
  */
-function toDocHubError(err: unknown, notFound: NotFoundMeans = "server"): DocHubError {
+function toDocHubError(err: unknown, notFound: NotFoundMeans = "server", library = false): DocHubError {
   if (err instanceof DocHubError) return err
   if (isAxiosError(err)) {
     const res = err.response
@@ -161,6 +191,7 @@ function toDocHubError(err: unknown, notFound: NotFoundMeans = "server"): DocHub
     const status = res.status
     const body = (res.data ?? {}) as { error?: unknown }
     const detail = typeof body.error === "string" ? body.error : ""
+    if (library) return libraryError(status, detail)
     if (status === 401) return new DocHubError("expired", "Session expired.", status)
     if (status === 403) return new DocHubError("forbidden", "Super-admin access required.", status)
     if (status === 503) {
@@ -187,6 +218,8 @@ interface RequestOptions {
   params?: Record<string, string>
   data?: unknown
   notFound?: NotFoundMeans
+  /** Use the library-open status mapping instead of the upload one. */
+  library?: boolean
 }
 
 async function dochubRequest<T>(method: "GET" | "POST", path: string, opts: RequestOptions = {}): Promise<T> {
@@ -209,7 +242,7 @@ async function dochubRequest<T>(method: "GET" | "POST", path: string, opts: Requ
     }
     return data
   } catch (err) {
-    throw toDocHubError(err, opts.notFound)
+    throw toDocHubError(err, opts.notFound, opts.library)
   }
 }
 
@@ -297,6 +330,25 @@ export async function dochubListUploads(): Promise<DocHubUpload[]> {
 /** GET /open?id= — re-gated; a short-lived download link for an uploaded document. */
 export async function dochubOpenUpload(id: string): Promise<{ url: string; name: string }> {
   const data = await dochubGet<{ url?: unknown; name?: unknown }>("/open", { id }, "not-found")
+  const url = typeof data.url === "string" ? data.url : ""
+  if (!url.startsWith("https://")) {
+    throw new DocHubError("server", "Unexpected response from Document Search.")
+  }
+  return { url, name: typeof data.name === "string" ? data.name : "" }
+}
+
+/**
+ * GET /open-library?path= — re-gated; a short-lived download link for a library document's private
+ * copy. The path is the result's own `path`, percent-encoded into the query string (names carry
+ * spaces, `#`, `?`, `%`, `+`, `&` and non-ASCII). The server looks it up in the index; it is never
+ * used as a storage key.
+ */
+export async function dochubOpenLibrary(path: string): Promise<{ url: string; name: string }> {
+  const data = await dochubRequest<{ url?: unknown; name?: unknown }>(
+    "GET",
+    `/open-library?path=${encodeURIComponent(path)}`,
+    { library: true },
+  )
   const url = typeof data.url === "string" ? data.url : ""
   if (!url.startsWith("https://")) {
     throw new DocHubError("server", "Unexpected response from Document Search.")

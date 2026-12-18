@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query"
 import {
   dochubListUploads,
+  dochubOpenLibrary,
   dochubOpenUpload,
   dochubSearchPage,
   dochubUnpublishUpload,
@@ -130,5 +131,12 @@ export function useDocHubUnpublish(): UseMutationResult<{ recompactPending: bool
 export function useDocHubOpen(): UseMutationResult<{ url: string; name: string }, DocHubError, string> {
   return useMutation<{ url: string; name: string }, DocHubError, string>({
     mutationFn: dochubOpenUpload,
+  })
+}
+
+/** Opens a library result's private copy by its `path`. */
+export function useDocHubOpenLibrary(): UseMutationResult<{ url: string; name: string }, DocHubError, string> {
+  return useMutation<{ url: string; name: string }, DocHubError, string>({
+    mutationFn: dochubOpenLibrary,
   })
 }
