@@ -768,7 +768,7 @@ function SavedRoleView({
               <div className="text-sm text-muted-foreground">
                 {t("blueprintStudio.savedSummary", {
                   defaultValue:
-                    "Saved blueprint · {{count}} knowledge areas. Ready to measure yourself against.",
+                    "Saved knowledge blueprint · {{count}} knowledge areas. Not ranked in My fit yet.",
                   count: blueprint.nodes.length,
                 })}
               </div>
@@ -823,7 +823,8 @@ function DoneStep({
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
             {t("blueprintStudio.doneBody", {
-              defaultValue: "{{count}} knowledge areas are saved. Now find out how you measure against them.",
+              defaultValue:
+                "{{count}} knowledge areas are saved as a knowledge blueprint. This role is not ranked in My fit yet — to get a fit against a role, author it on the Role Blueprint Match page.",
               count: created,
             })}
           </p>
@@ -839,12 +840,12 @@ function DoneStep({
             <div className="flex-1">
               <div className="text-sm font-semibold">
                 {t("blueprintStudio.seeMyFit", "See my fit")}{" "}
-                <span className="text-muted-foreground">{t("blueprintStudio.recommended", "(recommended)")}</span>
+                <span className="text-muted-foreground">{t("blueprintStudio.recommended", "(other roles)")}</span>
               </div>
               <div className="text-xs text-muted-foreground">
                 {t(
                   "blueprintStudio.seeMyFitHint",
-                  "How your profile lines up against this role, area by area.",
+                  "Opens your ranked roles. This saved role is not listed there yet.",
                 )}
               </div>
             </div>
