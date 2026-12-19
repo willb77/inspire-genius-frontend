@@ -128,6 +128,32 @@ beforeEach(() => {
 })
 
 describe("TargetPreviewPage", () => {
+  describe("FJ-1 keyword-draft banner", () => {
+    function renderWith(provider: "stub" | "anthropic") {
+      mockMutate.mockImplementation((_t: string, opts?: { onSuccess?: (d: TargetDraft) => void }) =>
+        opts?.onSuccess?.({ ...DRAFT, provider, measuredCount: 5 }),
+      )
+      render(<TargetPreviewPage />)
+      fireEvent.change(screen.getByLabelText("Job description"), { target: { value: "Lead a team" } })
+      fireEvent.click(screen.getByRole("button", { name: /draft the target/i }))
+    }
+
+    it("shows the banner with counts above the score button for a keyword draft", () => {
+      renderWith("stub")
+      const banner = screen.getByTestId("keyword-draft-banner")
+      expect(banner).toHaveTextContent(/Keyword draft — 5 of 22 dimensions found/)
+      expect(banner).toHaveTextContent(/the other 17 are assumed neutral \(50\)/)
+      const btn = screen.getByRole("button", { name: /score my fit against this target/i })
+      expect(banner.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it("does not render the banner for a model (anthropic) draft", () => {
+      renderWith("anthropic")
+      expect(screen.queryByTestId("keyword-draft-banner")).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /score my fit against this target/i })).toBeInTheDocument()
+    })
+  })
+
   it("renders the header and an empty state before extraction", () => {
     render(<TargetPreviewPage />)
     expect(screen.getByRole("heading", { name: /fit a job description/i })).toBeInTheDocument()

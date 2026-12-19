@@ -558,6 +558,7 @@
     "imputedHint": "derived from the role shape",
     "jobDescription": "Job description",
     "keywordDrafted": "keyword-drafted",
+    "keywordDraftBanner": "Keyword draft — {{found}} of 22 dimensions found in this posting; the other {{assumed}} are assumed neutral (50). Scores for different postings will look similar.",
     "meanConfidence": "Mean confidence",
     "measuredHint": "dimensions with direct evidence",
     "modelDrafted": "model-drafted",
