@@ -272,6 +272,22 @@ export default function TargetPreviewPage() {
 
           <FitMethodologyNote note={draft.methodologyNote} />
 
+          {/* FJ-1 — a keyword (non-model) draft must say so, above the score button */}
+          {draft.provider !== "anthropic" && (
+            <div
+              role="alert"
+              data-testid="keyword-draft-banner"
+              className="rounded-lg border-2 border-[rgba(245,158,11,0.6)] bg-[rgba(245,158,11,0.12)] p-4 text-sm font-semibold text-[#92400e]"
+            >
+              {t("targetPreview.keywordDraftBanner", {
+                defaultValue:
+                  "Keyword draft — {{found}} of 22 dimensions found in this posting; the other {{assumed}} are assumed neutral (50). Scores for different postings will look similar.",
+                found: draft.measuredCount,
+                assumed: 22 - draft.measuredCount,
+              })}
+            </div>
+          )}
+
           {/* Score my fit — the draft is a target; this is you against it */}
           <FitCard>
             <FitSectionTitle

@@ -508,6 +508,7 @@
     "imputedHint": "derivado de la forma del puesto",
     "jobDescription": "Descripción del puesto",
     "keywordDrafted": "redactado por palabras clave",
+    "keywordDraftBanner": "Borrador por palabras clave — se encontraron {{found}} de 22 dimensiones en esta oferta; las otras {{assumed}} se asumen neutras (50). Las puntuaciones de ofertas distintas se parecerán.",
     "meanConfidence": "Confianza media",
     "measuredHint": "dimensiones con evidencia directa",
     "modelDrafted": "redactado por el modelo",

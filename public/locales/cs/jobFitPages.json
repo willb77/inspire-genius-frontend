@@ -39,6 +39,7 @@
     "imputedHint": "odvozeno z podoby role",
     "jobDescription": "Popis pozice",
     "keywordDrafted": "navrženo podle klíčových slov",
+    "keywordDraftBanner": "Návrh podle klíčových slov — v tomto inzerátu bylo nalezeno {{found}} z 22 dimenzí; ostatních {{assumed}} se považuje za neutrální (50). Skóre u různých inzerátů budou vypadat podobně.",
     "meanConfidence": "Průměrná spolehlivost",
     "measuredHint": "dimenze s přímým podkladem",
     "modelDrafted": "navrženo modelem",
