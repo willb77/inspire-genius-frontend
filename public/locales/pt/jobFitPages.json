@@ -18,6 +18,7 @@
     "imputedHint": "derivado do formato do cargo",
     "jobDescription": "Descrição da vaga",
     "keywordDrafted": "elaborado por palavras-chave",
+    "keywordDraftBanner": "Rascunho por palavras-chave — {{found}} de 22 dimensões encontradas nesta vaga; as outras {{assumed}} são consideradas neutras (50). As pontuações de vagas diferentes ficarão parecidas.",
     "meanConfidence": "Confiança média",
     "measuredHint": "dimensões com evidência direta",
     "modelDrafted": "elaborado pelo modelo",

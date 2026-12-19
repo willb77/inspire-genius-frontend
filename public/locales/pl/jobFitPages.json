@@ -410,6 +410,7 @@
     "imputedHint": "wyprowadzone z profilu roli",
     "jobDescription": "Opis stanowiska",
     "keywordDrafted": "przygotowane na podstawie słów kluczowych",
+    "keywordDraftBanner": "Szkic na podstawie słów kluczowych — w tym ogłoszeniu znaleziono {{found}} z 22 wymiarów; pozostałe {{assumed}} przyjęto jako neutralne (50). Wyniki dla różnych ogłoszeń będą wyglądać podobnie.",
     "meanConfidence": "Średnia pewność",
     "measuredHint": "wymiary z bezpośrednimi dowodami",
     "modelDrafted": "przygotowane przez model",

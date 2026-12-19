@@ -103,6 +103,7 @@
     "imputedHint": "déduit de la forme du rôle",
     "jobDescription": "Description de poste",
     "keywordDrafted": "rédigé par mots-clés",
+    "keywordDraftBanner": "Brouillon par mots-clés — {{found}} dimensions sur 22 trouvées dans cette offre ; les {{assumed}} autres sont supposées neutres (50). Les scores de différentes offres se ressembleront.",
     "meanConfidence": "Confiance moyenne",
     "measuredHint": "dimensions avec preuve directe",
     "modelDrafted": "rédigé par le modèle",

@@ -290,6 +290,7 @@
     "imputedHint": "derivato dalla forma del ruolo",
     "jobDescription": "Descrizione del lavoro",
     "keywordDrafted": "bozza da parole chiave",
+    "keywordDraftBanner": "Bozza da parole chiave — {{found}} dimensioni su 22 trovate in questo annuncio; le altre {{assumed}} sono considerate neutre (50). I punteggi di annunci diversi appariranno simili.",
     "meanConfidence": "Affidabilità media",
     "measuredHint": "dimensioni con evidenza diretta",
     "modelDrafted": "bozza del modello",
