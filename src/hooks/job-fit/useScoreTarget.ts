@@ -32,6 +32,8 @@ export function useScoreTarget() {
         target: targetDraftToBenchmarks(draft),
         ...(method && method !== 'gap' ? { method } : {}),
         ...(roleTitle ? { roleTitle } : {}),
+        // Echo which extractor drafted the target; omitted when the draft has none.
+        ...(draft.provider ? { extractorProvider: draft.provider } : {}),
       })
       const data = res.data.data
       if (!data) throw new Error('No fit breakdown returned from the server')

@@ -56,7 +56,26 @@ test("sends every drafted dimension as a benchmark row, imputed ones included", 
       { category: "aptitude", dimensionId: 2, dimensionName: "Investigative", finalBenchmarkPercent: 60, interpretation: "moderate" },
     ],
     roleTitle: "Ops lead",
+    extractorProvider: "stub",
   })
+})
+
+test.each(["stub", "anthropic"] as const)("sends the draft's provider (%s) as extractorProvider", async (provider) => {
+  mockScoreTarget.mockResolvedValueOnce({ data: { data: { jobId: "" } } })
+  const { result } = renderHook(() => useScoreTarget(), { wrapper })
+  result.current.mutate({ draft: { ...DRAFT, provider } })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  expect(mockScoreTarget.mock.calls[0][0].extractorProvider).toBe(provider)
+})
+
+test("omits extractorProvider when the draft carries none", async () => {
+  mockScoreTarget.mockResolvedValueOnce({ data: { data: { jobId: "" } } })
+  const { result } = renderHook(() => useScoreTarget(), { wrapper })
+  const { provider: _omit, ...noProvider } = DRAFT
+  void _omit
+  result.current.mutate({ draft: noProvider as unknown as TargetDraft })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  expect(mockScoreTarget.mock.calls[0][0]).not.toHaveProperty("extractorProvider")
 })
 
 test("gap is the backend default and is not sent; closeness is", async () => {

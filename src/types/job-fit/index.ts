@@ -219,6 +219,8 @@ export type FitTargetRequest = {
   target: TargetBenchmarkInput[]
   method?: FitMethod
   roleTitle?: string
+  /** Which extractor drafted `target` (`TargetDraft.provider`); omitted when unknown. */
+  extractorProvider?: 'stub' | 'anthropic'
 }
 
 // ── Fit history (JS-3) — `/v1/blueprint/fit/history*` ─────────────────────────
