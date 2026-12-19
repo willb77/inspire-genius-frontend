@@ -32,6 +32,12 @@ export type CategoryDetail = {
   label: string
   enforced: CategoryEnforcement
   note: string
+  /**
+   * What sharing this category covers, in the member's words. Optional: a server
+   * that predates it sends nothing and nothing renders. Unlike `note` it is not
+   * blanked when a grant gate is on, so it is shown whenever it is sent.
+   */
+  covers?: string
 }
 
 export type CategoriesResponse = {
