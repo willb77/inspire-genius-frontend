@@ -999,9 +999,25 @@ export const MANAGER_NAV_ITEMS: NavItemDef[] = [
   // pilot off would have given a manager five entries and no home. It falls
   // back to the Dashboard instead of dropping to nothing. The pilot gate is
   // honoured either way; nobody gains the Studio who did not have it.
-  TEAM_DEVELOPMENT_ENABLED
-    ? TEAM_DEVELOPMENT_ITEM
-    : { to: ROUTES.MANAGER.DASHBOARD, icon: LayoutDashboard, label: "Dashboard" },
+  //
+  // MPA-2: with the Studio on, "Team overview" leads the menu (the manager's
+  // counterpart of the practitioner's "Practice overview") and the Studio
+  // follows it. Login still lands on the Studio ({@link MANAGER_HOME_ROUTE}).
+  // With the Studio off the first row is the single "Dashboard" row below, so
+  // there is never a second row to the same page. The label differs from
+  // "Dashboard" and "Overview" because the sidebar keys rows by label.
+  ...(TEAM_DEVELOPMENT_ENABLED
+    ? [
+        {
+          to: ROUTES.MANAGER.DASHBOARD,
+          icon: LayoutDashboard,
+          label: "Team overview",
+          // Also lit on /manager/dashboard/classic, the same page's other face.
+          activePaths: [ROUTES.MANAGER.DASHBOARD],
+        },
+        TEAM_DEVELOPMENT_ITEM,
+      ]
+    : [{ to: ROUTES.MANAGER.DASHBOARD, icon: LayoutDashboard, label: "Dashboard" }]),
   // Member Oversight (U6c, decision D13, 2026-11-24). The Studio roster now
   // carries each person's sharing state as a chip and a filter, so the
   // separate menu row (kept apart on 2026-09-05 because the page "obeys
@@ -1281,9 +1297,11 @@ export function roleNavItems(role: string, agentEngineEnabled: boolean): NavItem
 
 /**
  * Where a manager lands: the Studio when it is in their menu, the Dashboard
- * when it is not. It MUST match the first entry of {@link MANAGER_NAV_ITEMS},
- * which makes the same choice on the same build flag — otherwise login puts a
- * manager on a page their menu does not list. One constant, used by both
+ * when it is not. It MUST be a page {@link MANAGER_NAV_ITEMS} lists, on the same
+ * build flag — otherwise login puts a manager on a page their menu does not
+ * list. It is no longer the FIRST entry: with the Studio on, "Team overview"
+ * leads the menu and login still lands on the Studio (as for a practitioner).
+ * One constant, used by both
  * {@link HOME_ROUTE_BY_ROLE} and {@link DEFAULT_ROLE_CONFIGS}, so the two
  * cannot drift apart. `/manager/dashboard` still routes either way.
  */
