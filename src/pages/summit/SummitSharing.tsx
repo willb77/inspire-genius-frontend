@@ -183,7 +183,7 @@ function shareNoun(key: ShareCategory, t: TFunction): string {
 }
 const PAGE_KEYS = new Set<string>(SHARE_CATEGORIES.map((c) => c.key));
 
-type Enforcement = Pick<CategoryDetail, "enforced" | "note">;
+type Enforcement = Pick<CategoryDetail, "enforced" | "note" | "covers">;
 
 /**
  * What sharing `key` decides, from the server's details. When the details could
@@ -193,7 +193,7 @@ type Enforcement = Pick<CategoryDetail, "enforced" | "note">;
  */
 function enforcementOf(details: CategoryDetail[] | undefined, key: ShareCategory): Enforcement {
   const row = details?.find((d) => d.key === key);
-  if (row) return { enforced: row.enforced, note: row.note };
+  if (row) return { enforced: row.enforced, note: row.note, covers: row.covers };
   return { enforced: key === "goals" ? "yes" : "no", note: "" };
 }
 
@@ -337,7 +337,7 @@ function PersonAccess({ person, details }: { person: VisibilityPerson; details: 
             {SHARE_CATEGORIES.map((c) => {
               const e = enforcementOf(details, c.key);
               return (
-                <label key={c.key} className="flex items-center gap-2 text-[12.5px] font-semibold text-[#13294B]">
+                <label key={c.key} className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-semibold text-[#13294B]">
                   <Switch
                     checked={live[c.key] === true}
                     disabled={pending}
@@ -355,6 +355,11 @@ function PersonAccess({ person, details }: { person: VisibilityPerson; details: 
                       {t("sharing.notProtectedYet", { defaultValue: "(not protected yet)" })}
                     </span>
                   )}
+                  {e.covers ? (
+                    <span className="basis-full max-w-[34rem] pl-[2.75rem] text-[11.5px] font-normal leading-snug text-[#13294B]/70" data-testid={`covers-${c.key}`}>
+                      {e.covers}
+                    </span>
+                  ) : null}
                 </label>
               );
             })}
