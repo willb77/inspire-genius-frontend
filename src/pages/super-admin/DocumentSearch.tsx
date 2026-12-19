@@ -14,8 +14,8 @@ import { Prism } from "@/components/shared/Prism"
 import { DocHubUploadList } from "@/components/super-admin/dochub/DocHubUploadList"
 import { DocHubUploadPanel } from "@/components/super-admin/dochub/DocHubUploadPanel"
 import { docNavigation } from "@/components/super-admin/dochub/docNavigation"
-import { uploadErrorText } from "@/components/super-admin/dochub/uploadText"
-import { useDocHubOpen, useDocHubSearch, useDocHubWhoami } from "@/hooks/super-admin/useDocHub"
+import { libraryOpenErrorText, uploadErrorText } from "@/components/super-admin/dochub/uploadText"
+import { useDocHubOpen, useDocHubOpenLibrary, useDocHubSearch, useDocHubWhoami } from "@/hooks/super-admin/useDocHub"
 import type {
   DocHubError,
   DocHubResult,
@@ -171,19 +171,58 @@ function UploadedResultRow({ result }: { result: DocHubResult }) {
   )
 }
 
+/**
+ * A library document with a private copy: Open asks DocHub for a fresh, re-gated, short-lived link
+ * (GET /open-library?path=) and hands it to the browser as a download, exactly like an upload.
+ * A failure is said in the row; the page never navigates away and never opens a blank tab.
+ */
+function LibraryOpenButton({ result }: { result: DocHubResult }) {
+  const open = useDocHubOpenLibrary()
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="ml-auto"
+        disabled={open.isPending}
+        aria-label={`Open ${result.name}`}
+        onClick={() => open.mutate(result.path, { onSuccess: (r) => docNavigation.download(r.url) })}
+      >
+        {open.isPending ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}
+        Open
+      </Button>
+      {open.isError ? (
+        <p role="alert" className="basis-full text-xs text-destructive">
+          {libraryOpenErrorText(open.error)}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 function ResultRow({ result }: { result: DocHubResult }) {
   if (result.source === "upload") return <UploadedResultRow result={result} />
   const href = safeHref(result.url)
+  const hasCopy = result.copy === true
   const meta = [result.category, result.type, result.author, result.date].filter(Boolean).join(" · ")
   return (
     <li className="rounded-md border bg-card p-3">
-      {href ? (
-        <a className="font-medium text-primary underline-offset-2 hover:underline break-words" href={href} target="_blank" rel="noopener noreferrer">
-          {result.name}
-        </a>
-      ) : (
-        <span className="font-medium break-words">{result.name}</span>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {href ? (
+          <a className="font-medium text-primary underline-offset-2 hover:underline break-words" href={href} target="_blank" rel="noopener noreferrer">
+            {result.name}
+          </a>
+        ) : (
+          <span className="font-medium break-words">{result.name}</span>
+        )}
+        {hasCopy ? (
+          <LibraryOpenButton result={result} />
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            {href ? "No private copy yet" : "No private copy yet, and no repository link either"}
+          </span>
+        )}
+      </div>
       <p className="text-xs text-muted-foreground mt-1 break-words">
         {meta}
         {meta ? " — " : ""}

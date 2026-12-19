@@ -1,5 +1,5 @@
 import { DocHubError } from "@/services/super-admin/dochub.service"
-import { formatBytes, uploadErrorText } from "../uploadText"
+import { formatBytes, libraryOpenErrorText, uploadErrorText } from "../uploadText"
 
 const MIB = 1024 * 1024
 
@@ -25,5 +25,27 @@ describe("uploadErrorText oversize", () => {
 
   it("without a limit, says so plainly instead of inventing one", () => {
     expect(uploadErrorText(new DocHubError("oversize", "x")).body).toBe("The file is larger than the upload limit. Nothing was uploaded.")
+  })
+})
+
+describe("libraryOpenErrorText", () => {
+  it.each([
+    ["expired", "Your session has expired. Sign in again."],
+    ["no-session", "Your session has expired. Sign in again."],
+    ["library-forbidden", "You don't have access to open this document."],
+    ["forbidden", "You don't have access to open this document."],
+    ["library-copy-missing", "The copy is not available."],
+    ["library-not-found", "That document is no longer available."],
+    ["library-no-copy", "There is no private copy of this document yet."],
+    ["library-unavailable", "Couldn't open this document just now. Try again."],
+    ["server", "Couldn't open this document just now. Try again."],
+  ] as const)("%s", (kind, text) => {
+    expect(libraryOpenErrorText(new DocHubError(kind, "x"))).toBe(text)
+  })
+
+  it("never uses the upload unpublish wording", () => {
+    for (const k of ["library-not-found", "library-no-copy"] as const) {
+      expect(libraryOpenErrorText(new DocHubError(k, "x"))).not.toMatch(/unpublish|not published/i)
+    }
   })
 })

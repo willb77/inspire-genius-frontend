@@ -138,3 +138,28 @@ export function uploadErrorText(error: DocHubError, maxBytes?: number): UploadEr
       return { title: "Something went wrong", body: error.message }
   }
 }
+
+/**
+ * One-line text for a failed library open (GET /open-library). Its own table: the upload texts
+ * above talk about unpublishing, which is wrong for a library document.
+ */
+export function libraryOpenErrorText(error: DocHubError): string {
+  switch (error.kind) {
+    case "no-session":
+    case "expired":
+      return "Your session has expired. Sign in again."
+    case "library-forbidden":
+    case "forbidden":
+      return "You don't have access to open this document."
+    case "library-copy-missing":
+      return "The copy is not available."
+    case "library-not-found":
+      return "That document is no longer available."
+    case "library-no-copy":
+      return "There is no private copy of this document yet."
+    case "network":
+      return "Document Search could not be reached. Check your connection and try again."
+    default:
+      return "Couldn't open this document just now. Try again."
+  }
+}
