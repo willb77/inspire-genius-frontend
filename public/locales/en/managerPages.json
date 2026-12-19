@@ -39,13 +39,6 @@
     "requestsWaiting": "People waiting to join your team: {{n}}",
     "review": "Review"
   },
-  "analytics": {
-    "failedToLoadAnalyticsData": "Failed to load analytics data.",
-    "teamAnalyticsTodoTranslate": "Team Analytics (TODO: translate)",
-    "trackCoachingEngagementGoalsTraining": "Track coaching engagement, goals, training, and hiring metrics.",
-    "retry": "Retry",
-    "score": "Score"
-  },
   "behavioralProfilePanel": {
     "inviteToAdd": "Invite to add {{framework}}",
     "notOnFile": "{{framework}} not on file",
@@ -73,32 +66,6 @@
     "provisionsEveryImportedUserAlready": "Provisions every imported user already onboarded and emails a one-click magic sign-in link instead of a password-setup invitation (no compose/send step). For demo cohorts on Dev/Staging — rejected in production.",
     "joinRequests": "Join Requests",
     "pending": "{{pending}} pending"
-  },
-  "candidates": {
-    "totalCandidates": "Total Candidates",
-    "active": "Active",
-    "interviewStage": "Interview Stage",
-    "offersExtended": "Offers Extended",
-    "candidates": "Candidates",
-    "browseAndManageCandidatesAcross": "Browse and manage candidates across your hiring pipeline.",
-    "candidatePipeline": "Candidate Pipeline",
-    "failedToLoadCandidates": "Failed to load candidates.",
-    "retry": "Retry",
-    "name": "Name",
-    "position": "Position",
-    "stage": "Stage",
-    "prismMatch": "PRISM Match",
-    "applied": "Applied",
-    "status": "Status"
-  },
-  "careerManagement": {
-    "careerManagement": "Career Management",
-    "trackCareerPathsSkillGaps": "Track career paths, skill gaps, and PRISM alignment for your team.",
-    "failedToLoadCareerPaths": "Failed to load career paths.",
-    "retry": "Retry",
-    "prismAlignment": "PRISM Alignment",
-    "overallProgress": "Overall Progress",
-    "skillGaps": "Skill Gaps"
   },
   "careerMatchPanel": {
     "matchKind": "Match kind",
@@ -260,28 +227,6 @@
     "loadFailedBody": "This is not the same as having no goals. Nothing has been sent to the member. Try again in a moment.",
     "loadFailedRetry": "Try again"
   },
-  "hiring": {
-    "openPositions": "Open Positions",
-    "totalCandidates": "Total Candidates",
-    "interviewsThisWeek": "Interviews This Week",
-    "avgTimeToHire": "Avg Time to Hire",
-    "hiringPipeline": "Hiring Pipeline",
-    "trackCandidatesInterviewsAndJob": "Track candidates, interviews, and Job DNA matching.",
-    "candidates": "Candidates",
-    "failedToLoadData": "Failed to load data.",
-    "retry": "Retry",
-    "hCandidate": "Candidate",
-    "hPosition": "Position",
-    "hStage": "Stage",
-    "hApplied": "Applied",
-    "hPRISMMatch": "PRISM Match",
-    "hStatus": "Status",
-    "todaySInterviews": "Today's Interviews",
-    "jobDnaProfiles": "Job DNA Profiles",
-    "hPRISMProfile": "PRISM Profile",
-    "hKeyTraits": "Key Traits",
-    "hOpenings": "Openings"
-  },
   "interviews": {
     "inProgress": "In progress",
     "completed": "Completed",
@@ -338,22 +283,6 @@
     "reasonRecordedEitherWayAnd": "Reason (recorded either way, and shown to them if you reject)",
     "approve": "Approve",
     "reject": "Reject"
-  },
-  "leadership": {
-    "totalLeaders": "Total Leaders",
-    "avgScore": "Avg Score",
-    "highPotential": "High Potential",
-    "programsActive": "Programs Active",
-    "leadership": "Leadership",
-    "trackLeadershipDevelopmentPotentialAssessments": "Track leadership development, potential assessments, and program progress.",
-    "leadershipPipeline": "Leadership Pipeline",
-    "failedToLoadLeadershipData": "Failed to load leadership data.",
-    "retry": "Retry",
-    "name": "Name",
-    "leadershipScore": "Leadership Score",
-    "potential": "Potential",
-    "programsCompleted": "Programs Completed",
-    "nextStep": "Next Step"
   },
   "learningPlanPanel": {
     "h": "{{estHours}}h",
@@ -592,25 +521,6 @@
     "noOneFoundYouCan": "No one found. You can still type their details below.",
     "orTypeTheirDetailsBelow": "Or type their details below. Only a person's manager, a company admin of their organisation or a super admin can add someone who already has an account."
   },
-  "prismTeam": {
-    "teamPrismAssessments": "Team PRISM Assessments",
-    "trackYourTeamMembersPrism": "Track your team members' PRISM assessment progress",
-    "teamMembers": "Team Members",
-    "completed": "Completed",
-    "completionRate": "Completion Rate",
-    "teamMemberReport": "Team Member Report",
-    "backToTeam": "Back to Team",
-    "teamAssessments": "Team Assessments",
-    "teamMemberOne": "{{length}} team member",
-    "teamMemberOther": "{{length}} team members",
-    "noTeamAssessmentsYet": "No team assessments yet.",
-    "teamMember2": "Team Member",
-    "type": "Type",
-    "status": "Status",
-    "initiated": "Initiated",
-    "actions": "Actions",
-    "view": "View"
-  },
   "profileStudioPanel": {
     "ofSectionsFailed": "{{failed}} of {{parts}} sections failed",
     "theWriteUpCouldNotBe": "The write-up could not be generated",
@@ -743,43 +653,6 @@
     "prism": "PRISM",
     "nameNotOnFile": "Name not on file"
   },
-  "team": {
-    "teamRosterClient": "Team Roster (Client)",
-    "directReports": "Direct Reports",
-    "prismAssessed": "PRISM Assessed",
-    "departments": "Departments",
-    "awaitingPrism": "Awaiting PRISM",
-    "failedToLoadYourTeam": "Failed to load your team.",
-    "retry": "Retry",
-    "nobodyReportsToYouYet": "Nobody reports to you yet.",
-    "aPersonAppearsHereOnce": "A person appears here once their record names you as their manager. Import your team with a",
-    "manager": "Manager",
-    "columnContainingYourEmailAddress": "column containing your email address, and they land on this roster.",
-    "teamImport": "Add people",
-    "hMember": "Member",
-    "hPosition": "Position",
-    "hDepartment": "Department",
-    "hPRISM": "PRISM",
-    "hRole": "Role",
-    "notAssessed": "Not assessed",
-    "openProfile": "Open profile"
-  },
-  "teamBuilding": {
-    "teamBuilding": "Team Building",
-    "prismTeamCompositionConflictInsights": "PRISM team composition, conflict insights, and collaboration suggestions.",
-    "failedToLoadTeamData": "Failed to load team data.",
-    "retry": "Retry",
-    "prismColorDistribution": "PRISM Color Distribution",
-    "text": "{{label}} ({{length}})",
-    "teamComposition": "Team Composition",
-    "name": "Name",
-    "role": "Role",
-    "primary": "Primary",
-    "secondary": "Secondary",
-    "score": "Score",
-    "conflictInsights": "Conflict Insights",
-    "collaborationSuggestions": "Collaboration Suggestions"
-  },
   "teamComparePanel": {
     "withoutPrismOne": "{{withoutPrism}} team member is not listed — they have no PRISM on file. Invite them from the roster.",
     "withoutPrismOther": "{{withoutPrism}} team members are not listed — they have no PRISM on file. Invite them from the roster.",
@@ -801,22 +674,6 @@
     "notSharedOne": "{{n}} person with PRISM on file is not listed: they have not shared PRISM with you, or their sharing could not be checked.",
     "notSharedOther": "{{n}} people with PRISM on file are not listed: they have not shared PRISM with you, or their sharing could not be checked.",
     "savedBlurb": "Only you can see what you keep here. Each run is filed under the first person in it, and also shows on that person's page."
-  },
-  "training": {
-    "activePrograms": "Active Programs",
-    "totalEnrolled": "Total Enrolled",
-    "avgCompletion": "Avg Completion",
-    "prismRecommended": "PRISM Recommended",
-    "training": "Training",
-    "manageTrainingProgramsAndTrack": "Manage training programs and track team completion.",
-    "trainingPrograms": "Training Programs",
-    "failedToLoadTrainingPrograms": "Failed to load training programs.",
-    "retry": "Retry",
-    "program": "Program",
-    "enrolled": "Enrolled",
-    "completion": "Completion",
-    "prismRecommendation": "PRISM Recommendation",
-    "status": "Status"
   },
   "workbenchDashboard": {
     "there": "there",
