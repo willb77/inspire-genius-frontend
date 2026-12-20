@@ -9,6 +9,8 @@
  * mocked, so the request bodies asserted here are what the page really sends.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { ReviewStep } from "@/components/job-blueprint/job-dna/JobDnaDraftFlow"
+import { KCE_MAX_CONTEXT } from "@/services/knowledge-continuity/llmGuards"
 import { BlueprintToJobDna } from "../BlueprintToJobDna"
 import { ROUTES } from "@/constants/routes"
 import type { DraftBenchmarkResponse, DraftDimension } from "@/types/job-blueprint"
@@ -16,6 +18,12 @@ import type { DraftBenchmarkResponse, DraftDimension } from "@/types/job-bluepri
 const mockNavigate = jest.fn()
 jest.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }))
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
+
+const mockInvalidate = jest.fn()
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
+  useQueryClient: () => ({ invalidateQueries: mockInvalidate }),
+}))
 
 const draftMutateAsync = jest.fn()
 const createMutateAsync = jest.fn()
@@ -187,5 +195,103 @@ describe("BlueprintToJobDna", () => {
     fireEvent.click(screen.getByRole("button", { name: /not now/i }))
     expect(onSkip).toHaveBeenCalledTimes(1)
     expect(draftMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it("invalidates the My fit matches and detail caches after a publish", async () => {
+    renderIt()
+    await openReview()
+    confirmAndSave()
+    await screen.findByRole("button", { name: /see my fit/i })
+    expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ["job-fit", "matches"] })
+    expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ["job-fit", "detail"] })
+  })
+
+  it("does NOT invalidate on the no-org path or after a failed save", async () => {
+    createMutateAsync.mockResolvedValueOnce({ id: "g", orgId: "", status: "draft" })
+    renderIt()
+    await openReview()
+    confirmAndSave()
+    await screen.findByText(/no organisation/i)
+    expect(mockInvalidate).not.toHaveBeenCalled()
+  })
+
+  it("does NOT invalidate when finalize fails", async () => {
+    finalizeMutateAsync.mockRejectedValue(httpError(500, "boom"))
+    renderIt()
+    await openReview()
+    confirmAndSave()
+    await screen.findByText(/couldn't publish this role/i)
+    expect(mockInvalidate).not.toHaveBeenCalled()
+  })
+
+  it("shows the server's detail for a 503 from draft-benchmark", async () => {
+    draftMutateAsync.mockRejectedValue(httpError(503, "Could not confirm your organisation; nothing was saved"))
+    renderIt()
+    fireEvent.click(screen.getByRole("button", { name: /draft the benchmark/i }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm your organisation; nothing was saved")
+  })
+
+  it("shows the server's detail for a 503 from create, and does not finalize", async () => {
+    createMutateAsync.mockRejectedValue(httpError(503, "Could not confirm your organisation; nothing was saved"))
+    renderIt()
+    await openReview()
+    confirmAndSave()
+    expect(await screen.findByText("Could not confirm your organisation; nothing was saved")).toBeInTheDocument()
+    expect(finalizeMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it("caps the drafting context at KCE_MAX_CONTEXT", async () => {
+    render(
+      <BlueprintToJobDna
+        roleTitle="Sample Role"
+        knowledgeAreas={["x".repeat(KCE_MAX_CONTEXT + 500)]}
+        archetype=""
+        onSkip={jest.fn()}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: /draft the benchmark/i }))
+    await waitFor(() => expect(draftMutateAsync).toHaveBeenCalled())
+    const ctx = draftMutateAsync.mock.calls[0][0].context as string
+    expect(ctx.length).toBe(KCE_MAX_CONTEXT)
+    expect(draftMutateAsync.mock.calls[0][0].archetype).toBe("auto")
+  })
+
+  it("does not enter review for a draft that is not Rank-then-Rate (no confirmation step exists)", async () => {
+    draftMutateAsync.mockResolvedValue({ ...DRAFT, method: undefined })
+    renderIt()
+    fireEvent.click(screen.getByRole("button", { name: /draft the benchmark/i }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't draft the benchmark/i)
+    expect(screen.queryByText("Blueprint drafted")).not.toBeInTheDocument()
+    expect(createMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it("ReviewStep in publish mode refuses a non-Rank-then-Rate draft: nothing created, error reported", async () => {
+    const onError = jest.fn()
+    render(
+      <ReviewStep
+        draft={{ ...DRAFT, method: undefined } as DraftBenchmarkResponse}
+        onStartOver={jest.fn()}
+        onSaved={jest.fn()}
+        publish={{ onNoOrg: jest.fn(), onError }}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: /save role & blueprint/i }))
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1))
+    expect(createMutateAsync).not.toHaveBeenCalled()
+    expect(finalizeMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it("authoring mode (no publish prop) is unchanged for a non-Rank-then-Rate draft: one click saves", async () => {
+    const onSaved = jest.fn()
+    render(
+      <ReviewStep
+        draft={{ ...DRAFT, method: undefined } as DraftBenchmarkResponse}
+        onStartOver={jest.fn()}
+        onSaved={onSaved}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: /save role & blueprint/i }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith("Sample Role", "new-id"))
+    expect(finalizeMutateAsync).toHaveBeenCalledTimes(1)
   })
 })

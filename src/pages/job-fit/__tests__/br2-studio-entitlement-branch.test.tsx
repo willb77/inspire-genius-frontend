@@ -68,6 +68,10 @@ jest.mock("@/lib/extractRoleText", () => ({
   extractRoleText: jest.fn(),
 }))
 
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
+  useQueryClient: () => ({ invalidateQueries: jest.fn() }),
+}))
 jest.mock("@/hooks/job-blueprint/useDraftBenchmark", () => ({
   useDraftBenchmark: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }))

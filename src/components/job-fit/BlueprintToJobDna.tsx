@@ -8,7 +8,9 @@ import { ROUTES } from "@/constants/routes"
 import { KCE_MAX_CONTEXT } from "@/services/knowledge-continuity/llmGuards"
 import { kceErrorDetail, kceErrorStatus } from "@/services/knowledge-continuity/authz"
 import { useDraftBenchmark } from "@/hooks/job-blueprint/useDraftBenchmark"
+import { useQueryClient } from "@tanstack/react-query"
 import { ReviewStep } from "@/components/job-blueprint/job-dna/JobDnaDraftFlow"
+import { isRankThenRate } from "@/lib/job-blueprint/isRankThenRate"
 import type { DraftBenchmarkResponse } from "@/types/job-blueprint"
 
 /**
@@ -52,6 +54,7 @@ export function BlueprintToJobDna({ roleTitle, knowledgeAreas, archetype, onSkip
   const { t } = useTranslation("jobFitPages")
   const navigate = useNavigate()
   const draft = useDraftBenchmark()
+  const queryClient = useQueryClient()
   const [phase, setPhase] = useState<Phase>({ step: "intro" })
   const [error, setError] = useState<string | null>(null)
 
@@ -71,6 +74,12 @@ export function BlueprintToJobDna({ roleTitle, knowledgeAreas, archetype, onSkip
         context: buildContext(knowledgeAreas),
         archetype: archetype || "auto",
       })
+      // Publishing needs the per-rate confirmation, which only Rank-then-Rate
+      // drafts have. Anything else is not published and nothing is created.
+      if (!isRankThenRate(result)) {
+        setError(t("blueprintToJobDna.draftFailed", "Couldn't draft the benchmark. Please try again."))
+        return
+      }
       setPhase({ step: "review", draft: result })
     } catch (err) {
       setError(
@@ -96,7 +105,13 @@ export function BlueprintToJobDna({ roleTitle, knowledgeAreas, archetype, onSkip
             setError(null)
             setPhase({ step: "intro" })
           }}
-          onSaved={(_title, id) => setPhase({ step: "published", id })}
+          onSaved={(_title, id) => {
+            // The My fit list is cached for minutes; make the new role show now.
+            // Publish path only — the authoring page's finalize is untouched.
+            queryClient.invalidateQueries({ queryKey: ["job-fit", "matches"] })
+            queryClient.invalidateQueries({ queryKey: ["job-fit", "detail"] })
+            setPhase({ step: "published", id })
+          }}
           publish={{
             onNoOrg: (created) => setPhase({ step: "no-org", id: created.id }),
             onError: (err) =>

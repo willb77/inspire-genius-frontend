@@ -41,6 +41,7 @@ import type {
   JobTier,
 } from "@/types/job-blueprint"
 import { withPrism } from "@/lib/withPrism"
+import { isRankThenRate } from "@/lib/job-blueprint/isRankThenRate"
 
 function archetypeChoices(t: TFunction): { value: DraftArchetype; label: string; hint: string }[] {
   return [
@@ -93,19 +94,6 @@ const selectClass = cn(
 /** Encode/decode a role option value so source + identity survive the round-trip. */
 function roleOptionValue(r: AggregatedRole): string {
   return `${r.source}:${r.id ?? r.role_title}`
-}
-
-/**
- * True when the drafter returned Rank-then-Rate: every target is
- * calculateBenchmark(rank, rate) and each rate is an AI proposal with the range
- * that keeps its §3 tier. Older drafters return a stamped ladder instead, and
- * the review falls back to the percent editor they shipped with.
- */
-function isRankThenRate(draft: DraftBenchmarkResponse): boolean {
-  if (draft.method !== "rank-then-rate") return false
-  return [...draft.behaviors, ...draft.aptitudes, ...draft.core_traits].every(
-    (d) => typeof d.rate_min === "number" && typeof d.rate_max === "number",
-  )
 }
 
 /** The live target for a rate, from the authoritative scoring.ts (rank is stored 1-based). */
@@ -625,6 +613,12 @@ export function ReviewStep({
   const changedCount = allDims.filter((d) => d.rate_value !== proposed[dimKey(d)]).length
 
   const save = async () => {
+    // Publish mode never finalizes without the explicit rate confirmation, and
+    // that confirmation only exists under Rank-then-Rate. Nothing is created.
+    if (publish && !rankRate) {
+      publish.onError(new Error("draft is not rank-then-rate; refusing to publish without a confirmation step"))
+      return
+    }
     setSaving(true)
     try {
       const behaviors = blocks.behaviors.map(toBenchmark)
