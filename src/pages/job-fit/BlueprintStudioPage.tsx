@@ -45,6 +45,8 @@ import type {
   SavedRoleBlueprint,
 } from "@/types/knowledge-continuity"
 import { FitPageHeader } from "@/components/fit/primitives"
+import { BlueprintToJobDna } from "@/components/job-fit/BlueprintToJobDna"
+import { useVerticalAccess } from "@/verticals/core"
 
 /**
  * Job-Fit "Blueprint a role" studio.
@@ -111,6 +113,7 @@ type View =
   | { step: "form" }
   | { step: "review"; blueprint: BlueprintGenerateResponse }
   | { step: "saved"; blueprint: SavedRoleBlueprint }
+  | { step: "publish"; roleTitle: string; knowledgeAreas: string[]; archetype: string; created: number }
   | { step: "done"; roleTitle: string; created: number }
 
 // ── shared tree rendering ────────────────────────────────────────────────────
@@ -606,13 +609,19 @@ function ReviewStep({
   blueprint,
   onStartOver,
   onSaved,
+  onPublish,
 }: {
   blueprint: BlueprintGenerateResponse
   onStartOver: () => void
   onSaved: (roleTitle: string, created: number) => void
+  /** Entitled callers go on to publish the role as a Job DNA blueprint. */
+  onPublish: (input: { roleTitle: string; knowledgeAreas: string[]; archetype: string; created: number }) => void
 }) {
   const { t } = useTranslation("jobFitPages")
   const persist = usePersistBlueprint()
+  // BR-2: the knowledge-tree save below is unchanged for everyone. Only a caller
+  // who holds the job-blueprint entitlement is then offered the publish step.
+  const { hasAccess: canPublish } = useVerticalAccess("job-blueprint")
   const [nodes, setNodes] = useState<BlueprintNode[]>(blueprint.nodes)
   const displayNodes = useMemo(() => buildDisplayOrder(nodes), [nodes])
   const keepCount = nodes.filter((n) => n.name.trim()).length
@@ -655,6 +664,15 @@ function ReviewStep({
               count: res.created,
             }),
           )
+          if (canPublish) {
+            onPublish({
+              roleTitle: blueprint.role_title,
+              knowledgeAreas: clean.map((n) => n.name.trim()),
+              archetype: blueprint.archetype,
+              created: res.created,
+            })
+            return
+          }
           onSaved(blueprint.role_title, res.created)
         },
       }
@@ -935,6 +953,16 @@ export default function BlueprintStudioPage() {
           blueprint={view.blueprint}
           onStartOver={() => setView({ step: "form" })}
           onSaved={(roleTitle, created) => setView({ step: "done", roleTitle, created })}
+          onPublish={(input) => setView({ step: "publish", ...input })}
+        />
+      )}
+
+      {view.step === "publish" && (
+        <BlueprintToJobDna
+          roleTitle={view.roleTitle}
+          knowledgeAreas={view.knowledgeAreas}
+          archetype={view.archetype}
+          onSkip={() => setView({ step: "done", roleTitle: view.roleTitle, created: view.created })}
         />
       )}
 

@@ -38,6 +38,12 @@ const loadSavedMutate = jest.fn((_title: string, opts: { onSuccess: (bp: unknown
   opts.onSuccess({ role_title: "CIO", nodes: NODES }),
 )
 
+// BR-2: the review step reads the job-blueprint entitlement. This file pins the
+// UN-entitled behaviour, which must not have moved.
+jest.mock("@/verticals/core", () => ({
+  useVerticalAccess: () => ({ hasAccess: false, isLoading: false, enabledVerticals: [] }),
+}))
+
 jest.mock("@/hooks/knowledge-continuity/useGenerateBlueprint", () => ({
   useGenerateBlueprint: () => ({ mutate: generateMutate, isPending: false }),
 }))

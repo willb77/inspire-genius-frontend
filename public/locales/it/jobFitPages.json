@@ -612,5 +612,18 @@
     "noMarker": "Non ci sono ancora punteggi misurati per questa persona sulle dimensioni principali del ruolo, quindi non c'è alcun indicatore da posizionare.",
     "partialCoverage": "Copertura parziale: misurata su {{measured}} delle {{selected}} dimensioni principali del ruolo. Le altre sono escluse da questo punteggio e non contate come zero.",
     "personScore": "Punteggio della persona"
+  },
+  "blueprintToJobDna": {
+    "title": "Pubblica questo ruolo in Role Blueprint Match",
+    "intro": "Le tue aree di conoscenza sono salvate. Per vedere quanto sei adatto a questo ruolo, redigi le sue 22 dimensioni di riferimento, verifica e conferma ogni valutazione, poi pubblicalo.",
+    "draftButton": "Redigi il riferimento",
+    "drafting": "Redazione delle 22 dimensioni…",
+    "notNow": "Non ora",
+    "draftFailed": "Impossibile redigere il riferimento. Riprova.",
+    "saveFailed": "Impossibile pubblicare questo ruolo. Riprova.",
+    "noOrg": "Il tuo account non ha un'organizzazione, quindi questo ruolo non può essere pubblicato. La bozza non pubblicata è stata conservata e non compare in La mia compatibilità.",
+    "continue": "Continua",
+    "publishedTitle": "«{{title}}» pubblicato",
+    "publishedBody": "Questo ruolo ha ora un riferimento verificato e compare in La mia compatibilità."
   }
 }

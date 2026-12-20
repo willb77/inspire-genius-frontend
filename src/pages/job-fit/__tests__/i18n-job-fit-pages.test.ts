@@ -34,7 +34,11 @@ function flatten(obj: Record<string, unknown>, prefix = "", out: Record<string, 
 }
 
 // The fit thermometer lives under components/fit but speaks in this namespace.
-const EXTRA_SOURCES = [path.resolve(__dirname, "../../../components/fit/FitThermometer.tsx")]
+// So does BR-2's publish step, under components/job-fit.
+const EXTRA_SOURCES = [
+  path.resolve(__dirname, "../../../components/fit/FitThermometer.tsx"),
+  path.resolve(__dirname, "../../../components/job-fit/BlueprintToJobDna.tsx"),
+]
 
 function sourceFiles(): string[] {
   return [
