@@ -52,6 +52,12 @@ jest.mock("@/components/super-admin/ManagementHeader", () => ({
   ),
 }))
 
+// The page now asks whether the caller is a PRISM-access approver. These tests
+// are not about that, so answer "no" and keep the page free of a QueryClient.
+jest.mock("@/hooks/super-admin/prism-access/usePrismAccessAdmin", () => ({
+  usePrismAccessPermissions: () => ({ canManagePrismAccess: false, isOwner: false }),
+}))
+
 const mockUseOrganizationManagement = jest.fn()
 jest.mock("@/hooks/super-admin/organization-management/useOrganizationManagement", () => ({
   useOrganizationManagement: () => mockUseOrganizationManagement(),

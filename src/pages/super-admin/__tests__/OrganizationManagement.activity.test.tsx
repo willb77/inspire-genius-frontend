@@ -52,6 +52,12 @@ jest.mock("@/hooks/super-admin/organization-management/useOrganizationManagement
   useDeactivateOrganization: () => ({ mutate: jest.fn(), isPending: false }),
 }))
 
+// The page now asks whether the caller is a PRISM-access approver. These tests
+// are not about that, so answer "no" and keep the page free of a QueryClient.
+jest.mock("@/hooks/super-admin/prism-access/usePrismAccessAdmin", () => ({
+  usePrismAccessPermissions: () => ({ canManagePrismAccess: false, isOwner: false }),
+}))
+
 describe("Organizations row menu", () => {
   it("offers Activity, which opens that organization's activity page", () => {
     render(<SuperAdminOrganizations />)
