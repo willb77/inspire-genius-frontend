@@ -612,5 +612,18 @@
     "noMarker": "Ainda não há pontuações medidas desta pessoa nas principais dimensões do cargo, por isso não há marcador a posicionar.",
     "partialCoverage": "Cobertura parcial: medida em {{measured}} das {{selected}} principais dimensões do cargo. As demais ficam fora desta pontuação e não são contadas como zero.",
     "personScore": "Pontuação da pessoa"
+  },
+  "blueprintToJobDna": {
+    "title": "Publicar esta função no Role Blueprint Match",
+    "intro": "As suas áreas de conhecimento estão guardadas. Para ver como se ajusta a esta função, elabore as suas 22 dimensões de referência, reveja e confirme cada taxa e depois publique-a.",
+    "draftButton": "Elaborar a referência",
+    "drafting": "A elaborar as 22 dimensões…",
+    "notNow": "Agora não",
+    "draftFailed": "Não foi possível elaborar a referência. Tente novamente.",
+    "saveFailed": "Não foi possível publicar esta função. Tente novamente.",
+    "noOrg": "A sua conta não tem organização, por isso esta função não pode ser publicada. O rascunho não publicado foi mantido e não aparece em O meu ajuste.",
+    "continue": "Continuar",
+    "publishedTitle": "«{{title}}» publicado",
+    "publishedBody": "Esta função tem agora uma referência revista e aparece em O meu ajuste."
   }
 }

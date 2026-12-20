@@ -612,5 +612,18 @@
     "noMarker": "Brak jeszcze zmierzonych wyników tej osoby w kluczowych wymiarach roli, więc nie ma znacznika do umieszczenia.",
     "partialCoverage": "Częściowe pokrycie: zmierzono {{measured}} z {{selected}} kluczowych wymiarów roli. Pozostałe są pominięte w tym wyniku i nie liczą się jako zero.",
     "personScore": "Wynik osoby"
+  },
+  "blueprintToJobDna": {
+    "title": "Opublikuj tę rolę w Role Blueprint Match",
+    "intro": "Twoje obszary wiedzy są zapisane. Aby zobaczyć, jak pasujesz do tej roli, przygotuj jej 22 wymiary wzorcowe, przejrzyj i potwierdź każdą ocenę, a następnie ją opublikuj.",
+    "draftButton": "Przygotuj wzorzec",
+    "drafting": "Przygotowywanie 22 wymiarów…",
+    "notNow": "Nie teraz",
+    "draftFailed": "Nie udało się przygotować wzorca. Spróbuj ponownie.",
+    "saveFailed": "Nie udało się opublikować tej roli. Spróbuj ponownie.",
+    "noOrg": "Twoje konto nie ma organizacji, więc tej roli nie można opublikować. Nieopublikowany szkic został zachowany i nie jest uwzględniany w Moje dopasowanie.",
+    "continue": "Dalej",
+    "publishedTitle": "Opublikowano „{{title}}”",
+    "publishedBody": "Ta rola ma teraz sprawdzony wzorzec i jest uwzględniana w Moje dopasowanie."
   }
 }

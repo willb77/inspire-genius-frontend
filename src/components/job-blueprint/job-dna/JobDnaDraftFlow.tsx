@@ -37,6 +37,7 @@ import type {
   DraftArchetype,
   DraftBenchmarkResponse,
   DraftDimension,
+  JobDNA,
   JobTier,
 } from "@/types/job-blueprint"
 import { withPrism } from "@/lib/withPrism"
@@ -543,14 +544,29 @@ function RateRow({
   )
 }
 
-function ReviewStep({
+/**
+ * Optional org-guarded publish (BR-2). When supplied, the save creates the
+ * blueprint as a draft and finalizes ONLY if the server stamped an organisation
+ * on it — an author with no org is saved server-side as a GLOBAL row, which
+ * would be visible to every org once active. Absent, the save is unchanged.
+ */
+export type OrgGuardedPublish = {
+  /** The create response carried no organisation: nothing was finalized. */
+  onNoOrg: (created: JobDNA) => void
+  /** create/finalize failed; the caller renders the server's own message. */
+  onError: (error: unknown) => void
+}
+
+export function ReviewStep({
   draft,
   onStartOver,
   onSaved,
+  publish,
 }: {
   draft: DraftBenchmarkResponse
   onStartOver: () => void
   onSaved: (roleTitle: string, id: string) => void
+  publish?: OrgGuardedPublish
 }) {
   const { t } = useTranslation("jobBlueprintPages")
   const BLOCKS: Block[] = [
@@ -642,6 +658,12 @@ function ReviewStep({
         return
       }
 
+      // Draft-then-check: the org is the server's answer, never a UI guess.
+      if (publish && !(typeof created.orgId === "string" && created.orgId.trim() !== "")) {
+        publish.onNoOrg(created)
+        return
+      }
+
       await finalizeBenchmark.mutateAsync({
         id: created.id,
         benchmark: { behaviors, aptitudes, coreTraits },
@@ -649,8 +671,12 @@ function ReviewStep({
 
       toast.success(t("draftFlow.saved", { defaultValue: "Job DNA saved." }))
       onSaved(draft.role_title, created.id)
-    } catch {
-      toast.error(t("authoring.saveFailed", { defaultValue: "Failed to save Job DNA. Please try again." }))
+    } catch (err) {
+      if (publish) {
+        publish.onError(err)
+      } else {
+        toast.error(t("authoring.saveFailed", { defaultValue: "Failed to save Job DNA. Please try again." }))
+      }
     } finally {
       setSaving(false)
     }

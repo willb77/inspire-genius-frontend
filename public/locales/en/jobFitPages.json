@@ -612,5 +612,18 @@
     "noMarker": "No measured scores for this person on the role's top dimensions yet, so there is no marker to place.",
     "partialCoverage": "Partial coverage: measured on {{measured}} of the role's {{selected}} top dimensions. The rest are left out of this score, not counted as zero.",
     "personScore": "Person score"
+  },
+  "blueprintToJobDna": {
+    "title": "Publish this role to Role Blueprint Match",
+    "intro": "Your knowledge areas are saved. To see how you fit this role, draft its 22 benchmark dimensions, review and confirm every rate, then publish it.",
+    "draftButton": "Draft the benchmark",
+    "drafting": "Drafting the 22 dimensions…",
+    "notNow": "Not now",
+    "draftFailed": "Couldn't draft the benchmark. Please try again.",
+    "saveFailed": "Couldn't publish this role. Please try again.",
+    "noOrg": "Your account has no organisation, so this role can't be published. The unpublished draft was kept and is not ranked in My fit.",
+    "continue": "Continue",
+    "publishedTitle": "Published “{{title}}”",
+    "publishedBody": "This role now has a reviewed benchmark and is ranked in My fit."
   }
 }

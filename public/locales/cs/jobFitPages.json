@@ -612,5 +612,18 @@
     "noMarker": "Pro tuto osobu zatím nejsou změřená skóre v nejdůležitějších dimenzích role, takže není co na škále označit.",
     "partialCoverage": "Částečné pokrytí: změřeno v {{measured}} z {{selected}} nejdůležitějších dimenzí role. Ostatní jsou z tohoto skóre vynechány a nepočítají se jako nula.",
     "personScore": "Skóre osoby"
+  },
+  "blueprintToJobDna": {
+    "title": "Zveřejnit tuto roli v Role Blueprint Match",
+    "intro": "Vaše oblasti znalostí jsou uloženy. Abyste viděli, jak se k této roli hodíte, připravte její 22 srovnávacích dimenzí, zkontrolujte a potvrďte každé hodnocení a poté ji zveřejněte.",
+    "draftButton": "Připravit srovnávací profil",
+    "drafting": "Připravuji 22 dimenzí…",
+    "notNow": "Teď ne",
+    "draftFailed": "Srovnávací profil se nepodařilo připravit. Zkuste to znovu.",
+    "saveFailed": "Tuto roli se nepodařilo zveřejnit. Zkuste to znovu.",
+    "noOrg": "Váš účet nemá organizaci, a proto nelze tuto roli zveřejnit. Nezveřejněný koncept byl zachován a v Moje shoda se neřadí.",
+    "continue": "Pokračovat",
+    "publishedTitle": "Zveřejněno „{{title}}“",
+    "publishedBody": "Tato role má nyní zkontrolovaný srovnávací profil a řadí se v Moje shoda."
   }
 }
