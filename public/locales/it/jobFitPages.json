@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Vedi la corrispondenza di qualcuno del tuo team",
     "labelClient": "Vedi la corrispondenza di uno dei tuoi clienti",
-    "hint": "Questa pagina mostra la tua corrispondenza. Team fit mostra ciò che ogni persona ha scelto di condividere con te."
+    "hint": "Questa pagina mostra la tua corrispondenza. Team fit mostra ciò che ogni persona ha scelto di condividere con te.",
+    "choose": "Scegli una persona",
+    "chooseClient": "Scegli un cliente",
+    "pickerLoading": "Caricamento dell’elenco…",
+    "pickerError": "Impossibile caricare il tuo elenco. È un problema di caricamento, non un elenco vuoto.",
+    "pickerRetry": "Riprova",
+    "pickerEmptyClient": "Nessuno dei tuoi clienti è ancora collegato. Usa il link qui sopra per aprire Team fit.",
+    "pickerEmpty": "Non hai ancora membri del team in Team Development Studio. Usa il link qui sopra per aprire Team fit.",
+    "pickerListLabelClient": "I tuoi clienti collegati",
+    "pickerListLabel": "Persone del tuo team"
   }
 }

@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Zobrazit shodu někoho z vašeho týmu",
     "labelClient": "Zobrazit shodu jednoho z vašich klientů",
-    "hint": "Tato stránka ukazuje vaši vlastní shodu. Team fit ukazuje, co se s vámi každý rozhodl sdílet."
+    "hint": "Tato stránka ukazuje vaši vlastní shodu. Team fit ukazuje, co se s vámi každý rozhodl sdílet.",
+    "choose": "Vybrat osobu",
+    "chooseClient": "Vybrat klienta",
+    "pickerLoading": "Načítání vašeho seznamu…",
+    "pickerError": "Váš seznam se nepodařilo načíst. Jde o problém s načítáním, nikoli o prázdný seznam.",
+    "pickerRetry": "Zkusit znovu",
+    "pickerEmptyClient": "Žádný z vašich klientů zatím není propojen. Použijte odkaz výše a otevřete Team fit.",
+    "pickerEmpty": "Zatím nemáte v Team Development Studio žádné členy týmu. Použijte odkaz výše a otevřete Team fit.",
+    "pickerListLabelClient": "Vaši propojení klienti",
+    "pickerListLabel": "Lidé ve vašem týmu"
   }
 }

@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Ver el encaje de alguien de tu equipo",
     "labelClient": "Ver el encaje de uno de tus clientes",
-    "hint": "Esta página muestra tu propio encaje. Team fit muestra lo que cada persona ha decidido compartir contigo."
+    "hint": "Esta página muestra tu propio encaje. Team fit muestra lo que cada persona ha decidido compartir contigo.",
+    "choose": "Elegir una persona",
+    "chooseClient": "Elegir un cliente",
+    "pickerLoading": "Cargando tu lista…",
+    "pickerError": "No se pudo cargar tu lista. Es un problema de carga, no una lista vacía.",
+    "pickerRetry": "Intentar de nuevo",
+    "pickerEmptyClient": "Todavía ninguno de tus clientes está conectado. Usa el enlace de arriba para abrir Team fit.",
+    "pickerEmpty": "Aún no tienes miembros del equipo en Team Development Studio. Usa el enlace de arriba para abrir Team fit.",
+    "pickerListLabelClient": "Tus clientes conectados",
+    "pickerListLabel": "Personas de tu equipo"
   }
 }
