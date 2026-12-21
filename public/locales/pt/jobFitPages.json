@@ -626,5 +626,10 @@
     "continue": "Continuar",
     "publishedTitle": "«{{title}}» publicado",
     "publishedBody": "Esta função tem agora uma referência revista e aparece em O meu ajuste."
+  },
+  "teamFitEntry": {
+    "label": "Ver a compatibilidade de alguém da sua equipa",
+    "labelClient": "Ver a compatibilidade de um dos seus clientes",
+    "hint": "Esta página mostra a sua própria compatibilidade. O Team fit mostra o que cada pessoa escolheu partilhar consigo."
   }
 }

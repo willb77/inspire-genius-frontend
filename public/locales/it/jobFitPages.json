@@ -626,5 +626,10 @@
     "continue": "Continua",
     "publishedTitle": "«{{title}}» pubblicato",
     "publishedBody": "Questo ruolo ha ora un riferimento verificato e compare in La mia compatibilità."
+  },
+  "teamFitEntry": {
+    "label": "Vedi la corrispondenza di qualcuno del tuo team",
+    "labelClient": "Vedi la corrispondenza di uno dei tuoi clienti",
+    "hint": "Questa pagina mostra la tua corrispondenza. Team fit mostra ciò che ogni persona ha scelto di condividere con te."
   }
 }
