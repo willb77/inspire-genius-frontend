@@ -429,7 +429,8 @@
       "overallFit": "Adéquation globale",
       "prismFit": "Adéquation PRISM {{pct}}%",
       "prismFit2": "Adéquation PRISM",
-      "notEnoughAboutYouTo": "Pas assez d'informations sur vous pour les combiner — ajoutez un CV"
+      "notEnoughAboutYouTo": "Pas assez d'informations sur vous pour les combiner — ajoutez un CV",
+      "roleNeedsDetail": "Le poste manque de détails pour combiner — adéquation PRISM uniquement"
     },
     "fitResult": {
       "growthAreas": "Axes de progression",
@@ -452,7 +453,8 @@
       "compactWhatThisMeans": "Ce que cela signifie"
     },
     "fitScoreHeadline": {
-      "overallFit": "Adéquation globale {{v1}} %"
+      "overallFit": "Adéquation globale {{v1}} %",
+      "roleNeedsDetail": "Ce poste a besoin de plus de détails avant de pouvoir être combiné à votre profil : son domaine, son niveau ou ses activités critiques manquent. Votre adéquation PRISM ci-dessus reste votre référence."
     }
   },
   "workbench": {

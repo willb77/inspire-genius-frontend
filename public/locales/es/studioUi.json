@@ -371,7 +371,8 @@
       "overallFit": "Ajuste general",
       "prismFit": "Ajuste PRISM {{pct}}%",
       "prismFit2": "Ajuste PRISM",
-      "notEnoughAboutYouTo": "No hay suficiente información sobre ti para combinar; añade un currículum"
+      "notEnoughAboutYouTo": "No hay suficiente información sobre ti para combinar; añade un currículum",
+      "roleNeedsDetail": "El puesto necesita más detalle para combinar; solo compatibilidad PRISM"
     },
     "fitResult": {
       "growthAreas": "Áreas de crecimiento",
@@ -394,7 +395,8 @@
       "compactWhatThisMeans": "Qué significa esto"
     },
     "fitScoreHeadline": {
-      "overallFit": "Ajuste general {{v1}}%"
+      "overallFit": "Ajuste general {{v1}}%",
+      "roleNeedsDetail": "Este puesto necesita más detalle antes de poder combinarse con tu perfil: faltan su campo, nivel o actividades críticas. Tu compatibilidad PRISM de arriba es tu referencia."
     }
   },
   "workbench": {

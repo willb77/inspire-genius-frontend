@@ -166,6 +166,7 @@
     "goalElsewhere": "Vaše cíle směřují k oblastem {{families}}, ne k tomuto typu role.",
     "notCounted": "nezapočítáno",
     "notEnough": "Zatím o Vás není dost informací ke spojení – přidejte životopis. Vaše shoda PRISM výše je Vaším výsledkem.",
+    "notEnoughRole": "Tato role potřebuje více podrobností, než ji půjde spojit s Vaším profilem – chybí její obor, úroveň nebo klíčové činnosti. Vaše shoda PRISM výše je Vaším výsledkem.",
     "notSetUp": "Celková shoda zatím není v této službě nastavena – Vaše shoda PRISM výše je Vaším výsledkem.",
     "notValidated": "Blueprinty rolí zatím nebyly ověřeny na lidech pracujících v těchto rolích.",
     "otherAssessments": "Nepoužitá další hodnocení: {{items}} – zatím bez přiřazení k rolím.",

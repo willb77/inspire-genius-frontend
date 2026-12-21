@@ -445,7 +445,8 @@
       "overallFit": "Aderência geral",
       "prismFit": "Aderência PRISM {{pct}}%",
       "prismFit2": "Aderência PRISM",
-      "notEnoughAboutYouTo": "Não há informações suficientes sobre você para combinar — adicione um currículo"
+      "notEnoughAboutYouTo": "Não há informações suficientes sobre você para combinar — adicione um currículo",
+      "roleNeedsDetail": "A função precisa de mais detalhes para combinar — apenas compatibilidade PRISM"
     },
     "fitResult": {
       "growthAreas": "Áreas de crescimento",
@@ -468,7 +469,8 @@
       "compactWhatThisMeans": "O que isto significa"
     },
     "fitScoreHeadline": {
-      "overallFit": "Aderência geral {{v1}}%"
+      "overallFit": "Aderência geral {{v1}}%",
+      "roleNeedsDetail": "Esta função precisa de mais detalhes antes de poder ser combinada com o seu perfil — faltam o campo, o nível ou as atividades críticas. A sua compatibilidade PRISM acima é a sua leitura."
     }
   },
   "workbench": {

@@ -72,6 +72,31 @@ export function overallAbsentReason(key: OverallSignalKey, s: OverallSignal | un
   }
 }
 
+/** Signal statuses whose cause is the ROLE's record (server: job_fit/components.py). */
+const ROLE_SIDE_STATUSES = new Set(["role_unmapped", "role_unlevelled", "no_activities"])
+/** Signal statuses whose cause is what we know about the PERSON. */
+const PERSON_SIDE_STATUSES = new Set(["no_resume", "no_goals", "no_mapped_goal", "no_input", "unclassified"])
+
+/**
+ * Why Overall fit could not be combined: "role" only when at least one signal
+ * is missing for a role-side reason and none for a person-side reason; else
+ * "person" (the long-standing wording, also for missing or unknown signals).
+ * PRISM is ignored. Note `no_activities` is evaluated before `no_resume` on the
+ * server, so it can mask a missing résumé: role-side wording must not claim the
+ * résumé was read.
+ */
+export function overallBlocker(signals: Partial<Record<OverallSignalKey, OverallSignal>> | undefined): "role" | "person" {
+  let role = false
+  for (const key of OVERALL_SIGNALS) {
+    if (key === "prism") continue
+    const status = signals?.[key]?.status
+    if (!status) continue
+    if (PERSON_SIDE_STATUSES.has(status)) return "person"
+    if (ROLE_SIDE_STATUSES.has(status)) role = true
+  }
+  return role ? "role" : "person"
+}
+
 /** Plain labels for the three components, in the order they are weighed. */
 export const COMPONENT_LABEL: Record<ComponentKey, string> = {
   behavioural: "Behavioural fit",

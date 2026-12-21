@@ -13,7 +13,7 @@ import {
   type FitListContext,
 } from "./fit"
 import { FitCard, FitPill } from "./primitives"
-import { VERDICT_LABEL, VERDICT_TONE, asOverall, asV1 } from "./components"
+import { VERDICT_LABEL, VERDICT_TONE, asOverall, asV1, overallBlocker } from "./components"
 import { FitScoreFigure } from "./FitScoreFigure"
 import { useTranslation } from "react-i18next"
 import { withPrism } from "@/lib/withPrism"
@@ -234,7 +234,9 @@ function OverallFitFigure({
           <div className="mt-0.5 text-[10px] uppercase tracking-wide text-[#9ca3af]">{withPrism(t("fit.fitMatchList.prismFit2", { defaultValue: "PRISM fit" }))}</div>
           {overall.status !== "not_set_up" && (
             <div className="mt-1 max-w-[11rem] text-[11px] text-[#6b7280]">
-              {t("fit.fitMatchList.notEnoughAboutYouTo", { defaultValue: "Not enough about you to combine — add a résumé" })}
+              {overallBlocker(overall.signals) === "role"
+                ? withPrism(t("fit.fitMatchList.roleNeedsDetail", { defaultValue: "Role needs more detail to combine — PRISM fit only" }))
+                : t("fit.fitMatchList.notEnoughAboutYouTo", { defaultValue: "Not enough about you to combine — add a résumé" })}
             </div>
           )}
         </>
@@ -284,7 +286,9 @@ function DsOverallFitFigure({
           </span>
           {overall.status !== "not_set_up" && (
             <span className="mt-1 block max-w-[11rem] text-[11px] text-muted-foreground">
-              {t("fit.fitMatchList.notEnoughAboutYouTo", { defaultValue: "Not enough about you to combine — add a résumé" })}
+              {overallBlocker(overall.signals) === "role"
+                ? withPrism(t("fit.fitMatchList.roleNeedsDetail", { defaultValue: "Role needs more detail to combine — PRISM fit only" }))
+                : t("fit.fitMatchList.notEnoughAboutYouTo", { defaultValue: "Not enough about you to combine — add a résumé" })}
             </span>
           )}
         </>

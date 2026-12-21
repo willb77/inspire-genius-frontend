@@ -240,7 +240,8 @@
       "overallFit": "Compatibilità complessiva",
       "prismFit": "Compatibilità PRISM {{pct}}%",
       "prismFit2": "Compatibilità PRISM",
-      "notEnoughAboutYouTo": "Non ci sono abbastanza informazioni su di te per combinare i dati: aggiungi un curriculum"
+      "notEnoughAboutYouTo": "Non ci sono abbastanza informazioni su di te per combinare i dati: aggiungi un curriculum",
+      "roleNeedsDetail": "Il ruolo richiede più dettagli per combinare: solo affinità PRISM"
     },
     "fitResult": {
       "growthAreas": "Aree di crescita",
@@ -263,7 +264,8 @@
       "compactWhatThisMeans": "Cosa significa"
     },
     "fitScoreHeadline": {
-      "overallFit": "Compatibilità complessiva {{v1}}%"
+      "overallFit": "Compatibilità complessiva {{v1}}%",
+      "roleNeedsDetail": "Questo ruolo richiede più dettagli prima di poter essere combinato con il tuo profilo: mancano il campo, il livello o le attività critiche. La tua affinità PRISM qui sopra è la tua valutazione."
     }
   },
   "workbench": {

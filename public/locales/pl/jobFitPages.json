@@ -133,6 +133,7 @@
     "goalElsewhere": "Twoje cele wskazują na {{families}}, a nie na ten rodzaj roli.",
     "notCounted": "nieuwzględnione",
     "notEnough": "Za mało informacji o Tobie, aby je połączyć — dodaj CV. Twoje dopasowanie PRISM powyżej jest Twoją oceną.",
+    "notEnoughRole": "Ta rola wymaga więcej szczegółów, zanim będzie można ją połączyć z Twoim profilem — brakuje jej obszaru, poziomu lub kluczowych działań. Twoje dopasowanie PRISM powyżej jest Twoją oceną.",
     "notSetUp": "Dopasowanie ogólne nie jest jeszcze skonfigurowane w tej usłudze — Twoje dopasowanie PRISM powyżej jest Twoją oceną.",
     "notValidated": "Wzorce ról nie zostały jeszcze zweryfikowane na osobach pracujących w tych rolach.",
     "otherAssessments": "Pominięte inne oceny: {{items}} — brak jeszcze powiązania z rolami.",

@@ -11,6 +11,8 @@ import { FitScoreFigure } from "./FitScoreFigure"
 import type { JobOverall } from "@/types/job-fit/components"
 import { useTranslation } from "react-i18next"
 import { Prism } from "@/components/shared/Prism"
+import { overallBlocker } from "./components"
+import { withPrism } from "@/lib/withPrism"
 
 /**
  * Where the headline sits:
@@ -95,6 +97,8 @@ export function FitScoreHeadline({
                 </>
               ) : overall.status === "not_set_up" ? (
                 "Overall fit isn't set up on this service yet — your PRISM fit above is your read."
+              ) : overallBlocker(overall.signals) === "role" ? (
+                withPrism(t("fit.fitScoreHeadline.roleNeedsDetail", { defaultValue: "This role needs more detail before it can be combined with your profile — its field, level or critical activities are missing. Your PRISM fit above is your read." }))
               ) : (
                 "Not enough about you to combine yet — add a résumé. Your PRISM fit above is your read."
               )}

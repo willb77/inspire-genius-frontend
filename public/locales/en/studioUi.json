@@ -48,7 +48,8 @@
       "overallFit": "Overall fit",
       "prismFit": "PRISM fit {{pct}}%",
       "prismFit2": "PRISM fit",
-      "notEnoughAboutYouTo": "Not enough about you to combine — add a résumé"
+      "notEnoughAboutYouTo": "Not enough about you to combine — add a résumé",
+      "roleNeedsDetail": "Role needs more detail to combine — PRISM fit only"
     },
     "fitResult": {
       "growthAreas": "Growth areas",
@@ -71,7 +72,8 @@
       "compactWhatThisMeans": "What this means"
     },
     "fitScoreHeadline": {
-      "overallFit": "Overall fit {{v1}}%"
+      "overallFit": "Overall fit {{v1}}%",
+      "roleNeedsDetail": "This role needs more detail before it can be combined with your profile — its field, level or critical activities are missing. Your PRISM fit above is your read."
     }
   },
   "workbench": {
