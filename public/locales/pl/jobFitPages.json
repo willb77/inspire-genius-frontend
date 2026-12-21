@@ -626,5 +626,10 @@
     "continue": "Dalej",
     "publishedTitle": "Opublikowano „{{title}}”",
     "publishedBody": "Ta rola ma teraz sprawdzony wzorzec i jest uwzględniana w Moje dopasowanie."
+  },
+  "teamFitEntry": {
+    "label": "Zobacz dopasowanie osoby z Twojego zespołu",
+    "labelClient": "Zobacz dopasowanie jednego z Twoich klientów",
+    "hint": "Ta strona pokazuje Twoje własne dopasowanie. Team fit pokazuje to, czym każda osoba zdecydowała się z Tobą podzielić."
   }
 }

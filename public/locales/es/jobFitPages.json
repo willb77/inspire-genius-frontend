@@ -626,5 +626,10 @@
     "continue": "Continuar",
     "publishedTitle": "Publicado «{{title}}»",
     "publishedBody": "Este puesto ya tiene una referencia revisada y aparece en Mi encaje."
+  },
+  "teamFitEntry": {
+    "label": "Ver el encaje de alguien de tu equipo",
+    "labelClient": "Ver el encaje de uno de tus clientes",
+    "hint": "Esta página muestra tu propio encaje. Team fit muestra lo que cada persona ha decidido compartir contigo."
   }
 }

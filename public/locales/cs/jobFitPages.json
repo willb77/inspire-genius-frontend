@@ -626,5 +626,10 @@
     "continue": "Pokračovat",
     "publishedTitle": "Zveřejněno „{{title}}“",
     "publishedBody": "Tato role má nyní zkontrolovaný srovnávací profil a řadí se v Moje shoda."
+  },
+  "teamFitEntry": {
+    "label": "Zobrazit shodu někoho z vašeho týmu",
+    "labelClient": "Zobrazit shodu jednoho z vašich klientů",
+    "hint": "Tato stránka ukazuje vaši vlastní shodu. Team fit ukazuje, co se s vámi každý rozhodl sdílet."
   }
 }
