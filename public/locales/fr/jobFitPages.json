@@ -623,6 +623,7 @@
     "draftFailed": "Impossible de rédiger la référence. Veuillez réessayer.",
     "saveFailed": "Impossible de publier ce poste. Veuillez réessayer.",
     "noOrg": "Votre compte n'a pas d'organisation, ce poste ne peut donc pas être publié. Le brouillon non publié a été conservé et ne figure pas dans Mon adéquation.",
+    "noOrgSuperAdmin": "Les comptes super-administrateur enregistrent les postes sans organisation, ce poste ne peut donc pas être publié dans Mon adéquation depuis ici. Le brouillon non publié a été conservé. Utilisez un compte rattaché à une organisation ou demandez à un administrateur de la plateforme de le publier comme poste global.",
     "continue": "Continuer",
     "publishedTitle": "« {{title}} » publié",
     "publishedBody": "Ce poste dispose désormais d'une référence validée et figure dans Mon adéquation."

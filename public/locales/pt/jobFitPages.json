@@ -623,6 +623,7 @@
     "draftFailed": "Não foi possível elaborar a referência. Tente novamente.",
     "saveFailed": "Não foi possível publicar esta função. Tente novamente.",
     "noOrg": "A sua conta não tem organização, por isso esta função não pode ser publicada. O rascunho não publicado foi mantido e não aparece em O meu ajuste.",
+    "noOrgSuperAdmin": "As contas de superadministrador guardam as funções sem organização, por isso esta função não pode ser publicada em O meu ajuste a partir daqui. O rascunho não publicado foi mantido. Use uma conta que pertença a uma organização ou peça a um administrador da plataforma que a publique como função global.",
     "continue": "Continuar",
     "publishedTitle": "«{{title}}» publicado",
     "publishedBody": "Esta função tem agora uma referência revista e aparece em O meu ajuste."

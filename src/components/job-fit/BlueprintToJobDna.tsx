@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next"
 import { ArrowRight, CheckCircle2, Loader2, ScanSearch, Sparkles } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ROUTES } from "@/constants/routes"
+import { ROLES, ROUTES } from "@/constants/routes"
+import { useAuth } from "@/context/useAuth"
 import { KCE_MAX_CONTEXT } from "@/services/knowledge-continuity/llmGuards"
 import { kceErrorDetail, kceErrorStatus } from "@/services/knowledge-continuity/authz"
 import { useDraftBenchmark } from "@/hooks/job-blueprint/useDraftBenchmark"
@@ -53,6 +54,7 @@ function buildContext(areas: string[]): string | undefined {
 export function BlueprintToJobDna({ roleTitle, knowledgeAreas, archetype, onSkip }: BlueprintToJobDnaProps) {
   const { t } = useTranslation("jobFitPages")
   const navigate = useNavigate()
+  const { hasRole } = useAuth()
   const draft = useDraftBenchmark()
   const queryClient = useQueryClient()
   const [phase, setPhase] = useState<Phase>({ step: "intro" })
@@ -132,10 +134,15 @@ export function BlueprintToJobDna({ roleTitle, knowledgeAreas, archetype, onSkip
       <Card>
         <CardContent className="space-y-4 py-8 text-center">
           <p role="alert" className="mx-auto max-w-md text-sm">
-            {t(
-              "blueprintToJobDna.noOrg",
-              "Your account has no organisation, so this role can't be published. The unpublished draft was kept and is not ranked in My fit.",
-            )}
+            {hasRole(ROLES.SUPER_ADMIN)
+              ? t(
+                  "blueprintToJobDna.noOrgSuperAdmin",
+                  "Super-admin accounts save roles without an organisation, so this role can't be published to My fit from here. The unpublished draft was kept. Use an account that belongs to an organisation, or ask a platform administrator to publish it as a global role.",
+                )
+              : t(
+                  "blueprintToJobDna.noOrg",
+                  "Your account has no organisation, so this role can't be published. The unpublished draft was kept and is not ranked in My fit.",
+                )}
           </p>
           <Button type="button" variant="outline" onClick={onSkip}>
             {t("blueprintToJobDna.continue", "Continue")}

@@ -15,6 +15,11 @@ import { BlueprintToJobDna } from "../BlueprintToJobDna"
 import { ROUTES } from "@/constants/routes"
 import type { DraftBenchmarkResponse, DraftDimension } from "@/types/job-blueprint"
 
+let mockIsSuperAdmin = false
+jest.mock("@/context/useAuth", () => ({
+  useAuth: () => ({ hasRole: (r: string) => mockIsSuperAdmin && r === "super-admin" }),
+}))
+
 const mockNavigate = jest.fn()
 jest.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }))
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
@@ -99,6 +104,7 @@ const confirmAndSave = () => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockIsSuperAdmin = false
   draftMutateAsync.mockResolvedValue(DRAFT)
   createMutateAsync.mockResolvedValue({ id: "new-id", orgId: "org-1", status: "draft" })
   finalizeMutateAsync.mockResolvedValue({})
@@ -163,6 +169,35 @@ describe("BlueprintToJobDna", () => {
       expect(screen.queryByRole("button", { name: /see my fit/i })).not.toBeInTheDocument()
     },
   )
+
+  it("tells a super-admin why the role can't be published, and still never finalizes", async () => {
+    mockIsSuperAdmin = true
+    createMutateAsync.mockResolvedValue({ id: "global-id", orgId: "", status: "draft" })
+    renderIt()
+    await openReview()
+    confirmAndSave()
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(/Super-admin accounts save roles without an organisation/)
+    expect(alert).toHaveTextContent(/ask a platform administrator to publish it as a global role/)
+    expect(alert).not.toHaveTextContent(/Your account has no organisation/)
+    expect(finalizeMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it("keeps the original wording for a non-super-admin, and never finalizes", async () => {
+    mockIsSuperAdmin = false
+    createMutateAsync.mockResolvedValue({ id: "global-id", orgId: "", status: "draft" })
+    renderIt()
+    await openReview()
+    confirmAndSave()
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(
+      "Your account has no organisation, so this role can't be published. The unpublished draft was kept and is not ranked in My fit.",
+    )
+    expect(alert).not.toHaveTextContent(/Super-admin/)
+    expect(finalizeMutateAsync).not.toHaveBeenCalled()
+  })
 
   it("surfaces the server's own message when the draft is refused (403)", async () => {
     draftMutateAsync.mockRejectedValue(httpError(403, "Role not permitted to draft blueprints"))

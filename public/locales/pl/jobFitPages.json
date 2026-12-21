@@ -623,6 +623,7 @@
     "draftFailed": "Nie udało się przygotować wzorca. Spróbuj ponownie.",
     "saveFailed": "Nie udało się opublikować tej roli. Spróbuj ponownie.",
     "noOrg": "Twoje konto nie ma organizacji, więc tej roli nie można opublikować. Nieopublikowany szkic został zachowany i nie jest uwzględniany w Moje dopasowanie.",
+    "noOrgSuperAdmin": "Konta superadministratora zapisują role bez organizacji, więc tej roli nie można stąd opublikować w Moje dopasowanie. Nieopublikowany szkic został zachowany. Użyj konta należącego do organizacji lub poproś administratora platformy o opublikowanie jej jako roli globalnej.",
     "continue": "Dalej",
     "publishedTitle": "Opublikowano „{{title}}”",
     "publishedBody": "Ta rola ma teraz sprawdzony wzorzec i jest uwzględniana w Moje dopasowanie."
