@@ -623,6 +623,7 @@
     "draftFailed": "Couldn't draft the benchmark. Please try again.",
     "saveFailed": "Couldn't publish this role. Please try again.",
     "noOrg": "Your account has no organisation, so this role can't be published. The unpublished draft was kept and is not ranked in My fit.",
+    "noOrgSuperAdmin": "Super-admin accounts save roles without an organisation, so this role can't be published to My fit from here. The unpublished draft was kept. Use an account that belongs to an organisation, or ask a platform administrator to publish it as a global role.",
     "continue": "Continue",
     "publishedTitle": "Published “{{title}}”",
     "publishedBody": "This role now has a reviewed benchmark and is ranked in My fit."

@@ -623,6 +623,7 @@
     "draftFailed": "No se pudo redactar la referencia. Inténtelo de nuevo.",
     "saveFailed": "No se pudo publicar este puesto. Inténtelo de nuevo.",
     "noOrg": "Su cuenta no tiene organización, por lo que este puesto no se puede publicar. El borrador sin publicar se conservó y no aparece en Mi encaje.",
+    "noOrgSuperAdmin": "Las cuentas de superadministrador guardan los puestos sin organización, por lo que este puesto no se puede publicar en Mi encaje desde aquí. El borrador sin publicar se conservó. Use una cuenta que pertenezca a una organización o pida a un administrador de la plataforma que lo publique como puesto global.",
     "continue": "Continuar",
     "publishedTitle": "Publicado «{{title}}»",
     "publishedBody": "Este puesto ya tiene una referencia revisada y aparece en Mi encaje."

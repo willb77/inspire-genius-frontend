@@ -623,6 +623,7 @@
     "draftFailed": "Srovnávací profil se nepodařilo připravit. Zkuste to znovu.",
     "saveFailed": "Tuto roli se nepodařilo zveřejnit. Zkuste to znovu.",
     "noOrg": "Váš účet nemá organizaci, a proto nelze tuto roli zveřejnit. Nezveřejněný koncept byl zachován a v Moje shoda se neřadí.",
+    "noOrgSuperAdmin": "Účty superadministrátora ukládají role bez organizace, a proto nelze tuto roli odsud zveřejnit v Moje shoda. Nezveřejněný koncept byl zachován. Použijte účet, který patří do organizace, nebo požádejte správce platformy, aby ji zveřejnil jako globální roli.",
     "continue": "Pokračovat",
     "publishedTitle": "Zveřejněno „{{title}}“",
     "publishedBody": "Tato role má nyní zkontrolovaný srovnávací profil a řadí se v Moje shoda."

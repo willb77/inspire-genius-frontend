@@ -15,6 +15,8 @@ jest.mock("sonner", () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() },
 }))
 
+jest.mock("@/context/useAuth", () => ({ useAuth: () => ({ hasRole: () => false }) }))
+
 const NODES = [
   { ref: "a", parent_ref: null, name: "Budgeting", node_type: "domain", section: "Finance", depth: 0, rationale: null },
 ]

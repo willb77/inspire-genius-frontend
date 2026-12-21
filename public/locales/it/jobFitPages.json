@@ -623,6 +623,7 @@
     "draftFailed": "Impossibile redigere il riferimento. Riprova.",
     "saveFailed": "Impossibile pubblicare questo ruolo. Riprova.",
     "noOrg": "Il tuo account non ha un'organizzazione, quindi questo ruolo non può essere pubblicato. La bozza non pubblicata è stata conservata e non compare in La mia compatibilità.",
+    "noOrgSuperAdmin": "Gli account super-amministratore salvano i ruoli senza organizzazione, quindi questo ruolo non può essere pubblicato in La mia compatibilità da qui. La bozza non pubblicata è stata conservata. Usa un account che appartenga a un'organizzazione oppure chiedi a un amministratore della piattaforma di pubblicarlo come ruolo globale.",
     "continue": "Continua",
     "publishedTitle": "«{{title}}» pubblicato",
     "publishedBody": "Questo ruolo ha ora un riferimento verificato e compare in La mia compatibilità."
