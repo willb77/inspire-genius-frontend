@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { ArrowRight, Compass, GraduationCap, Route as RouteIcon, Sparkles } from "lucide-react"
+import { Compass, GraduationCap, Route as RouteIcon, Sparkles } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
 import { CAREERS_AND_JOBS_LABEL } from "@/constants/vertical-subnav"
 import { translateNavLabel } from "@/components/shared/layout/navLabels"
@@ -17,6 +17,7 @@ import {
 import MatchesPage from "./MatchesPage"
 import { FavoritesList } from "./FavoritesList"
 import CareersJobsTools from "./CareersJobsTools"
+import { FitHistoryPanel } from "./FitHistoryPanel"
 
 /**
  * JF-8 — Careers and Jobs (D6), the one page that Career Fit's "My fit", its
@@ -42,7 +43,7 @@ export default function JobFitHome() {
   const { t: tShell } = useTranslation("shellUi")
   const discovery = useVerticalAccess("career-discovery")
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-4">
       <header className="space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-semibold text-[#1f2937]">{translateNavLabel(tShell, "items", CAREERS_AND_JOBS_LABEL)}</h1>
@@ -66,18 +67,18 @@ export default function JobFitHome() {
         </p>
       </header>
 
-      {/* QW5: the ranked jobs come first so they sit above the fold. */}
+      {/* CF-5 (3.5): the tool links, latest report, fields and favorites, as one compact band. */}
+      <section aria-label={t("jobFitHome.bandLabel", "Quick links")} className="space-y-3">
+        <NextSteps learning={discovery.hasAccess} />
+        <FitHistoryPanel anchorId="fit-reports" compact />
+        {discovery.hasAccess && <FieldsSection />}
+        <FavoritesList compact />
+      </section>
+
+      {/* QW5: the ranked jobs sit above the fold. */}
       <section aria-label={t("jobFitHome.jobsLabel", "Jobs")}>
         <MatchesPage careersAndJobs />
       </section>
-
-      {discovery.hasAccess && <FieldsSection />}
-
-      <FavoritesList />
-
-      <NextSteps learning={discovery.hasAccess} />
-
-      <CareersJobsTools />
     </div>
   )
 }
@@ -97,16 +98,18 @@ function FieldsSection() {
 
   return (
     <section aria-labelledby="fields-heading" className="rounded-xl border border-slate-200 bg-white p-4">
-      <h2 id="fields-heading" className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-        <Compass className="h-4 w-4 text-[#0D9488]" aria-hidden />
-        {t("fieldsSection.heading", "Fields that suit you")}
-      </h2>
-      <p className="mt-1 text-sm text-[#475569]">
-        {t(
+      <h2
+        id="fields-heading"
+        title={t(
           "fieldsSection.intro",
           "Kinds of work ranked against how you're wired. Closer is a better natural fit — not the only thing you can do.",
         )}
-      </p>
+        className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
+      >
+        <Compass className="h-4 w-4 text-[#0D9488]" aria-hidden />
+        {t("fieldsSection.heading", "Fields that suit you")}
+      </h2>
+      {/* CF-5: the intro sentence rides as a tooltip so the band stays compact. */}
       <FieldsBody
         statusError={status.isError ? status.error : null}
         journeyLoading={journey.isLoading}
@@ -196,21 +199,25 @@ function FieldsAlert({ message }: { message: string }) {
   )
 }
 
-/** Pathway, then Learning and Education (only for an account with Discovery). */
+/**
+ * The next-step links, one row of pills: Pathway, Learning and Education (only
+ * for an account with Discovery), Career exploration, and the interview tools
+ * (Direction Setting accounts) — each with the gate it always had.
+ */
 function NextSteps({ learning }: { learning: boolean }) {
   const { t } = useTranslation("jobFitPages")
   return (
-    <nav aria-label={t("nextSteps.label", "Next steps")} className="grid gap-3 sm:grid-cols-2">
+    <nav aria-label={t("nextSteps.label", "Next steps")} className="flex flex-wrap gap-2">
       <StepLink
         to={ROUTES.JOB_FIT.PATHWAY}
-        icon={<RouteIcon className="h-5 w-5 text-[#0D9488]" aria-hidden />}
+        icon={<RouteIcon className="h-4 w-4 text-[#0D9488]" aria-hidden />}
         title={t("nextSteps.pathwayTitle", "Career Pathway")}
         text={t("nextSteps.pathwayText", "Jobs you could move into next, and how to get there.")}
       />
       {learning && (
         <StepLink
           to={ROUTES.CAREER_DISCOVERY.EDUCATION}
-          icon={<GraduationCap className="h-5 w-5 text-[#0D9488]" aria-hidden />}
+          icon={<GraduationCap className="h-4 w-4 text-[#0D9488]" aria-hidden />}
           title={t("nextSteps.learningTitle", "Learning and Education")}
           text={t(
             "nextSteps.learningText",
@@ -219,6 +226,7 @@ function NextSteps({ learning }: { learning: boolean }) {
         />
       )}
       {learning && <ExerciseStepLink />}
+      <CareersJobsTools inline />
     </nav>
   )
 }
@@ -237,7 +245,7 @@ function ExerciseStepLink() {
   return (
     <StepLink
       to={ROUTES.CAREER_DISCOVERY.EXERCISE}
-      icon={<Sparkles className="h-5 w-5 text-[#0D9488]" aria-hidden />}
+      icon={<Sparkles className="h-4 w-4 text-[#0D9488]" aria-hidden />}
       title={t("exerciseStep.title", "Career exploration")}
       text={t(
         "exerciseStep.text",
@@ -251,14 +259,11 @@ function StepLink({ to, icon, title, text }: { to: string; icon: ReactNode; titl
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-[#0D9488]/50"
+      title={text}
+      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0D9488]/50"
     >
       {icon}
-      <span className="flex-1">
-        <span className="block text-sm font-semibold text-[#0F172A]">{title}</span>
-        <span className="block text-xs text-[#64748B]">{text}</span>
-      </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden />
+      {title}
     </Link>
   )
 }

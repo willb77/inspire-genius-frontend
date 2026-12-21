@@ -27,12 +27,18 @@ import type { FitMatch } from "@/types/job-fit"
 import { MATCHES_PREVIEW_COUNT, previewRows } from "@/lib/job-fit/matchesPreview"
 import { useFitComponents } from "@/hooks/job-fit/useFitComponents"
 import {
-  goalSortRank,
+  goalSortCanChange,
+  orderCanChange,
   orderRows,
+  overallProvenance,
+  overallBlockerCounts,
+  profileReadState,
   readOrder,
+  sortByGoals,
   writeOrder,
   type ListOrder,
 } from "@/components/fit/components"
+import { withPrism } from "@/lib/withPrism"
 
 /**
  * Job-Fit home — the user's own PRISM profile ranked against every published
@@ -55,7 +61,17 @@ function methodOptions(t: TFunction): { value: FitMethod; label: string; hint: s
   ]
 }
 
-function OrderToggle({ order, onChange }: { order: ListOrder; onChange: (o: ListOrder) => void }) {
+function OrderToggle({
+  order,
+  onChange,
+  disabled = false,
+  describedBy,
+}: {
+  order: ListOrder
+  onChange: (o: ListOrder) => void
+  disabled?: boolean
+  describedBy?: string
+}) {
   const { t } = useTranslation("jobFitPages")
   const options: { value: ListOrder; label: string }[] = [
     { value: "overall", label: t("matchesPage.orderOverall", "Overall fit") },
@@ -67,7 +83,12 @@ function OrderToggle({ order, onChange }: { order: ListOrder; onChange: (o: List
       <div
         role="radiogroup"
         aria-label={t("matchesPage.orderByAria", "Order by")}
-        className="inline-flex rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-0.5"
+        aria-disabled={disabled || undefined}
+        aria-describedby={disabled ? describedBy : undefined}
+        className={
+          "inline-flex rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-0.5" +
+          (disabled ? " opacity-60" : "")
+        }
       >
         {options.map((opt) => {
           const active = order === opt.value
@@ -77,6 +98,7 @@ function OrderToggle({ order, onChange }: { order: ListOrder; onChange: (o: List
               type="button"
               role="radio"
               aria-checked={active}
+              disabled={disabled}
               onClick={() => onChange(opt.value)}
               className={
                 "rounded-md px-3 py-1.5 text-xs font-medium transition-colors " +
@@ -190,25 +212,48 @@ export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs
     setOrderState(o)
     writeOrder(o)
   }
+  const orderedList = useMemo(
+    () => (overallOn ? orderRows(data ?? [], components.data?.jobs, order) : (data ?? [])),
+    [data, overallOn, components.data, order],
+  )
   const rows = useMemo(() => {
-    const list = overallOn ? orderRows(data ?? [], components.data?.jobs, order) : (data ?? [])
-    if (!byGoals || !components.data) return list
-    const jobsC = components.data.jobs
-    // Stable: ties keep the fit order the list arrived in.
-    return list
-      .map((m, i) => ({ m, i }))
-      .sort((a, b) => {
-        const ca = jobsC[a.m.jobId]
-        const cb = jobsC[b.m.jobId]
-        const ra = goalSortRank(ca?.status === "ok" ? ca.goalAlignment : undefined)
-        const rb = goalSortRank(cb?.status === "ok" ? cb.goalAlignment : undefined)
-        return ra - rb || a.i - b.i
-      })
-      .map(({ m }) => m)
-  }, [data, byGoals, components.data, overallOn, order])
+    if (!byGoals || !components.data) return orderedList
+    return sortByGoals(orderedList, components.data.jobs)
+  }, [orderedList, byGoals, components.data])
+
+  // CF-5 (3.3): a control that cannot change THIS list is disabled, with one
+  // line saying why. The sort logic above is unchanged.
+  const orderInfo = orderCanChange(data ?? [], components.data?.jobs)
+  const goalsCanChange = goalSortCanChange(orderedList, components.data?.jobs)
+  const goalsDisabled = !byGoals && !goalsCanChange
+  const orderReason = !components.data
+    ? components.isError
+      ? null
+      : t("matchesPage.readingProfile", "Still reading your profile…")
+    : orderInfo.reason === "no_overall"
+      ? t("matchesPage.orderNoOverall", "No role has enough detail to rank by Overall fit yet.")
+      : orderInfo.reason === "same_order"
+        ? t("matchesPage.orderSameOrder", "Overall fit and PRISM fit put these roles in the same order.")
+        : null
+  const goalsReason = !components.data
+    ? components.isError
+      ? null
+      : t("matchesPage.readingProfile", "Still reading your profile…")
+    : t("matchesPage.goalsNoChange", "None of your goals is linked to these roles yet, so sorting by goals would not change the order.")
+
+  // CF-5 (3.2): honest notes about reading the person's profile.
+  const readState = componentsOn ? profileReadState(data ?? [], components.data?.jobs, components.isError) : null
+  const blocked = overallOn ? overallBlockerCounts(data ?? [], components.data?.jobs) : { person: 0, role: 0 }
+  const provenance =
+    overallOn && (data ?? []).some((m) => {
+      const c = components.data?.jobs[m.jobId]
+      return c?.status === "ok" && "overall" in c && c.overall.score != null
+    })
+      ? overallProvenance(components.data?.person)
+      : null
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-6xl">
       <FitPageHeader
         icon={Target}
         title={t("matchesPage.title", "Your Role Matches")}
@@ -218,31 +263,91 @@ export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs
         )}
       />
 
-      <FitPurpose careersAndJobs={careersAndJobs} foldable={careersAndJobs} />
+      <FitPurpose careersAndJobs={careersAndJobs} />
 
       {/* TS-4b: draws nothing unless a manager or coach scored this person on demand. */}
       <ManagerFitViewsNotice />
       <TeamFitEntry />
 
-      <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
         {componentsOn && (
           <label className="inline-flex items-center gap-2 text-xs text-[#374151]">
             <input
               type="checkbox"
               checked={byGoals}
               onChange={(e) => setByGoals(e.target.checked)}
-              disabled={components.isError}
+              disabled={components.isError || goalsDisabled}
+              aria-describedby={goalsDisabled && goalsReason ? "goals-sort-why" : undefined}
             />
             {t("matchesPage.sortByGoals", "Sort by my goals")}
           </label>
         )}
-        {overallOn && <OrderToggle order={order} onChange={setOrder} />}
+        {componentsOn && (
+          <OrderToggle
+            order={order}
+            onChange={setOrder}
+            disabled={!orderInfo.canChange}
+            describedBy="order-by-why"
+          />
+        )}
         <MethodToggle method={method} onChange={setMethod} />
       </div>
+
+      {componentsOn && !components.isError && (goalsDisabled || !orderInfo.canChange) && (
+        <div className="mb-3 space-y-0.5 text-right text-xs text-[#6b7280]">
+          {goalsDisabled && goalsReason && <p id="goals-sort-why">{goalsReason}</p>}
+          {orderReason && !orderInfo.canChange && <p id="order-by-why">{orderReason}</p>}
+        </div>
+      )}
 
       {componentsOn && components.isError && (
         <p role="alert" className="mb-3 text-xs text-[#6b7280]">
           {t("matchesPage.goalsReadError", "Couldn't read your goals — sorted by fit.")}
+        </p>
+      )}
+
+      {readState && (
+        <p role="note" data-profile-read={readState.kind} className="mb-3 text-xs text-[#6b7280]">
+          {readState.kind === "request_failed"
+            ? t("matchesPage.profileReadFailed", "We couldn't read your profile for these roles just now. Your PRISM fit is unaffected; try again in a moment.")
+            : t("matchesPage.profileReadMissing", {
+                defaultValue: "We couldn't read your profile for {{n}} of these roles just now.",
+                n: readState.count,
+              })}
+        </p>
+      )}
+
+      {blocked.person > 0 && (
+        <p role="note" data-overall-blocker="person" className="mb-3 text-xs text-[#6b7280]">
+          {t("matchesPage.blockedPerson", {
+            defaultValue: "For {{n}} of these roles there isn't enough about you to combine — add a résumé.",
+            n: blocked.person,
+          })}
+        </p>
+      )}
+      {blocked.role > 0 && (
+        <p role="note" data-overall-blocker="role" className="mb-3 text-xs text-[#6b7280]">
+          {withPrism(
+            t("matchesPage.blockedRole", {
+              defaultValue: "For {{n}} of these roles the role needs more detail to combine — PRISM fit only.",
+              n: blocked.role,
+            }),
+          )}
+        </p>
+      )}
+
+      {provenance && (
+        <p role="note" data-overall-provenance className="mb-3 text-xs text-[#6b7280]">
+          {t("matchesPage.provenance", {
+            defaultValue: "Overall fit is based on your {{from}}: “{{evidence}}”.",
+            from:
+              provenance.from === "title"
+                ? t("matchesPage.provenanceTitle", "profile title")
+                : provenance.from === "classifier"
+                  ? t("matchesPage.provenanceResume", "résumé or profile")
+                  : t("matchesPage.provenanceOther", "profile"),
+            evidence: provenance.evidence,
+          })}
         </p>
       )}
 
@@ -303,7 +408,8 @@ export default function MatchesPage({ careersAndJobs = false }: { careersAndJobs
       })()}
 
       {/* JS-3 — every fit read and every save, from the server */}
-      <FitHistoryPanel anchorId={careersAndJobs ? "fit-reports" : undefined} />
+      {/* On Careers and Jobs the reports line lives in the band at the top. */}
+      {!careersAndJobs && <FitHistoryPanel />}
     </div>
   )
 }

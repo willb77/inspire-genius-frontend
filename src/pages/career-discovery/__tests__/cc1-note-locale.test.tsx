@@ -74,6 +74,7 @@ jest.mock("@/verticals/core", () => ({ useVerticalAccess: () => ({ hasAccess: tr
 jest.mock("@/hooks/career-exercise/useCounselorCareerExercise", () => ({ useCareerExerciseSwitch: () => "off" }))
 jest.mock("@/pages/job-fit/MatchesPage", () => ({ __esModule: true, default: () => null }))
 jest.mock("@/pages/job-fit/FavoritesList", () => ({ FavoritesList: () => null }))
+jest.mock("@/pages/job-fit/FitHistoryPanel", () => ({ FitHistoryPanel: () => null }))
 jest.mock("@/pages/job-fit/FitNav", () => ({ __esModule: true, default: () => null }))
 
 import { useCareerAreas } from "@/hooks/direction-setting/useJourney"

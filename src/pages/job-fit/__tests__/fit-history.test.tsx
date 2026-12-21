@@ -3,7 +3,7 @@
  *
  * JS-3 — "Your fit reports" panel and the reopened-report page.
  */
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
 
 const mockHistory = jest.fn()
@@ -70,9 +70,16 @@ beforeEach(() => {
 })
 
 describe("FitHistoryPanel", () => {
-  it("lists every row newest-first with its source, and reopens roles live and the rest as snapshots", () => {
+  it("CF-5: shows the latest report, with the rest behind View history; roles reopen live and the rest as snapshots", () => {
     routed(<FitHistoryPanel />, "/")
     expect(screen.getByText("Your fit reports")).toBeInTheDocument()
+    // Collapsed: only the newest row.
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/vertical/job-fit/fit/j1") // a role → live fit
+    expect(screen.getByRole("button", { name: "View history (3 more)" })).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("Pasted job description", { exact: false })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "View history (3 more)" }))
     const links = screen.getAllByRole("link")
     expect(links).toHaveLength(4)
     expect(links[0]).toHaveAttribute("href", "/vertical/job-fit/fit/j1")         // a role → live fit
@@ -82,6 +89,14 @@ describe("FitHistoryPanel", () => {
     expect(screen.getByText("Pasted job description", { exact: false })).toBeInTheDocument()
     expect(screen.getByText("Your role matches")).toBeInTheDocument()
     expect(screen.getByText("77% fit")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Hide history" }))
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+  })
+
+  it("a single report has no View history control", () => {
+    mockHistory.mockReturnValue({ data: ROWS.slice(0, 1), isLoading: false, isError: false })
+    routed(<FitHistoryPanel />, "/")
+    expect(screen.queryByRole("button", { name: /history/i })).not.toBeInTheDocument()
   })
 
   it("empty history says so", () => {

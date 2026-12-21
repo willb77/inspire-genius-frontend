@@ -254,6 +254,10 @@ describe("MatchesPage", () => {
     // user who closes the tab and one who opens Coaching.
     mockUseFitMatches.mockReturnValue({ data: [MATCH], isLoading: false, isError: false })
     renderRouted(<MatchesPage />)
+    // CF-5: one sentence always; the rest behind "What is this?" (closed by default).
+    expect(screen.getByText(/^Job Fit compares how you're wired/)).toBeInTheDocument()
+    expect(screen.queryByText(/a comparison, not a verdict/i)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "What is this?" }))
     expect(screen.getByText(/a comparison, not a verdict/i)).toBeInTheDocument()
     expect(screen.getByText("Blueprint a role")).toBeInTheDocument()
     expect(screen.getByText("Do something about it")).toBeInTheDocument()
@@ -263,7 +267,8 @@ describe("MatchesPage", () => {
     // The empty state is exactly when a user most needs to be told what this is.
     mockUseFitMatches.mockReturnValue({ data: [], isLoading: false, isError: false })
     renderRouted(<MatchesPage />)
-    expect(screen.getByText(/What Job Fit is for/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Job Fit compares how you're wired/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "What is this?" })).toBeInTheDocument()
   })
 })
 

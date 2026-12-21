@@ -99,6 +99,11 @@ function renderPage() {
   )
 }
 
+// CF-5: the Order-by control (also labelled "Overall fit") is always drawn now, so
+// wait for a CARD's label instead: that only exists once the components arrive.
+const scored = () =>
+  waitFor(() => expect(screen.getAllByText("Overall fit", { selector: "div" }).length).toBeGreaterThan(0))
+
 const titles = () =>
   screen
     .getAllByRole("link")
@@ -117,7 +122,7 @@ describe("My fit with Overall fit on", () => {
   test("default order is Overall fit; the headline is Overall fit with PRISM fit beneath", async () => {
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     // Mutation: orderRows returns rows unchanged → the HR SVP stays first → red.
     expect(titles()).toEqual([
       "Chief Information Officer",
@@ -127,25 +132,29 @@ describe("My fit with Overall fit on", () => {
     ])
     const cio = screen.getByText("Chief Information Officer").closest("a")!
     expect(within(cio).getByText("90")).toBeInTheDocument()
-    expect(within(cio).getByText(byText("PRISM fit 76%"))).toBeInTheDocument()
+    // CF-5: a card carries ONE labelled percentage — Overall fit when present.
+    expect(within(cio).getByText("Overall fit")).toBeInTheDocument()
+    expect(within(cio).queryByText(byText("PRISM fit 76%"))).not.toBeInTheDocument()
     expect(screen.queryByText(/composite/i)).not.toBeInTheDocument()
     expect(screen.getByRole("radio", { name: "Overall fit" })).toHaveAttribute("aria-checked", "true")
   })
 
-  test("a row with no Overall fit goes last, shows its PRISM fit and says why", async () => {
+  test("a row with no Overall fit goes last, shows its PRISM fit; the why is ONE page-level line (CF-5)", async () => {
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     const row = screen.getByText("Warehouse Coordinator").closest("a")!
     expect(within(row).getByText("81")).toBeInTheDocument()
     expect(within(row).getByText(byText("PRISM fit"))).toBeInTheDocument()
-    expect(within(row).getByText(/not enough about you to combine — add a résumé/i)).toBeInTheDocument()
+    // CF-5: the card carries no why; the page says it once, with a count.
+    expect(within(row).queryByText(/not enough about you/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/For 1 of these roles there isn't enough about you to combine — add a résumé/)).toBeInTheDocument()
   })
 
   test("one click gives PRISM order, remembered for this viewer, and no new server read", async () => {
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     const fetches = mockGetComponents.mock.calls.length
     fireEvent.click(screen.getByRole("radio", { name: "PRISM fit" }))
     expect(titles()).toEqual([
@@ -165,7 +174,7 @@ describe("My fit with Overall fit on", () => {
     window.localStorage.setItem("jobfit.listOrder", "prism")
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     expect(titles()[0]).toBe("Senior Vice President Human Resources")
 
     const spy = jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
@@ -183,7 +192,7 @@ describe("My fit with Overall fit on", () => {
   test("the D4 method is 'PRISM closeness' — 'Overall' means Overall fit only", async () => {
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     expect(screen.getByRole("radio", { name: "PRISM closeness" })).toBeInTheDocument()
     expect(screen.queryByText("Overall closeness")).not.toBeInTheDocument()
   })
@@ -191,13 +200,13 @@ describe("My fit with Overall fit on", () => {
   test("no fit tier is shown person-facing (FE #584)", async () => {
     mockGetComponents.mockResolvedValue(OVERALL_RESP)
     renderPage()
-    await screen.findAllByText("Overall fit")
+    await scored()
     expect(screen.queryByText(/strong fit|strong-fit/i)).not.toBeInTheDocument()
   })
 })
 
 describe("Overall fit off: today's page", () => {
-  test("a v1 response keeps the composite, the 'fit' label and no order control", async () => {
+  test("a v1 response keeps the composite and the 'fit' label; the order control is disabled and says why (CF-5)", async () => {
     mockGetComponents.mockResolvedValue({
       weights: { behavioural: 60, goalAlignment: 25, experienceMatch: 15 },
       engineVersion: "v1",
@@ -210,8 +219,10 @@ describe("Overall fit off: today's page", () => {
     } satisfies FitComponentsResponse)
     renderPage()
     expect(await screen.findByText("61% composite")).toBeInTheDocument()
-    expect(screen.queryByText("Overall fit")).not.toBeInTheDocument()
-    expect(screen.queryByRole("radiogroup", { name: "Order by" })).not.toBeInTheDocument()
+    expect(screen.queryByText("Overall fit", { selector: "div" })).not.toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Overall fit" })).toBeDisabled()
+    expect(screen.getByRole("radio", { name: "PRISM fit" })).toBeDisabled()
+    expect(screen.getByText("No role has enough detail to rank by Overall fit yet.")).toBeInTheDocument()
     expect(titles()[0]).toBe("Senior Vice President Human Resources")   // served order
   })
 

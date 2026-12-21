@@ -128,10 +128,13 @@
     "useExisting": "Použít existující Role Blueprint"
   },
   "matchesPage": {
+    "blockedPerson": "U {{n}} z těchto rolí o vás nevíme dost na to, abychom je spojili — přidejte svůj životopis.",
+    "blockedRole": "U {{n}} z těchto rolí potřebuje role více podrobností ke spojení — pouze shoda PRISM.",
     "description": "Jak se váš behaviorální profil shoduje s otevřenými rolemi — seřazeno od nejbližší shody.",
     "empty": "Zatím nejsou k dispozici žádné zveřejněné role pro porovnání. Zkuste to znovu, až vaše organizace zveřejní blueprinty rolí.",
     "gated": "Párování rolí je prozatím pozastaveno. Jde o záměrné pozastavení, ne o problém s vaším profilem — shody se zde zobrazí, jakmile bude znovu zapnuto.",
     "gatedNote": "Párování rolí je stále v omezeném provozu, berte proto výsledky jako první návrh, ne jako konečné hodnocení.",
+    "goalsNoChange": "Žádný z vašich cílů zatím není spojen s těmito rolemi, takže řazení podle cílů by pořadí nezměnilo.",
     "goalsReadError": "Vaše cíle se nepodařilo načíst — seřazeno podle shody.",
     "loadError": "Vaše shody se nyní nepodařilo načíst. Zkuste to prosím za chvíli znovu.",
     "loading": "Porovnáváme váš profil s otevřenými rolemi…",
@@ -141,8 +144,17 @@
     "methodGapLabel": "Oblasti růstu oproti blueprintu",
     "orderByAria": "Seřadit podle",
     "orderByLabel": "Seřadit podle:",
+    "orderNoOverall": "Žádná role zatím nemá dost podrobností, aby šla seřadit podle celkové shody.",
     "orderOverall": "Celková shoda",
     "orderPrism": "Shoda PRISM",
+    "orderSameOrder": "Celková shoda i shoda PRISM řadí tyto role stejně.",
+    "profileReadFailed": "Váš profil se pro tyto role právě nepodařilo přečíst. Vaše shoda PRISM tím není dotčena; zkuste to za chvíli znovu.",
+    "profileReadMissing": "Váš profil se právě nepodařilo přečíst pro {{n}} z těchto rolí.",
+    "provenance": "Celková shoda vychází z vašeho {{from}}: „{{evidence}}“.",
+    "provenanceOther": "profilu",
+    "provenanceResume": "životopisu nebo profilu",
+    "provenanceTitle": "názvu pozice v profilu",
+    "readingProfile": "Stále čteme váš profil…",
     "scoringMethod": "Metoda hodnocení",
     "showAll": "Zobrazit všech {{n}} rolí",
     "showTop": "Zobrazit jen prvních {{n}}",
@@ -371,6 +383,11 @@
     "text": "Vytvořte si svůj Profil kariérních cest – dokument, který vlastníte a který můžete sdílet, pokud se tak rozhodnete."
   },
   "fitHistoryPanel": {
+    "empty": "Zatím žádné zprávy o shodě. Každá shoda s rolí, kterou otevřete, i každá zpráva, kterou uložíte, se uchová zde.",
+    "fitPercent": "shoda {{pct}} %",
+    "fitReport": "Zpráva o shodě",
+    "hideHistory": "Skrýt historii",
+    "latestLabel": "Nejnovější zpráva",
     "loadError": "Vaše reporty shody se nyní nepodařilo načíst.",
     "loading": "Načítání vašich reportů shody…",
     "sourceDetail": "Shoda s rolí",
@@ -378,10 +395,8 @@
     "sourceSaved": "Uložený report",
     "sourceTarget": "Vložený popis pracovní pozice",
     "title": "Vaše reporty shody",
-    "yourRoleMatches": "Vaše shody s rolemi",
-    "empty": "Zatím žádné zprávy o shodě. Každá shoda s rolí, kterou otevřete, i každá zpráva, kterou uložíte, se uchová zde.",
-    "fitPercent": "shoda {{pct}} %",
-    "fitReport": "Zpráva o shodě"
+    "viewHistory": "Zobrazit historii (dalších {{n}})",
+    "yourRoleMatches": "Vaše shody s rolemi"
   },
   "fitNav": {
     "blueprintUserDisabled": "Není dostupné pro roli Uživatel",
@@ -393,9 +408,9 @@
     "actTitle": "Udělejte s tím něco",
     "blueprintBody": "Nahrajte inzerát nebo jej popište. Nástroj Job DNA z něj navrhne behaviorální blueprint — výchozí bod, který člověk zkontroluje, nikoli ověřený blueprint PRISM — a roli uloží pro další použití.",
     "blueprintTitle": "Vytvořte blueprint role",
+    "disclosureLabel": "Co to je?",
     "fitBody": "Váš profil PRISM proti tomuto blueprintu, dimenzi po dimenzi — kde se shodujete, kde ne a jak výrazně.",
     "fitTitle": "Podívejte se na shodu",
-    "foldLabel": "K čemu to slouží?",
     "heading": "K čemu slouží Job Fit",
     "headingCareersJobs": "K čemu slouží sekce Kariéra, práce a plat",
     "introEmphasis": "Skóre shody je srovnání, ne rozsudek",
@@ -429,6 +444,7 @@
     "domainCoreTrait": "Základní rysy"
   },
   "jobFitHome": {
+    "bandLabel": "Rychlé odkazy",
     "fitReportsLink": "Zprávy o shodě",
     "intro": "Druhy práce, které vám sedí, pozice v nich a cesta k nim.",
     "jobsLabel": "Pozice",
