@@ -282,6 +282,7 @@
     "goalElsewhere": "Vos objectifs visent {{families}}, et non ce type de rôle.",
     "notCounted": "non comptabilisé",
     "notEnough": "Nous n'en savons pas assez sur vous pour combiner les résultats — ajoutez un CV. Votre adéquation PRISM ci-dessus reste votre référence.",
+    "notEnoughRole": "Ce poste a besoin de plus de détails avant de pouvoir être combiné à votre profil : son domaine, son niveau ou ses activités critiques manquent. Votre adéquation PRISM ci-dessus reste votre référence.",
     "notSetUp": "L'adéquation globale n'est pas encore configurée sur ce service — votre adéquation PRISM ci-dessus reste votre référence.",
     "notValidated": "Les blueprints de rôles n'ont pas encore été validés auprès de personnes occupant ces rôles.",
     "otherAssessments": "Autres évaluations non utilisées : {{items}} — aucune correspondance de rôle pour le moment.",

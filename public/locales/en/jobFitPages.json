@@ -411,6 +411,7 @@
     "goalElsewhere": "Your goals point toward {{families}}, not this kind of role.",
     "notCounted": "not counted",
     "notEnough": "Not enough about you to combine yet — add a résumé. Your PRISM fit above is your read.",
+    "notEnoughRole": "This role needs more detail before it can be combined with your profile — its field, level or critical activities are missing. Your PRISM fit above is your read.",
     "notSetUp": "Overall fit isn't set up on this service yet — your PRISM fit above is your read.",
     "notValidated": "Role blueprints are not yet validated against people working in these roles.",
     "otherAssessments": "Other assessments not used: {{items}} — no role mapping yet.",

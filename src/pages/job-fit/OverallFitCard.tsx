@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import type { JobOverall, OverallPerson, OverallSignal, OverallSignalKey } from "@/types/job-fit/components"
 import { FitCard, FitSectionTitle } from "@/components/fit/primitives"
-import { LEVEL_NAME, OVERALL_LABEL, OVERALL_SIGNALS, overallAbsentReason } from "@/components/fit/components"
+import { LEVEL_NAME, OVERALL_LABEL, OVERALL_SIGNALS, overallAbsentReason, overallBlocker } from "@/components/fit/components"
 import { withPrism } from "@/lib/withPrism"
 
 type Props = {
@@ -124,10 +124,17 @@ export function OverallFitCard({ job, weights, person, benchmarksValidated }: Pr
           </span>
         ) : (
           <span>
-            {withPrism(t(
-              "overallFitCard.notEnough",
-              "Not enough about you to combine yet — add a résumé. Your PRISM fit above is your read.",
-            ))}
+            {withPrism(
+              overallBlocker(overall.signals) === "role"
+                ? t(
+                    "overallFitCard.notEnoughRole",
+                    "This role needs more detail before it can be combined with your profile — its field, level or critical activities are missing. Your PRISM fit above is your read.",
+                  )
+                : t(
+                    "overallFitCard.notEnough",
+                    "Not enough about you to combine yet — add a résumé. Your PRISM fit above is your read.",
+                  ),
+            )}
           </span>
         )}
       </div>

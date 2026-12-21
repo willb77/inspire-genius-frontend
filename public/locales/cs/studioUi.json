@@ -365,7 +365,8 @@
       "overallFit": "Celková shoda",
       "prismFit": "Shoda PRISM {{pct}} %",
       "prismFit2": "Shoda PRISM",
-      "notEnoughAboutYouTo": "O Vás není dost údajů ke sloučení – přidejte životopis"
+      "notEnoughAboutYouTo": "O Vás není dost údajů ke sloučení – přidejte životopis",
+      "roleNeedsDetail": "Role potřebuje více podrobností ke spojení – pouze shoda PRISM"
     },
     "fitResult": {
       "growthAreas": "Oblasti růstu",
@@ -388,7 +389,8 @@
       "compactWhatThisMeans": "Co to znamená"
     },
     "fitScoreHeadline": {
-      "overallFit": "Celková shoda {{v1}} %"
+      "overallFit": "Celková shoda {{v1}} %",
+      "roleNeedsDetail": "Tato role potřebuje více podrobností, než ji půjde spojit s Vaším profilem – chybí její obor, úroveň nebo klíčové činnosti. Vaše shoda PRISM výše je Vaším výsledkem."
     }
   },
   "workbench": {

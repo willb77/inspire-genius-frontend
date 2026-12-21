@@ -361,6 +361,7 @@
     "goalElsewhere": "I tuoi obiettivi puntano verso {{families}}, non verso questo tipo di ruolo.",
     "notCounted": "non conteggiato",
     "notEnough": "Non ci sono ancora abbastanza informazioni su di te per combinarle: aggiungi un curriculum. La tua affinità PRISM qui sopra è la tua valutazione.",
+    "notEnoughRole": "Questo ruolo richiede più dettagli prima di poter essere combinato con il tuo profilo: mancano il campo, il livello o le attività critiche. La tua affinità PRISM qui sopra è la tua valutazione.",
     "notSetUp": "L'affinità complessiva non è ancora attiva su questo servizio: la tua affinità PRISM qui sopra è la tua valutazione.",
     "notValidated": "I blueprint dei ruoli non sono ancora stati validati con persone che lavorano in questi ruoli.",
     "otherAssessments": "Altre valutazioni non utilizzate: {{items}}, nessuna mappatura sui ruoli per ora.",

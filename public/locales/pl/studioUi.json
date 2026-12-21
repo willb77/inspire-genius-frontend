@@ -431,7 +431,8 @@
       "overallFit": "Dopasowanie ogólne",
       "prismFit": "Dopasowanie PRISM {{pct}}%",
       "prismFit2": "Dopasowanie PRISM",
-      "notEnoughAboutYouTo": "Za mało danych o Tobie, aby je połączyć — dodaj CV"
+      "notEnoughAboutYouTo": "Za mało danych o Tobie, aby je połączyć — dodaj CV",
+      "roleNeedsDetail": "Rola wymaga więcej szczegółów, aby ją połączyć — tylko dopasowanie PRISM"
     },
     "fitResult": {
       "growthAreas": "Obszary rozwoju",
@@ -454,7 +455,8 @@
       "compactWhatThisMeans": "Co to oznacza"
     },
     "fitScoreHeadline": {
-      "overallFit": "Dopasowanie ogólne {{v1}}%"
+      "overallFit": "Dopasowanie ogólne {{v1}}%",
+      "roleNeedsDetail": "Ta rola wymaga więcej szczegółów, zanim będzie można ją połączyć z Twoim profilem — brakuje jej obszaru, poziomu lub kluczowych działań. Twoje dopasowanie PRISM powyżej jest Twoją oceną."
     }
   },
   "workbench": {

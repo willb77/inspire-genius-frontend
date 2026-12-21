@@ -154,6 +154,7 @@
     "goalElsewhere": "Suas metas apontam para {{families}}, não para este tipo de cargo.",
     "notCounted": "não contabilizado",
     "notEnough": "Ainda não há informações suficientes sobre você para combinar — adicione um currículo. Sua compatibilidade PRISM acima é a sua leitura.",
+    "notEnoughRole": "Esta função precisa de mais detalhes antes de poder ser combinada com o seu perfil — faltam o campo, o nível ou as atividades críticas. A sua compatibilidade PRISM acima é a sua leitura.",
     "notSetUp": "A compatibilidade geral ainda não está configurada neste serviço — sua compatibilidade PRISM acima é a sua leitura.",
     "notValidated": "Os Role Blueprints ainda não foram validados com pessoas que atuam nesses cargos.",
     "otherAssessments": "Outras avaliações não utilizadas: {{items}} — ainda sem mapeamento para cargos.",
