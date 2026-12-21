@@ -30,8 +30,8 @@
  * on, the same gate as its menu row. Opened directly with either off, it says
  * so and requests nothing.
  */
-import { useCallback, useMemo, useState } from "react"
-import { Link } from "react-router-dom"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
@@ -40,6 +40,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PageHeader } from "@/components/shared/house/PageHeader"
 import { translateNavLabel } from "@/components/shared/layout/navLabels"
+import { TEAM_FIT_MEMBER_PARAM } from "@/lib/teamFitLink"
 import { useSavedJobsEnabledStatus } from "@/hooks/job-fit/useSavedJobs"
 import { useTeamDevelopmentRoster } from "@/hooks/manager/development/useTeamDevelopmentRoster"
 import type { WorkspaceAudience } from "@/layouts/WorkspaceLayout"
@@ -61,19 +62,29 @@ function MemberRow({
   memberRoute,
   audience,
   onOnDemandOffered,
+  defaultOpen = false,
 }: {
   member: RosterMember
   memberRoute: string
   audience: WorkspaceAudience
   onOnDemandOffered: () => void
+  defaultOpen?: boolean
 }) {
   const { t } = useTranslation("shellUi")
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
+  const rowRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    // BR-6: bring a row opened from a link into view. Absent in some test DOMs.
+    if (defaultOpen && typeof rowRef.current?.scrollIntoView === "function") {
+      rowRef.current.scrollIntoView({ block: "nearest" })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, [])
   const name = member.name
   const panelId = `team-fit-matches-${member.memberId}`
   const Chevron = open ? ChevronDown : ChevronRight
   return (
-    <li className="rounded-lg border border-border bg-card p-4">
+    <li ref={rowRef} className="rounded-lg border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{name}</p>
@@ -143,6 +154,8 @@ function TeamFitRoster({
   const { data: roster, isLoading, isError, isFetching, refetch } = useTeamDevelopmentRoster()
   const [search, setSearch] = useState("")
   const [shown, setShown] = useState(TEAM_FIT_PAGE_SIZE)
+  const [searchParams] = useSearchParams()
+  const requestedMember = searchParams.get(TEAM_FIT_MEMBER_PARAM)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -200,7 +213,11 @@ function TeamFitRoster({
     )
   }
 
-  const visible = filtered.slice(0, shown)
+  // BR-6: the row a link asked to open, only if it is on the roster loaded above.
+  const openId =
+    requestedMember !== null && roster.some((m) => m.memberId === requestedMember) ? requestedMember : null
+  const openIndex = openId === null ? -1 : filtered.findIndex((m) => m.memberId === openId)
+  const visible = filtered.slice(0, Math.max(shown, openIndex + 1))
   const searchLabel = t(`${K}.search`, { defaultValue: "Search team members" })
   return (
     <div className="flex flex-col gap-4">
@@ -228,6 +245,7 @@ function TeamFitRoster({
               memberRoute={routes.member}
               audience={audience}
               onOnDemandOffered={onOnDemandOffered}
+              defaultOpen={m.memberId === openId}
             />
           ))}
         </ul>

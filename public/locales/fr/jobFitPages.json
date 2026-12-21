@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Voir l’adéquation d’un membre de votre équipe",
     "labelClient": "Voir l’adéquation d’un de vos clients",
-    "hint": "Cette page présente votre propre adéquation. Team fit montre ce que chaque personne a choisi de partager avec vous."
+    "hint": "Cette page présente votre propre adéquation. Team fit montre ce que chaque personne a choisi de partager avec vous.",
+    "choose": "Choisir une personne",
+    "chooseClient": "Choisir un client",
+    "pickerLoading": "Chargement de votre liste…",
+    "pickerError": "Votre liste n’a pas pu être chargée. Il s’agit d’un problème de chargement, pas d’une liste vide.",
+    "pickerRetry": "Réessayer",
+    "pickerEmptyClient": "Aucun de vos clients n’est encore connecté. Utilisez le lien ci-dessus pour ouvrir Team fit.",
+    "pickerEmpty": "Vous n’avez pas encore de membres d’équipe dans Team Development Studio. Utilisez le lien ci-dessus pour ouvrir Team fit.",
+    "pickerListLabelClient": "Vos clients connectés",
+    "pickerListLabel": "Les personnes de votre équipe"
   }
 }

@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Zobacz dopasowanie osoby z Twojego zespołu",
     "labelClient": "Zobacz dopasowanie jednego z Twoich klientów",
-    "hint": "Ta strona pokazuje Twoje własne dopasowanie. Team fit pokazuje to, czym każda osoba zdecydowała się z Tobą podzielić."
+    "hint": "Ta strona pokazuje Twoje własne dopasowanie. Team fit pokazuje to, czym każda osoba zdecydowała się z Tobą podzielić.",
+    "choose": "Wybierz osobę",
+    "chooseClient": "Wybierz klienta",
+    "pickerLoading": "Wczytywanie listy…",
+    "pickerError": "Nie udało się wczytać Twojej listy. To problem z wczytywaniem, a nie pusta lista.",
+    "pickerRetry": "Spróbuj ponownie",
+    "pickerEmptyClient": "Żaden z Twoich klientów nie jest jeszcze połączony. Użyj linku powyżej, aby otworzyć Team fit.",
+    "pickerEmpty": "Nie masz jeszcze członków zespołu w Team Development Studio. Użyj linku powyżej, aby otworzyć Team fit.",
+    "pickerListLabelClient": "Twoi połączeni klienci",
+    "pickerListLabel": "Osoby w Twoim zespole"
   }
 }

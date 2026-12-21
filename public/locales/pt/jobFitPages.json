@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "Ver a compatibilidade de alguém da sua equipa",
     "labelClient": "Ver a compatibilidade de um dos seus clientes",
-    "hint": "Esta página mostra a sua própria compatibilidade. O Team fit mostra o que cada pessoa escolheu partilhar consigo."
+    "hint": "Esta página mostra a sua própria compatibilidade. O Team fit mostra o que cada pessoa escolheu partilhar consigo.",
+    "choose": "Escolher uma pessoa",
+    "chooseClient": "Escolher um cliente",
+    "pickerLoading": "A carregar a sua lista…",
+    "pickerError": "Não foi possível carregar a sua lista. É um problema de carregamento, não uma lista vazia.",
+    "pickerRetry": "Tentar novamente",
+    "pickerEmptyClient": "Nenhum dos seus clientes está ligado ainda. Use a ligação acima para abrir o Team fit.",
+    "pickerEmpty": "Ainda não tem membros da equipa no Team Development Studio. Use a ligação acima para abrir o Team fit.",
+    "pickerListLabelClient": "Os seus clientes ligados",
+    "pickerListLabel": "Pessoas da sua equipa"
   }
 }

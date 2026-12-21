@@ -7,6 +7,7 @@ import { isUserRole, type UserRole } from "@/types/roles"
 import { TALENT_STUDIO_TEAM_FIT_ROWS } from "@/constants/navigation"
 import { TEAM_FIT_BUILD_ENABLED } from "@/constants/teamFit"
 import { useSavedJobsEnabled } from "@/hooks/job-fit/useSavedJobs"
+import { TeamFitPersonPicker } from "./TeamFitPersonPicker"
 
 /**
  * BR-4 — Career Fit's entry into Team fit, for people who supervise others.
@@ -49,6 +50,8 @@ export function TeamFitEntry() {
       <span className="text-xs text-[#6b7280]">
         {t("teamFitEntry.hint", "This page is your own fit. Team fit shows what each person has chosen to share with you.")}
       </span>
+      {/* BR-6: navigation only; the plain link above stays as the fallback. */}
+      <TeamFitPersonPicker teamFitRoute={row.to} practitioner={role === "practitioner"} />
     </div>
   )
 }

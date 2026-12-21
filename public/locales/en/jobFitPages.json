@@ -647,6 +647,15 @@
   "teamFitEntry": {
     "label": "See fit for someone on your team",
     "labelClient": "See fit for one of your clients",
-    "hint": "This page is your own fit. Team fit shows what each person has chosen to share with you."
+    "hint": "This page is your own fit. Team fit shows what each person has chosen to share with you.",
+    "choose": "Choose a person",
+    "chooseClient": "Choose a client",
+    "pickerLoading": "Loading your list…",
+    "pickerError": "Your list could not be loaded. This is a loading problem, not an empty list.",
+    "pickerRetry": "Try again",
+    "pickerEmptyClient": "None of your clients are connected yet. Use the link above to open Team fit.",
+    "pickerEmpty": "You have no team members in Team Development Studio yet. Use the link above to open Team fit.",
+    "pickerListLabelClient": "Your connected clients",
+    "pickerListLabel": "People on your team"
   }
 }
