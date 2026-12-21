@@ -45,6 +45,8 @@ jest.mock("@/verticals/core", () => ({
 }))
 jest.mock("@/pages/job-fit/MatchesPage", () => ({ __esModule: true, default: () => <p>JOBS-LIST</p> }))
 jest.mock("@/pages/job-fit/FavoritesList", () => ({ FavoritesList: () => <p>FAVORITES</p> }))
+// CF-5: the reports line now sits in the band; its own tests live in fit-history.test.tsx.
+jest.mock("@/pages/job-fit/FitHistoryPanel", () => ({ FitHistoryPanel: () => <p>REPORTS</p> }))
 jest.mock("@/hooks/career-discovery/useCareerDiscovery", () => ({
   discoveryErrorMessage: () => "Discovery could not load.",
   useDiscoveryStatus: () => ({ data: { enabled: true } }),

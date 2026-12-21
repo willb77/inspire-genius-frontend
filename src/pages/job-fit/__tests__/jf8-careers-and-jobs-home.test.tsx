@@ -19,6 +19,7 @@ jest.mock("@/hooks/career-exercise/useCounselorCareerExercise", () => ({
 
 jest.mock("../MatchesPage", () => ({ __esModule: true, default: () => <p>JOBS-LIST</p> }))
 jest.mock("../FavoritesList", () => ({ FavoritesList: () => <p>FAVORITES</p> }))
+jest.mock("../FitHistoryPanel", () => ({ FitHistoryPanel: () => <p>REPORTS</p> }))
 
 type Q = { data?: unknown; isLoading?: boolean; isError?: boolean; error?: unknown }
 let mockStatus: Q
@@ -67,11 +68,11 @@ beforeEach(() => {
 })
 
 describe("JF-8 — Careers, Jobs & Salary page", () => {
-  it("puts jobs first, then fields, favorites, then Pathway and Learning and Education in that order", () => {
+  it("CF-5: the compact band comes first (Pathway, Learning and Education, reports, fields, favorites), then the jobs", () => {
     renderHome()
     expect(screen.getByRole("heading", { level: 1, name: "Careers, Jobs & Salary" })).toBeInTheDocument()
     const text = document.body.textContent ?? ""
-    const order = ["JOBS-LIST", "Fields that suit you", "FAVORITES", "Career Pathway", "Learning and Education"]
+    const order = ["Career Pathway", "Learning and Education", "REPORTS", "Fields that suit you", "FAVORITES", "JOBS-LIST"]
     const at = order.map((s) => text.indexOf(s))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
@@ -103,7 +104,13 @@ describe("JF-8 — Careers, Jobs & Salary page", () => {
     renderHome()
     const steps = screen.getByRole("navigation", { name: "Next steps" })
     const hrefs = within(steps).getAllByRole("link").map((a) => a.getAttribute("href"))
-    expect(hrefs).toEqual(["/vertical/job-fit/pathway", "/vertical/career-discovery/education"])
+    // CF-5: the interview tools now ride in the same one-row nav (same gate, same routes).
+    expect(hrefs).toEqual([
+      "/vertical/job-fit/pathway",
+      "/vertical/career-discovery/education",
+      "/vertical/direction-setting/interview",
+      "/vertical/direction-setting/rehearse",
+    ])
   })
 
   it("without the career-discovery entitlement: no fields, no Discovery call, no Learning link", () => {

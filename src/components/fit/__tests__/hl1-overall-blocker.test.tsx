@@ -79,13 +79,25 @@ describe("the three places that say Overall fit can't be combined", () => {
   const comps = (signals: Sigs): JobComponents =>
     ({ status: "ok", goalAlignment: { status: "unmapped", family: null }, overall: overallOf(signals) }) as JobComponents
 
-  test.each(["career", "ds"] as const)("FitMatchRow (%s)", (variant) => {
+  // CF-5: the career card no longer carries the "why" (it moved to one page-level
+  // note, covered in cf5-career-fit.test.tsx); the Direction Setting row still does.
+  test("FitMatchRow (career card): says neither — the why is off the card", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ul>
+          <FitMatchRow variant="career" match={match} components={comps(ROLE)} />
+        </ul>
+      </MemoryRouter>,
+    )
+    expect(container.textContent).not.toContain("Role needs more detail")
+    expect(container.textContent).not.toContain("add a résumé")
+  })
+
+  test.each(["ds"] as const)("FitMatchRow (%s)", (variant) => {
     const mk = (signals: Sigs) => (
       <MemoryRouter>
         <ul>
-          {variant === "career"
-            ? <FitMatchRow variant="career" match={match} components={comps(signals)} />
-            : <FitMatchRow variant="ds" match={match} selected={false} onSelect={() => {}} components={comps(signals)} />}
+          <FitMatchRow variant={variant} match={match} selected={false} onSelect={() => {}} components={comps(signals)} />
         </ul>
       </MemoryRouter>
     )

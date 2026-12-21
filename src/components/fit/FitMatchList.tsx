@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, Building2, ChevronRight, Target } from "lucide-react"
+import { AlertTriangle, Building2, Target } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { partialCoverage, partialProfileDetail } from "@/lib/job-fit/coverage"
 import type { FitJobSet, FitMatch } from "@/types/job-fit"
@@ -12,7 +12,7 @@ import {
   fitPercentTone,
   type FitListContext,
 } from "./fit"
-import { FitCard, FitPill } from "./primitives"
+import { FitPill } from "./primitives"
 import { VERDICT_LABEL, VERDICT_TONE, asOverall, asV1, overallBlocker } from "./components"
 import { FitScoreFigure } from "./FitScoreFigure"
 import { useTranslation } from "react-i18next"
@@ -149,43 +149,46 @@ export function FitMatchRow(props: FitMatchRowProps) {
     )
   }
 
-  // career
+  // career — CF-5: a card in a grid. Title, the fit percentage with its label,
+  // and the chips that identify the role. The "why" lives on the detail page.
   const { components } = props
-  // Feeds Phase 2: a verdict chip only when the role is scored against a goal —
-  // an unlinked role shows nothing rather than a warning.
-  const goal = components?.status === "ok" ? components.goalAlignment : undefined
-  const composite = asV1(components)?.composite
   // FIT-3: present only while the server's overall_fit switch is on.
   const overall = asOverall(components)?.overall
+  // Feeds Phase 2: a verdict chip only when the role is scored against a goal.
+  const goal = components?.status === "ok" ? components.goalAlignment : undefined
+  const composite = asV1(components)?.composite
+  const overallScore = overall?.score != null ? Math.round(overall.score) : null
   return (
-    <Link
-      to={fitDetailPath(match.jobId, match.method)}
-      className="group flex items-center gap-4 rounded-xl border border-[#e5e7eb] bg-white p-4 transition-colors hover:border-[#0D9488]"
-    >
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <span className="truncate text-base font-semibold text-[#1f2937]">{match.roleTitle}</span>
-          <JobSetLabel jobSet={match.jobSet} />
-          {goal?.status === "scored" && (
-            <FitPill tone={VERDICT_TONE[goal.verdict]}>{VERDICT_LABEL[goal.verdict]}</FitPill>
-          )}
+    <li className="min-w-0">
+      <Link
+        to={fitDetailPath(match.jobId, match.method)}
+        data-career-card
+        className="group flex h-full flex-col justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white p-4 transition-colors hover:border-[#0D9488]"
+      >
+        <div className="min-w-0">
+          <span className="line-clamp-2 text-base font-semibold text-[#1f2937]">{match.roleTitle}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6b7280]">
+            <JobSetLabel jobSet={match.jobSet} />
+            {goal?.status === "scored" && (
+              <FitPill tone={VERDICT_TONE[goal.verdict]}>{VERDICT_LABEL[goal.verdict]}</FitPill>
+            )}
+            {match.department && (
+              <span className="inline-flex items-center gap-1">
+                <Building2 className="h-3.5 w-3.5" aria-hidden />
+                {match.department}
+              </span>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#6b7280]">
-          {match.department && (
-            <span className="inline-flex items-center gap-1">
-              <Building2 className="h-3.5 w-3.5" />
-              {match.department}
-            </span>
-          )}
-          {/* No fit tier here (4.1, option D): the score and the order carry it. */}
-        </div>
-      </div>
-      {overall ? (
-        <OverallFitFigure overall={overall} pct={pct} partial={partial} />
-      ) : (
-        <div className="shrink-0 text-right">
-          <FitScoreFigure value={pct} variant="row" />
-          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-[#9ca3af]">{t("fit.fitMatchList.fit2", { defaultValue: "fit" })}</div>
+        <div>
+          <FitScoreFigure value={overallScore ?? pct} variant="row" />
+          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-[#9ca3af]">
+            {overallScore != null
+              ? t("fit.fitMatchList.overallFit", { defaultValue: "Overall fit" })
+              : overall
+                ? withPrism(t("fit.fitMatchList.prismFit2", { defaultValue: "PRISM fit" }))
+                : t("fit.fitMatchList.fit2", { defaultValue: "fit" })}
+          </div>
           {partial && (
             <div className="mt-1 text-[11px] text-[#b45309]" title={partialProfileDetail(partial)}>
               {t("fit.fitMatchList.ofMeasured", { defaultValue: "{{evaluated}} of {{total}} measured", evaluated: partial.evaluated, total: partial.total })}
@@ -197,56 +200,8 @@ export function FitMatchRow(props: FitMatchRowProps) {
             </div>
           )}
         </div>
-      )}
-      <ChevronRight className="h-5 w-5 shrink-0 text-[#9ca3af] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0D9488]" />
-    </Link>
-  )
-}
-
-/**
- * FIT-3 — a Career Fit row's figure while Overall fit is on: "Overall fit N%"
- * as the headline with "PRISM fit N%" beneath. A role with no Overall fit (too
- * little known about the person to combine) shows its PRISM fit, labelled as
- * such. Moved unchanged from `pages/job-fit/MatchesPage.tsx` by FIT-5a.
- */
-function OverallFitFigure({
-  overall,
-  pct,
-  partial,
-}: {
-  overall: NonNullable<ReturnType<typeof asOverall>>["overall"]
-  pct: number
-  partial: ReturnType<typeof partialCoverage>
-}) {
-  const { t } = useTranslation("studioUi")
-  const score = overall.score
-  return (
-    <div className="shrink-0 text-right">
-      {score != null ? (
-        <>
-          <FitScoreFigure value={Math.round(score)} variant="row" />
-          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-[#9ca3af]">{t("fit.fitMatchList.overallFit", { defaultValue: "Overall fit" })}</div>
-          <div className="mt-1 text-[11px] text-[#6b7280]">{withPrism(t("fit.fitMatchList.prismFit", { defaultValue: "PRISM fit {{pct}}%", pct }))}</div>
-        </>
-      ) : (
-        <>
-          <FitScoreFigure value={pct} variant="row" />
-          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-[#9ca3af]">{withPrism(t("fit.fitMatchList.prismFit2", { defaultValue: "PRISM fit" }))}</div>
-          {overall.status !== "not_set_up" && (
-            <div className="mt-1 max-w-[11rem] text-[11px] text-[#6b7280]">
-              {overallBlocker(overall.signals) === "role"
-                ? withPrism(t("fit.fitMatchList.roleNeedsDetail", { defaultValue: "Role needs more detail to combine — PRISM fit only" }))
-                : t("fit.fitMatchList.notEnoughAboutYouTo", { defaultValue: "Not enough about you to combine — add a résumé" })}
-            </div>
-          )}
-        </>
-      )}
-      {partial && (
-        <div className="mt-1 text-[11px] text-[#b45309]" title={partialProfileDetail(partial)}>
-          {t("fit.fitMatchList.ofMeasured", { defaultValue: "{{evaluated}} of {{total}} measured", evaluated: partial.evaluated, total: partial.total })}
-        </div>
-      )}
-    </div>
+      </Link>
+    </li>
   )
 }
 
@@ -392,7 +347,12 @@ export function FitMatchList(props: FitMatchListProps) {
 
   const list =
     props.variant === "career" ? (
-      <FitCard className="space-y-3 p-4">{rows}</FitCard>
+      <ul
+        data-career-grid
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      >
+        {rows}
+      </ul>
     ) : props.variant === "ds" ? (
       <ul className="space-y-2">{rows}</ul>
     ) : (

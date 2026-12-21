@@ -5,7 +5,7 @@
  * saved target pinned first; the plain Job Fit page is untouched.
  * QW5 — an empty Favorites collapses to one line; the explainer is folded.
  */
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { FitMatch } from "@/types/job-fit"
@@ -98,16 +98,14 @@ describe("Careers, Jobs & Salary matches list", () => {
 })
 
 describe("QW5 folds", () => {
-  it("the explainer is closed by default on Careers, Jobs & Salary and still in the page", () => {
-    const { container } = render(<FitPurpose careersAndJobs foldable />)
-    const d = container.querySelector("details")
-    expect(d).not.toBeNull()
-    expect(d).not.toHaveAttribute("open")
-    expect(within(d as HTMLElement).getByText("What Careers, Jobs & Salary is for")).toBeInTheDocument()
-  })
-  it("unfolded FitPurpose has no details", () => {
-    const { container } = render(<FitPurpose careersAndJobs />)
-    expect(container.querySelector("details")).toBeNull()
+  it("CF-5: the explainer is one sentence plus a closed 'What is this?' disclosure, on Careers, Jobs & Salary", () => {
+    render(<FitPurpose careersAndJobs foldable />)
+    const btn = screen.getByRole("button", { name: "What is this?" })
+    expect(btn).toHaveAttribute("aria-expanded", "false")
+    expect(screen.getByText(/^Careers, Jobs & Salary compares how you're wired/)).toBeInTheDocument()
+    expect(screen.queryByText("What Careers, Jobs & Salary is for")).not.toBeInTheDocument()
+    fireEvent.click(btn)
+    expect(screen.getByText("What Careers, Jobs & Salary is for")).toBeInTheDocument()
   })
   it("an empty Favorites is one line, not a card", () => {
     render(

@@ -7,6 +7,7 @@ import type {
   JobComponents,
   JobComponentsV1,
   JobOverall,
+  OverallPerson,
   OverallSignal,
   OverallSignalKey,
 } from "@/types/job-fit/components"
@@ -190,4 +191,135 @@ export function orderRows<T extends { jobId: string }>(
       return b.s - a.s || a.i - b.i
     })
     .map(({ m }) => m)
+}
+
+/**
+ * "Sort by my goals" — the same stable sort MatchesPage always applied, moved
+ * here unchanged so the page and the "can this change anything?" check below
+ * share one implementation. Ties keep the order the list arrived in.
+ */
+export function sortByGoals<T extends { jobId: string }>(
+  list: T[],
+  jobs: Record<string, JobComponents>,
+): T[] {
+  return list
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => {
+      const ca = jobs[a.m.jobId]
+      const cb = jobs[b.m.jobId]
+      const ra = goalSortRank(ca?.status === "ok" ? ca.goalAlignment : undefined)
+      const rb = goalSortRank(cb?.status === "ok" ? cb.goalAlignment : undefined)
+      return ra - rb || a.i - b.i
+    })
+    .map(({ m }) => m)
+}
+
+const sameOrder = (a: { jobId: string }[], b: { jobId: string }[]) =>
+  a.length === b.length && a.every((m, i) => m.jobId === b[i].jobId)
+
+/**
+ * CF-5 (3.3): can "Sort by my goals" change the order of THIS list? Only when
+ * sorting it by goal differs from the list as it stands. The caller keeps the
+ * checkbox usable while it is already ticked, so it can always be unticked.
+ */
+export function goalSortCanChange<T extends { jobId: string }>(
+  list: T[],
+  jobs: Record<string, JobComponents> | undefined,
+): boolean {
+  if (!jobs) return false
+  return !sameOrder(list, sortByGoals(list, jobs))
+}
+
+/**
+ * CF-5 (3.3): can "Order by" change THIS list? Only when Overall order and
+ * PRISM order differ for these rows. `reason` says why not, for the line shown
+ * beside the disabled control.
+ */
+export function orderCanChange<T extends { jobId: string }>(
+  rows: T[],
+  jobs: Record<string, JobComponents> | undefined,
+): { canChange: boolean; reason: "no_overall" | "same_order" | null } {
+  if (!jobs || !rows.some((m) => asOverall(jobs[m.jobId])?.overall.score != null)) {
+    return { canChange: false, reason: "no_overall" }
+  }
+  const differs = !sameOrder(orderRows(rows, jobs, "overall"), orderRows(rows, jobs, "prism"))
+  return { canChange: differs, reason: differs ? null : "same_order" }
+}
+
+/**
+ * CF-5 (3.2a): what we can honestly say about reading the person's profile for
+ * the roles on the page. "request_failed" = the components call failed;
+ * "missing" = it answered but has no usable entry for some roles (count).
+ * Anything else is null — a genuine person-side gap is `overallBlocker`'s job.
+ */
+export type ProfileReadState =
+  | { kind: "request_failed" }
+  | { kind: "missing"; count: number }
+  | null
+
+export function profileReadState(
+  rows: { jobId: string }[],
+  jobs: Record<string, JobComponents> | undefined,
+  requestFailed: boolean,
+): ProfileReadState {
+  if (requestFailed) return { kind: "request_failed" }
+  if (!jobs) return null
+  const count = rows.filter((m) => !jobs[m.jobId] || jobs[m.jobId].status === "not_found").length
+  return count > 0 ? { kind: "missing", count } : null
+}
+
+/**
+ * CF-5 (3.2b): the provenance of a scored Overall fit, from the `person` block
+ * the server already returns — never invented. Prefers the field evidence,
+ * falls back to the level evidence; null when neither was classified.
+ */
+export function overallProvenance(
+  person: OverallPerson | undefined,
+): { from: "title" | "classifier" | "other"; evidence: string } | null {
+  for (const c of [person?.function, person?.seniority]) {
+    if (c?.status === "classified" && c.evidence) {
+      return { from: c.source === "title" ? "title" : c.source === "classifier" ? "classifier" : "other", evidence: c.evidence }
+    }
+  }
+  return null
+}
+
+/**
+ * CF-5 (3.2): how many roles on the page could not be combined into an Overall
+ * fit, split by whose side blocks it (the same `overallBlocker` call the card
+ * used to make per row). Roles with a score, no entry, or an Overall that is
+ * "not set up" on this service are not counted.
+ */
+export function overallBlockerCounts(
+  rows: { jobId: string }[],
+  jobs: Record<string, JobComponents> | undefined,
+): { person: number; role: number } {
+  const out = { person: 0, role: 0 }
+  if (!jobs) return out
+  for (const m of rows) {
+    const o = asOverall(jobs[m.jobId])?.overall
+    if (!o || o.score != null || o.status === "not_set_up") continue
+    out[overallBlocker(o.signals)] += 1
+  }
+  return out
+}
+
+/** CF-5 (3.4): "What is this?" open/closed, per person; storage may be absent or throw. */
+const PURPOSE_KEY = "jobfit.purposeOpen"
+const purposeKey = (personId?: string | null) => (personId ? `${PURPOSE_KEY}.${personId}` : PURPOSE_KEY)
+
+export function readPurposeOpen(personId?: string | null): boolean {
+  try {
+    return window.localStorage.getItem(purposeKey(personId)) === "1"
+  } catch {
+    return false
+  }
+}
+
+export function writePurposeOpen(open: boolean, personId?: string | null) {
+  try {
+    window.localStorage.setItem(purposeKey(personId), open ? "1" : "0")
+  } catch {
+    // blocked storage: the choice simply isn't remembered
+  }
 }

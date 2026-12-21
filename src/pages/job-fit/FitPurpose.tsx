@@ -1,6 +1,9 @@
+import { useContext, useState } from "react"
 import { Compass, MessagesSquare, Sparkles, Target } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
+import { AuthContext } from "@/context/auth-context"
+import { readPurposeOpen, writePurposeOpen } from "@/components/fit/components"
 
 /**
  * What Job Fit is for, stated before the first score.
@@ -68,31 +71,52 @@ function stepText(id: (typeof STEPS)[number]["id"], t: TFunction): { title: stri
  */
 export default function FitPurpose({
   careersAndJobs = false,
-  foldable = false,
 }: { careersAndJobs?: boolean; foldable?: boolean } = {}) {
   const { t } = useTranslation("jobFitPages")
-  const panel = <FitPurposePanel careersAndJobs={careersAndJobs} foldable={foldable} />
-  if (!foldable) return panel
-  // QW5: on the Careers and Jobs home the explainer folds away, closed by
-  // default. Same content, nothing removed.
+  // Per person where we know who they are; reading the context directly (not
+  // `useAuth`) keeps this renderable bare, as every page test does.
+  const personId = useContext(AuthContext)?.user?.id
+  const [open, setOpen] = useState(() => readPurposeOpen(personId))
+  // CF-5 (3.4): one sentence always; the rest behind "What is this?", closed by
+  // default on every surface, and remembered per person once they open it.
   return (
-    <details className="mb-4 rounded-xl border border-[#e5e7eb] bg-white">
-      <summary className="cursor-pointer select-none px-4 py-2 text-sm font-medium text-[#374151]">
-        {t("fitPurpose.foldLabel", "What is this for?")}
-      </summary>
-      {panel}
-    </details>
+    <div className="mb-4 rounded-xl border border-[#e5e7eb] bg-white">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm text-[#374151]">
+        <Sparkles className="h-4 w-4 shrink-0 text-[#0D9488]" aria-hidden />
+        <span className="min-w-0 flex-1">
+          {careersAndJobs
+            ? t(
+                "fitPurpose.introLeadCareersJobs",
+                "Careers, Jobs & Salary compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
+              )
+            : t(
+                "fitPurpose.introLead",
+                "Job Fit compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
+              )}
+        </span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="fit-purpose-more"
+          onClick={() => {
+            const next = !open
+            setOpen(next)
+            writePurposeOpen(next, personId)
+          }}
+          className="text-sm font-semibold text-[#0D9488] underline-offset-2 hover:underline"
+        >
+          {t("fitPurpose.disclosureLabel", "What is this?")}
+        </button>
+      </p>
+      {open && <FitPurposePanel id="fit-purpose-more" careersAndJobs={careersAndJobs} />}
+    </div>
   )
 }
 
-function FitPurposePanel({ careersAndJobs, foldable }: { careersAndJobs: boolean; foldable: boolean }) {
+function FitPurposePanel({ id, careersAndJobs }: { id: string; careersAndJobs: boolean }) {
   const { t } = useTranslation("jobFitPages")
   return (
-    <section
-      className={
-        foldable ? "border-t border-[#e5e7eb] p-5" : "mb-6 rounded-xl border border-[#e5e7eb] bg-white p-5"
-      }
-    >
+    <section id={id} className="border-t border-[#e5e7eb] p-5">
       <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-[#1f2937]">
         <Sparkles className="h-4 w-4 text-[#0D9488]" aria-hidden />
         {careersAndJobs
@@ -100,15 +124,6 @@ function FitPurposePanel({ careersAndJobs, foldable }: { careersAndJobs: boolean
           : t("fitPurpose.heading", "What Job Fit is for")}
       </h2>
       <p className="mb-4 max-w-3xl text-sm text-[#6b7280]">
-        {careersAndJobs
-          ? t(
-              "fitPurpose.introLeadCareersJobs",
-              "Careers, Jobs & Salary compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
-            )
-          : t(
-              "fitPurpose.introLead",
-              "Job Fit compares how you're wired against what a role actually demands, so you can see the difference and act on it.",
-            )}{" "}
         <span className="font-medium text-[#1f2937]">
           {t("fitPurpose.introEmphasis", "A fit score is a comparison, not a verdict")}
         </span>{" "}

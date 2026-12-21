@@ -17,13 +17,31 @@ import { useVerticalAccess } from "@/verticals/core"
  */
 const TOOL_ROUTES: string[] = [ROUTES.DIRECTION_SETTING.INTERVIEW, ROUTES.DIRECTION_SETTING.REHEARSE]
 
-export default function CareersJobsTools() {
+export default function CareersJobsTools({ inline = false }: { inline?: boolean } = {}) {
   const { t } = useTranslation("jobFitPages")
   const { t: tShell } = useTranslation("shellUi")
   const direction = useVerticalAccess("direction-setting")
   if (!direction.hasAccess) return null
   const tools = DIRECTION_SETTING_TOOLS.filter((item) => TOOL_ROUTES.includes(item.to))
   if (tools.length === 0) return null
+  // CF-5 (3.5): in the band the same links draw as pills in the one row; same
+  // gate, same destinations, same labels.
+  if (inline) {
+    return (
+      <>
+        {tools.map(({ to, icon: Icon, label }) => (
+          <Link
+            key={to}
+            to={to}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0D9488]/50"
+          >
+            <Icon className="h-4 w-4 text-[#0D9488]" aria-hidden />
+            {translateNavLabel(tShell, "items", label)}
+          </Link>
+        ))}
+      </>
+    )
+  }
   return (
     <nav aria-label={t("jobFitHome.toolsLabel", "Tools")} className="space-y-2">
       <h2 className="text-sm font-semibold text-[#0F172A]">{t("jobFitHome.toolsLabel", "Tools")}</h2>

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Flag, Heart, Loader2, Map } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -21,11 +22,12 @@ import { savedJobErrorText } from "@/pages/job-fit/_savedJobs"
  * Renders nothing until the server says Favorites is on (`job_fit_v2`). A list
  * that failed to load says so; it is never shown as an empty list.
  */
-export function FavoritesList() {
+export function FavoritesList({ compact = false }: { compact?: boolean } = {}) {
   const { t } = useTranslation("jobFitPages")
   const enabled = useSavedJobsEnabled()
   const list = useSavedJobs(enabled)
   const remove = useRemoveSavedJob()
+  const [favOpen, setFavOpen] = useState(false)
   const targetsOn = useGoalTargetsEnabled()
   const targets = useMyTargets(enabled && targetsOn)
 
@@ -52,18 +54,42 @@ export function FavoritesList() {
     )
   }
 
+  // CF-5 (3.5): in the compact band a settled, non-empty list folds behind
+  // "Favorites · N", closed. Loading, error and the empty line are unchanged.
+  const collapsible = compact && list.isSuccess && jobs.length > 0 && !remove.isError
+
   return (
-    <section aria-labelledby="favorites-heading" className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 id="favorites-heading" className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-        <Heart className="h-4 w-4 text-[#0D9488]" aria-hidden />
-        {t("favoritesList.heading", "Favorites")}
-      </h2>
-      <p className="mt-1 text-sm text-[#475569]">
-        {t(
-          "favoritesList.intro",
-          "Jobs you are keeping as options. Make one of them your target to get a roadmap toward it.",
-        )}
-      </p>
+    <section
+      aria-labelledby="favorites-heading"
+      className={collapsible ? "rounded-xl border border-slate-200 bg-white" : "mb-6 rounded-xl border border-slate-200 bg-white p-4"}
+    >
+      {collapsible ? (
+        <h2 id="favorites-heading" className="text-sm font-semibold text-[#0F172A]">
+          <button
+            type="button"
+            aria-expanded={favOpen}
+            onClick={() => setFavOpen((v) => !v)}
+            className="flex w-full items-center gap-2 p-3 text-left"
+          >
+            <Heart className="h-4 w-4 text-[#0D9488]" aria-hidden />
+            {t("favoritesList.heading", "Favorites")}
+            <span className="font-normal text-[#475569]">· {jobs.length}</span>
+          </button>
+        </h2>
+      ) : (
+        <>
+          <h2 id="favorites-heading" className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+            <Heart className="h-4 w-4 text-[#0D9488]" aria-hidden />
+            {t("favoritesList.heading", "Favorites")}
+          </h2>
+          <p className="mt-1 text-sm text-[#475569]">
+            {t(
+              "favoritesList.intro",
+              "Jobs you are keeping as options. Make one of them your target to get a roadmap toward it.",
+            )}
+          </p>
+        </>
+      )}
 
       {list.isLoading && (
         <p className="mt-3 flex items-center gap-2 text-sm text-[#475569]" role="status">
@@ -87,8 +113,8 @@ export function FavoritesList() {
         </p>
       )}
 
-      {jobs.length > 0 && (
-        <ul className="mt-3 divide-y divide-slate-100" aria-label={t("favoritesList.listLabel", "Your favorite jobs")}>
+      {jobs.length > 0 && (!collapsible || favOpen) && (
+        <ul className={(collapsible ? "px-3 pb-3 " : "") + "mt-3 divide-y divide-slate-100"} aria-label={t("favoritesList.listLabel", "Your favorite jobs")}>
           {jobs.map((job) => {
             const target = targetOf(job.jobId)
             const title = job.roleTitle || t("favoritesList.savedJobFallback", "Saved job")
