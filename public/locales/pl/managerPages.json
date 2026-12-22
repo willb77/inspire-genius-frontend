@@ -723,5 +723,28 @@
       "bio": "Biogram",
       "personal": "Osobiste"
     }
+  },
+  "teamOverview": {
+    "title": "Przegląd zespołu",
+    "loading": "Ładowanie przeglądu zespołu",
+    "noResponse": "Usługa nie odpowiedziała.",
+    "unexpected": "Usługa zwróciła odpowiedź, której nie można odczytać.",
+    "errorTitle": "Nie udało się załadować przeglądu zespołu.",
+    "errorNote": "To jest błąd, a nie pusty zespół. Nic tutaj nie należy odczytywać jako stwierdzenia o osobach, którymi zarządzasz.",
+    "retry": "Spróbuj ponownie",
+    "emptyTeam": "Nikt nie jest jeszcze do Ciebie przypisany. Bezpośrednich podwładnych przypisuje administrator.",
+    "teamSize": "Wielkość zespołu",
+    "teamSizeHint": "podwładnych",
+    "assessed": "Ocenieni w PRISM",
+    "assessedHint": "mają wynik PRISM",
+    "notAssessed": "Nieocenieni",
+    "notAssessedHint": "brak zapisanego wyniku PRISM",
+    "noneAssessed": "Żaden z Twoich bezpośrednich podwładnych nie ma jeszcze zapisanego wyniku PRISM, więc nie ma rozkładu do pokazania.",
+    "distributionTitle": "Rozkład PRISM",
+    "distributionNote": "Kolor dominujący w ostatnim wyniku PRISM każdej ocenionej osoby. Osoby bez wyniku są liczone jako Nieocenieni, nigdy w żadnym kolorze.",
+    "colourGold": "Złoty",
+    "colourGreen": "Zielony",
+    "colourBlue": "Niebieski",
+    "colourRed": "Czerwony"
   }
 }

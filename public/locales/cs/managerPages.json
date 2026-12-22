@@ -723,5 +723,28 @@
       "bio": "Medailonek",
       "personal": "Osobní"
     }
+  },
+  "teamOverview": {
+    "title": "Přehled týmu",
+    "loading": "Načítání přehledu týmu",
+    "noResponse": "Služba neodpověděla.",
+    "unexpected": "Služba vrátila odpověď, kterou nelze přečíst.",
+    "errorTitle": "Přehled týmu se nepodařilo načíst.",
+    "errorNote": "Jde o chybu, nikoli o prázdný tým. Nic z toho, co zde vidíte, nelze brát jako tvrzení o lidech, které řídíte.",
+    "retry": "Zkusit znovu",
+    "emptyTeam": "Zatím vám nikdo není přiřazen. Přímé podřízené přiřazuje správce.",
+    "teamSize": "Velikost týmu",
+    "teamSizeHint": "přímých podřízených",
+    "assessed": "Vyhodnoceni v PRISM",
+    "assessedHint": "mají výsledek PRISM",
+    "notAssessed": "Nevyhodnoceni",
+    "notAssessedHint": "žádný uložený výsledek PRISM",
+    "noneAssessed": "Žádný z vašich přímých podřízených zatím nemá uložený výsledek PRISM, proto není co rozdělovat.",
+    "distributionTitle": "Rozložení PRISM",
+    "distributionNote": "Hlavní barva posledního výsledku PRISM každé vyhodnocené osoby. Lidé bez výsledku se počítají mezi Nevyhodnocené, nikdy do žádné barvy.",
+    "colourGold": "Zlatá",
+    "colourGreen": "Zelená",
+    "colourBlue": "Modrá",
+    "colourRed": "Červená"
   }
 }

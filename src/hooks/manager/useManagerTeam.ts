@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import {
   getManagerTeam,
+  getManagerTeamPrismAssessments,
   getManagerHiringStats,
   getManagerInterviews,
   getManagerCandidates,
@@ -15,6 +16,15 @@ export function useManagerTeam() {
   return useQuery({
     queryKey: ["manager-team"],
     queryFn: async () => { const r = await getManagerTeam(); return r.data?.data },
+  })
+}
+
+export function useManagerTeamPrismSummary() {
+  return useQuery({
+    queryKey: ["manager-team-prism-assessments"],
+    queryFn: async () => { // null, not undefined: react-query rejects undefined data, and the panel
+    // wants to say "unreadable response" itself rather than show its internals.
+    const r = await getManagerTeamPrismAssessments(); return r.data?.data ?? null },
   })
 }
 

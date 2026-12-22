@@ -723,5 +723,28 @@
       "bio": "Biografia",
       "personal": "Personale"
     }
+  },
+  "teamOverview": {
+    "title": "Panoramica del team",
+    "loading": "Caricamento della panoramica del team",
+    "noResponse": "Il servizio non ha risposto.",
+    "unexpected": "Il servizio ha restituito una risposta non leggibile.",
+    "errorTitle": "Impossibile caricare la panoramica del team.",
+    "errorNote": "Questo è un errore, non un team vuoto. Nulla qui va interpretato come un'affermazione sulle persone che gestisci.",
+    "retry": "Riprova",
+    "emptyTeam": "Non ti è ancora stato assegnato nessuno. Un amministratore assegna i collaboratori diretti.",
+    "teamSize": "Dimensione del team",
+    "teamSizeHint": "collaboratori diretti",
+    "assessed": "Valutati PRISM",
+    "assessedHint": "hanno un risultato PRISM",
+    "notAssessed": "Non valutati",
+    "notAssessedHint": "nessun risultato PRISM registrato",
+    "noneAssessed": "Nessuno dei tuoi collaboratori diretti ha ancora un risultato PRISM registrato, quindi non c'è alcuna distribuzione da mostrare.",
+    "distributionTitle": "Distribuzione PRISM",
+    "distributionNote": "Colore principale dell'ultimo risultato PRISM di ogni persona valutata. Le persone senza risultato sono conteggiate in Non valutati, mai in un colore.",
+    "colourGold": "Oro",
+    "colourGreen": "Verde",
+    "colourBlue": "Blu",
+    "colourRed": "Rosso"
   }
 }
