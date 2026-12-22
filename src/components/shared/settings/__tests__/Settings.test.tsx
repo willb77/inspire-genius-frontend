@@ -181,6 +181,13 @@ jest.mock("@/components/settings/MeetingLocationSettings", () => ({
   default: () => <div data-testid="meeting-location-card" />,
 }));
 
+jest.mock("@/components/profile/ReadingLevelSlider", () => ({
+  __esModule: true,
+  ReadingLevelSlider: ({ layout }: { layout?: string }) => (
+    <div data-testid="reading-level-slot" data-layout={layout} />
+  ),
+}));
+
 jest.mock("@/components/settings/AgentEngineToggle", () => ({
   __esModule: true,
   default: () => <div data-testid="agent-engine-toggle" />,
@@ -716,6 +723,23 @@ describe("Settings Component", () => {
       else expect(card).not.toBeInTheDocument();
       r.unmount();
     }
+  });
+
+  // D-15 Q2: reading level on the user Settings surface (user + super-admin),
+  // never the Administration surface. The card itself hides unless enabled.
+  it("mounts the reading-level card for user and super-admin on the role surface only", () => {
+    const visibleTo: string[] = [ROLES.USER, ROLES.SUPER_ADMIN];
+    for (const role of [...visibleTo, ROLES.MANAGER, ROLES.COMPANY_ADMIN, ROLES.PRACTITIONER, ROLES.DISTRIBUTOR]) {
+      mockUseAuth.mockReturnValue({ user: { role }, markFullName: mockMarkFullName } as unknown as ReturnType<typeof useAuth>);
+      const r = render(<Settings />, { wrapper: createWrapper() });
+      const slot = screen.queryByTestId("reading-level-slot");
+      if (visibleTo.includes(role)) expect(slot).toHaveAttribute("data-layout", "card");
+      else expect(slot).not.toBeInTheDocument();
+      r.unmount();
+    }
+    mockUseAuth.mockReturnValue({ user: { role: ROLES.SUPER_ADMIN }, markFullName: mockMarkFullName } as unknown as ReturnType<typeof useAuth>);
+    render(<Settings surface="administration" />, { wrapper: createWrapper() });
+    expect(screen.queryByTestId("reading-level-slot")).not.toBeInTheDocument();
   });
 
   it("hides the practitioner-code card while the programme is switched off", () => {

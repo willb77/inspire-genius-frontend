@@ -497,5 +497,19 @@
     "noPrismYet": "Aucun profil PRISM enregistré pour l'instant. Une fois votre questionnaire PRISM terminé, votre carte comportementale s'affichera ici.",
     "resizeWidth": "Redimensionner les panneaux du profil et de Meridian",
     "resizeHeight": "Redimensionner la hauteur des panneaux"
+  },
+  "readingLevel": {
+    "title": "Niveau de lecture",
+    "description": "Le degré de simplicité ou de richesse des réponses que Meridian vous écrit.",
+    "simple": "Simple",
+    "complex": "Complexe",
+    "default": "Par défaut",
+    "useDefault": "Utiliser la valeur par défaut",
+    "saveFailed": "Impossible d'enregistrer votre niveau de lecture. Il n'a pas changé.",
+    "level1": "6e année",
+    "level2": "9e année",
+    "level3": "12e année",
+    "level4": "Licence",
+    "level5": "Master et plus"
   }
 }

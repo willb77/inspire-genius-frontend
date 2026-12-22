@@ -497,5 +497,19 @@
     "noPrismYet": "No PRISM profile on file yet. Once your PRISM survey is done, your behavioral map appears here.",
     "resizeWidth": "Resize the profile and Meridian panels",
     "resizeHeight": "Resize the panels' height"
+  },
+  "readingLevel": {
+    "title": "Reading level",
+    "description": "How simply or richly Meridian writes its replies to you.",
+    "simple": "Simple",
+    "complex": "Complex",
+    "default": "Default",
+    "useDefault": "Use default",
+    "saveFailed": "Could not save your reading level. It has not changed.",
+    "level1": "Grade 6",
+    "level2": "Grade 9",
+    "level3": "Grade 12",
+    "level4": "Undergraduate",
+    "level5": "Postgraduate"
   }
 }
