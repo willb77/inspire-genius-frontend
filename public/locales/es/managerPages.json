@@ -723,5 +723,28 @@
       "bio": "Biografía",
       "personal": "Personal"
     }
+  },
+  "teamOverview": {
+    "title": "Resumen del equipo",
+    "loading": "Cargando el resumen del equipo",
+    "noResponse": "El servicio no respondió.",
+    "unexpected": "El servicio devolvió una respuesta que no se pudo leer.",
+    "errorTitle": "No se pudo cargar el resumen del equipo.",
+    "errorNote": "Esto es un error, no un equipo vacío. Nada de lo que aparece aquí debe interpretarse como una afirmación sobre las personas que dirige.",
+    "retry": "Reintentar",
+    "emptyTeam": "Todavía no tiene a nadie asignado. Un administrador asigna los subordinados directos.",
+    "teamSize": "Tamaño del equipo",
+    "teamSizeHint": "subordinados directos",
+    "assessed": "Evaluados con PRISM",
+    "assessedHint": "tienen un resultado PRISM",
+    "notAssessed": "Sin evaluar",
+    "notAssessedHint": "sin resultado PRISM registrado",
+    "noneAssessed": "Ninguno de sus subordinados directos tiene todavía un resultado PRISM registrado, así que no hay distribución que mostrar.",
+    "distributionTitle": "Distribución PRISM",
+    "distributionNote": "Color principal del último resultado PRISM de cada persona evaluada. Las personas sin resultado se cuentan en Sin evaluar, nunca en un color.",
+    "colourGold": "Oro",
+    "colourGreen": "Verde",
+    "colourBlue": "Azul",
+    "colourRed": "Rojo"
   }
 }

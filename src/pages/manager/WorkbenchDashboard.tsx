@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import ManagerLayout from "@/layouts/ManagerLayout"
+import { TeamOverviewPanel } from "@/components/manager/TeamOverviewPanel"
 import { WorkbenchHome } from "@/components/workbench/WorkbenchHome"
 import type { WorkbenchConfig, WorkbenchPerson } from "@/components/workbench/types"
 import { useAuth } from "@/context/useAuth"
@@ -131,7 +132,9 @@ export default function ManagerWorkbenchDashboard() {
 
   return (
     <ManagerLayout>
-      <WorkbenchHome {...config} />
+      <WorkbenchHome {...config}>
+        <TeamOverviewPanel />
+      </WorkbenchHome>
     </ManagerLayout>
   )
 }

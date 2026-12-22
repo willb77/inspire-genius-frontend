@@ -46,3 +46,27 @@ export type ManagerTeamResponse = {
    */
   empty_reason: string | null
 }
+
+/**
+ * `GET /api/manager/team/prism-assessments` (dashboard-service).
+ *
+ * Only the fields the Team overview reads are typed here. The endpoint also
+ * returns one row per direct report with that person's latest PRISM result;
+ * the overview deliberately does not render those rows (counts and
+ * distribution only), so they are not modelled.
+ */
+export type ManagerTeamPrismDistribution = {
+  gold: number
+  green: number
+  blue: number
+  orange: number
+  /** People with no PRISM result on file. */
+  none: number
+}
+
+export type ManagerTeamPrismSummary = {
+  total: number
+  assessed_count: number
+  not_assessed_count: number
+  distribution: ManagerTeamPrismDistribution
+}

@@ -723,5 +723,28 @@
       "bio": "Bio",
       "personal": "Personal"
     }
+  },
+  "teamOverview": {
+    "title": "Team overview",
+    "loading": "Loading team overview",
+    "noResponse": "The service did not respond.",
+    "unexpected": "The service returned a response that could not be read.",
+    "errorTitle": "The team overview could not be loaded.",
+    "errorNote": "This is an error, not an empty team. Nothing here should be read as a statement about the people you manage.",
+    "retry": "Try again",
+    "emptyTeam": "Nobody is assigned to you yet. An administrator assigns direct reports.",
+    "teamSize": "Team size",
+    "teamSizeHint": "direct reports",
+    "assessed": "PRISM assessed",
+    "assessedHint": "have a PRISM result",
+    "notAssessed": "Not assessed",
+    "notAssessedHint": "no PRISM result on file",
+    "noneAssessed": "None of your direct reports has a PRISM result on file yet, so there is no distribution to show.",
+    "distributionTitle": "PRISM distribution",
+    "distributionNote": "Primary colour of each assessed person's latest PRISM result. People with no result are counted under Not assessed, never in a colour.",
+    "colourGold": "Gold",
+    "colourGreen": "Green",
+    "colourBlue": "Blue",
+    "colourRed": "Red"
   }
 }

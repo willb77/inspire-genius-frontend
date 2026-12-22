@@ -723,5 +723,28 @@
       "bio": "Biographie",
       "personal": "Personnel"
     }
+  },
+  "teamOverview": {
+    "title": "Vue d'ensemble de l'équipe",
+    "loading": "Chargement de la vue d'ensemble de l'équipe",
+    "noResponse": "Le service n'a pas répondu.",
+    "unexpected": "Le service a renvoyé une réponse illisible.",
+    "errorTitle": "La vue d'ensemble de l'équipe n'a pas pu être chargée.",
+    "errorNote": "Il s'agit d'une erreur, pas d'une équipe vide. Rien ici ne doit être interprété comme une information sur les personnes que vous encadrez.",
+    "retry": "Réessayer",
+    "emptyTeam": "Personne ne vous est encore affecté. Un administrateur attribue les collaborateurs directs.",
+    "teamSize": "Taille de l'équipe",
+    "teamSizeHint": "collaborateurs directs",
+    "assessed": "Évalués PRISM",
+    "assessedHint": "ont un résultat PRISM",
+    "notAssessed": "Non évalués",
+    "notAssessedHint": "aucun résultat PRISM enregistré",
+    "noneAssessed": "Aucun de vos collaborateurs directs n'a encore de résultat PRISM enregistré : il n'y a donc pas de répartition à afficher.",
+    "distributionTitle": "Répartition PRISM",
+    "distributionNote": "Couleur principale du dernier résultat PRISM de chaque personne évaluée. Les personnes sans résultat sont comptées dans Non évalués, jamais dans une couleur.",
+    "colourGold": "Or",
+    "colourGreen": "Vert",
+    "colourBlue": "Bleu",
+    "colourRed": "Rouge"
   }
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { AlertTriangle } from "lucide-react"
 
@@ -30,8 +31,15 @@ import { useTranslation } from "react-i18next"
  * string ahead of every real name, putting the least identifiable person at the
  * top — the same defect fixed in the student roster ordering.
  */
-export function WorkbenchHome(config: WorkbenchConfig) {
-  const { isLoading, error, onRetry } = config
+export function WorkbenchHome(
+  config: WorkbenchConfig & {
+    /** Extra panels rendered after the built-in ones, outside the loading and
+     *  error branches (a child owns its own states). Optional; the practitioner
+     *  home passes none. */
+    children?: ReactNode
+  },
+) {
+  const { isLoading, error, onRetry, children } = config
 
   return (
     <V2Panel>
@@ -48,6 +56,8 @@ export function WorkbenchHome(config: WorkbenchConfig) {
           <ListPanel panel={config.attention} />
         </>
       )}
+
+      {children}
     </V2Panel>
   )
 }
