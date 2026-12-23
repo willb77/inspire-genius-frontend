@@ -27,6 +27,7 @@ import AssessmentsSettings from "@/components/shared/settings/AssessmentsSetting
 import { V2Panel, SectionLabel } from "@/components/v2";
 import { isNewUserSurfacesEnabled } from "@/lib/surfaceFlags";
 import SurveysSettingsCard from "@/components/settings/SurveysSettingsCard";
+import { ReadingLevelSlider } from "@/components/profile/ReadingLevelSlider";
 import PractitionerCodeCard from "@/components/settings/PractitionerCodeCard";
 import PractitionerInvitationsCard from "@/components/settings/PractitionerInvitationsCard";
 import { usePractitionerProgrammeEnabled } from "@/hooks/switches/usePractitionerProgrammeEnabled";
@@ -312,6 +313,17 @@ export default function Settings({
         {(role === ROLES.USER || role === ROLES.SUPER_ADMIN) && (
           <div data-tour="settings-surveys">
             <SurveysSettingsCard />
+          </div>
+        )}
+
+        {/* Reading level (D-15 Q2). The user Settings surface only — same
+            audience as Surveys above (super-admin so the owner can test), and
+            never the Administration surface. The card renders NOTHING unless
+            the server answers enabled: true, matching the Practitioner code
+            card's "hidden while the switch is off" pattern. */}
+        {(role === ROLES.USER || role === ROLES.SUPER_ADMIN) && surface === "role" && (
+          <div data-tour="settings-reading-level">
+            <ReadingLevelSlider layout="card" />
           </div>
         )}
         {/* The second "Push Notifications" card was removed here (2026-09-01).

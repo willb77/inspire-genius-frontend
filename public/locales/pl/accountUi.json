@@ -497,5 +497,19 @@
     "noPrismYet": "Nie masz jeszcze profilu PRISM. Gdy ukończysz ankietę PRISM, Twoja mapa behawioralna pojawi się tutaj.",
     "resizeWidth": "Zmień rozmiar paneli profilu i Meridian",
     "resizeHeight": "Zmień wysokość paneli"
+  },
+  "readingLevel": {
+    "title": "Poziom czytania",
+    "description": "Jak prosto lub bogato Meridian pisze do Ciebie odpowiedzi.",
+    "simple": "Prosty",
+    "complex": "Złożony",
+    "default": "Domyślny",
+    "useDefault": "Użyj domyślnego",
+    "saveFailed": "Nie udało się zapisać poziomu czytania. Nie został zmieniony.",
+    "level1": "Klasa 6",
+    "level2": "Klasa 9",
+    "level3": "Klasa 12",
+    "level4": "Studia licencjackie",
+    "level5": "Studia podyplomowe"
   }
 }

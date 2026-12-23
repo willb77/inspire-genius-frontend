@@ -497,5 +497,19 @@
     "noPrismYet": "Zatím nemáte profil PRISM. Jakmile dokončíte dotazník PRISM, zobrazí se zde vaše behaviorální mapa.",
     "resizeWidth": "Změnit velikost panelů profilu a Meridian",
     "resizeHeight": "Změnit výšku panelů"
+  },
+  "readingLevel": {
+    "title": "Úroveň čtení",
+    "description": "Jak jednoduše nebo bohatě vám Meridian píše odpovědi.",
+    "simple": "Jednoduché",
+    "complex": "Složité",
+    "default": "Výchozí",
+    "useDefault": "Použít výchozí",
+    "saveFailed": "Úroveň čtení se nepodařilo uložit. Nezměnila se.",
+    "level1": "6. ročník",
+    "level2": "9. ročník",
+    "level3": "12. ročník",
+    "level4": "Bakalářské studium",
+    "level5": "Postgraduální studium"
   }
 }

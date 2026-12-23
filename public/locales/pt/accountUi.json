@@ -497,5 +497,19 @@
     "noPrismYet": "Ainda não há um perfil PRISM registrado. Depois que você concluir a pesquisa PRISM, seu mapa comportamental aparecerá aqui.",
     "resizeWidth": "Redimensionar os painéis de perfil e do Meridian",
     "resizeHeight": "Redimensionar a altura dos painéis"
+  },
+  "readingLevel": {
+    "title": "Nível de leitura",
+    "description": "Quão simples ou rica é a forma como o Meridian escreve as respostas para você.",
+    "simple": "Simples",
+    "complex": "Complexo",
+    "default": "Padrão",
+    "useDefault": "Usar padrão",
+    "saveFailed": "Não foi possível salvar seu nível de leitura. Ele não foi alterado.",
+    "level1": "6.º ano",
+    "level2": "9.º ano",
+    "level3": "12.º ano",
+    "level4": "Graduação",
+    "level5": "Pós-graduação"
   }
 }

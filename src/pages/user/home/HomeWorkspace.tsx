@@ -57,6 +57,7 @@ import {
   useDevSkin,
 } from "@/components/manager/development/skin"
 import { ProfilePills } from "@/components/profile/ProfilePills"
+import { ReadingLevelSlider } from "@/components/profile/ReadingLevelSlider"
 import { HomeStudioPills } from "@/components/home/HomeStudioPills"
 import { HomeMeridianTile } from "@/components/home/HomeMeridianTile"
 import { HomeVideosMenu } from "@/components/home/HomeVideosMenu"
@@ -205,9 +206,13 @@ function HomeWorkspaceBody(): JSX.Element {
             ))}
           </TabsList>
           {group === "profile" ? (
-            <h2 id="home-ws-behavioral-heading" className={cn("text-base font-semibold", sk.heading)}>
-              {t("homeWorkspace.behavioralProfile", { defaultValue: "Behavioral Profile" })}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 id="home-ws-behavioral-heading" className={cn("text-base font-semibold", sk.heading)}>
+                {t("homeWorkspace.behavioralProfile", { defaultValue: "Behavioral Profile" })}
+              </h2>
+              {/* D-15: renders nothing unless the server says the feature is on. */}
+              <ReadingLevelSlider layout="inline" />
+            </div>
           ) : null}
         </div>
 

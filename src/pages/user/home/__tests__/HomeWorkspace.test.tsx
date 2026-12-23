@@ -12,7 +12,7 @@
  * - every growth-service request the three tabs make is a `/v1/growth/me/*`
  *   route (or the between-session-tasks switch read) — never `/members/…`.
  */
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -26,8 +26,10 @@ const PRISM = {
     { key: "analysing", label: "Analysing", score: 55 },
   ],
 }
+let mockReadingLevel: unknown = null
 function respond(url: string) {
   if (url.endsWith("/me/prism")) return PRISM
+  if (url.endsWith("/me/reading-level")) return mockReadingLevel
   return null
 }
 const fakeApi = {
@@ -122,6 +124,7 @@ function renderPage() {
 
 beforeEach(() => {
   mockLatestPrism = { file_name: "prism.csv", has_scores: true }
+  mockReadingLevel = null
   requests.length = 0
   jest.clearAllMocks()
 })
@@ -182,6 +185,31 @@ describe("HomeWorkspace — what is on the page", () => {
       .getAllByRole("tab")
       .map((t) => t.textContent)
     expect(names).toEqual(["Profile", "Goals & Roadmap", "Gaps & Learning"])
+  })
+})
+
+describe("HomeWorkspace — D-15 reading level beside the Behavioral Profile heading", () => {
+  it("switch off: the heading row holds only the heading", async () => {
+    mockReadingLevel = { level: 2, enabled: false }
+    renderPage()
+    await screen.findByTestId("self-behavioral-profile")
+    await waitFor(() => expect(requests).toContain("GET /v1/agents/me/reading-level"))
+    await act(async () => {})
+    expect(screen.queryByTestId("reading-level-inline")).toBeNull()
+    expect(screen.queryByRole("slider")).toBeNull()
+  })
+
+  it("switch on: the slider shares the heading's row, on the profile tab only", async () => {
+    mockReadingLevel = { level: 2, enabled: true }
+    renderPage()
+    const inline = await screen.findByTestId("reading-level-inline")
+    const heading = screen.getByRole("heading", { name: "Behavioral Profile" })
+    expect(inline.parentElement).toBe(heading.parentElement)
+    expect(within(inline).getByTestId("reading-level-current")).toHaveTextContent("Grade 9")
+
+    fireEvent.mouseDown(screen.getByTestId("home-workspace-tab-gaps-learning"))
+    fireEvent.click(screen.getByTestId("home-workspace-tab-gaps-learning"))
+    await waitFor(() => expect(screen.queryByTestId("reading-level-inline")).toBeNull())
   })
 })
 
