@@ -399,6 +399,16 @@
     },
     "val": {
       "roleTitle": "Nommez le rôle à évaluer"
+    },
+    "activities": {
+      "title": "Activités critiques",
+      "intro": "Tirées de la description de poste fournie, dans ses termes. Modifiez, supprimez ou ajoutez-en, puis confirmez. Elles ne sont enregistrées avec le poste que si vous les confirmez.",
+      "itemAria": "Activité critique {{n}}",
+      "removeAria": "Supprimer l'activité critique {{n}}",
+      "none": "Aucune activité critique ne sera enregistrée avec ce poste.",
+      "addPlaceholder": "Ajouter une activité critique",
+      "add": "Ajouter",
+      "confirm": "J'ai vérifié ces {{n}} activités critiques et je veux qu'elles soient enregistrées avec le poste."
     }
   },
   "progress": {

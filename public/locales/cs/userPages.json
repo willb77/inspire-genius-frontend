@@ -168,7 +168,9 @@
     "onFile": "uloženo",
     "notOnFile": "neuloženo",
     "pagesWithinLimitOne": "Tento životopis má jako PDF {{pages}} stranu (USAJOBS povoluje {{pageLimit}}). Zkontrolujte, že to platí i pro soubor Word.",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "Tato role nemá zaznamenané žádné klíčové činnosti, takže životopis lze zaměřit jen na její název. Pro jejich doplnění vytvořte roli znovu z popisu pracovní pozice.",
+    "thatRoleIsntAvailableGuided": "Tato role pro vás není dostupná. Zaměřte životopis raději na inzerát nebo typ práce."
   },
   "settingsPrivacyV2": {
     "memoryPrivacy": "Paměť a soukromí",

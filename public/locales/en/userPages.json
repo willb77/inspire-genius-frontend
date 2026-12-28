@@ -85,7 +85,9 @@
     "onFile": "on file",
     "notOnFile": "not on file",
     "pagesWithinLimitOne": "This résumé is {{pages}} page as a PDF (USAJOBS allows {{pageLimit}}). Check the Word file is too.",
-    "pagesWithinLimitOther": "This résumé is {{pages}} pages as a PDF (USAJOBS allows {{pageLimit}}). Check the Word file is too."
+    "pagesWithinLimitOther": "This résumé is {{pages}} pages as a PDF (USAJOBS allows {{pageLimit}}). Check the Word file is too.",
+    "roleHasNoActivities": "This role has no critical activities on file, so the résumé can only be aimed at its title. Re-draft the role from its job description to add them.",
+    "thatRoleIsntAvailableGuided": "That role isn't available to you. Aim the résumé at a job posting or a type of work instead."
   },
   "settingsPrivacyV2": {
     "memoryPrivacy": "Memory & Privacy",

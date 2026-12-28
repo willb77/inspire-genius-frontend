@@ -61,6 +61,13 @@ export type DraftBenchmarkResponse = {
   behaviors: DraftDimension[]
   aptitudes: DraftDimension[]
   core_traits: DraftDimension[]
+  /**
+   * RWJD — the role's critical activities, drawn from the description sent as
+   * `context` and checked against its wording server-side. `[]` with no
+   * description; absent on older backends. A proposal: saved into
+   * `deliverables.criticalActivities` only when the reviewer confirms them.
+   */
+  critical_activities?: string[]
 }
 
 /**

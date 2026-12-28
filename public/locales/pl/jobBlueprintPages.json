@@ -497,6 +497,16 @@
     },
     "val": {
       "roleTitle": "Nazwij rolę do porównania"
+    },
+    "activities": {
+      "title": "Kluczowe działania",
+      "intro": "Pobrane z podanego opisu stanowiska, jego słowami. Edytuj, usuń lub dodaj dowolne, a następnie potwierdź. Zostaną zapisane ze stanowiskiem tylko wtedy, gdy je potwierdzisz.",
+      "itemAria": "Kluczowe działanie {{n}}",
+      "removeAria": "Usuń kluczowe działanie {{n}}",
+      "none": "Z tym stanowiskiem nie zostaną zapisane żadne kluczowe działania.",
+      "addPlaceholder": "Dodaj kluczowe działanie",
+      "add": "Dodaj",
+      "confirm": "Sprawdziłem/am te kluczowe działania ({{n}}) i chcę zapisać je ze stanowiskiem."
     }
   },
   "ruleSets": {

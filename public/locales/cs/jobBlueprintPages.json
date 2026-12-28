@@ -692,6 +692,16 @@
     },
     "val": {
       "roleTitle": "Pojmenujte roli, kterou chcete porovnat"
+    },
+    "activities": {
+      "title": "Klíčové činnosti",
+      "intro": "Převzaté z popisu pracovní pozice, který jste zadali, jeho slovy. Upravte, odeberte nebo přidejte libovolné a poté potvrďte. S rolí se uloží jen tehdy, když je potvrdíte.",
+      "itemAria": "Klíčová činnost {{n}}",
+      "removeAria": "Odebrat klíčovou činnost {{n}}",
+      "none": "S touto rolí se neuloží žádné klíčové činnosti.",
+      "addPlaceholder": "Přidat klíčovou činnost",
+      "add": "Přidat",
+      "confirm": "Zkontroloval(a) jsem tyto klíčové činnosti ({{n}}) a chci je uložit s rolí."
     }
   },
   "aptitudes": {

@@ -196,7 +196,9 @@
     "addABio": "Añadir una biografía",
     "alsoUseTheseDocumentsOptional": "Usar también estos documentos (opcional)",
     "format": "Formato",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "Este puesto no tiene actividades críticas registradas, así que el currículum solo puede orientarse a su título. Vuelve a redactar el puesto a partir de su descripción para añadirlas.",
+    "thatRoleIsntAvailableGuided": "Ese puesto no está disponible para ti. Orienta el currículum a una oferta de empleo o a un tipo de trabajo."
   },
   "documentsV2": {
     "selectedDocumentsWereRemovedSuccessfully": "Los documentos seleccionados se eliminaron correctamente.",

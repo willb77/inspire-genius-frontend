@@ -85,7 +85,9 @@
     "notOnFile": "absent du dossier",
     "pagesWithinLimitOne": "Ce CV compte {{pages}} page au format PDF (USAJOBS en autorise {{pageLimit}}). Vérifiez que le fichier Word respecte aussi cette limite.",
     "pagesWithinLimitOther": "Ce CV compte {{pages}} pages au format PDF (USAJOBS en autorise {{pageLimit}}). Vérifiez que le fichier Word respecte aussi cette limite.",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "Ce poste n'a aucune activité critique enregistrée ; le CV ne peut donc viser que son intitulé. Rédigez à nouveau le poste à partir de sa description pour les ajouter.",
+    "thatRoleIsntAvailableGuided": "Ce poste n'est pas disponible pour vous. Orientez plutôt le CV vers une offre d'emploi ou un type de travail."
   },
   "profileV2": {
     "trackHowADimensionHasMoved": "Suivez l'évolution d'une dimension au fil du temps.",

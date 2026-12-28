@@ -401,6 +401,16 @@
       "finalizing": "Finalizando o blueprint…",
       "reading": "Lendo o cargo…",
       "setting": "Definindo os 22 benchmarks…"
+    },
+    "activities": {
+      "title": "Atividades críticas",
+      "intro": "Retiradas da descrição da vaga que você forneceu, com as palavras dela. Edite, remova ou adicione as que quiser e depois confirme. Elas só são salvas com o cargo se você confirmar.",
+      "itemAria": "Atividade crítica {{n}}",
+      "removeAria": "Remover a atividade crítica {{n}}",
+      "none": "Nenhuma atividade crítica será salva com este cargo.",
+      "addPlaceholder": "Adicionar uma atividade crítica",
+      "add": "Adicionar",
+      "confirm": "Verifiquei estas {{n}} atividades críticas e quero que sejam salvas com o cargo."
     }
   },
   "entry": {
