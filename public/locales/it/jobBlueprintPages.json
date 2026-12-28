@@ -786,7 +786,17 @@
       "reading": "Lettura del ruolo…",
       "setting": "Definizione dei 22 benchmark…"
     },
-    "readFailed": "Impossibile leggere il file."
+    "readFailed": "Impossibile leggere il file.",
+    "activities": {
+      "title": "Attività critiche",
+      "intro": "Tratte dalla descrizione del lavoro che hai fornito, con le sue parole. Modifica, rimuovi o aggiungi quelle che vuoi, poi conferma. Vengono salvate con il ruolo solo se le confermi.",
+      "itemAria": "Attività critica {{n}}",
+      "removeAria": "Rimuovi l'attività critica {{n}}",
+      "none": "Nessuna attività critica verrà salvata con questo ruolo.",
+      "addPlaceholder": "Aggiungi un'attività critica",
+      "add": "Aggiungi",
+      "confirm": "Ho controllato queste {{n}} attività critiche e voglio che vengano salvate con il ruolo."
+    }
   },
   "entry": {
     "counterProductive": "(Controproducente - invertito)",

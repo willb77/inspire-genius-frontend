@@ -274,6 +274,9 @@ export default function MyResumePage() {
   // RW2: a role is aimed at only when the server named it (switch on, role visible).
   const tailoredRole = data?.tailoredEnabled && data.targetRole ? data.targetRole : null
   const roleUnavailable = !!jobId && !!data?.tailoredEnabled && data.targetRoleStatus === "not_found"
+  // RWJD: the role is aimed at, but carries no critical activities — only its
+  // title can steer the draft. Absent count (older engine) → no notice.
+  const roleHasNoActivities = !!tailoredRole && tailoredRole.activityCount === 0
   // Career Fit links here with ?jobId= whatever the switch says; off, say so.
   const roleIgnored = !!jobId && !!data && !data.tailoredEnabled
   // RW2 follow-up: no role chosen → offer the goal target the server named.
@@ -438,6 +441,16 @@ export default function MyResumePage() {
             <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {apiErrorMessage(sources.error, t("myResumePage.couldntLoadOnFile", "Couldn't load what you have on file. Try again in a moment."))}
             </div>
+          ) : null}
+          {roleUnavailable ? (
+            <p role="status" data-testid="resume-role-unavailable" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              {t("myResumePage.thatRoleIsntAvailableGuided", "That role isn't available to you. Aim the résumé at a job posting or a type of work instead.")}
+            </p>
+          ) : null}
+          {roleHasNoActivities ? (
+            <p role="status" data-testid="resume-role-no-activities" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              {t("myResumePage.roleHasNoActivities", "This role has no critical activities on file, so the résumé can only be aimed at its title. Re-draft the role from its job description to add them.")}
+            </p>
           ) : null}
           <GuidedResumeWriter
             data={data}
@@ -616,6 +629,11 @@ export default function MyResumePage() {
                     <p className="text-xs text-muted-foreground">
                       {t("myResumePage.everyRoleOnYourResumeIs", "Every role on your résumé is kept and rewritten toward what this role asks for. Anything that isn't in your résumé is taken out and listed with the draft.")}
                     </p>
+                    {roleHasNoActivities ? (
+                      <p role="status" data-testid="resume-role-no-activities" className="text-xs text-amber-700">
+                        {t("myResumePage.roleHasNoActivities", "This role has no critical activities on file, so the résumé can only be aimed at its title. Re-draft the role from its job description to add them.")}
+                      </p>
+                    ) : null}
                     {!hasResume && data ? (
                       <p data-testid="resume-tailored-needs-resume" className="text-xs text-amber-700">
                         {t("myResumePage.addYourResumeFirstThisDraft", "Add your résumé first — this draft is built on the one you have.")}

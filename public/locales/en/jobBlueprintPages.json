@@ -317,6 +317,16 @@
     },
     "val": {
       "roleTitle": "Name the role to benchmark"
+    },
+    "activities": {
+      "title": "Critical activities",
+      "intro": "Taken from the job description you gave, in its words. Edit, remove or add any, then confirm. They are saved with the role only if you confirm them.",
+      "itemAria": "Critical activity {{n}}",
+      "removeAria": "Remove critical activity {{n}}",
+      "none": "No critical activities will be saved with this role.",
+      "addPlaceholder": "Add a critical activity",
+      "add": "Add",
+      "confirm": "I have checked these {{n}} critical activities and want them saved with the role."
     }
   },
   "entry": {

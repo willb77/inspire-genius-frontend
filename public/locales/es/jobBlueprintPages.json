@@ -144,6 +144,16 @@
     },
     "val": {
       "roleTitle": "Indica el puesto que quieres evaluar"
+    },
+    "activities": {
+      "title": "Actividades críticas",
+      "intro": "Tomadas de la descripción del puesto que diste, con sus palabras. Edita, quita o añade las que quieras y luego confirma. Solo se guardan con el puesto si las confirmas.",
+      "itemAria": "Actividad crítica {{n}}",
+      "removeAria": "Quitar la actividad crítica {{n}}",
+      "none": "No se guardará ninguna actividad crítica con este puesto.",
+      "addPlaceholder": "Añadir una actividad crítica",
+      "add": "Añadir",
+      "confirm": "He revisado estas {{n}} actividades críticas y quiero que se guarden con el puesto."
     }
   },
   "panel": {

@@ -99,6 +99,12 @@ export type TargetRoleView = {
   jobId: string
   title: string
   department: string | null
+  /**
+   * RWJD — how many critical activities the role carries. Sent only on the
+   * `?jobId=` read; absent elsewhere and on older backends. 0 means the
+   * résumé can only be aimed at the role's title.
+   */
+  activityCount?: number
 }
 
 export type ResumeWriterRequest = {

@@ -85,7 +85,9 @@
     "notOnFile": "brak",
     "pagesWithinLimitOne": "To CV ma {{pages}} stronę w formacie PDF (USAJOBS dopuszcza {{pageLimit}}). Sprawdź, czy plik Word też się mieści.",
     "pagesWithinLimitOther": "To CV ma {{pages}} stron w formacie PDF (USAJOBS dopuszcza {{pageLimit}}). Sprawdź, czy plik Word też się mieści.",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "To stanowisko nie ma zapisanych kluczowych działań, więc CV można dopasować tylko do jego nazwy. Przygotuj stanowisko ponownie na podstawie opisu, aby je dodać.",
+    "thatRoleIsntAvailableGuided": "To stanowisko nie jest dla Ciebie dostępne. Dopasuj CV do ogłoszenia o pracę lub rodzaju pracy."
   },
   "settingsPrivacyV2": {
     "memoryPrivacy": "Pamięć i prywatność",

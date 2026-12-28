@@ -225,7 +225,9 @@
     "notOnFile": "non in archivio",
     "pagesWithinLimitOne": "Questo curriculum è di {{pages}} pagina in PDF (USAJOBS ne consente {{pageLimit}}). Controlla che lo sia anche il file Word.",
     "pagesWithinLimitOther": "Questo curriculum è di {{pages}} pagine in PDF (USAJOBS ne consente {{pageLimit}}). Controlla che lo sia anche il file Word.",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "Questo ruolo non ha attività critiche registrate, quindi il curriculum può essere orientato solo al suo titolo. Ricrea la bozza del ruolo dalla sua descrizione per aggiungerle.",
+    "thatRoleIsntAvailableGuided": "Questo ruolo non è disponibile per te. Orienta invece il curriculum verso un annuncio di lavoro o un tipo di lavoro."
   },
   "analyticsV2": {
     "goalsByStatus": "Obiettivi per stato",

@@ -164,7 +164,9 @@
     "addYourResume": "Adicionar seu currículo",
     "addABio": "Adicionar uma bio",
     "alsoUseTheseDocumentsOptional": "Usar também estes documentos (opcional)",
-    "sourceChip": "{{label}}: {{state}}"
+    "sourceChip": "{{label}}: {{state}}",
+    "roleHasNoActivities": "Este cargo não tem atividades críticas registradas, então o currículo só pode ser direcionado ao título. Refaça o rascunho do cargo a partir da descrição da vaga para adicioná-las.",
+    "thatRoleIsntAvailableGuided": "Esse cargo não está disponível para você. Direcione o currículo para uma vaga ou um tipo de trabalho."
   },
   "settingsPrivacyV2": {
     "memoryPrivacy": "Memória e privacidade",

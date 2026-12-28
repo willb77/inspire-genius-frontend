@@ -11,9 +11,11 @@ import {
   CheckCircle2,
   FileUp,
   Loader2,
+  Plus,
   RotateCcw,
   Sparkles,
   Wand2,
+  X,
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -533,6 +535,104 @@ function RateRow({
 }
 
 /**
+ * RWJD — the critical activities drafted from the job description. Like the
+ * rates they are a proposal: the reviewer may edit, remove or add any, and they
+ * are saved with the role only once confirmed. Any change clears the
+ * confirmation, so what is saved is exactly what was confirmed.
+ */
+function ActivitiesCard({
+  activities,
+  onChange,
+  confirmed,
+  onConfirm,
+}: {
+  activities: string[]
+  onChange: (next: string[]) => void
+  confirmed: boolean
+  onConfirm: (value: boolean) => void
+}) {
+  const { t } = useTranslation("jobBlueprintPages")
+  const [adding, setAdding] = useState("")
+  const kept = activities.filter((a) => a.trim() !== "")
+
+  const add = () => {
+    const text = adding.trim()
+    if (!text) return
+    onChange([...activities, text])
+    setAdding("")
+  }
+
+  return (
+    <Card data-testid="draft-activities">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">{t("draftFlow.activities.title", { defaultValue: "Critical activities" })}</CardTitle>
+        <CardDescription>
+          {t("draftFlow.activities.intro", { defaultValue: "Taken from the job description you gave, in its words. Edit, remove or add any, then confirm. They are saved with the role only if you confirm them." })}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {activities.map((a, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <Input
+              value={a}
+              aria-label={t("draftFlow.activities.itemAria", { defaultValue: "Critical activity {{n}}", n: i + 1 })}
+              onChange={(e) => onChange(activities.map((x, j) => (j === i ? e.target.value : x)))}
+              className="h-8 text-sm"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={t("draftFlow.activities.removeAria", { defaultValue: "Remove critical activity {{n}}", n: i + 1 })}
+              onClick={() => onChange(activities.filter((_, j) => j !== i))}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        ))}
+        {kept.length === 0 ? (
+          <p className="text-xs text-muted-foreground" data-testid="draft-activities-none">
+            {t("draftFlow.activities.none", { defaultValue: "No critical activities will be saved with this role." })}
+          </p>
+        ) : null}
+        <div className="flex items-center gap-2">
+          <Input
+            value={adding}
+            placeholder={t("draftFlow.activities.addPlaceholder", { defaultValue: "Add a critical activity" })}
+            aria-label={t("draftFlow.activities.addPlaceholder", { defaultValue: "Add a critical activity" })}
+            onChange={(e) => setAdding(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault()
+                add()
+              }
+            }}
+            className="h-8 text-sm"
+          />
+          <Button type="button" variant="outline" size="sm" onClick={add} disabled={!adding.trim()}>
+            <Plus className="mr-1 h-4 w-4" /> {t("draftFlow.activities.add", { defaultValue: "Add" })}
+          </Button>
+        </div>
+        {kept.length > 0 ? (
+          <div className="flex items-start gap-2 pt-1">
+            <input
+              id="confirm-activities"
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => onConfirm(e.target.checked)}
+              className="mt-0.5 h-4 w-4"
+            />
+            <Label htmlFor="confirm-activities" className="text-sm font-normal leading-snug">
+              {t("draftFlow.activities.confirm", { defaultValue: "I have checked these {{n}} critical activities and want them saved with the role.", n: kept.length })}
+            </Label>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  )
+}
+
+/**
  * Optional org-guarded publish (BR-2). When supplied, the save creates the
  * blueprint as a draft and finalizes ONLY if the server stamped an organisation
  * on it — an author with no org is saved server-side as a GLOBAL row, which
@@ -569,6 +669,17 @@ export function ReviewStep({
   // Under Rank-then-Rate every rate is an AI proposal until a person confirms
   // it; the save that follows is the publish that records who reviewed it.
   const [confirmed, setConfirmed] = useState(false)
+  // RWJD: the drafted critical activities, the reviewer's to change. Saved
+  // only once confirmed; any change clears the confirmation.
+  const draftedActivities = draft.critical_activities ?? []
+  const [activities, setActivities] = useState<string[]>(draftedActivities)
+  const [activitiesConfirmed, setActivitiesConfirmed] = useState(false)
+  const keptActivities = activities.map((a) => a.trim()).filter(Boolean)
+  const activitiesPending = keptActivities.length > 0 && !activitiesConfirmed
+  const changeActivities = (next: string[]) => {
+    setActivities(next)
+    setActivitiesConfirmed(false)
+  }
   const [blocks, setBlocks] = useState({
     behaviors: draft.behaviors,
     aptitudes: draft.aptitudes,
@@ -619,6 +730,8 @@ export function ReviewStep({
       publish.onError(new Error("draft is not rank-then-rate; refusing to publish without a confirmation step"))
       return
     }
+    // RWJD: unconfirmed activities are never saved, and never silently dropped.
+    if (activitiesPending) return
     setSaving(true)
     try {
       const behaviors = blocks.behaviors.map(toBenchmark)
@@ -645,6 +758,17 @@ export function ReviewStep({
             ? `; rank-then-rate, rates AI-proposed and confirmed in review (${changedCount} of ${allDims.length} changed)`
             : ""
         }`,
+        // RWJD: only what the reviewer confirmed; absent otherwise, as before.
+        ...(keptActivities.length > 0 && activitiesConfirmed
+          ? {
+              deliverables: {
+                jobDescription: "",
+                kpis: [],
+                criticalActivities: keptActivities,
+                keyInteractions: [],
+              },
+            }
+          : {}),
       })
 
       if (!created?.id) {
@@ -723,6 +847,15 @@ export function ReviewStep({
         </Card>
       ))}
 
+      {draftedActivities.length > 0 ? (
+        <ActivitiesCard
+          activities={activities}
+          onChange={changeActivities}
+          confirmed={activitiesConfirmed}
+          onConfirm={setActivitiesConfirmed}
+        />
+      ) : null}
+
       {rankRate && (
         <div className="flex items-start gap-2 rounded-lg border border-border p-3">
           <input
@@ -746,7 +879,7 @@ export function ReviewStep({
         <Button type="button" variant="ghost" onClick={onStartOver} disabled={saving}>
           <RotateCcw className="mr-2 h-4 w-4" /> {t("draftFlow.review.startOver", { defaultValue: "Start over" })}
         </Button>
-        <Button type="button" onClick={save} disabled={saving || (rankRate && !confirmed)}>
+        <Button type="button" onClick={save} disabled={saving || (rankRate && !confirmed) || activitiesPending}>
           {saving ? (
             <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("draftFlow.review.saving", { defaultValue: "Saving…" })}</>
           ) : (
