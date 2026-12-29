@@ -405,6 +405,7 @@
     "addGoalBody": "A entrevista escreve metas melhores do que um formulário, mas uma meta que você já conhece também pode ficar aqui. Ela é publicada assim que for salva.",
     "placeholder": "O que você quer alcançar?",
     "newGoalTitle": "Título da nova meta",
+    "familyWordsHint": "Dica: use as palavras próprias da família de cargos, em inglês, como leadership, management, sales, data ou design, para que a sua compatibilidade geral possa ligar esta meta a essa família.",
     "goalCategory": "Categoria da meta",
     "savePublish": "Salvar e publicar",
     "published": "Publicada. Ela agora está em “Sua lista de metas”, acima.",
