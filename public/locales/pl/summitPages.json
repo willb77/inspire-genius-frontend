@@ -360,6 +360,7 @@
     "addGoalBody": "Rozmowa pomaga formułować lepsze cele niż formularz, ale cel, który już znasz, też możesz dodać tutaj. Zostanie opublikowany zaraz po zapisaniu.",
     "placeholder": "Co chcesz osiągnąć?",
     "newGoalTitle": "Tytuł nowego celu",
+    "familyWordsHint": "Wskazówka: użyj słów właściwych dla danej rodziny stanowisk, po angielsku, np. leadership, management, sales, data lub design, aby ogólne dopasowanie mogło powiązać ten cel z tą rodziną.",
     "goalCategory": "Kategoria celu",
     "savePublish": "Zapisz i opublikuj",
     "published": "Opublikowano. Znajdziesz go teraz na liście „Twoja lista celów” powyżej.",

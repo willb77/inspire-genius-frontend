@@ -361,6 +361,7 @@
     "addGoalBody": "Rozhovor píše lepší cíle než formulář, ale cíl, který už znáte, sem patří také. Po uložení se okamžitě publikuje.",
     "placeholder": "Čeho chcete dosáhnout?",
     "newGoalTitle": "Název nového cíle",
+    "familyWordsHint": "Tip: použijte vlastní slova dané rodiny pozic, v angličtině, například leadership, management, sales, data nebo design, aby celková shoda mohla tento cíl přiřadit k této rodině.",
     "goalCategory": "Kategorie cíle",
     "savePublish": "Uložit a publikovat",
     "published": "Publikováno. Najdete ho nyní v seznamu „Váš seznam cílů“ výše.",

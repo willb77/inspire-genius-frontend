@@ -231,6 +231,7 @@
     "addGoalBody": "L'entretien rédige de meilleurs objectifs qu'un formulaire, mais un objectif que vous connaissez déjà a aussi sa place ici. Il est publié dès qu'il est enregistré.",
     "placeholder": "Que souhaitez-vous accomplir?",
     "newGoalTitle": "Titre du nouvel objectif",
+    "familyWordsHint": "Astuce : utilisez les mots propres à la famille de métiers, en anglais, comme leadership, management, sales, data ou design, pour que votre adéquation globale puisse rattacher cet objectif à cette famille.",
     "goalCategory": "Catégorie de l'objectif",
     "savePublish": "Enregistrer et publier",
     "published": "Publié. Il figure maintenant dans « Votre liste d'objectifs », ci-dessus.",

@@ -260,6 +260,7 @@
     "addGoalBody": "The interview writes better goals than a form does, but a goal you already know belongs here too. It is published as soon as it is saved.",
     "placeholder": "What do you want to achieve?",
     "newGoalTitle": "New goal title",
+    "familyWordsHint": "Tip: use a job family's own words, such as leadership, management, sales, data or design, so your overall fit can link this goal to that family.",
     "goalCategory": "Goal category",
     "savePublish": "Save & publish",
     "published": "Published. It is now in “Your Goal list” above.",

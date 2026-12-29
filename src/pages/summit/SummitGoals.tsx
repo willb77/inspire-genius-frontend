@@ -394,6 +394,7 @@ function QuickAdd({ onPublished, compact = false }: { onPublished: () => void; c
   const [category, setCategory] = useState<SummitCategoryKey>("job");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const hintId = useId();
   const pending = create.isPending || publish.isPending;
 
   const submit = async (e: FormEvent) => {
@@ -427,6 +428,7 @@ function QuickAdd({ onPublished, compact = false }: { onPublished: () => void; c
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t("goals.placeholder", { defaultValue: "What do you want to achieve?" })}
           aria-label={t("goals.newGoalTitle", { defaultValue: "New goal title" })}
+          aria-describedby={hintId}
           maxLength={500}
           className="h-9 flex-1"
         />
@@ -447,6 +449,12 @@ function QuickAdd({ onPublished, compact = false }: { onPublished: () => void; c
           {t("goals.savePublish", { defaultValue: "Save & publish" })}
         </Button>
       </form>
+      <p id={hintId} className="mt-2 text-[12.5px] text-[#13294B]/70">
+        {t("goals.familyWordsHint", {
+          defaultValue:
+            "Tip: use a job family's own words, such as leadership, management, sales, data or design, so your overall fit can link this goal to that family.",
+        })}
+      </p>
       {error && (
         <p role="alert" className="mt-2 text-[12.5px] text-[#C2614F]">
           {error}
