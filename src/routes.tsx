@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { SELF_SIGNUP_ENABLED } from "@/constants/selfSignup";
 import { Navigate, type RouteObject } from "react-router-dom";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { ROUTES } from "@/constants/routes";
@@ -15,6 +16,7 @@ import type { MinorGateSurface } from "@/types/minorConsent";
 // ── Auth pages ──────────────────────────────────────────────────────────────
 const Login = React.lazy(() => import("@/pages/auth/Login"));
 const SignUp = React.lazy(() => import("@/pages/auth/SignUp"));
+const SignUpClosed = React.lazy(() => import("@/pages/auth/SignUpClosed"));
 const ForgotPassword = React.lazy(() => import("@/pages/auth/ForgotPassword"));
 const OTP = React.lazy(() => import("@/pages/auth/OTP"));
 const ResetPassword = React.lazy(() => import("@/pages/auth/ResetPassword"));
@@ -470,7 +472,7 @@ export const routes: RouteObject[] = [
   {
     children: [
       { path: "/login", element: withSuspense(<Login />) },
-      { path: "/signup", element: withSuspense(<SignUp />) },
+      { path: "/signup", element: withSuspense(SELF_SIGNUP_ENABLED ? <SignUp /> : <SignUpClosed />) },
       { path: "/forgot", element: withSuspense(<ForgotPassword />) },
       { path: "/otp", element: withSuspense(<OTP />) },
       { path: "/reset-password", element: withSuspense(<ResetPassword />) },

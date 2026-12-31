@@ -1,4 +1,5 @@
 import AuthLayout from "@/components/auth/AuthLayout";
+import { SELF_SIGNUP_ENABLED } from "@/constants/selfSignup"
 import AuthHeader from "@/components/auth/AuthHeader";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -220,9 +221,11 @@ export default function Login() {
           {t('login.signInWithMagicLink')}
         </Button>
 
-        <p className="mt-6 text-sm text-muted-foreground text-center">
-          {tc('noAccount')} <Link className="underline" to="/signup">{tc('signUp')}</Link>
-        </p>
+        {SELF_SIGNUP_ENABLED && (
+          <p className="mt-6 text-sm text-muted-foreground text-center">
+            {tc('noAccount')} <Link className="underline" to="/signup">{tc('signUp')}</Link>
+          </p>
+        )}
       </AuthLayout>
     );
   }
@@ -282,9 +285,11 @@ export default function Login() {
         </p>
       )}
 
-      <p className="mt-6 text-sm text-muted-foreground text-center">
-        {tc('noAccount')} <Link className="underline" to="/signup">{tc('signUp')}</Link>
-      </p>
+      {SELF_SIGNUP_ENABLED && (
+        <p className="mt-6 text-sm text-muted-foreground text-center">
+          {tc('noAccount')} <Link className="underline" to="/signup">{tc('signUp')}</Link>
+        </p>
+      )}
 
       {import.meta.env.DEV && (
         <div className="mt-6 border-t pt-4">
