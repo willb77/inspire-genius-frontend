@@ -245,7 +245,13 @@
     "upload": "Carica",
     "uploadFailed": "Caricamento non riuscito.",
     "uploadResume": "Carica il CV (facoltativo)",
-    "uploaded": "{{name}} caricato."
+    "uploaded": "{{name}} caricato.",
+    "replaceResume": "Sostituisci curriculum",
+    "resumeHeading": "Curriculum",
+    "resumeNotLoaded": "Non caricato",
+    "resumeOnFile": "Presente",
+    "uploadResumeNow": "Carica curriculum",
+    "viewResume": "Visualizza curriculum"
   },
   "audioPlayer": {
     "seek": "Cerca nella traccia",

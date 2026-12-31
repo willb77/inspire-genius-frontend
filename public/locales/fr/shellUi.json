@@ -482,7 +482,13 @@
     "description": "Partagez un court profil pour que Meridian puisse vous être plus utile. Chaque ligne s'enregistre individuellement : seuls les champs renseignés sont conservés.",
     "resumeNote": "Nous conservons le fichier et, bientôt, extrairons automatiquement le poste, le secteur et les compétences. Pour l'instant, vous pouvez quand même téléverser votre CV : l'extraction sera ajoutée ultérieurement.",
     "rowEmpty": "{{label}} est vide.",
-    "rowSaved": "{{label}} enregistré."
+    "rowSaved": "{{label}} enregistré.",
+    "replaceResume": "Remplacer le CV",
+    "resumeHeading": "CV",
+    "resumeNotLoaded": "Non chargé",
+    "resumeOnFile": "Au dossier",
+    "uploadResumeNow": "Téléverser le CV",
+    "viewResume": "Voir le CV"
   },
   "placeholderBanner": {
     "text": "Données d'exemple – Cette page affiche du contenu fictif. Les données réelles apparaîtront une fois l'API connectée."

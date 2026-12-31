@@ -245,7 +245,13 @@
     "upload": "Prześlij",
     "uploadFailed": "Przesyłanie nie powiodło się.",
     "uploadResume": "Prześlij CV (opcjonalnie)",
-    "uploaded": "Przesłano: {{name}}."
+    "uploaded": "Przesłano: {{name}}.",
+    "replaceResume": "Zastąp CV",
+    "resumeHeading": "CV",
+    "resumeNotLoaded": "Nie przesłano",
+    "resumeOnFile": "Przesłano",
+    "uploadResumeNow": "Prześlij CV",
+    "viewResume": "Wyświetl CV"
   },
   "placeholderBanner": {
     "text": "Przykładowe dane — ta strona wyświetla treść zastępczą. Dane na żywo pojawią się po połączeniu z API."
