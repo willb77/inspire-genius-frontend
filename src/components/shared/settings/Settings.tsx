@@ -46,6 +46,14 @@ export type SettingsVariant = "classic" | "v2";
  */
 export type SettingsSurface = "role" | "administration";
 
+/** Roles that get the Personal Data card with View / Replace Resume. The user
+ *  role also has the card, with the plain upload row it always had. */
+const PERSONAL_DATA_RESUME_MANAGER_ROLES: string[] = [
+  ROLES.SUPER_ADMIN,
+  ROLES.MANAGER,
+  ROLES.PRACTITIONER,
+];
+
 /**
  * Shared Settings surface (used by all 6 role pages).
  *
@@ -275,11 +283,14 @@ export default function Settings({
         </div>
 
         {/* Personal Data — structured profile facts (G6). User-facing only. */}
-        {/* Super-admin also sees the card (2026-12-31, owner request), with
-            View / Replace Resume. Every other role is unchanged. */}
-        {(role === ROLES.USER || role === ROLES.SUPER_ADMIN) && (
+        {/* Super-admin, manager and practitioner also see the card (2026-12-31,
+            owner request), with View / Replace Resume. The user role keeps
+            the plain upload row; company-admin and distributor are unchanged.
+            Manager and practitioner reach this component through the shared
+            workspace Settings page. */}
+        {(role === ROLES.USER || PERSONAL_DATA_RESUME_MANAGER_ROLES.includes(role as string)) && (
           <div data-tour="settings-personal-data">
-            <PersonalDataSettings resumeManager={role === ROLES.SUPER_ADMIN} />
+            <PersonalDataSettings resumeManager={role !== ROLES.USER} />
           </div>
         )}
 
