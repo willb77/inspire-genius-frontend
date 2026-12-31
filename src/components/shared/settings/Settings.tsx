@@ -275,9 +275,11 @@ export default function Settings({
         </div>
 
         {/* Personal Data — structured profile facts (G6). User-facing only. */}
-        {role === ROLES.USER && (
+        {/* Super-admin also sees the card (2026-12-31, owner request), with
+            View / Replace Resume. Every other role is unchanged. */}
+        {(role === ROLES.USER || role === ROLES.SUPER_ADMIN) && (
           <div data-tour="settings-personal-data">
-            <PersonalDataSettings />
+            <PersonalDataSettings resumeManager={role === ROLES.SUPER_ADMIN} />
           </div>
         )}
 

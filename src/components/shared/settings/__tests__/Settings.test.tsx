@@ -680,6 +680,24 @@ describe("Settings Component", () => {
     }
   });
 
+  // Personal Data card: the user role always had it; super-admin was added
+  // (owner request, 2026-12-31) with View / Replace Resume. Nobody else.
+  it("shows the Personal Data card to the user role and super-admin only, with the résumé manager for super-admin alone", () => {
+    const visibleTo: string[] = [ROLES.USER, ROLES.SUPER_ADMIN];
+    for (const role of [...visibleTo, ROLES.MANAGER, ROLES.COMPANY_ADMIN, ROLES.PRACTITIONER, ROLES.DISTRIBUTOR]) {
+      mockUseAuth.mockReturnValue({ user: { role }, markFullName: mockMarkFullName } as unknown as ReturnType<typeof useAuth>);
+      const r = render(<Settings />, { wrapper: createWrapper() });
+      const card = screen.queryByTestId("personal-data-settings");
+      if (visibleTo.includes(role)) expect(card).toBeInTheDocument();
+      else expect(card).not.toBeInTheDocument();
+      // The résumé manager (View / Replace Resume) is super-admin only; the
+      // user role keeps the plain upload row it always had.
+      if (role === ROLES.SUPER_ADMIN) expect(screen.getByTestId("pds-resume-manager")).toBeInTheDocument();
+      else expect(screen.queryByTestId("pds-resume-manager")).not.toBeInTheDocument();
+      r.unmount();
+    }
+  });
+
   // STUDIO-ACT P4: the emailed-invitation accept step has the code card's audience and switch.
   it("mounts the practitioner-invitations card for the user role only, and only with the programme on", () => {
     const { unmount } = render(<Settings />, { wrapper: createWrapper() });

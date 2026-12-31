@@ -438,7 +438,11 @@
   "personalData": {
     "charactersLeft": "{{n}} characters left",
     "description": "Share a short profile so Meridian can be more useful. Each row saves individually — only fields you fill in are stored.",
+    "replaceResume": "Replace Resume",
+    "resumeHeading": "Resume",
     "resumeNote": "We store the file and (soon) auto-extract role / industry / skills. For now you can still upload — extraction will be wired in a follow-up.",
+    "resumeNotLoaded": "Not loaded",
+    "resumeOnFile": "On file",
     "rowEmpty": "{{label}} is empty.",
     "rowSaved": "{{label}} saved.",
     "rows": {
@@ -473,7 +477,9 @@
     "upload": "Upload",
     "uploadFailed": "Upload failed.",
     "uploadResume": "Upload resume (optional)",
-    "uploaded": "Uploaded {{name}}."
+    "uploadResumeNow": "Upload Resume",
+    "uploaded": "Uploaded {{name}}.",
+    "viewResume": "View Resume"
   },
   "placeholderBanner": {
     "text": "Sample data — This page displays placeholder content. Live data will appear once the API is connected."
