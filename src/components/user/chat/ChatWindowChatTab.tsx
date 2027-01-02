@@ -13,6 +13,7 @@ import { formatFullTimestamp } from "@/lib/dateFormatters";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { agentApi } from "@/lib/agentApi";
+import { useCanSeeAgentNames } from "@/hooks/agents/useCanSeeAgentNames";
 import AssistantMarkdown from "@/components/user/chat/AssistantMarkdown";
 import MessageAttachments from "@/components/user/chat/MessageAttachments";
 import PrismMapFigure from "@/components/prism/PrismMapFigure";
@@ -123,7 +124,9 @@ function SourceAttribution({ sources }: { sources: RAGSource[] }) {
 function CollaborationBadge({ agents }: { agents: string[] }) {
   const { t } = useTranslation("chat");
   const [expanded, setExpanded] = useState(false);
-  if (agents.length < 2) return null;
+  // Specialist names are super-admin only; everyone else hears Meridian alone.
+  const showAgentNames = useCanSeeAgentNames();
+  if (agents.length < 2 || !showAgentNames) return null;
 
   const summary = agents.join(", ");
   return (
@@ -231,6 +234,8 @@ export default function ChatWindowChatTab({
   responseBubbleFullWidth,
 }: ChatWindowChatTabProps) {
   const { t } = useTranslation("chat");
+  // Meridian is the only voice a user meets: "via <specialist>" is super-admin only.
+  const showAgentNames = useCanSeeAgentNames();
   const renderMessage = (m: ChatMessage) => {
     if (m.kind === "text") {
       const right = m.sender === "user";
@@ -308,7 +313,7 @@ export default function ChatWindowChatTab({
                 )}
               </div>
             </div>
-            {m.kind === "text" && m.sender === "assistant" && m.agent && (
+            {showAgentNames && m.kind === "text" && m.sender === "assistant" && m.agent && (
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("conversation.viaAgent", { defaultValue: "via {{agent}}", agent: m.agent })}
               </p>

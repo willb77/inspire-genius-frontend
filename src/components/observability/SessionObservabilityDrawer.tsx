@@ -9,6 +9,7 @@ import {
   useExportSession,
 } from "@/hooks/observability/useObservability"
 import type { ObservabilityExportFormat } from "@/types/observability"
+import { useCanSeeAgentNames } from "@/hooks/agents/useCanSeeAgentNames"
 
 type SessionObservabilityDrawerProps = {
   sessionId: string
@@ -23,6 +24,8 @@ export default function SessionObservabilityDrawer({
   const { data: session, isLoading: sessionLoading, isError: sessionError } = useSessionObservability(sessionId, open)
   const { data: responses, isLoading: responsesLoading, isError: responsesError } = useSessionResponses(sessionId, open)
   const exportMutation = useExportSession()
+  // Specialist names are super-admin only; the rest of the drawer is unchanged.
+  const showAgentNames = useCanSeeAgentNames()
 
   const handleExport = (format: ObservabilityExportFormat) => {
     exportMutation.mutate({ sessionId, format })
@@ -86,6 +89,7 @@ export default function SessionObservabilityDrawer({
                   />
                 </div>
 
+                {showAgentNames && (
                 <div className="space-y-1">
                   <div className="text-xs text-muted-foreground">Agents Used</div>
                   <div className="flex flex-wrap gap-1">
@@ -96,6 +100,7 @@ export default function SessionObservabilityDrawer({
                     ))}
                   </div>
                 </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
@@ -143,7 +148,9 @@ export default function SessionObservabilityDrawer({
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-muted-foreground">#{i + 1}</span>
-                            <span className="font-medium">{r.agent_name}</span>
+                            {showAgentNames && (
+                              <span className="font-medium">{r.agent_name}</span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <span>{r.latency_ms}ms</span>

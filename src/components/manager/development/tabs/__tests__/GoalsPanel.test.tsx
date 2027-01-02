@@ -73,7 +73,7 @@ describe("a failed read", () => {
     expect(card).toHaveTextContent("Goals couldn't be loaded")
     expect(screen.queryByText(/No goals discovered yet/)).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Invite/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Set up with Aura/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Set up PRISM/ })).not.toBeInTheDocument()
   })
 
   it("Try again re-reads, and never calls the session mutation", () => {
@@ -299,10 +299,10 @@ describe("3.4 5b-strip — practice on a shared goal", () => {
 describe("TDS-GI-1: the PRISM gate is not a Goals invite", () => {
   beforeEach(() => sessionMutate.mockClear())
 
-  it("'Set up with Aura' sends the prism_setup channel, never a bare invite", () => {
+  it("'Set up PRISM' sends the prism_setup channel, never a bare invite", () => {
     goalsState.data = { goals: [], coverage: [], prismNeeded: true, goalsSharedUntil: null }
     renderAt("/manager/development/m1")
-    fireEvent.click(screen.getByRole("button", { name: /Set up with Aura/ }))
+    fireEvent.click(screen.getByRole("button", { name: /Set up PRISM/ }))
     expect(sessionMutate).toHaveBeenCalledTimes(1)
     expect(sessionMutate).toHaveBeenCalledWith({ action: "invite", channel: "prism_setup" })
   })

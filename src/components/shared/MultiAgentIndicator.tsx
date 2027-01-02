@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCanSeeAgentNames } from "@/hooks/agents/useCanSeeAgentNames";
 import {
   Tooltip,
   TooltipContent,
@@ -17,6 +18,9 @@ interface MultiAgentIndicatorProps {
  * Session-level pill indicating Meridian synthesized a response from
  * multiple contributing agents. Renders nothing unless synthesized AND
  * 2+ agents contributed. Distinct from per-message CollaborationBadge.
+ *
+ * Super-admin only: the specialists behind Meridian are routing detail, and
+ * every other role hears Meridian alone, so for them this renders nothing.
  */
 export function MultiAgentIndicator({
   contributingAgents,
@@ -24,6 +28,8 @@ export function MultiAgentIndicator({
   className,
 }: MultiAgentIndicatorProps) {
   const { t } = useTranslation("shellUi");
+  const showAgentNames = useCanSeeAgentNames();
+  if (!showAgentNames) return null;
   if (!synthesized || !contributingAgents || contributingAgents.length < 2) {
     return null;
   }

@@ -93,15 +93,17 @@ export type ObservabilityExportFormat = "json" | "csv" | "pdf"
 /** Role-filtered fields — determines what each role can see */
 export const OBSERVABILITY_FIELDS_BY_ROLE = {
   "super-admin": "all",
+  // Specialist names (`agent_name`, `contributing_agents`) are super-admin
+  // only: Meridian is the only voice any other role meets.
   "company-admin": [
-    "agent_name", "contributing_agents", "domain", "model_tier", "input_tokens", "output_tokens",
+    "domain", "model_tier", "input_tokens", "output_tokens",
     "total_tokens", "estimated_cost_usd", "latency_ms", "ttft_ms", "confidence",
     "rag_enabled", "rag_chunks_retrieved", "memory_accessed", "tools_called",
     "tool_count", "error_occurred", "error_message",
   ],
   practitioner: [
-    "agent_name", "contributing_agents", "domain", "model_tier", "confidence", "latency_ms",
+    "domain", "model_tier", "confidence", "latency_ms",
     "ttft_ms", "rag_enabled", "tools_called",
   ],
-  user: ["agent_name", "confidence"],
+  user: ["confidence"],
 } as const

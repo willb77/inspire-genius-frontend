@@ -48,9 +48,11 @@ jest.mock("@/lib/agentApi", () => ({
   getApi: () => mockSharedApi,
 }));
 
+// Mutable so the "Meridian only" block can render as super-admin.
+let mockAuthRole = "user";
 jest.mock("@/context/useAuth", () => ({
   useAuth: () => ({
-    user: { id: "test-user", fullName: "Test User", name: "Test", email: "test@test.com", role: "user", token: "test-token" },
+    user: { id: "test-user", fullName: "Test User", name: "Test", email: "test@test.com", role: mockAuthRole, token: "test-token" },
     isAuthenticated: true,
     hasRole: jest.fn(() => true),
     accessToken: "test-token",
@@ -164,6 +166,19 @@ jest.mock("@/services/agent/agentService", () => ({
   deleteConversation: jest.fn().mockResolvedValue({}),
   renameConversation: jest.fn().mockResolvedValue({}),
   exportConversation: jest.fn().mockResolvedValue({}),
+  exportTranscriptViaServer: (...args: unknown[]) => mockExportViaServer(...args),
+}));
+
+const mockExportViaServer = jest.fn();
+const mockExportTurn = jest.fn();
+const mockExportPdfs = jest.fn();
+jest.mock("@/lib/exportTranscript/exportTurn", () => ({
+  ...jest.requireActual("@/lib/exportTranscript/exportTurn"),
+  exportTurn: (...args: unknown[]) => mockExportTurn(...args),
+}));
+jest.mock("@/lib/exportTranscript", () => ({
+  ...jest.requireActual("@/lib/exportTranscript"),
+  exportTranscriptPdfs: (...args: unknown[]) => mockExportPdfs(...args),
 }));
 
 jest.mock("@/services/demoAudioService", () => {
@@ -1269,5 +1284,155 @@ describe("MeridianChat — degraded send path never strands a turn", () => {
     await send("hi");
     expect(asyncPosts()).toHaveLength(0);
     expect(screen.queryByTestId("meridian-send-failure")).toBeNull();
+  });
+});
+
+/* ---- Meridian only: specialist names are super-admin only (A + F) ---- */
+
+describe("MeridianChat — specialist names reach the super-admin only", () => {
+  type Msg = { kind?: string; sender?: string; text?: string; agent?: string; contributingAgents?: string[] };
+  const messages = () => (capturedChatWindowProps.messages ?? []) as Msg[];
+
+  function completeWith(agent: string, contributing: string[] | undefined) {
+    mockSharedApi.post.mockResolvedValue({
+      data: { job_id: "job-a", session_id: "sess-a", status: "queued" },
+    });
+    mockSharedApi.get.mockResolvedValue({
+      data: {
+        job_id: "job-a",
+        session_id: "sess-a",
+        status: "complete",
+        message: "",
+        content: "Your PRISM profile shows a strong planning preference.",
+        agent,
+        metadata: contributing ? { contributing_agents: contributing, synthesized: false } : {},
+      },
+    });
+  }
+
+  async function sendAndSettle() {
+    const onSendText = capturedChatWindowProps.onSendText as (t: string) => void;
+    await act(async () => {
+      onSendText("What does my PRISM say?");
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await waitFor(() =>
+      expect(messages().some((m) => m.sender === "assistant" && m.agent === "aura")).toBe(true),
+    );
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseAgentEngine.mockReturnValue(true);
+    capturedChatWindowProps = {};
+    mockIsConnected = true;
+    mockReconnectExhausted = false;
+    mockExportTurn.mockResolvedValue(undefined);
+    mockExportViaServer.mockRejectedValue(new Error("server export unavailable in test"));
+    mockExportPdfs.mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    mockAuthRole = "user";
+  });
+
+  const NON_SUPER_ADMIN = ["user", "manager", "practitioner", "company-admin"];
+
+  it.each(NON_SUPER_ADMIN)("A: %s sees no '+ Aura' header label", async (role) => {
+    mockAuthRole = role;
+    completeWith("aura", ["Aura"]);
+    renderPage();
+    await sendAndSettle();
+    expect(screen.queryByTestId("consulted-agents-label")).toBeNull();
+    expect(screen.queryByText(/Aura/)).toBeNull();
+  });
+
+  it.each(NON_SUPER_ADMIN)("A: %s sees no 'via aura' header fallback", async (role) => {
+    mockAuthRole = role;
+    completeWith("aura", undefined);
+    renderPage();
+    await sendAndSettle();
+    expect(screen.queryByText(/via aura/i)).toBeNull();
+  });
+
+  it("A: super-admin still sees '+ Aura'", async () => {
+    mockAuthRole = "super-admin";
+    completeWith("aura", ["Aura"]);
+    renderPage();
+    await sendAndSettle();
+    expect(screen.getByTestId("consulted-agents-label")).toHaveTextContent("+ Aura");
+  });
+
+  it("A: super-admin still sees the 'via aura' fallback", async () => {
+    mockAuthRole = "super-admin";
+    completeWith("aura", undefined);
+    renderPage();
+    await sendAndSettle();
+    expect(screen.getByText("via aura")).toBeInTheDocument();
+  });
+
+  const REPLY = {
+    id: "m-reply-1",
+    kind: "text" as const,
+    sender: "assistant" as const,
+    text: "Your PRISM profile shows a strong planning preference.",
+    time: "09:00 AM",
+    agent: "aura",
+    contributingAgents: ["Aura"],
+  };
+
+  it.each(NON_SUPER_ADMIN)("F: %s exports a turn spoken by Meridian with no agent list", async (role) => {
+    mockAuthRole = role;
+    renderPage();
+    const onExport = capturedChatWindowProps.onExportMessage as (m: unknown, f: string) => void;
+    await act(async () => {
+      onExport(REPLY, "word");
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(mockExportTurn).toHaveBeenCalledTimes(1);
+    const input = mockExportTurn.mock.calls[0][0] as Record<string, unknown>;
+    expect(input.speaker).toBe("Meridian");
+    expect(input.contributingAgents).toBeUndefined();
+    expect(JSON.stringify(input)).not.toMatch(/aura/i);
+  });
+
+  it("F: super-admin's turn export keeps the specialist and the agent list", async () => {
+    mockAuthRole = "super-admin";
+    renderPage();
+    const onExport = capturedChatWindowProps.onExportMessage as (m: unknown, f: string) => void;
+    await act(async () => {
+      onExport(REPLY, "word");
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    const input = mockExportTurn.mock.calls[0][0] as Record<string, unknown>;
+    expect(input.speaker).toBe("aura");
+    expect(input.contributingAgents).toEqual(["Aura"]);
+  });
+
+  async function exportWholeChat() {
+    completeWith("aura", ["Aura"]);
+    renderPage();
+    await sendAndSettle();
+    const onExportChat = capturedChatWindowProps.onExportChat as (a: Date, b: Date) => Promise<void>;
+    await act(async () => {
+      await onExportChat(new Date("2027-01-01"), new Date("2027-01-02"));
+    });
+    const turns = mockExportViaServer.mock.calls[0][0] as Array<Record<string, unknown>>;
+    const pdfMessages = (mockExportPdfs.mock.calls[0][0] as { messages: Msg[] }).messages;
+    return { turns, pdfMessages };
+  }
+
+  it.each(NON_SUPER_ADMIN)("F: %s's whole-conversation export names no specialist", async (role) => {
+    mockAuthRole = role;
+    const { turns, pdfMessages } = await exportWholeChat();
+    expect(JSON.stringify(turns)).not.toMatch(/aura/i);
+    expect(JSON.stringify(pdfMessages)).not.toMatch(/"agent"|contributingAgents/);
+  });
+
+  it("F: super-admin's whole-conversation export keeps the specialist", async () => {
+    mockAuthRole = "super-admin";
+    const { turns, pdfMessages } = await exportWholeChat();
+    expect(JSON.stringify(turns)).toMatch(/aura/i);
+    expect(pdfMessages.some((m) => m.agent === "aura")).toBe(true);
   });
 });
