@@ -448,6 +448,7 @@
     "noOneOnYourRoster": "Nikomu na Vašem seznamu nechybí výsledek PRISM.",
     "goodMorning": "Dobré ráno, {{firstName}}",
     "onYourRosterWithoutA": "Na Vašem seznamu: {{length}} · bez výsledku PRISM: {{length2}}.",
+    "onYourRosterWithoutANotShared": "Na Vašem seznamu: {{length}} · bez výsledku PRISM: {{length2}} · nesdíleno s vámi: {{withheld}}.",
     "viewRoster": "Zobrazit seznam",
     "teamImport": "Přidat lidi",
     "onYourRoster": "Na Vašem seznamu",
@@ -740,11 +741,14 @@
     "notAssessed": "Nevyhodnoceni",
     "notAssessedHint": "žádný uložený výsledek PRISM",
     "noneAssessed": "Žádný z vašich přímých podřízených zatím nemá uložený výsledek PRISM, proto není co rozdělovat.",
+    "noneShared": "Vaši přímí podřízení, kteří mají výsledek PRISM, jej s vámi nesdílejí, proto není co rozdělovat.",
     "distributionTitle": "Rozložení PRISM",
     "distributionNote": "Hlavní barva posledního výsledku PRISM každé vyhodnocené osoby. Lidé bez výsledku se počítají mezi Nevyhodnocené, nikdy do žádné barvy.",
     "colourGold": "Zlatá",
     "colourGreen": "Zelená",
     "colourBlue": "Modrá",
-    "colourRed": "Červená"
+    "colourRed": "Červená",
+    "notShared": "Nesdíleno s vámi",
+    "notSharedNote": "Tito lidé mají výsledek PRISM, ale rozhodli se jej s vámi nesdílet. Počítají se mezi vyhodnocené, nikdy do žádné barvy."
   }
 }

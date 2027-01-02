@@ -30,6 +30,7 @@
     "noOneOnYourRoster": "Nadie de tu equipo carece de resultado de PRISM.",
     "goodMorning": "Buenos días, {{firstName}}",
     "onYourRosterWithoutA": "{{length}} en tu equipo · {{length2}} sin resultado de PRISM.",
+    "onYourRosterWithoutANotShared": "{{length}} en tu equipo · {{length2}} sin resultado de PRISM · {{withheld}} no compartidos contigo.",
     "viewRoster": "Ver equipo",
     "teamImport": "Añadir personas",
     "onYourRoster": "En tu equipo",
@@ -740,11 +741,14 @@
     "notAssessed": "Sin evaluar",
     "notAssessedHint": "sin resultado PRISM registrado",
     "noneAssessed": "Ninguno de sus subordinados directos tiene todavía un resultado PRISM registrado, así que no hay distribución que mostrar.",
+    "noneShared": "Sus subordinados directos que tienen un resultado PRISM no lo han compartido con usted, así que no hay distribución que mostrar.",
     "distributionTitle": "Distribución PRISM",
     "distributionNote": "Color principal del último resultado PRISM de cada persona evaluada. Las personas sin resultado se cuentan en Sin evaluar, nunca en un color.",
     "colourGold": "Oro",
     "colourGreen": "Verde",
     "colourBlue": "Azul",
-    "colourRed": "Rojo"
+    "colourRed": "Rojo",
+    "notShared": "No compartido con usted",
+    "notSharedNote": "Estas personas tienen un resultado PRISM, pero han decidido no compartirlo con usted. Se cuentan como evaluadas, nunca en un color."
   }
 }
