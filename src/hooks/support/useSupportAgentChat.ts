@@ -28,6 +28,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useMeridianJob, type ChatJob } from "@/hooks/agents/useMeridianJob";
+import { useCanSeeAgentNames } from "@/hooks/agents/useCanSeeAgentNames";
+import { stripAgentNames } from "@/lib/agentNames";
 import { logAssistantSession } from "@/services/support/support.service";
 import {
   exportTranscriptPdfs,
@@ -223,6 +225,7 @@ export function useSupportAgentChat(options: UseSupportAgentChatOptions = {}) {
   }, []);
 
   /** Emits the same dual-PDF pair as the main Meridian export. */
+  const showAgentNames = useCanSeeAgentNames();
   const exportChat = useCallback(async () => {
     const real = messages.filter(
       (m) => m.kind === "text" && m.id !== GREETING.id,
@@ -242,7 +245,10 @@ export function useSupportAgentChat(options: UseSupportAgentChatOptions = {}) {
         slug: "support_conversation",
         assistantDomain: "Support",
       };
-      const pdfs = await exportTranscriptPdfs({ messages: real, meta });
+      const pdfs = await exportTranscriptPdfs({
+        messages: showAgentNames ? real : stripAgentNames(real),
+        meta,
+      });
       for (const { fileName, blob } of pdfs) {
         downloadBlob(fileName, blob);
       }
@@ -253,7 +259,7 @@ export function useSupportAgentChat(options: UseSupportAgentChatOptions = {}) {
     } finally {
       setIsExporting(false);
     }
-  }, [messages, userLabel]);
+  }, [messages, userLabel, showAgentNames]);
 
   return { messages, send, clear, exportChat, isBusy, isExporting };
 }

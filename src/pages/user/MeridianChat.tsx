@@ -10,6 +10,7 @@ import { useEnabledVerticals } from "@/verticals/core";
 import { useTranslation } from "react-i18next";
 import type { ChatMessage, RAGSource } from "@/types/chat";
 import { useAuth } from "@/context/useAuth";
+import { canSeeAgentNames, stripAgentNames } from "@/lib/agentNames";
 import { useAgentConversation } from "@/hooks/agents/useAgentConversation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateConversation } from "@/hooks/agents/useCreateConversation";
@@ -252,6 +253,9 @@ export default function MeridianChat({
 
   const { user } = useAuth();
   const accessToken = user?.token ?? "";
+  // Meridian is the only voice a user meets: the routed specialist's name
+  // (header "+ Aura", "via aura", exported speaker) is super-admin only.
+  const showAgentNames = canSeeAgentNames(user?.role);
 
   // G6 (PRISM rollout, 2026-06-15): the legacy `autoLoadPrism` history-state
   // hint used to drive a client-side latest-PRISM auto-attach. That now lives
@@ -1500,14 +1504,16 @@ export default function MeridianChat({
       }
       const userLabel = user?.fullName || user?.name || user?.email || t("common.you", { defaultValue: "You" });
       const speaker =
-        message.sender === "user" ? userLabel : message.agent || COACH_NAME;
+        message.sender === "user"
+          ? userLabel
+          : (showAgentNames && message.agent) || COACH_NAME;
       try {
         await exportTurn(
           {
             speaker,
             body: message.text,
             timestamp: message.ts ? formatUSTimeSafe(message.ts) : undefined,
-            contributingAgents: message.contributingAgents,
+            contributingAgents: showAgentNames ? message.contributingAgents : undefined,
             userLabel,
             slug: `meridian-${speaker}-${message.id}`,
             // Carry the PRISM Brain Map into the Word/PDF/print artefact so
@@ -1531,7 +1537,7 @@ export default function MeridianChat({
         toast.error(t("meridian.exportTurn.failed", { defaultValue: "Couldn't export this response — please try again." }));
       }
     },
-    [t, user],
+    [t, user, showAgentNames],
   );
 
   const handleExportChat = useCallback(
@@ -1551,6 +1557,7 @@ export default function MeridianChat({
       const toLabel = format(to, "do MMM yy");
       const userLabel = user?.fullName || user?.name || user?.email || t("common.you", { defaultValue: "You" });
       const slug = `meridian-chat-${format(from, "yyyy-MM-dd")}-to-${format(to, "yyyy-MM-dd")}`;
+      const exportMessages = showAgentNames ? messages : stripAgentNames(messages);
       const meta: TranscriptMeta = {
         sessionSubject: subject,
         fromLabel,
@@ -1563,7 +1570,7 @@ export default function MeridianChat({
       // ── Tier 1: server-side WeasyPrint
       if (messages.length > 0) {
         try {
-          const turns = parseChatMessages(messages, userLabel);
+          const turns = parseChatMessages(exportMessages, userLabel);
           const turnPayload: TranscriptTurnPayload[] = turns.map((t) => ({
             role: t.role,
             speaker_raw: t.speakerRaw,
@@ -1597,7 +1604,7 @@ export default function MeridianChat({
 
       // ── Tier 2: client-side jspdf + html2canvas
       try {
-        const pdfs = await exportTranscriptPdfs({ messages, meta });
+        const pdfs = await exportTranscriptPdfs({ messages: exportMessages, meta });
         for (const { fileName, blob } of pdfs) {
           downloadBlob(fileName, blob);
         }
@@ -1649,7 +1656,7 @@ export default function MeridianChat({
         toast.error(t("meridian.export.retry", { defaultValue: "Couldn't export chat — please try again." }));
       }
     },
-    [conversationId, messages, user],
+    [conversationId, messages, user, showAgentNames],
   );
 
   // ── Page-refresh hydration: in-flight async-jobs ────────────────
@@ -1948,7 +1955,7 @@ export default function MeridianChat({
           <h1 className="text-lg font-semibold">{t("meridian.title", { defaultValue: "Meridian" })}</h1>
           {/* T10 — Consulted-agents sub-label. Renders only after the
               first assistant response provides `contributingAgents`. */}
-          {consultedAgentsLabel && (
+          {showAgentNames && consultedAgentsLabel && (
             <span
               className="text-xs font-normal text-muted-foreground"
               data-testid="consulted-agents-label"
@@ -1956,7 +1963,7 @@ export default function MeridianChat({
               {consultedAgentsLabel}
             </span>
           )}
-          {agentAttribution && agentAttribution !== "meridian" && !consultedAgentsLabel && (
+          {showAgentNames && agentAttribution && agentAttribution !== "meridian" && !consultedAgentsLabel && (
             <span className="text-xs text-muted-foreground">{t("meridian.viaAgent", { defaultValue: "via {{agent}}", agent: agentAttribution })}</span>
           )}
           {currentDomain && (
