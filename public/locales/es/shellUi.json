@@ -246,7 +246,13 @@
     "save": "Guardar",
     "saveFailed": "No se pudo guardar.",
     "title": "Datos personales",
-    "upload": "Subir"
+    "upload": "Subir",
+    "replaceResume": "Reemplazar currículum",
+    "resumeHeading": "Currículum",
+    "resumeNotLoaded": "No cargado",
+    "resumeOnFile": "Archivo guardado",
+    "uploadResumeNow": "Subir currículum",
+    "viewResume": "Ver currículum"
   },
   "placeholderBanner": {
     "text": "Datos de ejemplo — Esta página muestra contenido de marcador de posición. Los datos reales aparecerán cuando se conecte la API."

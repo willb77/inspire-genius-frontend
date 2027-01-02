@@ -331,7 +331,13 @@
     "upload": "Nahrát",
     "uploadFailed": "Nahrávání se nezdařilo.",
     "uploadResume": "Nahrát životopis (volitelné)",
-    "uploaded": "Soubor {{name}} byl nahrán."
+    "uploaded": "Soubor {{name}} byl nahrán.",
+    "replaceResume": "Nahradit životopis",
+    "resumeHeading": "Životopis",
+    "resumeNotLoaded": "Nenahráno",
+    "resumeOnFile": "Nahráno",
+    "uploadResumeNow": "Nahrát životopis",
+    "viewResume": "Zobrazit životopis"
   },
   "actionMenu": {
     "activate": "Aktivovat",

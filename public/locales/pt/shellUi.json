@@ -37,7 +37,13 @@
     },
     "save": "Salvar",
     "saveFailed": "Falha ao salvar.",
-    "title": "Dados pessoais"
+    "title": "Dados pessoais",
+    "replaceResume": "Substituir currículo",
+    "resumeHeading": "Currículo",
+    "resumeNotLoaded": "Não enviado",
+    "resumeOnFile": "Arquivo enviado",
+    "uploadResumeNow": "Enviar currículo",
+    "viewResume": "Ver currículo"
   },
   "placeholderBanner": {
     "text": "Dados de exemplo — Esta página exibe conteúdo provisório. Os dados reais aparecerão quando a API for conectada."
