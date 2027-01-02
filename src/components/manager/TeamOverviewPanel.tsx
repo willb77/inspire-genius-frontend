@@ -23,6 +23,11 @@ import { readSummary } from "./teamOverviewSummary"
  *   none assessed    people exist, nobody has a PRISM result; no bars of zeros
  *   partial / full   counts plus the distribution
  *
+ * "Not shared with you" (optional `distribution.withheld`) counts people who
+ * have a PRISM result but have not shared it with this manager, where their
+ * organisation lets members decide. They are assessed, so they are never shown
+ * as "Not assessed", and they are never folded into a colour.
+ *
  * "Not assessed" is its own count and is never folded into a colour. The
  * stored fourth bucket is a legacy column name for the Red quadrant and is
  * labelled Red; the word Orange is never shown.
@@ -95,6 +100,11 @@ export function TeamOverviewPanel() {
   ]
 
   const d = summary.distribution
+  // People who have a PRISM result but have not shared it with this manager.
+  // Counted in `assessed_count`, never in a colour. Absent from the response → 0,
+  // and the panel renders exactly as it did before the field existed.
+  const withheld = d.withheld ?? 0
+  const sharedCount = summary.assessed_count - withheld
   const rows = [
     { key: "gold", label: t("teamOverview.colourGold", { defaultValue: "Gold" }), count: d.gold, colour: QUADRANT_CONFIG[4].color },
     { key: "green", label: t("teamOverview.colourGreen", { defaultValue: "Green" }), count: d.green, colour: QUADRANT_CONFIG[1].color },
@@ -120,6 +130,10 @@ export function TeamOverviewPanel() {
         <p className="text-sm text-muted-foreground">
           {withPrism(t("teamOverview.noneAssessed", { defaultValue: "None of your direct reports has a PRISM result on file yet, so there is no distribution to show." }))}
         </p>
+      ) : sharedCount === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {withPrism(t("teamOverview.noneShared", { defaultValue: "Your direct reports who have a PRISM result have not shared it with you, so there is no distribution to show." }))}
+        </p>
       ) : (
         <div>
           <SectionLabel>{withPrism(t("teamOverview.distributionTitle", { defaultValue: "PRISM distribution" }))}</SectionLabel>
@@ -130,7 +144,7 @@ export function TeamOverviewPanel() {
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                   <span
                     className="block h-full rounded-full"
-                    style={{ width: `${(r.count / summary.assessed_count) * 100}%`, backgroundColor: r.colour }}
+                    style={{ width: `${(r.count / sharedCount) * 100}%`, backgroundColor: r.colour }}
                   />
                 </span>
                 <span className="w-8 shrink-0 text-end font-medium text-ink">{r.count}</span>
@@ -139,6 +153,18 @@ export function TeamOverviewPanel() {
           </ul>
           <p className="mt-2 text-xs text-muted-foreground">
             {withPrism(t("teamOverview.distributionNote", { defaultValue: "Primary colour of each assessed person's latest PRISM result. People with no result are counted under Not assessed, never in a colour." }))}
+          </p>
+        </div>
+      )}
+
+      {withheld > 0 && (
+        <div data-testid="team-overview-withheld" className="rounded-xl border border-dashed border-border/60 p-4">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-ink">{t("teamOverview.notShared", { defaultValue: "Not shared with you" })}</span>
+            <span className="font-medium text-ink">{withheld}</span>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {withPrism(t("teamOverview.notSharedNote", { defaultValue: "These people have a PRISM result but have chosen not to share it with you. They are counted as assessed, never in a colour." }))}
           </p>
         </div>
       )}

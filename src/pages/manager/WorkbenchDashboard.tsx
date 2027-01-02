@@ -26,7 +26,13 @@ import { useTranslation } from "react-i18next"
  *
  * So the tile renders `null` — an em dash with "not measured yet" — until
  * something actually measures engagement. PRISM outstanding, by contrast, IS
- * real: `prism_color` is null exactly when no PRISM result exists.
+ * real: `prism_color` is null exactly when no PRISM result exists — UNLESS
+ * `prism_withheld` is true. Where an organisation lets members decide who
+ * sees their PRISM, a member who has a result but has not shared it with this
+ * manager arrives with a null colour and `prism_withheld: true`. Counting them
+ * as outstanding would tell the manager to re-assess someone who already has a
+ * result, so they are excluded from that list and counted, neutrally, as "not
+ * shared with you". With the field absent nothing changes.
  *
  * ## The roster links go to the Studio
  *
@@ -60,7 +66,8 @@ export default function ManagerWorkbenchDashboard() {
       href: ROUTES.MANAGER.INTERVIEWS,
     }))
 
-    const prismOutstanding = members.filter((m) => m.prism_color === null)
+    const prismOutstanding = members.filter((m) => m.prism_color === null && m.prism_withheld !== true)
+    const prismNotShared = members.filter((m) => m.prism_withheld === true)
     const attention: WorkbenchPerson[] = prismOutstanding.slice(0, 5).map((m) => ({
       id: m.id,
       name: m.name?.trim() || null,
@@ -82,7 +89,10 @@ export default function ManagerWorkbenchDashboard() {
       role: "manager",
       hero: "gradient",
       greeting: t("workbenchDashboard.goodMorning", { defaultValue: "Good morning, {{firstName}}", firstName }),
-      subtitle: t("workbenchDashboard.onYourRosterWithoutA", { defaultValue: "{{length}} on your roster · {{length2}} without a PRISM result.", length: members.length, length2: prismOutstanding.length }),
+      subtitle:
+        prismNotShared.length > 0
+          ? t("workbenchDashboard.onYourRosterWithoutANotShared", { defaultValue: "{{length}} on your roster · {{length2}} without a PRISM result · {{withheld}} not shared with you.", length: members.length, length2: prismOutstanding.length, withheld: prismNotShared.length })
+          : t("workbenchDashboard.onYourRosterWithoutA", { defaultValue: "{{length}} on your roster · {{length2}} without a PRISM result.", length: members.length, length2: prismOutstanding.length }),
       actions: [
         { label: t("workbenchDashboard.viewRoster", { defaultValue: "View roster" }), to: ROUTES.MANAGER.DEVELOPMENT, variant: "primary" },
         { label: t("workbenchDashboard.teamImport", { defaultValue: "Add people" }), to: ROUTES.MANAGER.BULK_IMPORT, variant: "secondary" },

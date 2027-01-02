@@ -27,6 +27,14 @@ export type ManagerTeamMember = {
   position: string | null
   prism_color: PrismColor | null
   /**
+   * True when this member HAS a PRISM result but has not shared it with the
+   * viewing manager, in an organisation that lets members decide who sees their
+   * PRISM. `prism_color` is then null — which must NOT be read as "no PRISM on
+   * file". Optional: the API only sends it where that choice applies, and an
+   * absent field means exactly what it meant before (null colour = no PRISM).
+   */
+  prism_withheld?: boolean
+  /**
    * Reported as 0 / null by the backend today: it has no measurement for
    * either against the live relation. Kept in the type because the API sends
    * them, and rendering "—" for an honest absence is the point — the previous
@@ -62,6 +70,12 @@ export type ManagerTeamPrismDistribution = {
   orange: number
   /** People with no PRISM result on file. */
   none: number
+  /**
+   * People who HAVE a PRISM result but have not shared it with this manager.
+   * They count in `assessed_count` (whether a result exists is not the
+   * secret) and never in a colour. Optional: absent means 0.
+   */
+  withheld?: number
 }
 
 export type ManagerTeamPrismSummary = {

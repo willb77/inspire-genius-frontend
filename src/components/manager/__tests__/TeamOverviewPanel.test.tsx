@@ -142,6 +142,84 @@ describe("readSummary refuses a self-contradicting response", () => {
   ])("%s", (_n, v) => expect(readSummary(v)).toBeNull())
 })
 
+describe("not shared with you (distribution.withheld)", () => {
+  // 6 people: 4 have a PRISM result, 1 of whom has not shared it with this
+  // manager; 2 have none.
+  const withheld = () =>
+    summary({ total: 6, assessed_count: 4, not_assessed_count: 2, distribution: { gold: 1, green: 2, blue: 0, orange: 0, none: 2, withheld: 1 } })
+
+  it("readSummary accepts gold + green + blue + orange + withheld = assessed", () => {
+    expect(readSummary(withheld())).not.toBeNull()
+  })
+
+  it("readSummary treats an absent withheld as 0, so today's responses are checked exactly as before", () => {
+    const today = summary()
+    expect("withheld" in today.distribution).toBe(false)
+    expect(readSummary(today)).not.toBeNull()
+    // Without the field, a colour sum short of assessed is still a contradiction.
+    expect(readSummary(summary({ assessed_count: 4, total: 6 }))).toBeNull()
+  })
+
+  it.each([
+    ["withheld present but not part of assessed (colours alone sum to assessed)", summary({ distribution: { gold: 1, green: 2, blue: 0, orange: 0, none: 2, withheld: 1 } })],
+    ["withheld negative", summary({ total: 6, assessed_count: 4, not_assessed_count: 2, distribution: { gold: 1, green: 2, blue: 0, orange: 2, none: 2, withheld: -1 } })],
+    ["withheld non-integer", summary({ total: 6, assessed_count: 4, not_assessed_count: 2, distribution: { gold: 1, green: 2, blue: 0, orange: 0, none: 2, withheld: 1.5 } })],
+    ["withheld null", summary({ total: 6, assessed_count: 4, not_assessed_count: 2, distribution: { gold: 1, green: 2, blue: 1, orange: 0, none: 2, withheld: null } })],
+    ["withheld a string", summary({ total: 6, assessed_count: 4, not_assessed_count: 2, distribution: { gold: 1, green: 2, blue: 0, orange: 0, none: 2, withheld: "1" } })],
+  ])("readSummary refuses: %s", (_n, v) => expect(readSummary(v)).toBeNull())
+
+  it("shows a neutral Not shared with you count, kept out of every colour and out of Not assessed", async () => {
+    ok(withheld())
+    renderPanel()
+    await screen.findByTestId("team-overview-size")
+    expect(num("team-overview-assessed")).toBe("4")
+    expect(num("team-overview-notAssessed")).toBe("2")
+    expect(num("team-overview-dist-gold")).toBe("1")
+    expect(num("team-overview-dist-green")).toBe("2")
+    expect(num("team-overview-dist-blue")).toBe("0")
+    expect(num("team-overview-dist-red")).toBe("0")
+    const box = screen.getByTestId("team-overview-withheld")
+    expect(box).toHaveTextContent("Not shared with you")
+    expect(num("team-overview-withheld")).toBe("1")
+    // No colour swatch: the box draws no bar.
+    expect(box.querySelector("[style]")).toBeNull()
+  })
+
+  it("bars are proportioned over the results shared with this manager", async () => {
+    ok(withheld())
+    renderPanel()
+    await screen.findByTestId("team-overview-size")
+    const bar = (id: string) => (screen.getByTestId(id).querySelector("[style]") as HTMLElement).style.width
+    expect(bar("team-overview-dist-gold")).toBe(`${(1 / 3) * 100}%`)
+    expect(bar("team-overview-dist-green")).toBe(`${(2 / 3) * 100}%`)
+  })
+
+  it("when nobody with a result has shared it, says so instead of drawing zero bars", async () => {
+    ok(summary({ total: 3, assessed_count: 2, not_assessed_count: 1, distribution: { gold: 0, green: 0, blue: 0, orange: 0, none: 1, withheld: 2 } }))
+    renderPanel()
+    await screen.findByTestId("team-overview-size")
+    expect(screen.getByText(/have not shared it with you, so there is no distribution/i)).toBeInTheDocument()
+    expect(screen.queryByTestId("team-overview-dist-gold")).not.toBeInTheDocument()
+    expect(num("team-overview-withheld")).toBe("2")
+    expect(num("team-overview-notAssessed")).toBe("1")
+  })
+
+  it("with the field absent (or 0) there is no Not shared element and the panel renders as before", async () => {
+    ok(summary())
+    const a = renderPanel()
+    await screen.findByTestId("team-overview-size")
+    expect(screen.queryByTestId("team-overview-withheld")).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/not shared/i)
+    const before = a.container.innerHTML
+    a.unmount()
+
+    ok(summary({ distribution: { gold: 1, green: 2, blue: 0, orange: 0, none: 2, withheld: 0 } }))
+    const b = renderPanel()
+    await screen.findByTestId("team-overview-size")
+    expect(b.container.innerHTML).toBe(before)
+  })
+})
+
 describe("wiring", () => {
   it("the manager Workbench dashboard (the /manager/dashboard default) mounts the panel", () => {
     const src = fs.readFileSync(path.resolve(__dirname, "../../../pages/manager/WorkbenchDashboard.tsx"), "utf8")

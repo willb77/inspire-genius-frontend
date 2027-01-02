@@ -684,6 +684,7 @@
     "noOneOnYourRoster": "No one on your roster is missing a PRISM result.",
     "goodMorning": "Good morning, {{firstName}}",
     "onYourRosterWithoutA": "{{length}} on your roster · {{length2}} without a PRISM result.",
+    "onYourRosterWithoutANotShared": "{{length}} on your roster · {{length2}} without a PRISM result · {{withheld}} not shared with you.",
     "viewRoster": "View roster",
     "teamImport": "Add people",
     "onYourRoster": "On your roster",
@@ -740,11 +741,14 @@
     "notAssessed": "Not assessed",
     "notAssessedHint": "no PRISM result on file",
     "noneAssessed": "None of your direct reports has a PRISM result on file yet, so there is no distribution to show.",
+    "noneShared": "Your direct reports who have a PRISM result have not shared it with you, so there is no distribution to show.",
     "distributionTitle": "PRISM distribution",
     "distributionNote": "Primary colour of each assessed person's latest PRISM result. People with no result are counted under Not assessed, never in a colour.",
     "colourGold": "Gold",
     "colourGreen": "Green",
     "colourBlue": "Blue",
-    "colourRed": "Red"
+    "colourRed": "Red",
+    "notShared": "Not shared with you",
+    "notSharedNote": "These people have a PRISM result but have chosen not to share it with you. They are counted as assessed, never in a colour."
   }
 }
