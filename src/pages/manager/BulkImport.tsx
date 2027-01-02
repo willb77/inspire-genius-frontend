@@ -18,7 +18,7 @@ import {
   Inbox,
 } from "lucide-react"
 
-import { Checkbox } from "@/components/ui/checkbox"
+import { AddOnePerson } from "@/components/manager/AddOnePerson"
 import { FileUploader } from "@/components/bulk-import/FileUploader"
 import { DataPreviewTable } from "@/components/bulk-import/DataPreviewTable"
 import { ImportProgress } from "@/components/bulk-import/ImportProgress"
@@ -33,6 +33,7 @@ import {
   useSendInvitations,
   useInvitationStatus,
   useResendInvitation,
+  useBulkImportAccess,
 } from "@/hooks/useBulkImport"
 
 import type {
@@ -128,6 +129,11 @@ export default function ManagerBulkImport() {
   const { t } = useTranslation("managerPages")
   const [state, dispatch] = useReducer(reducer, initialState)
   const currentIdx = stepIndex(state.currentStep)
+  const { user } = useAuth()
+  // A hint, not a gate (the server re-checks every call): only an explicit
+  // `enabled: false` hides the flow. Loading, or a failed read, renders it as before.
+  const { data: access } = useBulkImportAccess()
+  const notEnabled = access?.enabled === false
 
   // Mutations & queries
   const importMutation = useBulkImport()
@@ -232,6 +238,16 @@ export default function ManagerBulkImport() {
           </div>
         </div>
 
+        {notEnabled ? (
+          <div role="status" className="rounded-md border border-border bg-muted/30 p-6 text-sm">
+            <p className="font-medium">
+              {t("bulkImport.notEnabledTitle", { defaultValue: "Adding people isn't switched on for your organisation yet" })}
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {t("bulkImport.notEnabledBody", { defaultValue: "Ask your Inspires Genius administrator to enable it. Nothing has been added." })}
+            </p>
+          </div>
+        ) : (<>
         {/* Stepper */}
         <nav className="flex items-center justify-between">
           {STEPS.map((step, idx) => {
@@ -289,19 +305,7 @@ export default function ManagerBulkImport() {
         {state.currentStep === "upload" && (
           <div className="space-y-4">
             <FileUploader onParsed={handleFilesParsed} />
-            <label className="flex items-start gap-3 rounded-md border border-border bg-muted/30 p-3">
-              <Checkbox
-                checked={state.skipOnboarding}
-                onCheckedChange={(v) =>
-                  dispatch({ type: "SET_SKIP_ONBOARDING", value: v === true })
-                }
-                className="mt-0.5"
-              />
-              <span className="space-y-1 leading-tight">
-                <span className="block text-sm font-medium">{t("bulkImport.skipOnboardingForThisBatch", { defaultValue: "Skip onboarding for this batch" })}</span>
-                <span className="block text-xs text-muted-foreground">{t("bulkImport.provisionsEveryImportedUserAlready", { defaultValue: "Provisions every imported user already onboarded and emails a one-click magic sign-in link instead of a password-setup invitation (no compose/send step). For demo cohorts on Dev/Staging — rejected in production." })}</span>
-              </span>
-            </label>
+            <AddOnePerson managerEmail={(user as { email?: string } | null)?.email} />
           </div>
         )}
 
@@ -362,6 +366,7 @@ export default function ManagerBulkImport() {
             isResending={resendMutation.isPending}
           />
         )}
+        </>)}
       </div>
     </ManagerLayout>
   )

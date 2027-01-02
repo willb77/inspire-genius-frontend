@@ -76,7 +76,17 @@ jest.mock("@/components/bulk-import/DeliveryTracker", () => ({
   DeliveryTracker: () => <div data-testid="delivery-tracker" />,
 }));
 
+// The single-person form has its own test; here it is only a marker.
+jest.mock("@/components/manager/AddOnePerson", () => ({
+  AddOnePerson: ({ managerEmail }: { managerEmail?: string }) => (
+    <div data-testid="add-one-person" data-manager-email={managerEmail ?? ""} />
+  ),
+}));
+
+let mockAccess: { data?: { enabled: boolean } } = {};
+
 jest.mock("@/hooks/useBulkImport", () => ({
+  useBulkImportAccess: () => mockAccess,
   useBulkImport: () => ({
     mutate: jest.fn(),
     isPending: false,
@@ -104,6 +114,7 @@ jest.mock("@/hooks/useBulkImport", () => ({
 describe("ManagerBulkImport", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockAccess = {};
   });
 
   it("renders within ManagerLayout", () => {
@@ -149,5 +160,39 @@ describe("ManagerBulkImport", () => {
     const link = screen.getByRole("link", { name: /join requests/i });
     expect(link).toHaveAttribute("href", "/manager/join-requests");
     expect(screen.getByLabelText("2 pending")).toBeInTheDocument();
+  });
+
+  it("has no Skip-onboarding option: demo accounts are a super-admin tool", () => {
+    render(<ManagerBulkImport />);
+    expect(screen.queryByText(/skip onboarding/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("offers the single-person form beside the file upload", () => {
+    render(<ManagerBulkImport />);
+    expect(screen.getByTestId("add-one-person")).toBeInTheDocument();
+  });
+
+  it("treats an unknown access state (loading or a failed read) as today: the flow renders", () => {
+    mockAccess = { data: undefined };
+    render(<ManagerBulkImport />);
+    expect(screen.getByTestId("file-uploader")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("renders the flow when the organisation is switched on", () => {
+    mockAccess = { data: { enabled: true } };
+    render(<ManagerBulkImport />);
+    expect(screen.getByTestId("file-uploader")).toBeInTheDocument();
+  });
+
+  it("says plainly it is not switched on, and offers no upload, when explicitly disabled", () => {
+    mockAccess = { data: { enabled: false } };
+    render(<ManagerBulkImport />);
+    expect(screen.getByRole("status")).toHaveTextContent(/isn't switched on/i);
+    expect(screen.queryByTestId("file-uploader")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("add-one-person")).not.toBeInTheDocument();
+    // The Join Requests queue is a different feature and stays reachable.
+    expect(screen.getByRole("link", { name: /join requests/i })).toBeInTheDocument();
   });
 });

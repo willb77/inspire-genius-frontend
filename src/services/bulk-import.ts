@@ -48,3 +48,16 @@ export async function resendInvitation(inviteId: string) {
   const res = await api.post(`/api/v1/invitations/resend/${inviteId}`)
   return res.data
 }
+
+/**
+ * Whether the CALLER may use bulk import (user-service
+ * `GET /api/v1/users/bulk-import/access`). A presentation hint only: the import
+ * route re-checks everything itself. A manager reads `enabled: true` only when
+ * their organisation has been switched on for team import.
+ */
+export type BulkImportAccess = { enabled: boolean; scope: "platform" | "organization" | null }
+
+export async function getBulkImportAccess() {
+  const res = await api.get<BulkImportAccess>("/api/v1/users/bulk-import/access")
+  return res.data
+}
