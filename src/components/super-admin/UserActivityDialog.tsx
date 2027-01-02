@@ -7,12 +7,63 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
 import { useUserActivity } from "@/hooks/audit/useUserActivity"
+import type { LoginMethodCounts } from "@/services/audit/userActivity.service"
+
+/** What the dialog needs to know about the row it was opened from. The last
+ *  three are optional: callers that only have an id (the org member drawer)
+ *  still work and simply get no account summary. */
+export type ActivityUser = {
+  id: string
+  name?: string
+  email?: string
+  role?: string
+  /** User Management status: "Active" | "Deactivated" | "Awaiting". */
+  status?: string
+  /** Lower-cased invitation status from the listing. */
+  invitationStatus?: string
+}
 
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  user: { id: string; name?: string; email?: string } | null
+  user: ActivityUser | null
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  Active: "bg-green-100 text-green-700 border-transparent",
+  Deactivated: "bg-red-100 text-red-700 border-transparent",
+  Awaiting: "bg-yellow-100 text-yellow-700 border-transparent",
+}
+
+const INVITATION_LABELS: Record<string, { label: string; className: string }> = {
+  invitation_sent: { label: "Sent", className: "bg-yellow-100 text-yellow-700 border-transparent" },
+  pending: { label: "Pending", className: "bg-yellow-100 text-yellow-700 border-transparent" },
+  accepted: { label: "Accepted", className: "bg-green-100 text-green-700 border-transparent" },
+  expired: { label: "Expired", className: "bg-red-100 text-red-700 border-transparent" },
+}
+
+const METHOD_LABELS: Record<string, string> = {
+  password: "Password",
+  magic_link: "Magic link",
+}
+
+/** "Unknown" rather than "Password": a row with no recorded method is not
+ *  evidence of one. Every legacy `login` row, and every sign-in before the
+ *  method was stored, lands here. */
+function methodLabel(method: string | null | undefined): string {
+  if (!method) return "Unknown"
+  return METHOD_LABELS[method] ?? method
+}
+
+const LOGIN_ACTIONS = new Set(["auth.user.login", "login"])
+
+function eventTitle(action: string, method: string | null | undefined): string {
+  if (LOGIN_ACTIONS.has(action)) {
+    return method ? `Signed in — ${methodLabel(method).toLowerCase()}` : "Signed in"
+  }
+  return action
 }
 
 function formatWhen(iso: string | null | undefined): string {
@@ -23,6 +74,15 @@ function formatWhen(iso: string | null | undefined): string {
     year: "numeric", month: "short", day: "numeric",
     hour: "2-digit", minute: "2-digit",
   })
+}
+
+function methodSummary(m: LoginMethodCounts): string {
+  const parts: string[] = []
+  if (m.password) parts.push(`Password ${m.password}`)
+  if (m.magic_link) parts.push(`Magic link ${m.magic_link}`)
+  if (m.other) parts.push(`Other ${m.other}`)
+  if (m.unrecorded) parts.push(`Method not recorded ${m.unrecorded}`)
+  return parts.length ? parts.join(" · ") : "—"
 }
 
 /**
@@ -43,6 +103,16 @@ function formatWhen(iso: string | null | undefined): string {
  */
 export function UserActivityDialog({ open, onOpenChange, user }: Props) {
   const { data, isLoading, isError, error } = useUserActivity(open ? user?.id ?? null : null)
+  const invitation = user?.invitationStatus ? INVITATION_LABELS[user.invitationStatus] : undefined
+  // Only claimed once the sign-in history has actually loaded: before that we
+  // do not know whether they have signed in, and a failed read must not read
+  // as "has signed in".
+  const invitationLagging =
+    !!data &&
+    data.loginCount > 0 &&
+    !!user?.invitationStatus &&
+    user.invitationStatus !== "accepted" &&
+    !!invitation
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,6 +135,41 @@ export function UserActivityDialog({ open, onOpenChange, user }: Props) {
             {user?.name || user?.email || "User"} — sign-in history and recent audited events.
           </DialogDescription>
         </DialogHeader>
+
+        {user && (user.status || user.invitationStatus || user.role) && (
+          <section aria-label="Account" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border p-3 text-sm">
+            {user.role && (
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Role</span>
+                <span className="font-medium">{user.role}</span>
+              </div>
+            )}
+            {user.status && (
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Account</span>
+                <Badge variant="secondary" className={STATUS_STYLES[user.status] ?? "bg-gray-200 text-gray-700 border-transparent"}>
+                  {user.status}
+                </Badge>
+              </div>
+            )}
+            {invitation && (
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Invitation</span>
+                <Badge variant="secondary" className={invitation.className}>
+                  {invitation.label}
+                </Badge>
+              </div>
+            )}
+          </section>
+        )}
+
+        {invitationLagging && data && (
+          <p role="status" className="rounded-md border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+            This person has signed in {data.loginCount} {data.loginCount === 1 ? "time" : "times"},
+            but the Invitation badge still reads {invitation?.label}. Sign-ins now mark the
+            invitation Accepted automatically; this one has not been updated yet.
+          </p>
+        )}
 
         {isLoading && (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
@@ -139,8 +244,32 @@ export function UserActivityDialog({ open, onOpenChange, user }: Props) {
                     )}
                   </dd>
 
+                  <dt className="text-muted-foreground">Method</dt>
+                  <dd>{methodLabel(data.lastLogin.authMethod)}</dd>
+
                   <dt className="text-muted-foreground">Total sign-ins</dt>
                   <dd>{data.loginCount}</dd>
+
+                  {data.loginsLast30Days !== undefined && (
+                    <>
+                      <dt className="text-muted-foreground">Last 30 days</dt>
+                      <dd>{data.loginsLast30Days}</dd>
+                    </>
+                  )}
+
+                  {data.firstLogin?.at && (
+                    <>
+                      <dt className="text-muted-foreground">First sign-in</dt>
+                      <dd>{formatWhen(data.firstLogin.at)}</dd>
+                    </>
+                  )}
+
+                  {data.loginMethods && (
+                    <>
+                      <dt className="text-muted-foreground">Sign-in methods</dt>
+                      <dd>{methodSummary(data.loginMethods)}</dd>
+                    </>
+                  )}
                 </dl>
               ) : (
                 <div className="text-sm text-muted-foreground">
@@ -166,7 +295,7 @@ export function UserActivityDialog({ open, onOpenChange, user }: Props) {
                   {data.activity.map((e) => (
                     <li key={e.id} className="flex items-baseline justify-between gap-3 p-2.5 text-sm">
                       <div className="min-w-0">
-                        <div className="font-medium">{e.action}</div>
+                        <div className="font-medium">{eventTitle(e.action, e.authMethod)}</div>
                         {e.description && (
                           <div className="truncate text-xs text-muted-foreground">{e.description}</div>
                         )}

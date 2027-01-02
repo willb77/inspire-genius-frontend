@@ -21,7 +21,10 @@ import {
 import ConfirmActionModal from "@/components/shared/forms/ConfirmActionModal";
 import DestructiveConfirmModal from "@/components/shared/forms/DestructiveConfirmModal";
 import ManagementHeader from "@/components/super-admin/ManagementHeader";
-import { UserActivityDialog } from "@/components/super-admin/UserActivityDialog";
+import {
+  UserActivityDialog,
+  type ActivityUser,
+} from "@/components/super-admin/UserActivityDialog";
 import {
   useUserManagement,
   useInviteUser,
@@ -297,9 +300,7 @@ export default function UserManagement() {
   const resendMutation = useResendInvitation();
 
   // Activity drawer (User Management → Action → Activity).
-  const [activityUser, setActivityUser] = useState<
-    { id: string; name?: string; email?: string } | null
-  >(null);
+  const [activityUser, setActivityUser] = useState<ActivityUser | null>(null);
 
   const openAdd = () => setAddOpen(true);
   const openView = (row: UserRow) => {
@@ -688,7 +689,14 @@ export default function UserManagement() {
           showPrismPdf={true}
           onView={() => openView(row)}
           onActivity={() =>
-            setActivityUser({ id: row.id, name: row.name, email: row.email })
+            setActivityUser({
+              id: row.id,
+              name: row.name,
+              email: row.email,
+              role: row.role ?? undefined,
+              status: row.status,
+              invitationStatus: row.invitation_status,
+            })
           }
           onEdit={() => openEdit(row)}
           onResend={() => handleResend(row)}
