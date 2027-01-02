@@ -21,6 +21,8 @@ import {
   useDeactivateOrganization,
 } from "@/hooks/super-admin/organization-management/useOrganizationManagement";
 import type { OrganizationRow } from "@/types/super-admin/organization/form-types";
+import OrgPrismAccessDialog from "@/components/super-admin/prism-access/OrgPrismAccessDialog";
+import { usePrismAccessPermissions } from "@/hooks/super-admin/prism-access/usePrismAccessAdmin";
 import { toast } from "sonner";
 
 export default function SuperAdminOrganizations() {
@@ -52,6 +54,10 @@ export default function SuperAdminOrganizations() {
   const [selected, setSelected] = useState<OrganizationRow | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [confirmMode, setConfirmMode] = useState(false);
+  // PRISM survey access for a whole organisation. Approvers only: the backend
+  // decides, and the Action item is not rendered for anyone else.
+  const { canManagePrismAccess } = usePrismAccessPermissions(true);
+  const [prismAccessOrg, setPrismAccessOrg] = useState<OrganizationRow | null>(null);
 
   const { mutate: deactivateOrg, isPending } = useDeactivateOrganization({
     onSuccess: (res) => {
@@ -109,6 +115,8 @@ export default function SuperAdminOrganizations() {
           showEdit={false}
           showDeactivate={row.status === "Active"}
           showResend={false}
+          showPrismAccess={canManagePrismAccess}
+          onPrismAccess={() => setPrismAccessOrg(row)}
           onView={() => handleView(row)}
           onActivity={() =>
             navigate(ROUTES.SUPER_ADMIN.ORGANIZATION_ACTIVITY.replace(":id", encodeURIComponent(row.id)))
@@ -204,6 +212,16 @@ export default function SuperAdminOrganizations() {
         confirmVariant="destructive"
         onConfirm={handleDeactivate}
       />
+
+      {canManagePrismAccess && (
+        <OrgPrismAccessDialog
+          open={!!prismAccessOrg}
+          onOpenChange={(open) => {
+            if (!open) setPrismAccessOrg(null);
+          }}
+          target={prismAccessOrg ? { id: prismAccessOrg.id, name: prismAccessOrg.name } : null}
+        />
+      )}
     </SuperAdminLayout>
   );
 }
